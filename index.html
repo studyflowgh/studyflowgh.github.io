@@ -1041,6 +1041,16 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;z-index:80;padding:12px 16px;border-radius:18px;font-weight:700;font-size:14px;color:var(--ink);transition:.3s;pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast{width:max-content;max-width:88%;margin:0;right:auto}
+/* Donxy chat bar: fixed above the dock like the prototype, never covering messages */
+#chatin.dxin{position:fixed;left:14px;right:14px;top:auto;bottom:calc(98px + env(safe-area-inset-bottom));margin:0;z-index:9;transition:bottom .2s}
+#chatin[hidden]{display:none}
+.screen.chat .view .pg{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+.screen.typing #chatin.dxin{bottom:calc(var(--kb,0px) + 8px)}
+.screen.typing .dock{opacity:0;pointer-events:none;transform:translateY(30px)}
+.dxsug{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 12px}
+.dxsug .chip{white-space:normal;text-align:left;height:auto;min-height:40px;padding:9px 16px}
+.rep{display:block;margin:2px 0 6px 6px;font-size:11px;font-weight:800;color:var(--mute);background:none;padding:4px 8px;border-radius:99px}
+.msgs .msg{max-width:86%}
 </style>
 </head>
 <body>
@@ -1048,6 +1058,7 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
   <div class="pat"></div><div class="amb" id="amb" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="glow"></i></div>
   <div class="notif glass" id="notif" role="status" aria-live="polite"><div class="orb sm"><i></i><i></i><i></i></div><div><b id="nt" style="font-size:14px"></b><div class="mute" id="nb" style="font-size:13px"></div></div></div>
   <main class="view" id="view"></main>
+  <div class="dxin glass" id="chatin" hidden><input id="dq" placeholder="Ask Donxy anything…" aria-label="Message to Donxy" autocomplete="off" enterkeyhint="send"><button class="send" data-act="dxsend" aria-label="Send"></button></div>
   <nav class="dock" id="dock" aria-label="Main"></nav>
   <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
   <div class="confetti" id="confetti"></div>
@@ -1378,6 +1389,7 @@ function player(){const v=st.play;
   <div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?playsinline=1&rel=0&autoplay=1&modestbranding=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <div class="vmeta"><span class="mute">${esc(v.ch)}</span><button class="pill soft" data-act="vsavecur">${D.savedVids.some(x=>x.id===v.id)?'♥ Saved':'♡ Save for later'}</button></div>
   <p class="mute" style="font-size:12px;padding:0 20px">Tip: turn your phone sideways or tap ⛶ for full screen.</p></div>`}
+const short=x=>({'Core Mathematics':'Maths','Elective Mathematics':'E-Maths','English Language':'English','Integrated Science':'Science','Social Studies':'Social','Literature in English':'Literature','Business Management':'Business','Financial Accounting':'Accounting'}[x]||x);
 function learn(){
   if(st.lv)return lessonList();
   const subs=D.subs.slice().sort((a,b)=>mast(a)-mast(b));const w=subs[0];const ext=YT_WEB_KEY?'':' ↗';
@@ -1385,7 +1397,8 @@ function learn(){
  ${w?`<div class="next glass in"><div class="mute" style="font-weight:700">Recommended · ${esc(w)}</div><div class="big" style="margin:8px 0 6px;font-size:32px;line-height:1.1">Start with the basics</div><div class="mute">Your lowest mastery right now</div><div class="row" style="margin-top:16px"><button class="pill" data-lsub="${esc(w)}" data-lq="introduction lesson" data-ll="Start here">${ic('play',16)} Watch lessons${ext}</button></div></div>`
   :`<div class="card in" style="padding:16px"><b>Add subjects first</b><div class="mute" style="font-size:13px">Go to Me → Subjects.</div></div>`}
  ${D.savedVids.length?`<button class="card in" style="margin-top:12px;padding:14px 16px;width:100%;text-align:left" data-act="lvsaved"><div class="row" style="gap:12px"><span style="font-size:22px;color:#E0459B">♥</span><div style="flex:1"><b>Saved lessons</b><div class="mute" style="font-size:12px">${D.savedVids.length} saved</div></div>›</div></button>`:''}
- ${subs.map(s=>{const c=col(s),m=mast(s);return `<div class="card in" style="margin-top:12px;padding:14px 16px"><div class="row" style="gap:12px">${sico(s)}<div style="flex:1"><b>${esc(s)}</b><div class="mute" style="font-size:12px">Mastery ${m}%</div></div></div>
+ ${subs.length>1?`<div class="chips" style="margin-top:14px">${['All',...subs].map(x=>`<button class="chip ${(st.lf||'All')===x?'on':''}" data-lf="${esc(x)}">${esc(x==='All'?x:short(x))}</button>`).join('')}</div>`:''}
+ ${subs.filter(x=>!st.lf||st.lf==='All'||st.lf===x).map(s=>{const c=col(s),m=mast(s);return `<div class="card in" style="margin-top:12px;padding:14px 16px"><div class="row" style="gap:12px">${sico(s)}<div style="flex:1"><b>${esc(s)}</b><div class="mute" style="font-size:12px">Mastery ${m}%</div></div></div>
   <div style="height:6px;border-radius:6px;background:${c[0]};margin:10px 0;overflow:hidden"><i style="display:block;height:100%;width:${m}%;background:${c[1]};border-radius:6px"></i></div>
   <div class="chips res4">${[['Start here','introduction lesson'],['Core lesson','full lesson'],['Examples','worked examples'],['Past questions','past questions solved']].map(([l,q])=>`<button class="chip" data-lsub="${esc(s)}" data-lq="${q}" data-ll="${l}">${l}${ext}</button>`).join('')}</div></div>`}).join('')}
  <p class="mute" style="font-size:12px;text-align:center;margin-top:14px">${YT_WEB_KEY?'Lessons play right here in StudyFlow.':'Lessons open in YouTube.'} Your mastery grows as you rate your focus sessions.</p>`}
@@ -1451,6 +1464,10 @@ const DONXY_WEB_MODEL='Llama-3.2-1B-Instruct-q4f16_1-MLC';
 const DONXY_MB=700;
 const DX={state:'check',pct:0,llm:null,err:''};
 let WL=null;const webllm=async()=>WL||(WL=await import(WEBLLM_URL));
+// WebLLM asks Safari for a "high-performance" GPU. Some iPhones say no to that (for example in Low Power Mode)
+// while saying yes to a normal request, so fall back to a normal or low-power request instead of failing.
+if(navigator.gpu&&!navigator.gpu.__sf){const g=navigator.gpu,orig=g.requestAdapter.bind(g);
+  g.requestAdapter=async o=>{const t=x=>orig(x).catch(()=>null);return (await t(o))||(await t())||(await t({powerPreference:'low-power'}))};g.__sf=1}
 async function dxCheck(){
   if(!('gpu' in navigator)){DX.state='nogpu';return}
   // Some phones never answer this question, so give it 5 seconds instead of leaving Donxy stuck on "Checking".
@@ -1494,7 +1511,11 @@ async function dxAsk(text){
     st.typing=false;st.chat.push(['ai','']);render();const i=st.chat.length-1;let acc='';
     for await(const c of stream){acc+=c.choices[0]?.delta?.content||'';st.chat[i][1]=fmt(acc);const el=document.querySelector('.msgs .msg.ai:last-of-type');if(el)el.innerHTML=st.chat[i][1];scrollChat()}
     st.chat[i][1]=fmt(acc||'Sorry, I didn\'t catch that. Try asking another way.');render();scrollChat()}
-  catch(e){st.typing=false;DX.llm=null;st.chat.push(['ai','Sorry, Donxy couldn\'t start on this phone ('+esc(String(e.message||e).slice(0,80))+'). Close other apps and try again.']);render();scrollChat()}
+  catch(e){st.typing=false;DX.llm=null;const m=String(e.message||e);
+    const why=/compatible GPU|WebGPU|adapter/i.test(m)?'Donxy couldn\'t use this iPhone\'s graphics chip. Turn off Low Power Mode (Settings › Battery), close other apps, then try again.'
+      :/memory|disposed|lost|OOM/i.test(m)?'This iPhone ran short of memory starting Donxy. Close other apps (swipe them away), then try again.'
+      :'Sorry, Donxy couldn\'t start ('+esc(m.slice(0,80))+'). Close other apps and try again.';
+    const r=['ai',why];r.sys=1;st.chat.push(r);render();scrollChat()}
 }
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast glass';$('#screen').appendChild(el)}el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
@@ -1510,7 +1531,7 @@ function dxDock(){const f=dock.querySelector('.fabw');if(!f)return;const arc=f.q
   if(arc)arc.style.strokeDashoffset=C*(1-DX.pct/100);if(!b){b=document.createElement('span');b.className='dlpct';f.appendChild(b)}b.textContent=DX.pct+'%'}
 function refreshDx(){dxDock();if(st.stage==='app'&&(st.tab==='home'||st.tab==='donxy')){const y=view.scrollTop;render();view.scrollTop=y}}
 function donxyScreen(){
-  const head=`<div class="row" style="margin-top:4px;gap:12px"><div class="dxa" style="width:52px;height:52px">${DONXY()}</div><div><h1 style="margin:0;font-size:26px">Donxy</h1><div class="mute" style="font-weight:700"><span style="color:var(--ok)">●</span> Your AI tutor · works offline</div></div></div>`;
+  const head=`<div class="row" style="margin-top:4px;gap:12px"><div class="dxa" style="width:52px;height:52px">${DONXY()}</div><div><h1 style="margin:0;font-size:26px">Donxy</h1><div class="mute" style="font-weight:700"><span style="color:var(--ok)">●</span> Runs on your phone · works offline</div></div></div>`;
   const note=(t,b,btn)=>`${head}<div class="card in" style="margin-top:16px;padding:18px"><b style="font-size:16px">${t}</b><div class="mute" style="font-size:13px;margin-top:4px">${b}</div>${btn||''}</div>
     <div class="card in" style="margin-top:12px;padding:16px"><b>Meanwhile</b><div class="mute" style="font-size:13px">Use Learn for video lessons on every subject, and Focus sessions to study.</div><div class="row" style="gap:8px;margin-top:10px"><button class="pill soft" style="flex:1" data-tab="learn">Learn</button><button class="pill soft" style="flex:1" data-act="quickfocus">Focus</button></div></div>`;
   if(DX.state==='check')return head+`<p class="mute">Checking your phone…</p>`;
@@ -1520,9 +1541,9 @@ function donxyScreen(){
   if(DX.state==='downloading')return head+dxBanner('donxy')+`<p class="mute" style="font-size:13px;margin-top:10px">Keep StudyFlow open until it finishes. You can use other tabs meanwhile.</p>`;
   if(DX.state==='failed')return note('Donxy\'s download stopped','Check your connection, then try again. ('+esc(DX.err.slice(0,140))+')',`<button class="pill full" style="margin-top:12px" data-act="dxget">Try again</button>`);
   return head+`<div class="dmodes">${[['explain','Explain'],['quiz','Quiz me'],['cards','Flashcards'],['sum','Summarise']].map(([k,l])=>`<button class="chip ${st.dmode===k?'on':''}" data-dmode="${k}">${l}</button>`).join('')}</div>
-  ${st.chat.length?'':`<div class="chips" style="margin:0 0 12px;flex-wrap:wrap;overflow:visible">${['What should I study today?','Explain photosynthesis simply','Help me with quadratic equations'].map(c=>`<button class="chip" style="background:transparent;border:1px dashed var(--line)" data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
-  <div class="msgs"><div class="msg ai">Hi ${esc(D.name||'')}, I'm Donxy. Ask me anything about ${esc(D.subs.slice(0,3).join(', ')||'your subjects')} and I'll explain it step by step.</div>${st.chat.map(([w,t])=>`<div class="msg ${w}">${w==='ai'?t:esc(t)}</div>`).join('')}${st.typing?'<div class="msg ai typing"><i></i><i></i><i></i></div>':''}</div>
-  <div class="dxin glass"><input id="dq" placeholder="${st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise'}[st.dmode]+': which topic?':'Ask Donxy anything…'}" aria-label="Message to Donxy" autocomplete="off"><button class="send" data-act="dxsend" aria-label="Send">${ic('send',18,2.4)}</button></div>`;
+  ${st.chat.length?'':`<div class="dxsug">${['What should I study today?','Explain photosynthesis simply','Help me with quadratic equations'].map(c=>`<button class="chip" data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
+  <div class="msgs"><div class="msg ai">Hi ${esc(D.name||'')}, I'm Donxy. Ask me anything about ${esc(D.subs.slice(0,3).join(', ')||'your subjects')} and I'll explain it step by step.</div>${st.chat.map(([w,t],i)=>`<div class="msg ${w}">${w==='ai'?t:esc(t)}</div>${w==='ai'&&t&&!st.chat[i].sys?`<button class="rep" data-rep="${i}">⚑ Report this answer</button>`:''}`).join('')}${st.typing?(DX.llm?'<div class="msg ai typing"><i></i><i></i><i></i></div>':'<div class="msg ai typing"><i></i><i></i><i></i><small style="display:block;margin-top:6px;color:var(--mute);font-size:12px">Waking Donxy up. The first answer takes a few seconds.</small></div>'):''}</div>
+`;
 }
 
 /* =====================================================================
@@ -1596,6 +1617,8 @@ function render(){renderDock();const inApp=st.stage==='app';$('#screen').classLi
  if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
  else if(st.stage==='focus')h=focusScreen();else if(st.stage==='quiet')h=quiet();
  else h={home,plan:planScreen,learn,me,donxy:donxyScreen}[st.tab]();
+ const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&DX.state==='ready'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
+ if(showCi)$('#dq').placeholder=st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise'}[st.dmode]+': which topic?':'Ask Donxy anything…';
  view.innerHTML=st.stage==='focus'?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'')}
 function go(tab){if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
 
@@ -1625,11 +1648,13 @@ document.addEventListener('click',e=>{
  if(d.qth!==undefined){QT.theme=+d.qth<0?null:+d.qth;if(QT.theme!==null)QT.cur=qtRandom();render();return}
  if(d.qtm){clearInterval(QT.timer);QT.timer=null;QT.mins=+d.qtm;QT.left=QT.mins*60;render();return}
  if(d.qtv!==undefined){QT.cur=+d.qtv;render();view.scrollTop=0;return}
+ if(d.lf){st.lf=d.lf;const y=view.scrollTop;render();view.scrollTop=y;return}
  if(d.lsub){openLessons(d.lsub,d.lq,d.ll);return}
  if(d.vplay!==undefined){const L=st.lv;playVideo((L.saved?D.savedVids:L.items)[+d.vplay]);return}
  if(d.vsave!==undefined){const L=st.lv,v=(L.saved?D.savedVids:L.items)[+d.vsave];toggleSaveVid(v);return}
  if(d.dmode){st.dmode=st.dmode===d.dmode?null:d.dmode;render();return}
  if(d.ask){dxAsk(d.ask);return}
+ if(d.rep!==undefined){const k=+d.rep,a=st.chat[k][1].replace(/<br>/g,'\n').replace(/<[^>]+>/g,''),q=(st.chat[k-1]||[])[1]||'';window.open('https://wa.me/233537436423?text='+encodeURIComponent('StudyFlow: report a Donxy answer (iPhone)\n\nQuestion: '+q.slice(0,300)+'\n\nAnswer: '+a.slice(0,600)+'\n\nWhat is wrong: '),'_blank','noopener');return}
  const a=d.act;if(!a)return;
  switch(a){
   case 'lvback':st.lv=null;render();break;
@@ -1639,7 +1664,7 @@ document.addEventListener('click',e=>{
   case 'vsavecur':toggleSaveVid(st.play);break;
   case 'dxretry':DX.state='check';render();dxCheck().then(()=>{render();dxDock()});break;
   case 'dxget':dxDownload();go('donxy');break;
-  case 'dxsend':{const q=$('#dq');const v=q.value;q.value='';dxAsk(v);break}
+  case 'dxsend':{const q=$('#dq');const v=q.value;q.value='';dxAsk(v);q.blur();break}
   case 'obnext':if(st.ob<OB.length-1){st.ob++;st.obDir='fr';render();autoOb()}else{D.introSeen=true;save();st.stage='name';render();setTimeout(()=>$('#nm')?.focus(),300)}break;
   case 'obprev':if(st.ob>0){st.ob--;st.obDir='fl';render();autoOb()}break;
   case 'skip':D.introSeen=true;save();st.stage='name';render();break;
@@ -1697,7 +1722,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 document.addEventListener('input',e=>{if(e.target.id!=='subq')return;const q=e.target.value.trim(),r=$('#subres');if(!r)return;if(!q){r.innerHTML='';return}
  const m=ALLSUBS.filter(n=>n.toLowerCase().includes(q.toLowerCase())).slice(0,12);
  r.innerHTML=`<div class="chips" style="flex-wrap:wrap;margin-top:10px">${m.map(n=>`<button class="chip ${D.subs.includes(n)?'on':''}" data-sub="${esc(n)}">${D.subs.includes(n)?'✓ ':''}${esc(n)}</button>`).join('')}${m.some(n=>n.toLowerCase()===q.toLowerCase())||q.length<2?'':`<button class="chip" data-act="addsub">+ Add "${esc(q)}"</button>`}</div>`});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='subq'){addSub(e.target.value);render();setTimeout(()=>$('#subq')?.focus(),0)}if(e.target.id==='nm')$('[data-act=name]')?.click();if(e.target.id==='dq'){const v=e.target.value;e.target.value='';dxAsk(v)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='subq'){addSub(e.target.value);render();setTimeout(()=>$('#subq')?.focus(),0)}if(e.target.id==='nm')$('[data-act=name]')?.click();if(e.target.id==='dq'){const v=e.target.value;e.target.value='';e.target.blur();dxAsk(v)}});
 // timers keep the right time if the phone sleeps
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.focus?.endsAt)ftick();if(!document.hidden&&st.stage==='app')render()});
 
@@ -1713,7 +1738,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.focus?
 /* offline support */
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
-applyLook();render();splash();if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().catch(()=>{DX.state='nogpu'}).then(()=>{if(st.stage==='app')render();dxDock()});
+(()=>{const vv=window.visualViewport,sc=$('#screen');if(!vv)return;
+  const fit=()=>{const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);sc.style.setProperty('--kb',kb+'px');sc.classList.toggle('typing',kb>80)};
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)})();
+applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);render();splash();if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().catch(()=>{DX.state='nogpu'}).then(()=>{if(st.stage==='app')render();dxDock()});
 if(location.search.includes('dbg=1'))Object.assign(window,{DX,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},setWL:m=>{WL=m},dxCheck});
 
 }
