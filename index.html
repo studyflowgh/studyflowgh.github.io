@@ -1054,6 +1054,17 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 /* During the intro and setup the dock (and its raised Donxy button) is fully hidden */
 .dock.away{transform:translateY(calc(100% + 90px + env(safe-area-inset-bottom)))!important;opacity:0;visibility:hidden;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .3s,visibility 0s .45s}
 .dock:not(.away){visibility:visible}
+/* Donxy answers: neat formatting, pictures, attachments */
+.msg.ai .ap{margin:0}.msg.ai .ah{font-weight:800;font-size:15px;margin-top:2px}
+.msg.ai .ab{display:flex;gap:8px;margin-top:3px}.msg.ai .ab>span{flex:0 0 auto;min-width:12px;color:var(--violet);font-weight:900}
+.msg.ai code{font-family:ui-monospace,Menlo,monospace;color:var(--violet);font-size:.92em}
+.msg .att{display:block;max-width:220px;max-height:220px;border-radius:12px;margin-bottom:8px;object-fit:cover}
+.msg .attf{font-weight:800;font-size:13px;margin-bottom:6px}
+.apic{display:block;margin-top:10px;text-decoration:none}.apic img{display:block;width:100%;max-height:260px;object-fit:contain;background:#fff;border-radius:14px}
+.apic small{display:block;margin-top:4px;color:var(--mute);font-size:11px}
+.picbtn{margin-top:8px;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:800;color:var(--violet);background:color-mix(in srgb,var(--violet) 12%,transparent)}
+#chatin .clip{width:36px;height:40px;display:grid;place-items:center;color:var(--violet);flex:0 0 auto;margin-left:-8px}
+.msgs .msg.ai{max-width:92%}
 </style>
 </head>
 <body>
@@ -1061,7 +1072,7 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
   <div class="pat"></div><div class="amb" id="amb" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="glow"></i></div>
   <div class="notif glass" id="notif" role="status" aria-live="polite"><div class="orb sm"><i></i><i></i><i></i></div><div><b id="nt" style="font-size:14px"></b><div class="mute" id="nb" style="font-size:13px"></div></div></div>
   <main class="view" id="view"></main>
-  <div class="dxin glass" id="chatin" hidden><input id="dq" placeholder="Ask Donxy anything…" aria-label="Message to Donxy" autocomplete="off" enterkeyhint="send"><button class="send" data-act="dxsend" aria-label="Send"></button></div>
+  <div class="dxin glass" id="chatin" hidden><button class="clip" data-act="dxattach" aria-label="Attach a photo or PDF"></button><input type="file" id="dqf" accept="image/*,application/pdf" hidden><input id="dq" placeholder="Ask Donxy anything…" aria-label="Message to Donxy" autocomplete="off" enterkeyhint="send"><button class="send" data-act="dxsend" aria-label="Send"></button></div>
   <nav class="dock" id="dock" aria-label="Main"></nav>
   <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
   <div class="confetti" id="confetti"></div>
@@ -1211,7 +1222,7 @@ const OB=[
 ['Charge your brain','Focus with a glowing timer, then take a quick quiz. Every session earns XP and shows you what to review.',()=>`<div class="pop" style="position:absolute;left:50%;top:34px;width:150px;height:150px;margin-left:-75px;animation-delay:.2s">${ORB()}</div><div class="pop" style="position:absolute;left:0;right:0;top:92px;text-align:center;font-size:38px;font-weight:800;letter-spacing:-2px;color:#121024;animation-delay:.6s">100<small style="font-size:16px">%</small></div>${['F = m × a','F = m ÷ a'].map((t,i)=>`<div class="pop" style="position:absolute;left:24px;right:24px;top:${206+i*50}px;padding:11px 14px;border-radius:18px;background:${i?'#fff':'#F0FBF3'};border:1.5px solid ${i?'var(--line)':'var(--ok)'};font-weight:700;font-size:14px;animation-delay:${1.2+i*.15}s">${t}</div>`).join('')}<div class="pop" style="position:absolute;right:22px;top:40px;background:var(--ink);color:#fff;font-weight:800;padding:6px 12px;border-radius:99px;font-size:13px;animation-delay:1.8s">+80 XP</div>`],
 ['Meet Donxy','Your AI tutor. Ask about any topic and Donxy explains it step by step. Donxy only talks about learning.',()=>`<div class="msg me pop" style="position:absolute;right:16px;top:24px;animation-delay:.3s">How do I find the gradient of a line?</div><div class="msg ai pop typing" style="position:absolute;left:16px;top:92px;animation-delay:1s"><i></i><i></i><i></i></div><div class="msg ai pop" style="position:absolute;left:16px;top:92px;animation-delay:2.1s">Rise over run! Pick two points:<br><b>m = (y₂ − y₁) ÷ (x₂ − x₁)</b></div><div class="msg ai pop" style="position:absolute;left:16px;top:172px;animation-delay:2.8s">Want to try one together?</div><div class="msg me pop" style="position:absolute;right:16px;top:236px;animation-delay:3.5s">Yes please!</div>`],
 ['A <span class="mk" style="--mc:#E56FA0;--md:.3s">verse</span> for every day','Set your quiet time and StudyFlow reminds you with a Bible verse. Sit with it, pray, and start the day calm.',()=>`<div class="pop" style="position:absolute;left:18px;right:18px;top:22px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.92);color:#3B2A4A;animation-delay:.3s;box-shadow:0 10px 20px -12px rgba(0,0,0,.35)"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#FFB46B,#E77FA8);font-size:13px">✦</span><div><b style="font-size:12px">Quiet time · 06:00</b><div style="font-size:11px;opacity:.75">Your verse for today is ready</div></div></div><div class="pop" style="position:absolute;left:18px;right:18px;top:96px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#FFE3C4,#FFD1DC 55%,#E5DBFF);color:#3B2A4A;animation-delay:1.1s;box-shadow:0 14px 28px -16px rgba(0,0,0,.4)"><div style="font-family:Georgia,serif;font-style:italic;font-size:16px;line-height:1.45">“The LORD is my shepherd: I shall lack nothing. He makes me lie down in green pastures. He leads me beside still waters.”</div><div style="font-weight:800;font-size:13px;margin-top:8px">Psalm 23:1-2</div></div>`],
-['Stay on a roll','Keep your streak, level up and unlock badges. Lessons for every subject, even offline.',()=>`<div class="pop" style="position:absolute;left:50%;top:30px;transform:translateX(-50%);animation-delay:.2s;font-size:84px;font-weight:800;letter-spacing:-4px;color:#fff;text-shadow:0 10px 30px rgba(0,0,0,.2)">7<small style="font-size:18px;letter-spacing:0"> day streak</small></div><div style="position:absolute;left:24px;right:24px;top:148px;display:flex;gap:6px">${DAYS.map((d,i)=>`<div class="pop" style="flex:1;text-align:center;animation-delay:${.6+i*.1}s"><div style="height:44px;border-radius:14px;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#FF4F8B;box-shadow:0 8px 16px -8px rgba(0,0,0,.3)">${ic('flame',18)}</div><div class="wl" style="font-size:11px;font-weight:700;margin-top:4px">${d[0]}</div></div>`).join('')}</div><div style="position:absolute;left:24px;right:24px;bottom:28px;display:flex;justify-content:space-between">${[1,2,3,4].map(i=>`<div class="pop" style="width:54px;height:54px;animation-delay:${1.5+i*.15}s">${ORB()}</div>`).join('')}</div>`]];
+['Stay on a roll','Keep your streak, level up and unlock badges. Video lessons for every course, right inside StudyFlow.',()=>`<div class="pop" style="position:absolute;left:50%;top:30px;transform:translateX(-50%);animation-delay:.2s;font-size:84px;font-weight:800;letter-spacing:-4px;color:#fff;text-shadow:0 10px 30px rgba(0,0,0,.2)">7<small style="font-size:18px;letter-spacing:0"> day streak</small></div><div style="position:absolute;left:24px;right:24px;top:148px;display:flex;gap:6px">${DAYS.map((d,i)=>`<div class="pop" style="flex:1;text-align:center;animation-delay:${.6+i*.1}s"><div style="height:44px;border-radius:14px;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#FF4F8B;box-shadow:0 8px 16px -8px rgba(0,0,0,.3)">${ic('flame',18)}</div><div class="wl" style="font-size:11px;font-weight:700;margin-top:4px">${d[0]}</div></div>`).join('')}</div><div style="position:absolute;left:24px;right:24px;bottom:28px;display:flex;justify-content:space-between">${[1,2,3,4].map(i=>`<div class="pop" style="width:54px;height:54px;animation-delay:${1.5+i*.15}s">${ORB()}</div>`).join('')}</div>`]];
 function autoOb(){clearTimeout(autoOb.h);if(st.stage==='intro'&&st.ob<OB.length-1)autoOb.h=setTimeout(()=>{if(st.stage==='intro'){st.ob++;st.obDir='fr';render();autoOb()}},6000)}
 function intro(){const i=st.ob,[t,p,pic]=OB[i];return `<div class="ob" style="display:flex;flex-direction:column;min-height:100%"><div class="stories">${OB.map((_,j)=>`<i class="${j<i?'d':j===i?'c':''}"></i>`).join('')}</div><div class="row" style="justify-content:space-between;margin-top:10px"><b style="font-size:15px">StudyFlow</b><button class="chip" data-act="skip">Skip</button></div><div class="stage g${[0,1,2,5,3][i]} ${st.obDir}"><span class="sph a"></span><span class="sph b"></span><span class="shp c" style="left:18px;top:20px;color:rgba(255,255,255,.7)"></span><span class="shp t" style="right:70px;bottom:24px;color:rgba(255,255,255,.55);animation-delay:-2s"></span><span class="shp p" style="left:46%;top:12px;color:rgba(255,255,255,.6);animation-delay:-4s"></span><span class="shp s" style="right:24px;top:46%;color:rgba(255,255,255,.5);animation-delay:-1s"></span>${pic()}</div><span class="kicker">${['PLAN','FOCUS','LEARN','QUIET TIME','GROW'][i]} · ${i+1} of ${OB.length}</span><h1>${t}</h1><p class="mute" style="font-size:16px;margin-top:4px">${p}</p><div class="row" style="margin-top:auto">${i?'<button class="pill soft" data-act="obprev" aria-label="Back">'+ic('back',20)+'</button>':''}<button class="pill full" style="flex:1" data-act="obnext">${i===OB.length-1?'Get started':'Continue'}</button></div></div>`}
 
@@ -1221,34 +1232,39 @@ function intro(){const i=st.ob,[t,p,pic]=OB[i];return `<div class="ob" style="di
 function welcome(){
  return `<div style="padding-top:10px"><div class="wlogo in">${LOGO}</div>
  <h1 class="in" style="font-size:34px;line-height:1.1;margin-top:18px">Your study week,<br>planned for you</h1>
- <p class="mute in">StudyFlow builds a study timetable around your school timetable, keeps you focused, and helps you grow, one day at a time.</p>
+ <p class="mute in">StudyFlow builds a study timetable around your lectures, keeps you focused, and helps you grow, one day at a time.</p>
  ${[['plan','Smart study plan','Study sessions fitted into your free time, weaker subjects first.'],['play','Focus timer','Calm focus sessions that earn XP and keep your streak.'],['learn','Lessons for every subject','Short video lessons, starting with what you find hardest.'],['book','Quiet time','An optional daily Bible verse at the time you choose.']]
   .map(([i,h,b],k)=>`<div class="card in row" style="gap:14px;margin-top:10px;padding:14px 16px;animation-delay:${.1+k*.08}s"><span class="tile" style="background:#EFEAFF;color:#5B3BDB">${ic(i,20)}</span><div><b style="font-size:15px">${h}</b><div class="mute" style="font-size:13px">${b}</div></div></div>`).join('')}
- <p class="mute" style="font-size:12px;text-align:center;margin:18px 0 10px">Free, no ads. Everything stays on your phone.</p>
+ <p class="mute" style="font-size:12px;text-align:center;margin:18px 0 10px">Free, no ads. For university students aged 18 and over.</p>
  <button class="pill full" data-act="welcome">Get started</button></div>`}
+function ageScreen(){
+ if(D.adult===false)return `<div style="padding-top:60px;text-align:center"><h1 class="in">StudyFlow is for students aged 18 and over</h1>
+  <p class="mute in">StudyFlow is made for university students. Please come back when you're 18. Keep up the good work at school!</p>
+  <button class="pill soft" style="margin-top:28px" data-act="agereset">I chose the wrong answer</button></div>`;
+ return `<div style="padding-top:20px"><h1 class="in">Are you 18 or older${D.name?', '+esc(D.name):''}?</h1><p class="mute in">StudyFlow is for university students aged 18 and over.</p>
+  <button class="card in" style="width:100%;text-align:left;margin-top:16px;padding:18px" data-act="age18"><b>Yes, I'm 18 or older</b></button>
+  <button class="card in" style="width:100%;text-align:left;margin-top:10px;padding:18px" data-act="ageunder"><b>No, I'm under 18</b></button></div>`}
 function nameScreen(){
  return `<div style="padding-top:20px"><h1 class="in">What should we call you?</h1><p class="mute in">Just your first name. It stays on your phone.</p>
  <label class="fld in" style="margin-top:16px">${ic('user',20)}<span style="flex:1"><small>First name</small><input id="nm" autocomplete="given-name" maxlength="24" placeholder="e.g. Ama" style="width:100%;border:0;background:none;font:600 17px Manrope,system-ui;color:var(--ink);outline:none"></span></label>
  <button class="pill full" style="margin-top:14px" data-act="name">Continue</button></div>`}
 
 const SHSCORE=['Core Mathematics','English Language','Integrated Science','Social Studies'];
-const ALLSUBS=[...new Set([...CAT.jhs,...CAT.shs,...Object.values(PROG).flat(),...CORE])].sort();
+const ALLSUBS=[...new Set([...Object.values(PROG).flat(),...CORE])].sort();
 function setup(){
  const k=st.sstep,bar=`<div class="row" style="gap:6px;margin:6px 0 16px">${[0,1,2].map(i=>`<i style="flex:1;height:5px;border-radius:5px;background:${i<=k?'var(--violet)':'var(--line)'}"></i>`).join('')}</div>`;
  const nav=st.editing?`<button class="pill full" style="margin-top:20px" data-act="editdone">Done</button>`:`<div class="row" style="gap:8px;margin-top:20px">${k?`<button class="pill soft" data-act="sback">Back</button>`:''}<button class="pill" style="flex:1" data-act="${k<2?(k===1&&!D.classes.length?'ttlater':'snext'):'build'}">${k<2?(k===1&&!D.classes.length?'Skip for now':'Continue'):'Build my study plan'}</button></div>`;
  if(k===0){const has=n=>D.subs.includes(n);
   const chips=l=>`<div class="chips" style="flex-wrap:wrap">${l.map(n=>`<button class="chip ${has(n)?'on':''}" data-sub="${esc(n)}">${has(n)?'✓ ':''}${esc(n)}</button>`).join('')}</div>`;
   const c=st.scat,pg=st.prog;
-  const lvl=c==='jhs'?`<button class="pill soft full" style="margin-top:12px" data-addall="jhs">Add all JHS subjects</button><h2>Or tap the ones you take</h2>${chips(CAT.jhs)}`
-   :c==='shs'?`<button class="pill soft full" style="margin-top:12px" data-addall="core">Add the 4 core subjects</button><h2>Core</h2>${chips(SHSCORE)}<h2>Electives</h2>${chips(CAT.shs.filter(x=>!SHSCORE.includes(x)))}`
-   :`<h2>Your programme</h2><div class="chips" style="flex-wrap:wrap">${pg?`<button class="chip on" data-prog="">${esc(pg)} ✕</button>`:Object.keys(PROG).map(n=>`<button class="chip" data-prog="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+  const lvl=`<h2>Your programme</h2><div class="chips" style="flex-wrap:wrap">${pg?`<button class="chip on" data-prog="">${esc(pg)} ✕</button>`:Object.keys(PROG).map(n=>`<button class="chip" data-prog="${esc(n)}">${esc(n)}</button>`).join('')}</div>
      ${pg?`<button class="pill soft full" style="margin-top:12px" data-addall="prog">Add all ${esc(pg)} courses</button><h2>Courses</h2>${chips(PROG[pg])}<h2>University-wide courses</h2>${chips(CORE.filter(x=>!PROG[pg].includes(x)))}`:`<p class="mute" style="font-size:13px">Pick your programme to see its courses, or type your courses above.</p>`}`;
-  return bar+`<h1>Your subjects</h1><p class="mute">Tap to add. Tap again to remove. Can't see one? Type it.</p>
-  <div class="glass row" style="margin-top:14px;padding:6px 6px 6px 14px;border-radius:99px;gap:8px">${ic('search',18)}<input id="subq" placeholder="Search or type a subject" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"><button class="pill sm" data-act="addsub">Add</button></div>
+  return bar+`<h1>Your courses</h1><p class="mute">Pick your programme, then tap your courses. Can't see one? Type it.</p>
+  <div class="glass row" style="margin-top:14px;padding:6px 6px 6px 14px;border-radius:99px;gap:8px">${ic('search',18)}<input id="subq" placeholder="Search or type a course" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"><button class="pill sm" data-act="addsub">Add</button></div>
   <div id="subres"></div>
   ${D.subs.length?`<h2>Added (${D.subs.length})</h2><div class="chips" style="flex-wrap:wrap">${D.subs.map(n=>`<button class="chip on" data-sub="${esc(n)}">${esc(n)}  ✕</button>`).join('')}</div>`:''}
-  <div class="seg" style="margin:18px 0 4px">${[['jhs','Junior High'],['shs','Senior High'],['uni','University']].map(([k2,n])=>`<span class="${c===k2?'on':''}" data-scat="${k2}" role="button" tabindex="0">${n}</span>`).join('')}</div>${lvl}`+nav}
- if(k===1)return bar+`<h1>Your school timetable</h1><p class="mute">Add each class once. StudyFlow plans study time around them.</p>${classForm()}
+  ${lvl}`+nav}
+ if(k===1)return bar+`<h1>Your lecture timetable</h1><p class="mute">Add each lecture or class once. StudyFlow plans study time around them.</p>${classForm()}
   ${D.classes.length?`<h2>Added (${D.classes.length})</h2>${classList()}`:`<button class="card row in" style="text-align:left;margin-top:14px;width:100%;gap:12px" data-act="ttlater"><span class="tile" style="background:#FFE6D6;color:#B5531B">${ic('clock',20)}</span><div><b>Add it later</b><div class="mute" style="font-size:13px">Skip for now. Add classes any time from Plan.</div></div></button>`}`+nav;
  return bar+`<h1>When do you study?</h1><p class="mute">StudyFlow only plans study sessions inside these hours.</p>
   <label class="fld in" style="margin-top:14px">${ic('clock',20)}<span style="flex:1"><small>Weekdays</small><span class="row" style="gap:8px"><input type="time" id="wd0" value="${hm(D.hours.wd[0])}"> to <input type="time" id="wd1" value="${hm(D.hours.wd[1])}"></span></span></label>
@@ -1292,7 +1308,7 @@ function home(){
  <button class="qtc qtmini in" data-act="qtopen"><span class="k">Quiet time${D.qt.on?' · '+D.qt.time:''}<span class="pl">${D.qt.last===key?'Done today':D.qt.set?'Open':'Set it up'}</span></span><div class="vt">“${esc(v[1])}”</div><div class="rf" style="margin-top:6px;font-size:13px">${v[0]}</div></button>
  <h2>Today <button data-tab="plan">Plan →</button></h2>
  ${items.length?`<div class="tl2 in">${items.map(([t,s,k])=>`<div class="r"><span class="tm">${t}</span><span class="dt2"></span><button class="ev" data-tab="plan">${sico(s)}<div><b>${esc(s)}</b><span>${esc(k)}</span></div></button></div>`).join('')}</div>`
-  :`<div class="card in" style="padding:16px"><b>Nothing planned today</b><div class="mute" style="font-size:13px">${D.classes.length?'Rest, or start a quick focus session.':'Add your school timetable in Plan so StudyFlow can plan around it.'}</div></div>`}
+  :`<div class="card in" style="padding:16px"><b>Nothing planned today</b><div class="mute" style="font-size:13px">${D.classes.length?'Rest, or start a quick focus session.':'Add your lecture timetable in Plan so StudyFlow can plan around it.'}</div></div>`}
  ${reminderCard()}
  ${dueSoon()}
  ${devCard()}`}
@@ -1316,7 +1332,7 @@ function planScreen(){
  return `<div class="row" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">This week</div><h1>Plan</h1></div><button class="pill sm" data-act="${st.ptab==='tasks'?'addtask':'addcls'}">${ic('plus',14)} ${st.ptab==='tasks'?'Task':'Class'}</button></div>
  <div class="seg" style="margin:10px 0 2px">${[['time','Timetable'],['tasks','Tasks and deadlines']].map(([k,n])=>`<span class="${st.ptab===k?'on':''}" data-ptab="${k}" role="button" tabindex="0">${n}</span>`).join('')}</div>
  ${st.ptab==='tasks'?tasksView():`
- ${!D.classes.length?`<div class="card in" style="margin:10px 0 4px"><b style="font-size:14px">Add your school timetable</b><div class="mute" style="font-size:12px">StudyFlow then plans study time around your classes.</div><button class="pill full" style="margin-top:10px" data-act="addcls">Add classes</button></div>`:''}
+ ${!D.classes.length?`<div class="card in" style="margin:10px 0 4px"><b style="font-size:14px">Add your lecture timetable</b><div class="mute" style="font-size:12px">StudyFlow then plans study time around your classes.</div><button class="pill full" style="margin-top:10px" data-act="addcls">Add classes</button></div>`:''}
  <button class="qtrow in" data-act="qtopen"><i class="qs"></i><span><b>${D.qt.on?'Quiet time · '+D.qt.time+' every day':'Quiet time'}</b><small>${D.qt.on?"Today's verse is ready":'Set a time for a daily Bible verse'}</small></span><em>${D.qt.on?'Open':'Set up'}</em></button>
  <div class="dates">${DAYS.map((x,i)=>{const dt=new Date(key);dt.setDate(dt.getDate()+(i-d));return `<button data-day="${i}" class="${d===i?'on':''}">${x[0]}<b>${dt.getDate()}</b>${planDay(i).length||classesOn(i).length?'<span class="dt"></span>':''}</button>`}).join('')}</div>
  ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${pad(h+6)}:00</div>`).join('')}
@@ -1459,94 +1475,147 @@ async function qtRead(){const v=VERSES[QT.cur];const m=v[0].match(/^(.+?) (\d+):
 
 
 /* =====================================================================
-   DONXY ON iPHONE: a small open AI model (Llama 3.2 1B, 4-bit) runs inside Safari with WebGPU (iOS 26+),
-   through WebLLM. It downloads once (about 700 MB, from Hugging Face), is kept on the phone, then works offline.
+   DONXY: Google's Gemini in the cloud through Firebase AI Logic (same brain as the Android app).
+   Works on any iPhone, nothing to download. Needs internet: questions asked offline are answered when it's back.
+   StudyFlow is for university students aged 18+ (Gemini API terms).
    ===================================================================== */
-const WEBLLM_URL='https://esm.run/@mlc-ai/web-llm@0.2.89';
-const DONXY_WEB_MODEL='Llama-3.2-1B-Instruct-q4f16_1-MLC';
-const DONXY_MB=700;
-const DX={state:'check',pct:0,llm:null,err:''};
-let WL=null;const webllm=async()=>WL||(WL=await import(WEBLLM_URL));
-// WebLLM asks Safari for a "high-performance" GPU. Some iPhones say no to that (for example in Low Power Mode)
-// while saying yes to a normal request, so fall back to a normal or low-power request instead of failing.
-if(navigator.gpu&&!navigator.gpu.__sf){const g=navigator.gpu,orig=g.requestAdapter.bind(g);
-  g.requestAdapter=async o=>{const t=x=>orig(x).catch(()=>null);return (await t(o))||(await t())||(await t({powerPreference:'low-power'}))};g.__sf=1}
-async function dxCheck(){
-  if(!('gpu' in navigator)){DX.state='nogpu';return}
-  // Some phones never answer this question, so give it 5 seconds instead of leaving Donxy stuck on "Checking".
-  try{const a=await Promise.race([navigator.gpu.requestAdapter(),new Promise(r=>setTimeout(()=>r(null),5000))]);if(!a){DX.state='nogpu';return}}catch(e){DX.state='nogpu';return}
-  try{const w=await webllm();DX.state=(await w.hasModelInCache(DONXY_WEB_MODEL))?'ready':'missing'}catch(e){DX.state=navigator.onLine?'missing':'offline'}
+const FB_CFG={apiKey:"AIzaSyA-ZEQu9004vEhvnQtm2jkhm5WVPcWIYpk",authDomain:"studyflow-44a88.firebaseapp.com",projectId:"studyflow-44a88",
+  storageBucket:"studyflow-44a88.firebasestorage.app",messagingSenderId:"722783175405",appId:"1:722783175405:web:dbdb726abaa8c14e0c42e4"};
+const FB_V='12.6.0';
+const DX_MODELS=['gemini-3.5-flash','gemini-3.1-flash-lite','gemini-3-flash'];
+const DX={state:navigator.onLine?'ready':'offline',ai:null,sdk:null,mi:0};
+async function dxSdk(){
+  if(DX.ai)return DX;
+  const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`);
+  DX.sdk=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-ai.js`);
+  DX.ai=DX.sdk.getAI(initializeApp(FB_CFG),{backend:new DX.sdk.GoogleAIBackend()});return DX;
 }
-// Download (first time) or load from the phone (after that). Progress shows on the Donxy button and banner.
-async function dxStart(first){
-  const w=await webllm();
-  const appConfig=w.prebuiltAppConfig;
-  DX.llm=await w.CreateMLCEngine(DONXY_WEB_MODEL,{appConfig,initProgressCallback:p=>{
-    const v=Math.min(99,Math.round((p.progress||0)*100));if(v>0)clearTimeout(DX.stall);DX.note=String(p.text||'');
-    if(first){const t=Date.now();if(v!==DX.pct||t-(DX.t||0)>1500){DX.pct=v;DX.t=t;refreshDx()}}}});
-  return DX.llm;
-}
-async function dxDownload(){
-  if(DX.state==='downloading')return;
-  DX.state='downloading';DX.pct=0;refreshDx();
-  // If nothing has moved after 45 seconds, say so instead of sitting at 0%.
-  clearTimeout(DX.stall);DX.stall=setTimeout(()=>{if(DX.state==='downloading'&&!DX.pct){DX.state='failed';DX.err='The download didn\'t start. Check your internet (Wi-Fi is best) and try again.';refreshDx()}},45000);
-  try{if('storage' in navigator&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-    await dxStart(true);D.dxGot=true;save();
-    DX.state='ready';DX.pct=100;refreshDx();notify('Donxy is ready','Your AI tutor is on your phone now. Ask anything.')}
-  catch(e){DX.llm=null;DX.state='failed';DX.err=/memory|device.*lost|OOM/i.test(String(e.message))?'This iPhone ran out of memory. Close other apps and try again.':String(e.message||e);refreshDx()}
-}
-async function dxEngine(){return DX.llm||dxStart(false)}
-// Same education-only rules as the Android app, plus caring fixed replies for sensitive topics.
-const DX_RULES='You are Donxy, a friendly study tutor inside the StudyFlow app for students in Ghana (JHS, SHS and university). Only help with schoolwork and learning. Explain step by step in simple English, check understanding, and give a practice question when useful. For homework, guide the student instead of just giving the final answer. Never discuss violence, sexual content, drugs, or anything unsafe for children. Keep answers short and clear.';
+async function dxCheck(){DX.state=navigator.onLine?'ready':'offline'}
+addEventListener('online',()=>{DX.state='ready';refreshDx();dxFlush()});
+addEventListener('offline',()=>{DX.state='offline';refreshDx()});
+const DX_PROMPT=()=>`You are Donxy, the study tutor inside the StudyFlow app. You talk to Ama, a university student in Ghana (18 or older).
+Their courses: Biology, Calculus, Microeconomics. Teach at university level and use Ghanaian examples when they help.
+
+How to answer:
+- Start with the direct answer in the first sentence. No greeting, no "Great question", no repeating the question.
+- Then explain why or how in short, clear steps or bullet points. Plain, simple words.
+- Put key terms in **bold**. Use "- " for bullet points and "1. " for steps.
+- For calculations, show every step on its own line, then end with a line starting **Answer:**.
+- For definitions, give the definition first, then the key points a student needs for exams.
+- Do not add examples unless the student asks for one or the idea cannot be understood without it. Then give only one short example.
+- Do not end with questions, quizzes or "Do you want...". Stop when the explanation is complete.
+- Keep it as short as the question allows: a simple question gets 2 to 4 sentences.
+- Write maths simply: x^2, sqrt(9), 3/4, 2 × 5.
+- If the student sends a photo or PDF (homework, notes, a diagram), read it carefully and answer about it.
+- If a picture would really help the student see it (a body part, cell, plant or animal, apparatus, map, landform,
+  historical object or person), add one last line exactly like this: PICTURE: <short Wikipedia topic>
+  For example: PICTURE: Human heart. Don't add it for maths, grammar or essays.
+
+Rules:
+1. Only help with learning: university courses, assignments, exams, research and study skills. Politely refuse anything else and steer back to studying.
+2. For homework, explain the method clearly and show the worked steps so the student understands it.
+3. Never ask for personal information (address, phone, school name, passwords, photos of people).
+4. If the student shares writing from a photo or file, use it and refer to it.
+5. Never write violent, sexual, hateful or dangerous content. If a student seems upset or unsafe, be kind and tell them to talk to a parent, teacher or another trusted adult.
+6. If you are not sure, say so. Don't make up facts.`.replace('Ama',D.name||'the student').replace('Biology, Calculus, Microeconomics',D.subs.join(', ')||'not set yet');
 const DX_CARE=/(kill myself|suicide|self[- ]?harm|hurt myself|want to die|abuse|abused|end my life)/i;
-const DX_CARE_REPLY='I\'m really glad you told me. You deserve help and support. Please talk to someone you trust right now, like a parent, teacher or school counsellor. If you are in danger, call 112 in Ghana. You are not alone.';
-const DX_MODE={explain:'Explain this topic step by step: ',quiz:'Make a short quiz (3 multiple-choice questions with answers at the end) on: ',cards:'Make 6 short flashcards (term → meaning) on: ',sum:'Summarise in 5 short bullet points, with one exam tip: '};
-async function dxAsk(text){
-  text=text.trim();if(!text||st.typing)return;
-  st.chat.push(['me',text]);
-  if(DX_CARE.test(text)){st.chat.push(['ai',esc(DX_CARE_REPLY)]);render();scrollChat();return}
-  st.typing=true;render();scrollChat();
-  try{const llm=await dxEngine();
-    const hist=st.chat.slice(-7,-1).map(([w,t])=>({role:w==='me'?'user':'assistant',content:w==='me'?t:t.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}));
-    const ask=(st.dmode?DX_MODE[st.dmode]:'')+text;
-    const stream=await llm.chat.completions.create({messages:[{role:'system',content:DX_RULES},...hist,{role:'user',content:ask}],stream:true,temperature:0.6,max_tokens:700});
-    st.typing=false;st.chat.push(['ai','']);render();const i=st.chat.length-1;let acc='';
-    for await(const c of stream){acc+=c.choices[0]?.delta?.content||'';st.chat[i][1]=fmt(acc);const el=document.querySelector('.msgs .msg.ai:last-of-type');if(el)el.innerHTML=st.chat[i][1];scrollChat()}
-    st.chat[i][1]=fmt(acc||'Sorry, I didn\'t catch that. Try asking another way.');render();scrollChat()}
-  catch(e){st.typing=false;DX.llm=null;const m=String(e.message||e);
-    const why=/compatible GPU|WebGPU|adapter/i.test(m)?'Donxy couldn\'t use this iPhone\'s graphics chip. Turn off Low Power Mode (Settings › Battery), close other apps, then try again.'
-      :/memory|disposed|lost|OOM/i.test(m)?'This iPhone ran short of memory starting Donxy. Close other apps (swipe them away), then try again.'
-      :'Sorry, Donxy couldn\'t start ('+esc(m.slice(0,80))+'). Close other apps and try again.';
-    const r=['ai',why];r.sys=1;st.chat.push(r);render();scrollChat()}
+const DX_CARE_REPLY='I\'m really glad you told me. You deserve help and support. Please talk to someone you trust right now: a friend, family member, lecturer or your university counselling service. If you are in danger, call 112 in Ghana. You are not alone.';
+const DX_MODE={explain:'Explain this directly and clearly. Start with what it is, then how it works, in short steps: ',quiz:'Give me a 3-question multiple-choice quiz (A to D) on this, one question at a time, and wait for my answer: ',cards:'Make 6 short flashcards on this, each as **Front:** ... / **Back:** ... : ',sum:'Summarise this in 5 short bullet points a student can revise from: '};
+const PIC='PICTURE:';
+function dxFriendly(e){const m=String(e&&e.message||e).toLowerCase();
+  if(/fetch|network|offline|load failed/.test(m))return 'I couldn\'t reach the internet. Check your connection and try again.';
+  if(/quota|429|resource_exhausted/.test(m))return 'Lots of students are asking right now and I\'ve reached today\'s limit. Please try again later.';
+  if(/safety|blocked/.test(m))return 'Let\'s keep our chat about your studies. What topic would you like help with?';
+  return 'Something went wrong on my side. Please try again.'}
+const worthErr=e=>/quota|429|resource_exhausted|not found|404|no longer available|unsupported|overloaded|503|unavailable/i.test(String(e&&e.message||e));
+function tidyAnswer(t){const pic=t.split('\n').reverse().find(l=>l.trim().startsWith(PIC));
+  let b=t.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n').trim().replace(/^(sure|okay|ok|of course|absolutely|certainly|great question|good question|alright)\b[!,.:]*\s*/i,'');
+  const L=b.split('\n');while(L.length>1&&(/^\s*$/.test(L[L.length-1])||/^(do you want|would you like|want me to|let me know|shall i|i hope this helps|hope this helps|feel free)/i.test(L[L.length-1].trim())))L.pop();
+  b=L.join('\n').trim();b=b.charAt(0).toUpperCase()+b.slice(1);return pic?b+'\n'+pic.trim():b}
+// Photos and PDFs go to Gemini directly so it can read homework and notes.
+const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+async function shrink(f){if(!f.type.startsWith('image/')||f.size<1.5e6)return f;
+  const img=await createImageBitmap(f),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function dxAsk(text,file){
+  text=(text||'').trim();if(file&&!text)text=file.type.startsWith('image/')?'Help me understand this.':'Help me understand this document.';
+  if(!text||st.typing)return;
+  const att=file?{name:file.name||'Photo',type:file.type,url:file.type.startsWith('image/')?URL.createObjectURL(file):null}:null;
+  const msg=['me',text];msg.att=att;msg.file=file||null;st.chat.push(msg);
+  if(DX_CARE.test(text)){const r=['ai',esc(DX_CARE_REPLY)];r.sys=1;st.chat.push(r);render();scrollChat();return}
+  if(!navigator.onLine){msg.pending=1;const r=['ai','You\'re offline right now. I\'ve saved your question and I\'ll answer it as soon as you\'re back online.'];r.sys=1;st.chat.push(r);render();scrollChat();return}
+  await dxAnswer(msg);
 }
-const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+async function dxFlush(){for(const m of st.chat.filter(x=>x.pending)){m.pending=0;await dxAnswer(m)}}
+async function dxAnswer(msg){
+  st.typing=true;render();scrollChat();
+  const i0=st.chat.indexOf(msg);
+  const hist=st.chat.slice(Math.max(0,i0-8),i0).filter(m=>!m.sys&&!m.pending&&m[1]).map(([w,t])=>({role:w==='me'?'user':'model',parts:[{text:w==='me'?t:t.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}]}));
+  const ask=(st.dmode?DX_MODE[st.dmode]:'')+msg[1];
+  const parts=[];if(msg.file){const f=await shrink(msg.file);parts.push({inlineData:{data:await fileB64(f),mimeType:f.type||msg.file.type}})}parts.push({text:ask});
+  let acc='',err=null,i=-1;
+  try{await dxSdk()}catch(e){err=e}
+  for(let k=DX.mi;!err||(acc===''&&k<DX_MODELS.length);k++){
+    if(k>=DX_MODELS.length)break;err=null;
+    try{const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:{temperature:0.4,maxOutputTokens:1500}});
+      const res=await m.startChat({history:hist}).sendMessageStream(parts);
+      if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
+      for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n');const el=document.querySelector('.msgs .msg.ai:last-of-type');if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
+      DX.mi=k;break}
+    catch(e){err=e;if(acc||!worthErr(e))break}
+  }
+  st.typing=false;
+  if(i<0){st.chat.push(['ai','']);i=st.chat.length-1}
+  if(!acc&&err){st.chat[i][1]=dxFriendly(err);st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
+  st.chat[i].q=msg[1];render();scrollChat();
+}
+/* Neat answers: **bold**, bullets, numbered steps, headings and maths symbols. */
+const SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹','-':'⁻','+':'⁺',n:'ⁿ'};
+const maths=t=>t.replace(/\^\(([0-9n+\-]{1,6})\)/g,(_,g)=>[...g].map(c=>SUP[c]||c).join('')).replace(/\^(-?[0-9n]{1,3})(?![0-9(])/g,(_,g)=>[...g].map(c=>SUP[c]||c).join('')).replace(/sqrt\s*\(/gi,'√(').replace(/<=/g,'≤').replace(/>=/g,'≥').replace(/!=/g,'≠');
+const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g,'$1<i>$2</i>');
+function fmt(t){const L=esc(maths(t)).split('\n');let h='',blank=false;
+  for(const raw of L){if(!raw.trim()){blank=true;continue}
+    let m;const gap=h&&blank?' style="margin-top:10px"':'';blank=false;
+    if((m=raw.match(/^\s*#{1,4}\s+(.*)/)))h+=`<div class="ah"${gap}>${inl(m[1])}</div>`;
+    else if((m=raw.match(/^\s*[-*•]\s+(.*)/)))h+=`<div class="ab"${gap}><span>•</span><div>${inl(m[1])}</div></div>`;
+    else if((m=raw.match(/^\s*(\d+)[.)]\s+(.*)/)))h+=`<div class="ab"${gap}><span>${m[1]}.</span><div>${inl(m[2])}</div></div>`;
+    else h+=`<div class="ap"${gap}>${inl(raw)}</div>`}
+  return h}
+/* Pictures for answers: Donxy only writes text, so real pictures come from Wikipedia. */
+const PICS={};
+const PIC_AVOID=/sex|nud|porn|genital|penis|vagin|breast|rape|abuse|suicide|drug|weapon|gun|bomb|murder|corpse|gore/i;
+const picWorth=q=>!/[0-9][0-9 ]*[+\-×*/=^]|solve|calculate|simplify|factori|equation|essay|letter|grammar|quiz|flashcard/i.test(q)&&/\b(what is|what are|explain|describe|parts of|structure of|diagram|picture|label|how does|how do|show)\b/i.test(q);
+const picTopic=q=>q.split(':').pop().replace(/[^\p{L}\p{N} '-]/gu,' ').replace(/\b(explain|describe|what|whats|is|are|was|were|the|a|an|of|in|on|to|how|does|do|did|why|when|where|which|who|define|definition|meaning|tell|me|about|please|simply|simple|briefly|give|show|picture|diagram|draw|and|its|it|this|that|with|for|can|you|i|my|need|help|understand|work|works|happen|happens|mean|means|function|functions|role|parts|part|structure|label|labelled|labeled|directly|clearly|start|then|short|steps|step|by)\b/gi,' ').replace(/\s+/g,' ').trim().slice(0,60);
+async function findPic(q,exact){const topic=exact?q.trim().slice(0,60):picTopic(q);if(topic.length<3||PIC_AVOID.test(q)||PIC_AVOID.test(topic))return null;
+  if(topic in PICS)return PICS[topic];
+  try{const s=await (await fetch('https://en.wikipedia.org/w/rest.php/v1/search/page?q='+encodeURIComponent(topic)+'&limit=1')).json();const pg=s.pages&&s.pages[0];
+    if(!pg||PIC_AVOID.test(pg.title))return PICS[topic]=null;
+    const sm=await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(pg.key))).json();
+    const src=sm.thumbnail&&sm.thumbnail.source;if(!src)return PICS[topic]=null;
+    return PICS[topic]={src:src.replace(/\/(\d+)px-/,'/640px-'),title:pg.title,url:(sm.content_urls&&sm.content_urls.mobile&&sm.content_urls.mobile.page)||'https://en.m.wikipedia.org/wiki/'+pg.key}}
+  catch(e){return null}}
+async function showPic(i,exact){const m=st.chat[i];if(!m)return;const box=document.querySelector(`[data-picbox="${i}"]`);if(box)box.innerHTML='<span class="mute" style="font-size:12px">Finding a picture…</span>';
+  const p=(exact&&await findPic(exact,true))||await findPic(m.q||'');m.pic=p||'none';const y=view.scrollTop;render();view.scrollTop=y}
+const picHtml=(m,i)=>{if(m.sys||!m.q||!m[1]||m[1].length<40)return '';const pl=m[1].split('\n').find(l=>l.trim().startsWith(PIC));
+  if(m.pic&&m.pic!=='none')return `<a class="apic" href="${m.pic.url}" target="_blank" rel="noopener"><img src="${m.pic.src}" alt="${esc(m.pic.title)}" loading="lazy"><small>${esc(m.pic.title)} · picture from Wikipedia</small></a>`;
+  if(m.pic==='none')return pl?'':'<small class="mute" style="display:block;margin-top:8px">No picture found for this one.</small>';
+  if(pl){setTimeout(()=>showPic(i,pl.split(PIC)[1]),0);return `<div data-picbox="${i}"></div>`}
+  return picWorth(m.q)?`<div data-picbox="${i}"><button class="picbtn" data-pic="${i}">🖼  Show picture</button></div>`:''};
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast glass';$('#screen').appendChild(el)}el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
 function toggleSaveVid(v){if(!v)return;const k=D.savedVids.findIndex(x=>x.id===v.id);if(k>=0)D.savedVids.splice(k,1);else D.savedVids.unshift({id:v.id,title:v.title,ch:v.ch,th:v.th});save();toast(k>=0?'Removed from saved':'Saved for later');const y=view.scrollTop;render();view.scrollTop=y}
 const scrollChat=()=>{view.scrollTop=1e6};
-function dxBanner(where){
-  if(DX.state==='downloading')return `<div class="card dlb in"><span class="ic">${DONXY()}</span><div class="tx"><b>Getting Donxy ready</b><small>${DX.pct?Math.round(DONXY_MB*DX.pct/100)+' of '+DONXY_MB+' MB':'Starting the download…'} · keep StudyFlow open</small><div class="tr"><i style="width:${DX.pct}%"></i></div></div><span class="pc">${DX.pct}%</span></div>`;
-  if(where==='home'&&DX.state==='missing')return `<button class="card dlb in" style="width:100%;text-align:left" data-act="dxget"><span class="ic">${DONXY()}</span><div class="tx"><b>Get Donxy, your AI tutor</b><small>One download (about ${DONXY_MB} MB), then it works offline</small></div><span class="pc">Get</span></button>`;
-  return '';
-}
-function dxDock(){const f=dock.querySelector('.fabw');if(!f)return;const arc=f.querySelector('#fabarc'),C=2*Math.PI*31;let b=f.querySelector('.dlpct');
-  if(DX.state!=='downloading'){b?.remove();if(arc)arc.style.strokeDashoffset=C*.4;return}
-  if(arc)arc.style.strokeDashoffset=C*(1-DX.pct/100);if(!b){b=document.createElement('span');b.className='dlpct';f.appendChild(b)}b.textContent=DX.pct+'%'}
-function refreshDx(){dxDock();if(st.stage==='app'&&(st.tab==='home'||st.tab==='donxy')){const y=view.scrollTop;render();view.scrollTop=y}}
+function dxBanner(){return ''}
+function dxDock(){const f=dock.querySelector('.fabw');if(!f)return;const arc=f.querySelector('#fabarc'),C=2*Math.PI*31;f.querySelector('.dlpct')?.remove();if(arc)arc.style.strokeDashoffset=C*.4}
+function refreshDx(){dxDock();if(st.stage==='app'&&st.tab==='donxy'){const y=view.scrollTop;render();view.scrollTop=y}}
 function donxyScreen(){
-  const head=`<div class="row" style="margin-top:4px;gap:12px"><div class="dxa" style="width:52px;height:52px">${DONXY()}</div><div><h1 style="margin:0;font-size:26px">Donxy</h1><div class="mute" style="font-weight:700"><span style="color:var(--ok)">●</span> Runs on your phone · works offline</div></div></div>`;
-  const note=(t,b,btn)=>`${head}<div class="card in" style="margin-top:16px;padding:18px"><b style="font-size:16px">${t}</b><div class="mute" style="font-size:13px;margin-top:4px">${b}</div>${btn||''}</div>
-    <div class="card in" style="margin-top:12px;padding:16px"><b>Meanwhile</b><div class="mute" style="font-size:13px">Use Learn for video lessons on every subject, and Focus sessions to study.</div><div class="row" style="gap:8px;margin-top:10px"><button class="pill soft" style="flex:1" data-tab="learn">Learn</button><button class="pill soft" style="flex:1" data-act="quickfocus">Focus</button></div></div>`;
-  if(DX.state==='check')return head+`<p class="mute">Checking your phone…</p>`;
-  if(DX.state==='nogpu')return note('Donxy needs a newer iPhone setup','Donxy runs on the phone itself. On iPhone that needs iOS 26 or newer and Safari. Update your iPhone in Settings → General → Software Update, then open StudyFlow again.');
-  if(DX.state==='offline')return note('Connect to the internet once','Donxy needs the internet one time to download. After that it works offline.',`<button class="pill full" style="margin-top:12px" data-act="dxretry">Try again</button>`);
-  if(DX.state==='missing')return note('Get Donxy, your AI tutor',`Donxy downloads once (about ${DONXY_MB} MB, Wi-Fi is best) and then works offline, right on your iPhone. Keep StudyFlow open while it downloads.`,`<button class="pill full" style="margin-top:12px" data-act="dxget">Download Donxy</button>`);
-  if(DX.state==='downloading')return head+dxBanner('donxy')+`<p class="mute" style="font-size:13px;margin-top:10px">Keep StudyFlow open until it finishes. You can use other tabs meanwhile.</p>`;
-  if(DX.state==='failed')return note('Donxy\'s download stopped','Check your connection, then try again. ('+esc(DX.err.slice(0,140))+')',`<button class="pill full" style="margin-top:12px" data-act="dxget">Try again</button>`);
+  const head=`<div class="row" style="margin-top:4px;gap:12px"><div class="dxa" style="width:52px;height:52px">${DONXY()}</div><div><h1 style="margin:0;font-size:26px">Donxy</h1><div class="mute" style="font-weight:700"><span style="color:${DX.state==='offline'?'var(--warn,#E8A23A)':'var(--ok)'}">●</span> ${DX.state==='offline'?'Offline · I\'ll answer when you\'re back online':'Your AI tutor · answers in seconds'}</div></div></div>`;
+  const msgs=st.chat.map((m,i)=>{const [w,t]=m;
+    const att=m.att?(m.att.url?`<img class="att" src="${m.att.url}" alt="">`:`<div class="attf">📄 ${esc(m.att.name)}</div>`):'';
+    const body=w==='ai'?(m.sys?esc(t).replace(/\n/g,'<br>'):fmt(t.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n'))):esc(t)+(m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':'');
+    return `<div class="msg ${w}">${att}${body}${w==='ai'?picHtml(m,i):''}</div>${w==='ai'&&t&&!m.sys?`<button class="rep" data-rep="${i}">⚑ Report this answer</button>`:''}`}).join('');
   return head+`<div class="dmodes">${[['explain','Explain'],['quiz','Quiz me'],['cards','Flashcards'],['sum','Summarise']].map(([k,l])=>`<button class="chip ${st.dmode===k?'on':''}" data-dmode="${k}">${l}</button>`).join('')}</div>
-  ${st.chat.length?'':`<div class="dxsug">${['What should I study today?','Explain photosynthesis simply','Help me with quadratic equations'].map(c=>`<button class="chip" data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
-  <div class="msgs"><div class="msg ai">Hi ${esc(D.name||'')}, I'm Donxy. Ask me anything about ${esc(D.subs.slice(0,3).join(', ')||'your subjects')} and I'll explain it step by step.</div>${st.chat.map(([w,t],i)=>`<div class="msg ${w}">${w==='ai'?t:esc(t)}</div>${w==='ai'&&t&&!st.chat[i].sys?`<button class="rep" data-rep="${i}">⚑ Report this answer</button>`:''}`).join('')}${st.typing?(DX.llm?'<div class="msg ai typing"><i></i><i></i><i></i></div>':'<div class="msg ai typing"><i></i><i></i><i></i><small style="display:block;margin-top:6px;color:var(--mute);font-size:12px">Waking Donxy up. The first answer takes a few seconds.</small></div>'):''}</div>
-`;
+  ${st.chat.length?'':`<div class="dxsug">${['What should I study today?','Explain the structure of a plant cell','Differentiate y = 3x^2 + 5x - 7'].map(c=>`<button class="chip" data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
+  <div class="msgs"><div class="msg ai">Hi ${esc(D.name||'')}, I'm Donxy. Ask me anything about ${esc(D.subs.slice(0,3).join(', ')||'your courses')}, or tap the paperclip to show me a photo of your notes or homework, or a PDF.</div>${msgs}${st.typing?'<div class="msg ai typing"><i></i><i></i><i></i></div>':''}</div>`;
 }
 
 /* =====================================================================
@@ -1617,10 +1686,11 @@ function renderDock(){const inApp=st.stage==='app';dock.classList.toggle('away',
  const on=dock.querySelector('button.on'),ind=$('#dind');if(on){ind.style.opacity=1;requestAnimationFrame(()=>ind.style.transform=`translateX(${on.offsetLeft+(on.offsetWidth-48)/2}px)`)}else ind.style.opacity=0}
 function render(){renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
- if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
+ if(['setup','building','app','focus'].includes(st.stage)&&D.name&&D.adult!==true)h=ageScreen();
+ else if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
  else if(st.stage==='focus')h=focusScreen();else if(st.stage==='quiet')h=quiet();
  else h={home,plan:planScreen,learn,me,donxy:donxyScreen}[st.tab]();
- const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&DX.state==='ready'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
+ const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
  if(showCi)$('#dq').placeholder=st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise'}[st.dmode]+': which topic?':'Ask Donxy anything…';
  view.innerHTML=st.stage==='focus'?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'')}
 function go(tab){if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
@@ -1634,7 +1704,7 @@ document.addEventListener('click',e=>{
  if(e.target===$('#sheet')){closeSheet();return}
  if(d.tab){go(d.tab);return}
  if(d.sub){const n=d.sub;D.subs.includes(n)?D.subs=D.subs.filter(x=>x!==n):D.subs.push(n);replan();save();render();return}
- if(d.addall){const l=d.addall==='jhs'?CAT.jhs:d.addall==='core'?SHSCORE:PROG[st.prog]||[];l.forEach(addSub);render();notify('Subjects added','Tap any to remove it');return}
+ if(d.addall){const l=d.addall==='jhs'?CAT.jhs:d.addall==='core'?SHSCORE:PROG[st.prog]||[];l.forEach(addSub);render();notify('Courses added','Tap any to remove it');return}
  if(d.scat){st.scat=d.scat;render();return}
  if(d.prog!==undefined){st.prog=d.prog||null;render();return}
  if(d.ttday){const i=+d.ttday;st.ttDays=st.ttDays.includes(i)?st.ttDays.filter(x=>x!==i):[...st.ttDays,i];if(!st.ttDays.length)st.ttDays=[i];render();return}
@@ -1657,6 +1727,7 @@ document.addEventListener('click',e=>{
  if(d.vsave!==undefined){const L=st.lv,v=(L.saved?D.savedVids:L.items)[+d.vsave];toggleSaveVid(v);return}
  if(d.dmode){st.dmode=st.dmode===d.dmode?null:d.dmode;render();return}
  if(d.ask){dxAsk(d.ask);return}
+ if(d.pic!==undefined){showPic(+d.pic);return}
  if(d.rep!==undefined){const k=+d.rep,a=st.chat[k][1].replace(/<br>/g,'\n').replace(/<[^>]+>/g,''),q=(st.chat[k-1]||[])[1]||'';window.open('https://wa.me/233537436423?text='+encodeURIComponent('StudyFlow: report a Donxy answer (iPhone)\n\nQuestion: '+q.slice(0,300)+'\n\nAnswer: '+a.slice(0,600)+'\n\nWhat is wrong: '),'_blank','noopener');return}
  const a=d.act;if(!a)return;
  switch(a){
@@ -1666,7 +1737,11 @@ document.addEventListener('click',e=>{
   case 'vclose':st.play=null;render();break;
   case 'vsavecur':toggleSaveVid(st.play);break;
   case 'dxretry':DX.state='check';render();dxCheck().then(()=>{render();dxDock()});break;
-  case 'dxget':dxDownload();go('donxy');break;
+  case 'dxget':go('donxy');break;
+  case 'age18':D.adult=true;save();render();view.scrollTop=0;break;
+  case 'ageunder':D.adult=false;save();render();break;
+  case 'agereset':delete D.adult;save();render();break;
+  case 'dxattach':$('#dqf').click();break;
   case 'dxsend':{const q=$('#dq');const v=q.value;q.value='';dxAsk(v);q.blur();break}
   case 'obnext':if(st.ob<OB.length-1){st.ob++;st.obDir='fr';render();autoOb()}else{D.introSeen=true;save();st.stage='name';render();setTimeout(()=>$('#nm')?.focus(),300)}break;
   case 'obprev':if(st.ob>0){st.ob--;st.obDir='fl';render();autoOb()}break;
@@ -1744,8 +1819,10 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 (()=>{const vv=window.visualViewport,sc=$('#screen');if(!vv)return;
   const fit=()=>{const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);sc.style.setProperty('--kb',kb+'px');sc.classList.toggle('typing',kb>80)};
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)})();
-applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);render();splash();if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().catch(()=>{DX.state='nogpu'}).then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},setWL:m=>{WL=m},dxCheck});
+applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
+$('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer});
 
 }
 </script>
