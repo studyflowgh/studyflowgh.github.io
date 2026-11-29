@@ -1482,7 +1482,7 @@ async function qtRead(){const v=VERSES[QT.cur];const m=v[0].match(/^(.+?) (\d+):
 const FB_CFG={apiKey:"AIzaSyA-ZEQu9004vEhvnQtm2jkhm5WVPcWIYpk",authDomain:"studyflow-44a88.firebaseapp.com",projectId:"studyflow-44a88",
   storageBucket:"studyflow-44a88.firebasestorage.app",messagingSenderId:"722783175405",appId:"1:722783175405:web:dbdb726abaa8c14e0c42e4"};
 const FB_V='12.6.0';
-const DX_MODELS=['gemini-3.5-flash','gemini-3.1-flash-lite','gemini-3-flash'];
+const DX_MODELS=['gemini-3.8-flash','gemini-3.5-flash','gemini-3.1-flash-lite'];
 const DX={state:navigator.onLine?'ready':'offline',ai:null,sdk:null,mi:0};
 async function dxSdk(){
   if(DX.ai)return DX;
@@ -1524,7 +1524,7 @@ const DX_MODE={explain:'Explain this directly and clearly. Start with what it is
 const PIC='PICTURE:';
 function dxFriendly(e){const m=String(e&&e.message||e).toLowerCase();
   if(/fetch|network|offline|load failed/.test(m))return 'I couldn\'t reach the internet. Check your connection and try again.';
-  if(/quota|429|resource_exhausted/.test(m))return 'Lots of students are asking right now and I\'ve reached today\'s limit. Please try again later.';
+  if(/quota|429|resource_exhausted/.test(m))return 'I\'m getting a lot of questions right now. Please wait a minute and ask again.';
   if(/safety|blocked/.test(m))return 'Let\'s keep our chat about your studies. What topic would you like help with?';
   return 'Something went wrong on my side. Please try again.'}
 const worthErr=e=>/quota|429|resource_exhausted|not found|404|no longer available|unsupported|overloaded|503|unavailable/i.test(String(e&&e.message||e));
@@ -1554,19 +1554,24 @@ async function dxAnswer(msg){
   const ask=(st.dmode?DX_MODE[st.dmode]:'')+msg[1];
   const parts=[];if(msg.file){const f=await shrink(msg.file);parts.push({inlineData:{data:await fileB64(f),mimeType:f.type||msg.file.type}})}parts.push({text:ask});
   let acc='',err=null,i=-1;
-  try{await dxSdk()}catch(e){err=e}
-  for(let k=DX.mi;!err||(acc===''&&k<DX_MODELS.length);k++){
-    if(k>=DX_MODELS.length)break;err=null;
+  try{await dxSdk()}catch(e){err=e;e.__sdk=1}
+  let retried=-1;
+  for(let k=DX.mi;k<DX_MODELS.length&&!err?.__sdk;k++){
+    err=null;
     try{const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:{temperature:0.4,maxOutputTokens:1500}});
       const res=await m.startChat({history:hist}).sendMessageStream(parts);
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
       for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n');const el=document.querySelector('.msgs .msg.ai:last-of-type');if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
       DX.mi=k;break}
-    catch(e){err=e;if(acc||!worthErr(e))break}
+    catch(e){err=e;if(acc)break;
+      // The free tier allows only a few questions per minute: wait a moment and try this model once more.
+      if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message))&&retried!==k){retried=k;const w=+(String(e.message).match(/retry in ([0-9.]+)s/i)||[])[1];
+        await new Promise(r=>setTimeout(r,Math.min(15000,Math.max(2000,(w||4)*1000))));k--;continue}
+      if(!worthErr(e))break}
   }
   st.typing=false;
   if(i<0){st.chat.push(['ai','']);i=st.chat.length-1}
-  if(!acc&&err){st.chat[i][1]=dxFriendly(err);st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
+  if(!acc&&err){const code=(String(err.message).match(/\b[45]\d\d\b/)||[''])[0];st.chat[i][1]=dxFriendly(err)+(code?'\n('+code+')':'');st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];render();scrollChat();
 }
 /* Neat answers: **bold**, bullets, numbered steps, headings and maths symbols. */
