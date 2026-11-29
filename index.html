@@ -1460,13 +1460,17 @@ async function dxCheck(){
 // Download (first time) or load from the phone (after that). Progress shows on the Donxy button and banner.
 async function dxStart(first){
   const w=await webllm();
-  DX.llm=await w.CreateMLCEngine(DONXY_WEB_MODEL,{initProgressCallback:p=>{
-    const v=Math.min(99,Math.round((p.progress||0)*100));if(first&&v!==DX.pct){DX.pct=v;refreshDx()}}});
+  const appConfig=w.prebuiltAppConfig;
+  DX.llm=await w.CreateMLCEngine(DONXY_WEB_MODEL,{appConfig,initProgressCallback:p=>{
+    const v=Math.min(99,Math.round((p.progress||0)*100));if(v>0)clearTimeout(DX.stall);DX.note=String(p.text||'');
+    if(first){const t=Date.now();if(v!==DX.pct||t-(DX.t||0)>1500){DX.pct=v;DX.t=t;refreshDx()}}}});
   return DX.llm;
 }
 async function dxDownload(){
   if(DX.state==='downloading')return;
   DX.state='downloading';DX.pct=0;refreshDx();
+  // If nothing has moved after 45 seconds, say so instead of sitting at 0%.
+  clearTimeout(DX.stall);DX.stall=setTimeout(()=>{if(DX.state==='downloading'&&!DX.pct){DX.state='failed';DX.err='The download didn\'t start. Check your internet (Wi-Fi is best) and try again.';refreshDx()}},45000);
   try{if('storage' in navigator&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
     await dxStart(true);D.dxGot=true;save();
     DX.state='ready';DX.pct=100;refreshDx();notify('Donxy is ready','Your AI tutor is on your phone now. Ask anything.')}
@@ -1497,7 +1501,7 @@ function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el
 function toggleSaveVid(v){if(!v)return;const k=D.savedVids.findIndex(x=>x.id===v.id);if(k>=0)D.savedVids.splice(k,1);else D.savedVids.unshift({id:v.id,title:v.title,ch:v.ch,th:v.th});save();toast(k>=0?'Removed from saved':'Saved for later');const y=view.scrollTop;render();view.scrollTop=y}
 const scrollChat=()=>{view.scrollTop=1e6};
 function dxBanner(where){
-  if(DX.state==='downloading')return `<div class="card dlb in"><span class="ic">${DONXY()}</span><div class="tx"><b>Getting Donxy ready</b><small>${Math.round(DONXY_MB*DX.pct/100)} of ${DONXY_MB} MB · keep StudyFlow open</small><div class="tr"><i style="width:${DX.pct}%"></i></div></div><span class="pc">${DX.pct}%</span></div>`;
+  if(DX.state==='downloading')return `<div class="card dlb in"><span class="ic">${DONXY()}</span><div class="tx"><b>Getting Donxy ready</b><small>${DX.pct?Math.round(DONXY_MB*DX.pct/100)+' of '+DONXY_MB+' MB':'Starting the download…'} · keep StudyFlow open</small><div class="tr"><i style="width:${DX.pct}%"></i></div></div><span class="pc">${DX.pct}%</span></div>`;
   if(where==='home'&&DX.state==='missing')return `<button class="card dlb in" style="width:100%;text-align:left" data-act="dxget"><span class="ic">${DONXY()}</span><div class="tx"><b>Get Donxy, your AI tutor</b><small>One download (about ${DONXY_MB} MB), then it works offline</small></div><span class="pc">Get</span></button>`;
   return '';
 }
@@ -1514,7 +1518,7 @@ function donxyScreen(){
   if(DX.state==='offline')return note('Connect to the internet once','Donxy needs the internet one time to download. After that it works offline.',`<button class="pill full" style="margin-top:12px" data-act="dxretry">Try again</button>`);
   if(DX.state==='missing')return note('Get Donxy, your AI tutor',`Donxy downloads once (about ${DONXY_MB} MB, Wi-Fi is best) and then works offline, right on your iPhone. Keep StudyFlow open while it downloads.`,`<button class="pill full" style="margin-top:12px" data-act="dxget">Download Donxy</button>`);
   if(DX.state==='downloading')return head+dxBanner('donxy')+`<p class="mute" style="font-size:13px;margin-top:10px">Keep StudyFlow open until it finishes. You can use other tabs meanwhile.</p>`;
-  if(DX.state==='failed')return note('Donxy\'s download stopped','Check your connection, then try again. ('+esc(DX.err.slice(0,60))+')',`<button class="pill full" style="margin-top:12px" data-act="dxget">Try again</button>`);
+  if(DX.state==='failed')return note('Donxy\'s download stopped','Check your connection, then try again. ('+esc(DX.err.slice(0,140))+')',`<button class="pill full" style="margin-top:12px" data-act="dxget">Try again</button>`);
   return head+`<div class="dmodes">${[['explain','Explain'],['quiz','Quiz me'],['cards','Flashcards'],['sum','Summarise']].map(([k,l])=>`<button class="chip ${st.dmode===k?'on':''}" data-dmode="${k}">${l}</button>`).join('')}</div>
   ${st.chat.length?'':`<div class="chips" style="margin:0 0 12px;flex-wrap:wrap;overflow:visible">${['What should I study today?','Explain photosynthesis simply','Help me with quadratic equations'].map(c=>`<button class="chip" style="background:transparent;border:1px dashed var(--line)" data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
   <div class="msgs"><div class="msg ai">Hi ${esc(D.name||'')}, I'm Donxy. Ask me anything about ${esc(D.subs.slice(0,3).join(', ')||'your subjects')} and I'll explain it step by step.</div>${st.chat.map(([w,t])=>`<div class="msg ${w}">${w==='ai'?t:esc(t)}</div>`).join('')}${st.typing?'<div class="msg ai typing"><i></i><i></i><i></i></div>':''}</div>
