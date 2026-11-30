@@ -1118,6 +1118,55 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .aimg img{width:100%;border-radius:14px;background:#fff;box-shadow:0 6px 18px -10px rgba(40,20,120,.45)}
 .aimg figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:var(--mute)}
 .aimg.busy{align-items:center;padding:28px 10px;border-radius:14px;background:rgba(124,92,240,.07)}
+
+/* ===== Donxy, redesigned ===== */
+.dxtop{display:flex;align-items:center;gap:12px;margin:2px 0 12px}
+.dxav{position:relative;flex:none;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 4px 12px -6px rgba(70,40,170,.5)}
+.dxav .dxm{width:78%;height:78%}
+.dxav.lg{width:48px;height:48px}
+.dxav i{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#2BC48A;border:2.5px solid var(--bg,#F4F1FF)}
+.dxav i.off{background:#E8A23A}
+.dxname{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.1}
+.dxstat{font-size:12.5px;font-weight:600;color:var(--mute)}
+.dxib{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--violet,#6A4BE3);background:var(--surf,#fff);box-shadow:0 6px 16px -10px rgba(70,40,170,.5)}
+.dxib:active{transform:scale(.92)}
+.dxmodes{display:flex;gap:8px;overflow-x:auto;margin:0 -20px 12px;padding:2px 20px 6px;scrollbar-width:none}
+.dxmodes::-webkit-scrollbar{display:none}
+.dxmode{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;font-size:13px;font-weight:700;color:var(--ink);background:var(--surf,#fff);box-shadow:0 4px 12px -8px rgba(70,40,170,.45);transition:transform .15s}
+.dxmode svg{color:var(--violet,#6A4BE3)}
+.dxmode.on{background:linear-gradient(100deg,#6D5BFF,#B14CFF);color:#fff}.dxmode.on svg{color:#fff}
+.dxmode:active{transform:scale(.95)}
+.dxhero{text-align:center;padding:10px 6px 4px}
+.dxhero-av{width:92px;height:92px;margin:0 auto 10px;border-radius:30px;background:#fff;display:grid;place-items:center;box-shadow:0 18px 40px -18px rgba(110,70,240,.7);animation:dxfloat 3.2s ease-in-out infinite}
+.dxhero-av .dxm{width:74%;height:74%}
+@keyframes dxfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.dxhero h1{margin:0;font-size:27px;line-height:1.15;letter-spacing:-.6px}
+.dxhero h1 span{background:linear-gradient(100deg,#6D5BFF,#E64FB0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dxhero p{margin:8px 0 0;font-size:14px;color:var(--mute);font-weight:600}
+.dxcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 14px}
+.dxcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border-radius:20px;background:var(--surf,#fff);box-shadow:0 10px 24px -16px rgba(70,40,170,.5);transition:transform .15s}
+.dxcard:active{transform:scale(.97)}
+.dxcard-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);margin-bottom:6px}
+.dxcard b{font-size:14.5px}.dxcard small{font-size:12px;color:var(--mute);font-weight:600}
+.dxtry{display:flex;flex-direction:column;gap:8px;padding-bottom:90px}
+.dxtry>small{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:2px 4px}
+.dxtry button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:13px 16px;border-radius:16px;background:var(--surf,#fff);font-size:14px;font-weight:600;color:var(--ink);box-shadow:0 6px 16px -12px rgba(70,40,170,.45)}
+.dxtry button span{color:var(--violet,#6A4BE3);font-size:20px;line-height:1}
+.dxrow{display:flex;gap:8px;align-items:flex-end;animation:rise .35s both}
+.dxrow.me{justify-content:flex-end}
+.dxrow.ai{align-items:flex-start}
+.dxrow.ai>.dxav{margin-top:2px}
+.dxcol{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.msgs .dxrow .msg{max-width:100%}
+.msgs .dxrow.me .msg{max-width:84%}
+.dxcol .msg.ai{border-top-left-radius:8px;border-bottom-left-radius:22px}
+.dxacts{display:flex;gap:4px;margin:4px 0 4px 2px}
+.dxacts button{height:30px;min-width:30px;padding:0 8px;border-radius:99px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:var(--mute);background:transparent}
+.dxacts button:active,.dxacts button.on{background:rgba(124,92,240,.12);color:var(--violet,#6A4BE3)}
+.dxacts button.wide{color:var(--violet,#6A4BE3);background:rgba(124,92,240,.10)}
+.msg.ai.typing{display:flex;align-items:center;gap:2px}
+.msg.ai.typing span{margin-left:8px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.screen.dk .dxav,.screen.dk .dxhero-av{background:#221A44}
 </style>
 </head>
 <body>
@@ -1622,6 +1671,7 @@ Rules:
 4. Never ask for personal information (address, phone, passwords, photos of people).
 5. If the student shares writing from a photo or file, use it and refer to it.
 6. If a student seems upset or unsafe, be kind and encourage them to talk to someone they trust or a counsellor.
+   Always use clean, respectful language yourself. Never use abusive, offensive, crude or insulting words, even if the student does.
 7. If you are not sure, say so. Don't make up facts.`.replace('Ama',D.name||'the student').replace('Biology, Calculus, Microeconomics',D.subs.join(', ')||'not set yet');
 const DX_CARE=/(kill myself|suicide|self[- ]?harm|hurt myself|want to die|abuse|abused|end my life)/i;
 const DX_CARE_REPLY='I\'m really glad you told me. You deserve help and support. Please talk to someone you trust right now: a friend, family member, lecturer or your university counselling service. If you are in danger, call 112 in Ghana. You are not alone.';
@@ -1678,7 +1728,7 @@ async function dxAnswer(msg){
     try{const gc={temperature:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k])};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file?60000:DX_TIMEOUT});
       const res=await m.startChat({history:hist}).sendMessageStream(parts);
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
-      for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n');const el=document.querySelector('.msgs .msg.ai:last-of-type');if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
+      for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
       DX.mi=k;break}
     catch(e){err=e;if(acc)break;
       if(!DX.noThink&&/thinking/i.test(String(e&&e.message))){DX.noThink=true;k--;continue}
@@ -1742,18 +1792,58 @@ const scrollChat=()=>{view.scrollTop=1e6};
 function dxBanner(){return ''}
 function dxDock(){const f=dock.querySelector('.fabw');if(!f)return;const arc=f.querySelector('#fabarc'),C=2*Math.PI*31;f.querySelector('.dlpct')?.remove();if(arc)arc.style.strokeDashoffset=C*.4}
 function refreshDx(){dxDock();if(st.stage==='app'&&st.tab==='donxy'){const y=view.scrollTop;render();view.scrollTop=y}}
+const DXI={ // small stroke icons for the Donxy screen
+ history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+ speak:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+ stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+ doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ explain:'<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+ maths:'<path d="M5 7h6M8 4v6M14 7h6M5 17l5-5M5 12l5 5M14 15h6M14 19h6"/>',
+ quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.5"/>',
+ cards:'<rect x="3" y="6" width="14" height="14" rx="2.5"/><path d="M7 3h11a3 3 0 0 1 3 3v11"/>',
+ sum:'<path d="M4 6h16M4 12h10M4 18h7"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',
+};
+const dxi=(k,sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DXI[k]}</svg>`;
+const DX_MODES=[['explain','Explain','explain'],['quiz','Quiz me','quiz'],['cards','Flashcards','cards'],['sum','Summarise','sum'],['doc','Document','doc'],['img','Image','image']];
 function donxyScreen(){
-  const head=`<div class="row" style="margin-top:4px;gap:12px"><div class="dxa" style="width:52px;height:52px">${DONXY()}</div><div style="flex:1;min-width:0"><h1 style="margin:0;font-size:26px">Donxy</h1><div class="mute" style="font-weight:700"><span style="color:${DX.state==='offline'?'var(--warn,#E8A23A)':'var(--ok)'}">●</span> ${DX.state==='offline'?'Offline · I\'ll answer when you\'re back online':'Your AI assistant · answers in seconds'}</div></div>
-  <button class="ibtn" data-act="chathist" aria-label="Conversation history"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
-  <button class="ibtn" data-act="chatnew" aria-label="New conversation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`;
+  const off=DX.state==='offline';
+  const head=`<div class="dxtop"><div class="dxav lg">${DONXY()}<i class="${off?'off':''}"></i></div>
+   <div style="flex:1;min-width:0"><div class="dxname">Donxy</div><div class="dxstat">${off?'Offline · I\'ll answer when you\'re back':'Your AI assistant · online'}</div></div>
+   <button class="dxib" data-act="chathist" aria-label="Conversation history">${dxi('history',19)}</button>
+   <button class="dxib" data-act="chatnew" aria-label="New conversation">${dxi('edit',19)}</button></div>`;
+  const modes=`<div class="dxmodes" role="toolbar" aria-label="Answer style">${DX_MODES.map(([k,l,ic])=>`<button class="dxmode ${st.dmode===k?'on':''}" data-dmode="${k}" aria-pressed="${st.dmode===k}">${dxi(ic,15)}${l}</button>`).join('')}</div>`;
+  if(!st.chat.length){
+    const cards=[['explain','Explain a topic','Clear, step by step','explain','#7C5CFF'],['maths','Solve a problem','Maths with every step','maths','#2FA7E0'],['doc','Write a document','CV, letter, essay, notes','doc','#E64FB0'],['img','Make a picture','Diagrams and images','image','#FF9B57']];
+    return head+`<div class="dxhero"><div class="dxhero-av">${DONXY()}</div>
+      <h1>Hi ${esc(D.name||'there')},<br><span>what can I help with?</span></h1>
+      <p>Ask about ${esc(D.subs.slice(0,2).join(' or ')||'your courses')}, or anything else.</p></div>
+     <div class="dxcards">${cards.map(([k,t,sub,ic,c])=>`<button class="dxcard" data-dxcard="${k}" style="--c:${c}"><span class="dxcard-ic">${dxi(ic,20)}</span><b>${t}</b><small>${sub}</small></button>`).join('')}</div>
+     <div class="dxtry"><small>Try asking</small>${['What should I study today?','Differentiate y = 3x^2 + 5x - 7','Write a CV for a student internship'].map(c=>`<button data-ask="${esc(c)}">${esc(c)}<span>›</span></button>`).join('')}</div>`}
   const msgs=st.chat.map((m,i)=>{const [w,t]=m;
     const att=m.att?(m.att.url?`<img class="att" src="${m.att.url}" alt="">`:`<div class="attf">📄 ${esc(m.att.name)}</div>`):'';
-    const body=w==='ai'?(m.sys?esc(t).replace(/\n/g,'<br>'):(m.imgBusy||m.imgUrl||m.svg||m.imgKey?imgHtml(m,i)+(t?`<div class="ap" style="margin-top:6px;font-size:13px;opacity:.8">${esc(t)}</div>`:''):fmt(t.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n')))):esc(t)+(m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':'');
-    return `<div class="msg ${w}">${att}${body}${w==='ai'&&!m.svg&&!m.imgKey&&!m.imgBusy?picHtml(m,i):''}</div>${w==='ai'&&t&&!m.sys?`<div class="aacts">${looksLikeDoc(t)&&!m.svg&&!m.imgKey?`<button class="docbtn" data-docx="${i}">📄 Save as Word document</button>`:''}<button class="rep" data-rep="${i}">⚑ Report this answer</button></div>`:''}`}).join('');
-  return head+`<div class="dmodes">${[['explain','Explain'],['quiz','Quiz me'],['cards','Flashcards'],['sum','Summarise'],['doc','Document'],['img','Image']].map(([k,l])=>`<button class="chip ${st.dmode===k?'on':''}" data-dmode="${k}">${l}</button>`).join('')}</div>
-  ${st.chat.length?'':`<div class="dxsug">${['What should I study today?','Differentiate y = 3x^2 + 5x - 7','Write a CV for a student internship'].map(c=>`<button class="chip" data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div>`}
-  <div class="msgs"><div class="msg ai">Hi ${esc(D.name||'')}, I'm Donxy. Ask me anything: your courses like ${esc(D.subs.slice(0,2).join(' or ')||'your subjects')}, or everyday questions. I can write documents too, like a CV or a letter, and you can save them as Word files.</div>${msgs}${st.typing?'<div class="msg ai typing"><i></i><i></i><i></i></div>':''}</div>`;
+    if(w==='me')return `<div class="dxrow me"><div class="msg me">${att}${esc(t)}${m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':''}</div></div>`;
+    const isImg=m.imgBusy||m.imgUrl||m.svg||m.imgKey;
+    const body=m.sys?esc(t).replace(/\n/g,'<br>'):(isImg?imgHtml(m,i)+(t?`<div class="ap" style="margin-top:6px;font-size:13px;opacity:.8">${esc(t)}</div>`:''):fmt(t.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n')));
+    const acts=t&&!m.sys&&!isImg?`<div class="dxacts">
+      <button data-copy="${i}" aria-label="Copy answer">${dxi('copy',15)}</button>
+      <button data-speak="${i}" aria-label="${DX.speaking===i?'Stop reading':'Read aloud'}" class="${DX.speaking===i?'on':''}">${dxi(DX.speaking===i?'stop':'speak',15)}</button>
+      ${looksLikeDoc(t)?`<button class="wide" data-docx="${i}">${dxi('doc',15)}Word</button>`:''}
+      <button data-rep="${i}" aria-label="Report this answer">${dxi('flag',15)}</button></div>`:'';
+    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg?picHtml(m,i):''}</div>${acts}</div></div>`}).join('');
+  return head+modes+`<div class="msgs">${msgs}${st.typing?`<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="msg ai typing"><i></i><i></i><i></i><span>Donxy is thinking</span></div></div>`:''}</div>`;
 }
+function dxClick(d){
+  if(d.dxcard){const k=d.dxcard;st.dmode=k==='maths'?null:k;render();const q=$('#dq');if(q){if(k==='maths')q.value='Solve: ';q.focus()}return true}
+  if(d.copy!=null){const m=st.chat[+d.copy];if(m)navigator.clipboard?.writeText(m[1].split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n')).then(()=>toast('Copied'),()=>toast('Couldn\'t copy'));return true}
+  if(d.speak!=null){const i=+d.speak,m=st.chat[i];if(!m||!window.speechSynthesis)return true;
+    if(DX.speaking===i){speechSynthesis.cancel();DX.speaking=null;render();return true}
+    speechSynthesis.cancel();const txt=mkText(mathify(texify(m[1]),false)).replace(/[#*`_]/g,'').replace(/^\s*[-•]\s+/gm,'').replace(new RegExp('^\\s*'+PIC+'.*$','gm'),'');
+    const u=new SpeechSynthesisUtterance(txt);u.lang='en-GB';u.rate=1;u.onend=u.onerror=()=>{DX.speaking=null;render()};DX.speaking=i;speechSynthesis.speak(u);render();return true}
+  return false}
 
 /* =====================================================================
    ME
@@ -1982,7 +2072,7 @@ const TOUR=[
  {sel:'.ask',k:'Home',t:'Ask Donxy anything',p:'Stuck on a topic? Type it here and Donxy explains it straight away, step by step.'},
  {sel:'.qtmini',k:'Home',t:'Your quiet time',p:'A Bible verse for every day. Tap here to read it, sit quietly with a calm timer, and add a daily reminder.'},
  {sel:'#dock [data-tab=plan]',k:'Plan',t:'Your whole week',p:'See every class and study session, add tasks and exams, and add your lecture timetable.'},
- {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor',p:'Tap the robot to chat. Use Explain, Quiz me, Flashcards or Summarise, and attach photos or PDFs of your notes.'},
+ {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your AI assistant',p:'Ask about your courses or anything else. Donxy can write documents you save as Word files, make pictures, and your old chats stay in History.'},
  {sel:'#dock [data-tab=learn]',k:'Learn',t:'Lessons that fit you',p:'Short videos for each course. Save any for later.'},
  {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and style',p:'Streaks and XP live here. You can also change your look, study hours, and replay this tour.'},
 ];
@@ -2274,7 +2364,7 @@ function render(){renderDock();const inApp=st.stage==='app';$('#screen').classLi
  const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
  if(showCi)$('#dq').placeholder=st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise',doc:'Document',img:'Image'}[st.dmode]+(st.dmode==='doc'?': what should I write?':st.dmode==='img'?': what should I draw?':': which topic?'):'Ask Donxy anything…';
  view.innerHTML=st.stage==='focus'?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'')}
-function go(tab){st.sv=null;if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
+function go(tab){st.sv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
 
 /* =====================================================================
    EVENTS
@@ -2283,7 +2373,7 @@ function addSub(n){n=n.trim().replace(/\s+/g,' ');if(n.length<2)return;replan();
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,[data-act],[data-tab],[data-ptab],[data-scat]');if(!t)return;const d=t.dataset;
  if(e.target===$('#sheet')){closeSheet();return}
- if(tourClick(d)||slidesClick(d,t))return;
+ if(tourClick(d)||slidesClick(d,t)||dxClick(d))return;
  if(d.tab){go(d.tab);return}
  if(d.sub){const n=d.sub;D.subs.includes(n)?D.subs=D.subs.filter(x=>x!==n):D.subs.push(n);replan();save();render();return}
  if(d.addall){const l=d.addall==='jhs'?CAT.jhs:d.addall==='core'?SHSCORE:PROG[st.prog]||[];l.forEach(addSub);render();notify('Courses added','Tap any to remove it');return}
