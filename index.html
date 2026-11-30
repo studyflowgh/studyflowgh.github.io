@@ -1638,7 +1638,9 @@ function dxGate(){ // returns a message instead of calling Google when Donxy sho
   log.push(now);try{localStorage.setItem('sf-dxlog',JSON.stringify(log))}catch(e){}
   return null}   // model -> time its free allowance should be back
 // Thinking setting per model (Flash-Lite can think the least; 3.8 Flash can't go below LOW).
-const dxThink=m=>/lite/.test(m)?'MINIMAL':'LOW';
+// Quick questions get the fastest setting; maths, science, code, accounting and problems get time to think and check.
+const dxThink=(m,hard)=>hard?'LOW':(/lite/.test(m)?'MINIMAL':'LOW');
+const DX_HARD=/\d\s*[-+×x*/^=<>]\s*\(?[\d a-z]|\b(solve|calculate|compute|evaluate|differentiat|derivative|integrat|prove|show that|simplify|factori[sz]e|equation|inequalit|probability|matrix|matrices|vector|limit|logarithm|trigonometr|physics|velocity|acceleration|force|energy|circuit|chemistry|balance the|mole|molar|stoichiometr|ph of|code|program|algorithm|debug|error in|sql|python|java|javascript|c\+\+|excel formula|accounting|journal entr|ledger|balance sheet|depreciation|interest|npv|irr|elasticity|statistic|standard deviation|variance|regression|hypothesis|grammar|translate)\b/i;
 // Give up on a model that hasn't answered in time and try the next one, instead of waiting for ever.
 const DX_TIMEOUT=30000;
 const DX={state:navigator.onLine?'ready':'offline',ai:null,sdk:null,mi:0};
@@ -1660,7 +1662,12 @@ const DX_PROMPT=()=>`You are Donxy, the AI assistant and study tutor inside the 
 Their courses: Biology, Calculus, Microeconomics. Teach at university level and use Ghanaian examples when they help.
 
 How to answer:
+- Answer exactly the question the student asked (re-read it before you answer). If they ask several things, answer each one.
+  If they refer to something earlier in the chat ("it", "the second one", "explain more"), answer about that.
 - Start with the direct answer in the first sentence. No greeting, no "Great question", no repeating the question.
+- Be accurate: check facts, names, dates, numbers and units before you write them. Check every calculation (substitute the
+  answer back or estimate it). Never invent quotes, statistics, references, links or laws. When something differs by country,
+  give the Ghanaian version unless the student says otherwise.
 - Then explain why or how in short, clear steps or bullet points. Plain, simple words.
 - Put key terms in **bold**. Use "- " for bullet points and "1. " for steps.
 - Maths and calculations: put every step on its own line, one equals sign per line, with a few words saying what you did when it helps.
@@ -1721,8 +1728,27 @@ const dxCode=e=>{const m=String(e&&e.message||e),c=(m.match(/\b[45]\d\d\b/)||[''
 const worthErr=e=>/quota|429|resource_exhausted|max_tokens|500|internal|abort|timeout|timed out|not found|404|no longer available|unsupported|overloaded|503|unavailable/i.test(String(e&&e.message||e));
 function tidyAnswer(t){const pic=t.split('\n').reverse().find(l=>l.trim().startsWith(PIC));
   let b=t.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n').trim().replace(/^(sure|okay|ok|of course|absolutely|certainly|great question|good question|alright)\b[!,.:]*\s*/i,'');
+  // A document starts at its title: drop "Here is your CV:" style lead-ins. Remove repeated lines and extra blank lines.
+  b=b.replace(/^(here(?:'s| is| are)[^\n]{0,80}:?)\s*\n+(?=#\s)/i,'');
+  b=b.split('\n').filter((l,k,a)=>!(k&&l.trim().length>25&&l.trim()===a[k-1].trim())).join('\n').replace(/\n{3,}/g,'\n\n');
   const L=b.split('\n');while(L.length>1&&(/^\s*$/.test(L[L.length-1])||/^(do you want|would you like|want me to|let me know|shall i|i hope this helps|hope this helps|feel free)/i.test(L[L.length-1].trim())))L.pop();
   b=L.join('\n').trim();b=b.charAt(0).toUpperCase()+b.slice(1);return pic?b+'\n'+pic.trim():b}
+/* Does the reply answer the question asked? A quick local check first (are the question's key words in the reply?).
+   Only when it looks off does Donxy review it, and the reply is replaced by a corrected one if it really missed. */
+const DX_GENERIC=new Set('what which when where who whom whose why how does did can could would should will explain describe define definition meaning tell give list write about please help need want know understand difference between example examples simple simply short briefly detail more also into from with that this these those their there them they your mine make made some many much very'.split(' '));
+function dxOffTopic(q,a){
+  const stem=w=>w.slice(0,5),qt=picTokens(q).filter(w=>!DX_GENERIC.has(w)&&!/^\d+$/.test(w)).map(stem);
+  if(qt.length<2||q.length>600)return false;
+  const at=new Set(picTokens(a).map(stem));const hit=qt.filter(w=>at.has(w)).length;
+  return hit/qt.length<0.34}
+async function dxMatch(i,q,hist){
+  const m=st.chat[i];if(!m||!dxOffTopic(q,m[1]))return;
+  try{const md=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS.find(x=>!(DX_COOL[x]>Date.now()))||DX_MODELS[0],systemInstruction:DX_PROMPT(),
+      generationConfig:{temperature:0.2,maxOutputTokens:8192,responseMimeType:'application/json',thinkingConfig:{thinkingLevel:'LOW'}}},{timeout:30000});
+    const last=hist.slice(-2).map(h=>(h.role==='user'?'Student: ':'Donxy: ')+h.parts[0].text.slice(0,600)).join('\n');
+    const r=JSON.parse((await md.generateContent(`Earlier in the chat:\n${last||'(nothing)'}\n\nThe student asked: "${q}"\n\nDonxy replied:\n${m[1]}\n\nDoes this reply directly and correctly answer what the student asked? Reply with JSON only: {"ok":true} if it does, or {"ok":false,"reply":"<a corrected reply that answers exactly what was asked, following all your answer rules>"}`)).response.text().replace(/^```(json)?|```$/g,'').trim());
+    if(r&&r.ok===false&&r.reply&&r.reply.length>20){m[1]=tidyAnswer(r.reply);m.fixed=1}}
+  catch(e){}}
 // Photos and PDFs go to Gemini directly so it can read homework and notes.
 const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
 async function shrink(f){if(!f.type.startsWith('image/')||f.size<1.5e6)return f;
@@ -1747,16 +1773,25 @@ async function dxAnswer(msg){
   const ask=(st.dmode?DX_MODE[st.dmode]:'')+msg[1];
   const parts=[];if(msg.file){const f=await shrink(msg.file);parts.push({inlineData:{data:await fileB64(f),mimeType:f.type||msg.file.type}})}parts.push({text:ask});
   let acc='',err=null,i=-1;
+  const hard=DX_HARD.test(ask)||!!msg.file||st.dmode==='doc';
   try{await dxSdk()}catch(e){err=e;e.__sdk=1}
   let waited=false;
   for(let k=0;k<DX_MODELS.length&&!err?.__sdk;k++){
     // Skip models that just ran out of free questions, unless every model has.
     if(DX_COOL[DX_MODELS[k]]>Date.now()&&DX_MODELS.some(x=>!(DX_COOL[x]>Date.now())))continue;
     err=null;
-    try{const gc={temperature:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k])};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file?60000:DX_TIMEOUT});
-      const res=await m.startChat({history:hist}).sendMessageStream(parts);
+    try{const gc={temperature:hard?0.2:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k],hard)};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file||hard?60000:DX_TIMEOUT});
+      const chat=m.startChat({history:hist});let res=await chat.sendMessageStream(parts),more=0;
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
+      while(true){
       for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
+      // Cut off at the length limit: ask it to carry on, once or twice, so the answer is complete.
+      const fin=await Promise.resolve(res.response).then(r=>r&&r.candidates&&r.candidates[0]&&r.candidates[0].finishReason).catch(()=>null);
+      if(fin==='MAX_TOKENS'&&more<2&&acc){more++;res=await chat.sendMessageStream('Continue exactly where you stopped. Do not repeat anything.');continue}
+      if(/SAFETY|PROHIBITED|BLOCKLIST|SPII/.test(fin||'')&&!acc.trim())acc='I can\'t help with that one. Is there something else I can help you with?';
+      break}
+      // Nothing came back: ask the next model instead of showing an empty answer.
+      if(!acc.trim()){err=new Error('empty answer');continue}
       DX.mi=k;break}
     catch(e){err=e;if(acc)break;
       if(!DX.noThink&&/thinking/i.test(String(e&&e.message))){DX.noThink=true;k--;continue}
@@ -1776,6 +1811,7 @@ async function dxAnswer(msg){
   if(res)quizMastery(res[1],res[2]);
   if(!acc&&err){st.chat[i][1]=dxFriendly(err)+'\n('+dxCode(err)+')';st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];
+  if(!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)))await dxMatch(i,msg[1],hist);
   const il=!st.chat[i].sys&&(acc||'').split('\n').map(l=>l.trim().replace(/^\*+|\*+$/g,'')).find(l=>l.toUpperCase().startsWith(IMG_LINE));
   if(il){dxImage(i,il.slice(IMG_LINE.length).trim()||msg[1],msg[1]);if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
   render();scrollChat();chatStore();
@@ -2396,6 +2432,14 @@ async function cmInfo(files){
       out[p.title]={src:ii.thumburl||ii.url,check:(ii.thumburl||ii.url).replace(/\/\d+px-/,'/330px-'),w:ii.width,h:ii.height,mime:ii.mime,
         title:v('ObjectName')||p.title.replace(/^File:|\.\w+$/g,''),about:v('ImageDescription').slice(0,300),by:v('Artist').slice(0,60),lic:v('LicenseShortName'),page:ii.descriptionurl,site:'Wikimedia Commons'}}}
   return out}
+/* Unsplash and Pexels: polished, free-to-use photos for variety (food, people, scenery, everyday things).
+   Their keys stay secret in StudyFlow's own photo proxy (photo-proxy/ in the project). Empty = not set up yet. */
+const PHOTO_PROXY='';
+async function srcStock(q){
+  if(!PHOTO_PROXY)return [];
+  const j=await jget(PHOTO_PROXY+'/search?n=8&q='+enc(q),8000);
+  return ((j&&j.results)||[]).map(r=>({src:r.src,check:r.check,title:r.title,about:r.title,by:r.by,byUrl:r.byUrl,lic:r.lic,page:r.page,site:r.site,siteUrl:r.siteUrl,
+    uid:r.site==='Unsplash'?r.id:'',w:r.w,h:r.h,mime:'image/jpeg',trust:3}))}
 async function srcNasa(q){
   const j=await jget('https://images-api.nasa.gov/search?media_type=image&q='+enc(q));
   return ((j.collection&&j.collection.items)||[]).slice(0,6).map(it=>{const d=it.data&&it.data[0],l=it.links&&it.links[0];if(!d||!l)return null;
@@ -2444,6 +2488,7 @@ async function picFind(q,kind,desc){
   const qs=[...new Set([q,core,fromDesc].filter(x=>x&&x.length>2))];
   const jobs=[wpFiles(qs),wdFiles(q).catch(()=>[]),cmSearch(q+(kind==='diagram'?' diagram':''),'incategory:Quality_images',3),cmSearch(q+(kind==='diagram'?' diagram':''),'',1)];
   if(SPACE_RE.test(q))jobs.push(srcNasa(q));
+  if(kind!=='diagram')jobs.push(srcStock(q).catch(()=>[]));
   const got=await Promise.allSettled(jobs),files={},direct=[];
   got.forEach((g,k)=>{if(g.status!=='fulfilled')return;for(const x of g.value){if(x.file){const f=x.file.replace(/^(Image|file):/i,'File:');
       if(!/\.(jpe?g|png|webp|svg|tiff?)$/i.test(f))continue;const o=files[f];if(!o||o.trust<x.trust)files[f]={trust:x.trust,why:(o?o.why+' ':'')+(x.why||'')}}else direct.push(x)}});
@@ -2456,10 +2501,10 @@ async function picFind(q,kind,desc){
   // Donxy checks the best four. Only pictures it rates 7 or more are shown. If it can't check right now,
   // only the most trusted matches are shown (a Wikipedia article's own picture with matching words).
   if(kind==='diagram')cands.forEach(c=>{if(c.check)c.check=c.check.replace(/\/330px-/,'/640px-')});
-  const top=cands.slice(0,4),sc=await picCheck(desc||q,top,q,kind);let list;
+  const top=cands.slice(0,5),sc=await picCheck(desc||q,top,q,kind);let list;
   if(sc){list=top.map((c,k)=>Object.assign(c,{ok:sc[k]})).filter(c=>c.ok>=7).sort((a,b)=>b.ok-a.ok||b.score-a.score)}
   else list=cands.filter(c=>c.score>=8).slice(0,3);
-  list=list.map(({src,title,by,lic,page,site,ok})=>({src,title,by,lic,page,site,ok}));
+  list=list.map(({src,title,by,byUrl,lic,page,site,siteUrl,uid,ok})=>({src,title,by,byUrl,lic,page,site,siteUrl,uid,ok}));
   if(list.length)LC.put(key,list,200);return list}
 /* Donxy makes the picture itself. */
 const SVG_SYS=`You are an expert illustrator of clear educational diagrams and friendly illustrations, drawing in SVG.
@@ -2521,9 +2566,10 @@ function imgHtml(m,i){
   if(m.imgBusy)return `<div class="aimg busy"><div class="tdots ttspin"><i></i><i></i><i></i></div><small>${m.imgBusy==='find'?'Donxy is finding and checking pictures…':'Donxy is making your picture…'}</small></div>`;
   const b=(a,l)=>`<button class="docbtn" ${a}="${i}">${l}</button>`;
   if(m.found&&m.found.length){const f=m.found[m.fk%m.found.length];
-    const credit=[f.by&&'by '+esc(f.by),f.lic&&esc(f.lic)].filter(Boolean).join(' · ');
+    const lnk=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:t;
+    const credit=f.siteUrl?`Photo by ${lnk(f.byUrl,esc(f.by||'unknown'))} on`:[f.by&&'by '+esc(f.by),f.lic&&esc(f.lic)].filter(Boolean).join(' · ');
     return `<figure class="aimg"><img src="${esc(f.src)}" data-found="${i}" alt="${esc(f.title)}" referrerpolicy="no-referrer">
-      <figcaption class="credit"><span>${f.ok>=7?'<em class="okpic">✓ Checked by Donxy</em> ':''}📷 <b>${esc(f.title).slice(0,90)}</b>${credit?' · '+credit:''} · <a href="${esc(f.page)}" target="_blank" rel="noopener">${esc(f.site)}</a></span></figcaption>
+      <figcaption class="credit"><span>${f.ok>=7?'<em class="okpic">✓ Checked by Donxy</em> ':''}📷 <b>${esc(f.title).slice(0,90)}</b>${credit?' · '+credit:''}${f.siteUrl?' ':' · '}<a href="${esc(f.siteUrl||f.page)}" target="_blank" rel="noopener">${esc(f.site)}</a></span></figcaption>
       <div class="imgacts">${m.found.length>1?b('data-imgnext',`↻ Another picture <small>${m.fk%m.found.length+1}/${m.found.length}</small>`):''}${b('data-imgmake','✏️ Draw it instead')}${b('data-imgsave','⬇ Save')}</div></figure>`}
   if(m.imgKey&&!m.imgUrl){slGet(m.imgKey).then(x=>{if(x){m.imgUrl=URL.createObjectURL(x);render()}}).catch(()=>{});return ''}
   const src=m.imgUrl||(m.svg&&svgSrc(m.svg));if(!src)return '';
@@ -2536,6 +2582,7 @@ document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IM
 async function saveImg(m){
   let blob=null;
   if(m.found&&m.found.length){const f=m.found[m.fk%m.found.length];
+    if(f.uid&&PHOTO_PROXY)fetch(PHOTO_PROXY+'/unsplash-download?id='+enc(f.uid)).catch(()=>{});
     try{const r=await fetch(f.src,{referrerPolicy:'no-referrer'});if(r.ok)blob=await r.blob()}catch(e){}
     if(!blob){window.open(f.page,'_blank','noopener');return}}
   if(!blob&&m.imgKey)blob=await slGet(m.imgKey).catch(()=>null);
@@ -2697,7 +2744,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
 </script>
