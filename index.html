@@ -1227,7 +1227,7 @@ function markStudied(){const t=todayStr();if(!D.days.includes(t)){D.days.push(t)
 /* =====================================================================
    SMALL UI HELPERS
    ===================================================================== */
-function notify(t,b){$('#nt').textContent=t;$('#nb').textContent=b||'';$('#notif').classList.add('show');clearTimeout(notify.h);notify.h=setTimeout(()=>$('#notif').classList.remove('show'),3600)}
+function notify(t,b){const n=$('#notif');if(!n)return;$('#nt').textContent=t;$('#nb').textContent=b||'';n.classList.add('show');clearTimeout(notify.h);notify.h=setTimeout(()=>$('#notif').classList.remove('show'),3600)}
 function sheet(html){$('#sheetBody').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('show')}
 function closeSheet(){$('#sheet').classList.remove('show')}
 function confetti(){const c=$('#confetti');c.innerHTML=Array.from({length:50},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#C9B8FF','#FFD3B8','#B8F0DC','#BFE3FF','#6A4BE3'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2700)}
@@ -1334,7 +1334,7 @@ function home(){if(st.sv)return slidesScreen();
   <button class="avr" data-tab="me" aria-label="You"><span class="av">${esc((D.name||'S')[0].toUpperCase())}</span></button></div>
  ${installBanner()}
  <button class="ask glass in" data-tab="donxy"><span class="dxa" style="width:38px;height:38px">${DONXY()}</span>Ask Donxy anything…<span class="pill sm">Ask</span></button>${dxBanner('home')}
- ${nx?`<div class="next glass in"><div class="mute" style="font-weight:700">Up next · Study session</div><div class="big" style="margin:8px 0 4px">${esc(nx.sub)}</div><div class="mute">${hm(nx.s)} to ${hm(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
+ ${nx?`<div class="next glass in"><div class="mute" style="font-weight:700">Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="mute">${hm(nx.s)} to ${hm(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
   <div class="cd"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" stroke="rgba(255,255,255,.25)" stroke-width="6" fill="none"/><circle cx="39" cy="39" r="34" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*.3}"/></svg><b>${nx.m}<small>min</small></b></div>
   <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-focus="${esc(nx.sub)}|${nx.s}|${nx.m}">${ic('play',16)} Start focus</button></div></div>`
  :`<div class="next glass in"><div class="mute" style="font-weight:700">${D.subs.length?'All done for today':'Let\'s get you set up'}</div><div class="big" style="margin:8px 0 4px;font-size:30px">${D.subs.length?'Nice work':'Add subjects'}</div><div class="mute">${D.subs.length?'Fancy a short extra session? Pick any subject.':'Add your subjects in Me to get a study plan.'}</div>
@@ -1862,7 +1862,7 @@ function upNextNotes(course){const r=readyDeck(course);if(r)return `<button clas
 function slidesScreen(){const sv=st.sv;
   if(sv.deck){const d=D.decks.find(x=>x.id===sv.deck);if(!d){st.sv={};return slidesScreen()}
     return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="slback" aria-label="Back">${ic('back',18)}</button><div style="min-width:0;flex:1"><b style="font-size:17px">${esc(d.course)}</b><div class="mute" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Notes from ${esc(d.name)}</div></div>
-    ${d.status==='ready'?`<button class="pill sm soft" data-act="slshare">Share</button>`:''}</div>
+    ${d.status==='ready'?`<button class="pill soft" style="padding:8px 14px;font-size:13px;color:var(--violet)" data-act="slshare">Share</button>`:''}</div>
     ${d.status==='ready'?`<div class="card in notes" style="margin-top:14px;padding:16px 18px">${fmt(d.notes)}</div><p class="mute" style="font-size:12px;margin-top:10px">Written by Donxy from your slides. Check anything important against your lecture notes.</p>
      <button class="pill soft full" style="margin-top:6px" data-ask-notes="${d.id}">Ask Donxy about these notes</button>`
      :d.status==='failed'?`<div class="card in" style="margin-top:14px;padding:16px"><b>Donxy couldn't make these notes</b><div class="mute" style="font-size:13px">${esc(d.error)}</div><button class="pill full" style="margin-top:10px" data-slretry="${d.id}">Try again</button></div>`
@@ -2133,7 +2133,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer});
 
 }
 </script>
