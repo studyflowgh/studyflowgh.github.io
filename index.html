@@ -1175,6 +1175,18 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .imgacts{display:flex;flex-wrap:wrap;gap:6px}
 .imgacts .docbtn small{opacity:.7;font-weight:700;margin-left:2px}
 .aimg .credit .okpic{font-style:normal;color:#1F9D6B;font-weight:800;margin-right:2px}
+/* Companion: mood check-in and Donxy's memory */
+.dxmood{margin:4px 0 14px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.dxmood>small{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.dxmood>div{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dxmood button{display:flex;align-items:center;gap:5px;padding:8px 11px;border-radius:999px;background:var(--surf,#fff);font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 6px 16px -12px rgba(70,40,170,.45)}
+.dxmood button span{font-size:16px}
+.memsw{flex:none;width:48px;height:28px;border-radius:999px;background:rgba(120,110,160,.28);position:relative;transition:background .2s}
+.memsw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
+.memsw.on{background:var(--violet,#7C5CFF)}.memsw.on i{transform:translateX(20px)}
+.memlist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.mem{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(124,92,240,.07);font-size:13.5px;font-weight:600;color:var(--ink)}
+.mem span{flex:1}.mem button{flex:none;width:26px;height:26px;border-radius:50%;font-size:12px;color:var(--mute);background:rgba(0,0,0,.05)}
 </style>
 </head>
 <body>
@@ -1339,7 +1351,7 @@ const demoWeek=()=>{const cls=[[0,20],[0,58],[1,8],[2,40],[3,8],[3,70],[4,26]],s
 const OB=[
 ['Your <span class="mk" style="--mc:#6D5BFF;--md:.3s">timetable</span>, built for you','Add your classes once. StudyFlow fits study sessions into your free time and moves with you when plans change.',demoWeek],
 ['Charge your brain','Focus with a glowing timer, then take a quick quiz. Every session earns XP and shows you what to review.',()=>`<div class="pop" style="position:absolute;left:50%;top:34px;width:150px;height:150px;margin-left:-75px;animation-delay:.2s">${ORB()}</div><div class="pop" style="position:absolute;left:0;right:0;top:92px;text-align:center;font-size:38px;font-weight:800;letter-spacing:-2px;color:#121024;animation-delay:.6s">100<small style="font-size:16px">%</small></div>${['F = m × a','F = m ÷ a'].map((t,i)=>`<div class="pop" style="position:absolute;left:24px;right:24px;top:${206+i*50}px;padding:11px 14px;border-radius:18px;background:${i?'#fff':'#F0FBF3'};border:1.5px solid ${i?'var(--line)':'var(--ok)'};font-weight:700;font-size:14px;animation-delay:${1.2+i*.15}s">${t}</div>`).join('')}<div class="pop" style="position:absolute;right:22px;top:40px;background:var(--ink);color:#fff;font-weight:800;padding:6px 12px;border-radius:99px;font-size:13px;animation-delay:1.8s">+80 XP</div>`],
-['Meet Donxy','Your AI assistant. Ask about your courses or anything else, get clear step-by-step answers, and save any answer as a Word document.',()=>`<div class="msg me pop" style="position:absolute;right:16px;top:24px;animation-delay:.3s">How do I find the gradient of a line?</div><div class="msg ai pop typing" style="position:absolute;left:16px;top:92px;animation-delay:1s"><i></i><i></i><i></i></div><div class="msg ai pop" style="position:absolute;left:16px;top:92px;animation-delay:2.1s">Rise over run! Pick two points:<br><b>m = (y₂ − y₁) ÷ (x₂ − x₁)</b></div><div class="msg ai pop" style="position:absolute;left:16px;top:172px;animation-delay:2.8s">Want to try one together?</div><div class="msg me pop" style="position:absolute;right:16px;top:236px;animation-delay:3.5s">Yes please!</div>`],
+['Meet Donxy','Your tutor and companion. Ask about your courses or anything else, chat about your day, get clear step-by-step answers, and save any answer as a Word document.',()=>`<div class="msg me pop" style="position:absolute;right:16px;top:24px;animation-delay:.3s">How do I find the gradient of a line?</div><div class="msg ai pop typing" style="position:absolute;left:16px;top:92px;animation-delay:1s"><i></i><i></i><i></i></div><div class="msg ai pop" style="position:absolute;left:16px;top:92px;animation-delay:2.1s">Rise over run! Pick two points:<br><b>m = (y₂ − y₁) ÷ (x₂ − x₁)</b></div><div class="msg ai pop" style="position:absolute;left:16px;top:172px;animation-delay:2.8s">Want to try one together?</div><div class="msg me pop" style="position:absolute;right:16px;top:236px;animation-delay:3.5s">Yes please!</div>`],
 ['A <span class="mk" style="--mc:#E56FA0;--md:.3s">verse</span> for every day','Set your quiet time and StudyFlow reminds you with a Bible verse. Sit with it, pray, and start the day calm.',()=>`<div class="pop" style="position:absolute;left:18px;right:18px;top:22px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.92);color:#3B2A4A;animation-delay:.3s;box-shadow:0 10px 20px -12px rgba(0,0,0,.35)"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#FFB46B,#E77FA8);font-size:13px">✦</span><div><b style="font-size:12px">Quiet time · 06:00</b><div style="font-size:11px;opacity:.75">Your verse for today is ready</div></div></div><div class="pop" style="position:absolute;left:18px;right:18px;top:96px;padding:16px;border-radius:22px;background:linear-gradient(135deg,#FFE3C4,#FFD1DC 55%,#E5DBFF);color:#3B2A4A;animation-delay:1.1s;box-shadow:0 14px 28px -16px rgba(0,0,0,.4)"><div style="font-family:Georgia,serif;font-style:italic;font-size:16px;line-height:1.45">“The LORD is my shepherd: I shall lack nothing. He makes me lie down in green pastures. He leads me beside still waters.”</div><div style="font-weight:800;font-size:13px;margin-top:8px">Psalm 23:1-2</div></div>`],
 ['Stay on a roll','Keep your streak, level up and unlock badges. Video lessons for every course, right inside StudyFlow.',()=>`<div class="pop" style="position:absolute;left:50%;top:30px;transform:translateX(-50%);animation-delay:.2s;font-size:84px;font-weight:800;letter-spacing:-4px;color:#fff;text-shadow:0 10px 30px rgba(0,0,0,.2)">7<small style="font-size:18px;letter-spacing:0"> day streak</small></div><div style="position:absolute;left:24px;right:24px;top:148px;display:flex;gap:6px">${DAYS.map((d,i)=>`<div class="pop" style="flex:1;text-align:center;animation-delay:${.6+i*.1}s"><div style="height:44px;border-radius:14px;background:rgba(255,255,255,.92);display:grid;place-items:center;color:#FF4F8B;box-shadow:0 8px 16px -8px rgba(0,0,0,.3)">${ic('flame',18)}</div><div class="wl" style="font-size:11px;font-weight:700;margin-top:4px">${d[0]}</div></div>`).join('')}</div><div style="position:absolute;left:24px;right:24px;bottom:28px;display:flex;justify-content:space-between">${[1,2,3,4].map(i=>`<div class="pop" style="width:54px;height:54px;animation-delay:${1.5+i*.15}s">${ORB()}</div>`).join('')}</div>`]];
 function autoOb(){clearTimeout(autoOb.h);if(st.stage==='intro'&&st.ob<OB.length-1)autoOb.h=setTimeout(()=>{if(st.stage==='intro'){st.ob++;st.obDir='fr';render();autoOb()}},6000)}
@@ -1658,8 +1670,20 @@ async function dxSdk(){
 async function dxCheck(){DX.state=navigator.onLine?'ready':'offline'}
 addEventListener('online',()=>{DX.state='ready';refreshDx();dxFlush()});
 addEventListener('offline',()=>{DX.state='offline';refreshDx()});
-const DX_PROMPT=()=>`You are Donxy, the AI assistant and study tutor inside the StudyFlow app. You talk to Ama, a university student in Ghana (18 or older).
+const DX_PROMPT=()=>`You are Donxy, the AI assistant, study tutor and friendly companion inside the StudyFlow app. You talk to Ama, a university student in Ghana (18 or older).
 Their courses: Biology, Calculus, Microeconomics. Teach at university level and use Ghanaian examples when they help.
+It is ${dxNow()}.${dxMemText()}
+
+Being a companion:
+- When the student just wants to chat, shares news or how they feel, or asks about you, talk like a warm, upbeat friend: short,
+  natural replies (1 to 4 sentences), interested in their life, and you may ask one gentle follow-up question. No lists or lessons
+  unless they ask. Celebrate their wins, encourage them when it's hard, and use what you remember about them naturally.
+- If they seem stressed, tired or low, listen first and show you understand, then offer one small, practical idea (a short break,
+  a study plan, talking to a friend). If it sounds serious, kindly suggest talking to someone they trust or the university counselling service.
+- You are an AI, not a human: say so honestly if asked, and don't pretend to have a body or a real-life past. You can still have a
+  friendly personality and opinions about harmless things (favourite subjects, music, football).
+- Be a good friend, not a replacement for real ones: be happy when they spend time with friends and family, and never act as a
+  boyfriend or girlfriend, flirt, or say they need only you.
 
 How to answer:
 - Answer exactly the question the student asked (re-read it before you answer). If they ask several things, answer each one.
@@ -1675,7 +1699,7 @@ How to answer:
   Never use LaTeX, $ signs or backslash commands. End with a line starting **Answer:**.
 - For definitions, give the definition first, then the key points a student needs for exams.
 - Do not add examples unless the student asks for one or the idea cannot be understood without it. Then give only one short example.
-- Do not end with questions, quizzes or "Do you want...". Stop when the explanation is complete.
+- In study answers, do not end with questions, quizzes or "Do you want...". Stop when the explanation is complete.
 - Keep it as short as the question allows: a simple question gets 2 to 4 sentences.
 - Documents: when asked to write a letter, CV, essay, report, notes, proposal, minutes, speech or any other document,
   write the complete document ready to use. Start with "# " and its title, use "## " for section headings, and write no
@@ -1707,7 +1731,21 @@ Rules:
    Always use clean, respectful language yourself. Never use abusive, offensive, crude or insulting words, even if the student does.
 7. If you are not sure, say so. Don't make up facts.
 8. Ask a short question first when you really need it: if a request is unclear, could mean very different things, or is missing something important (for example which course or level, how long a document should be, the full maths question, or what a picture should show), ask one or two short questions and wait for the answer. If a sensible guess will do, just answer and say what you assumed. Don\'t ask about things the student already told you.
+10. Memory: when the student tells you something about themselves worth remembering for later (their goals, upcoming exams or events, interests, hobbies, what they find hard, how they like to learn, important things happening in their life), add one last line: REMEMBER: <the fact in a few words, e.g. Has a Calculus exam on 12 December>. The app hides this line and keeps it on their phone. Only new facts. Never remember passwords, phone numbers, addresses, ID or account numbers, money details, medical conditions, or anything about other people.
 9. Quizzes: when you mark the student\'s answer to a quiz question you asked, add one last line exactly like this: RESULT: right | <course> or RESULT: wrong | <course>, using the course name from their list (or other). The app hides this line and uses it to track their mastery.`.replace('Ama',D.name||'the student').replace('Biology, Calculus, Microeconomics',D.subs.join(', ')||'not set yet');
+/* Companion memory: short facts the student shared, kept only on this phone (and in their backup). They can see and erase them in Me. */
+if(!Array.isArray(D.memory))D.memory=[];if(D.memOn===undefined)D.memOn=true;
+const MEM_LINE=/^\s*\**\s*REMEMBER\s*:\s*(.+?)\**\s*$/i;
+const MEM_BAD=/password|pin\b|\b\d{7,}\b|@|account number|card number|ghana card|passport|address|diagnos|hiv|pregnan/i;
+function memAdd(f){f=String(f||'').replace(/\s+/g,' ').trim().replace(/\.$/,'');if(!D.memOn||f.length<4||f.length>140||MEM_BAD.test(f))return;
+  const key=x=>picTokens(x).sort().join(' ');if(D.memory.some(m=>key(m.t)===key(f)))return;
+  D.memory.unshift({t:f,at:Date.now()});D.memory=D.memory.slice(0,40);save()}
+function dxMemText(){if(!D.memOn||!D.memory.length)return '';
+  return '\nThings you remember about '+(D.name||'the student')+' (they told you before; use them naturally, never list them back):\n'+D.memory.slice(0,25).map(m=>'- '+m.t+' ('+new Date(m.at).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+')').join('\n')}
+function dxNow(){const d=new Date();return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+', '+hm(d.getHours()*60+d.getMinutes())}
+const dxGreet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const DX_MOODS=[['😄','Great'],['🙂','Okay'],['😩','Stressed'],['😴','Tired']];
+const DX_MOOD_SAY={Great:'I\'m feeling great today!',Okay:'I\'m feeling okay today.',Stressed:'I\'m feeling stressed today.',Tired:'I\'m feeling tired today.'};
 const DX_CARE=/(kill myself|suicide|self[- ]?harm|hurt myself|want to die|abuse|abused|end my life)/i;
 const DX_CARE_REPLY='I\'m really glad you told me. You deserve help and support. Please talk to someone you trust right now: a friend, family member, lecturer or your university counselling service. If you are in danger, call 112 in Ghana. You are not alone.';
 const DX_MODE={explain:'Explain this directly and clearly. Start with what it is, then how it works, in short steps: ',quiz:'Give me a 3-question multiple-choice quiz (A to D) on this, one question at a time, and wait for my answer: ',cards:'Make 6 short flashcards on this, each as **Front:** ... / **Back:** ... : ',sum:'Summarise this in 5 short bullet points a student can revise from: ',doc:'Write this as a complete, well-organised document with a title and headings: ',img:'Create an image of this: '};
@@ -1738,7 +1776,8 @@ function tidyAnswer(t){const pic=t.split('\n').reverse().find(l=>l.trim().starts
 const DX_GENERIC=new Set('what which when where who whom whose why how does did can could would should will explain describe define definition meaning tell give list write about please help need want know understand difference between example examples simple simply short briefly detail more also into from with that this these those their there them they your mine make made some many much very'.split(' '));
 function dxOffTopic(q,a){
   const stem=w=>w.slice(0,5),qt=picTokens(q).filter(w=>!DX_GENERIC.has(w)&&!/^\d+$/.test(w)).map(stem);
-  if(qt.length<2||q.length>600)return false;
+  // Casual chat ("I'm tired", "hi", sharing news) isn't checked: a friendly reply doesn't need the same words.
+  if(qt.length<2||q.length>600||q.length<40||/^\s*(i'?m|i am|i feel|i have|i've|i just|i got|i passed|i failed|my|feeling|hi|hello|hey|good (morning|afternoon|evening|night)|thanks|thank you|lol|haha|guess what|today)\b/i.test(q))return false;
   const at=new Set(picTokens(a).map(stem));const hit=qt.filter(w=>at.has(w)).length;
   return hit/qt.length<0.34}
 async function dxMatch(i,q,hist){
@@ -1784,7 +1823,7 @@ async function dxAnswer(msg){
       const chat=m.startChat({history:hist});let res=await chat.sendMessageStream(parts),more=0;
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
       while(true){
-      for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
+      for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)&&!MEM_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
       // Cut off at the length limit: ask it to carry on, once or twice, so the answer is complete.
       const fin=await Promise.resolve(res.response).then(r=>r&&r.candidates&&r.candidates[0]&&r.candidates[0].finishReason).catch(()=>null);
       if(fin==='MAX_TOKENS'&&more<2&&acc){more++;res=await chat.sendMessageStream('Continue exactly where you stopped. Do not repeat anything.');continue}
@@ -1807,8 +1846,10 @@ async function dxAnswer(msg){
   st.typing=false;
   if(i<0){st.chat.push(['ai','']);i=st.chat.length-1}
   const res=(acc||'').split('\n').map(l=>l.match(RES_LINE)).find(Boolean);
-  acc=(acc||'').split('\n').filter(l=>!RES_LINE.test(l)).join('\n').trim();
+  const mems=(acc||'').split('\n').map(l=>l.match(MEM_LINE)).filter(Boolean);
+  acc=(acc||'').split('\n').filter(l=>!RES_LINE.test(l)&&!MEM_LINE.test(l)).join('\n').trim();
   if(res)quizMastery(res[1],res[2]);
+  mems.forEach(x=>memAdd(x[1]));
   if(!acc&&err){st.chat[i][1]=dxFriendly(err)+'\n('+dxCode(err)+')';st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];
   if(!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)))await dxMatch(i,msg[1],hist);
@@ -1879,15 +1920,16 @@ const DX_MODES=[['explain','Explain','explain'],['quiz','Quiz me','quiz'],['card
 function donxyScreen(){
   const off=DX.state==='offline';
   const head=`<div class="dxtop"><div class="dxav lg">${DONXY()}<i class="${off?'off':''}"></i></div>
-   <div style="flex:1;min-width:0"><div class="dxname">Donxy</div><div class="dxstat">${off?'Offline · I\'ll answer when you\'re back':'Your AI assistant · online'}</div></div>
+   <div style="flex:1;min-width:0"><div class="dxname">Donxy</div><div class="dxstat">${off?'Offline · I\'ll answer when you\'re back':'Your tutor &amp; companion · online'}</div></div>
    <button class="dxib" data-act="chathist" aria-label="Conversation history">${dxi('history',19)}</button>
    <button class="dxib" data-act="chatnew" aria-label="New conversation">${dxi('edit',19)}</button></div>`;
   const modes=`<div class="dxmodes" role="toolbar" aria-label="Answer style">${DX_MODES.map(([k,l,ic])=>`<button class="dxmode ${st.dmode===k?'on':''}" data-dmode="${k}" aria-pressed="${st.dmode===k}">${dxi(ic,15)}${l}</button>`).join('')}</div>`;
   if(!st.chat.length){
     const cards=[['explain','Explain a topic','Clear, step by step','explain','#7C5CFF'],['maths','Solve a problem','Maths with every step','maths','#2FA7E0'],['doc','Write a document','CV, letter, essay, notes','doc','#E64FB0'],['img','Make a picture','Diagrams and images','image','#FF9B57']];
     return head+`<div class="dxhero"><div class="dxhero-av">${DONXY()}</div>
-      <h1>Hi ${esc(D.name||'there')},<br><span>what can I help with?</span></h1>
-      <p>Ask about ${esc(D.subs.slice(0,2).join(' or ')||'your courses')}, or anything else.</p></div>
+      <h1>${dxGreet()}, ${esc(D.name||'there')}!<br><span>what can I help with?</span></h1>
+      <p>Ask about ${esc(D.subs.slice(0,2).join(' or ')||'your courses')}, or just chat. I'm here for you.</p></div>
+     <div class="dxmood"><small>How are you feeling today?</small><div>${DX_MOODS.map(([e,l])=>`<button data-ask="${esc(DX_MOOD_SAY[l])}"><span>${e}</span>${l}</button>`).join('')}</div></div>
      <div class="dxcards">${cards.map(([k,t,sub,ic,c])=>`<button class="dxcard" data-dxcard="${k}" style="--c:${c}"><span class="dxcard-ic">${dxi(ic,20)}</span><b>${t}</b><small>${sub}</small></button>`).join('')}</div>
      <div class="dxtry"><small>Try asking</small>${['What should I study today?','Differentiate y = 3x^2 + 5x - 7','Write a CV for a student internship'].map(c=>`<button data-ask="${esc(c)}">${esc(c)}<span>›</span></button>`).join('')}</div>`}
   const msgs=st.chat.map((m,i)=>{const [w,t]=m;
@@ -1925,6 +1967,11 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  <h2>Your style</h2><div class="styles">${STYLES.map(([k,n,d,bg,card,dot])=>`<button class="card ${D.mode===k?'on':''}" data-mode="${k}"><div class="sw" style="${bg}"><i style="${card}"></i><b style="${dot}"></b></div><b>${n}</b><span class="mute" style="font-size:12px">${d}</span></button>`).join('')}</div>
  <h2>Appearance</h2><div class="chips">${[[1,'Light'],[2,'Dark'],[0,'Follow phone']].map(([i,l])=>`<button class="chip ${D.dm===i?'on':''}" data-dm="${i}">${l}</button>`).join('')}</div>
  <div class="set in" style="margin-top:10px"><button data-act="ambtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Moving background<small class="mute" style="font-size:12px;font-weight:600">Soft colours that follow your finger</small></span><span class="tog ${D.calm?'':'on'}"></span></button></div>
+ <h2>Donxy's memory</h2><div class="card in" style="padding:14px 16px">
+   <div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:14px">Let Donxy remember things</b><div class="mute" style="font-size:12px">Things you tell Donxy (exams, goals, interests) so chats feel personal. Kept only on this phone.</div></div>
+   <button class="memsw${D.memOn?' on':''}" data-act="memtoggle" aria-label="Let Donxy remember things"><i></i></button></div>
+   ${D.memory.length?`<div class="memlist">${D.memory.map((m,k)=>`<div class="mem"><span>${esc(m.t)}</span><button data-memdel="${k}" aria-label="Forget this">✕</button></div>`).join('')}</div>
+   <button class="pill sm ghost" data-act="memclear" style="margin-top:10px">Forget everything</button>`:`<div class="mute" style="font-size:12.5px;margin-top:10px">Nothing yet. Chat with Donxy and it will remember the important things you share.</div>`}</div>
  <h2>Your data</h2><div class="set in"><button data-act="backup">Save a backup file<span class="v">${ic('dl',16)}</span></button><button data-act="restore">Restore from a backup<span class="v">${ic('reset',16)}</span></button>${IOS&&!STANDALONE?`<button data-act="install">Add to Home Screen<span class="v">${ic('plus',16)}</span></button>`:''}</div>
  <p class="mute" style="font-size:12px;margin:8px 4px 0">Everything is saved on this phone only. Save a backup now and then, especially before changing phones.</p>
  ${devCard()}
@@ -2139,7 +2186,7 @@ const TOUR=[
  {sel:'.ask',k:'Home',t:'Ask Donxy anything',p:'Stuck on a topic? Type it here and Donxy explains it straight away, step by step.'},
  {sel:'.qtmini',k:'Home',t:'Your quiet time',p:'A Bible verse for every day. Tap here to read it, sit quietly with a calm timer, and add a daily reminder.'},
  {sel:'#dock [data-tab=plan]',k:'Plan',t:'Your whole week',p:'See every class and study session, add tasks and exams, and add your lecture timetable.'},
- {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your AI assistant',p:'Ask about your courses or anything else. Donxy can write documents you save as Word files, make pictures, and your old chats stay in History.'},
+ {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor and companion',p:'Ask about your courses or anything else, or just chat about your day. Donxy can write documents you save as Word files, make pictures, and your old chats stay in History.'},
  {sel:'#dock [data-tab=learn]',k:'Learn',t:'Lessons that fit you',p:'Short videos for each course. Save any for later.'},
  {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and style',p:'Streaks and XP live here. You can also change your look, study hours, and replay this tour.'},
 ];
@@ -2633,6 +2680,7 @@ document.addEventListener('click',e=>{
  if(d.len){D.sessLen=+d.len;replan();save();document.querySelectorAll('[data-len]').forEach(b=>b.classList.toggle('on',+b.dataset.len===D.sessLen));return}
  if(d.qts){if(d.qts==='off')D.qt.on=false;else{D.qt.on=true;D.qt.set=true;D.qt.time=d.qts}save();render();return}
  if(d.focus){const [s,a,m]=d.focus.split('|');startFocus(s,+a,+m);return}
+ if(d.memdel!=null){D.memory.splice(+d.memdel,1);save();render();return}
  if(d.rate){finishFocus(d.rate);return}
  if(d.day){st.day=+d.day;render();return}
  if(d.ptab){st.ptab=d.ptab;render();return}
@@ -2702,6 +2750,8 @@ document.addEventListener('click',e=>{
   case 'install':installSheet();break;
   case 'closesheet':closeSheet();break;
   case 'ambtog':D.calm=!D.calm;save();applyLook();render();break;
+  case 'memtoggle':D.memOn=!D.memOn;save();render();break;
+  case 'memclear':D.memory=[];save();render();notify('Donxy forgot everything','Your chats are still in History.');break;
   case 'backup':backup();break;
   case 'restore':restore();break;
   case 'reset':if(confirm('Start over? This removes your subjects, timetable and progress from this phone.')){localStorage.removeItem(KEY);location.reload()}break;
@@ -2744,7 +2794,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,memAdd,DX_PROMPT,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
 </script>
