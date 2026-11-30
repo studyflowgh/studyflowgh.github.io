@@ -1090,312 +1090,16 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .tour .skip{font-weight:800;color:#8E89A8;font-size:13px;padding:8px 10px}
 .tour .go{background:linear-gradient(180deg,#9A7CFF,#6D4AFF);color:#fff;font-weight:800;font-size:14px;padding:10px 18px;border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 16px -8px #6D4AFF}
 .tour .tip .dx{width:38px;height:38px;float:right;margin:-4px -2px 0 8px}
-/* ---------- First-time app tour (after setup, and from Me > Replay the app tour) ---------- */
-const TOUR=[
- {sel:'.next',k:'Home',t:'Your next study session',p:'StudyFlow plans study time around your classes. When it\'s time, tap Start focus for a timer, then a quick quiz.'},
- {sel:'.ask',k:'Home',t:'Ask Donxy anything',p:'Stuck on a topic? Type it here and Donxy explains it step by step. It even works offline.'},
- {sel:'.qtmini',k:'Home',t:'Your quiet time',p:'A Bible verse for every day. Tap here to read it, sit quietly with a calm timer, and set a daily reminder for your quiet time.'},
- {sel:'.tl2 .r',k:'Home',t:'Today at a glance',p:'Your classes and study sessions for today, in time order. Tap any one to see it in your plan.'},
- {sel:'#dock [data-tab=plan]',k:'Plan',t:'Your whole week',p:'See every class and study session, move or lock sessions, add tasks and exams, and save your timetable as a PDF.'},
- {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor',p:'Tap the robot to chat. Use Explain, Quiz me, Flashcards or Summarise, and attach photos of your notes.'},
- {sel:'#dock [data-tab=learn]',k:'Learn',t:'Lessons that fit you',p:'Short videos for each subject, starting with the ones you find hardest. Save any for later.'},
- {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and style',p:'Streaks, badges and XP live here. You can also change your look, study hours and reminders.'},
-];
-function startTour(){st.tab='home';st.stage='app';render();view.scrollTop=0;st.tourI=0;setTimeout(showTour,350)}
-function endTour(done){$('#tour')?.remove();st.toured=true;try{localStorage.setItem('sf_toured','1')}catch(e){}if(done){confetti();notify("You're all set!","Replay the tour any time from Me")}}
-function showTour(){
- const i=st.tourI,step=TOUR[i],scr=$('#screen');if(!step){endTour(true);return}
- const el=scr.querySelector(step.sel);if(!el){st.tourI++;showTour();return}
- if(!step.sel.startsWith('#dock')){const r0=el.getBoundingClientRect(),v=view.getBoundingClientRect();if(r0.top<v.top+60||r0.bottom>v.bottom-150)view.scrollTop+=r0.top-v.top-120}
- let t=$('#tour');if(!t){scr.insertAdjacentHTML('beforeend','<div class="tour" id="tour"><div class="hole"></div><div class="tip"></div></div>');t=$('#tour')}
- const sr=scr.getBoundingClientRect(),r=el.getBoundingClientRect(),pad=8,hole=t.querySelector('.hole'),tip=t.querySelector('.tip');
- const top=r.top-sr.top-pad,left=r.left-sr.left-pad,w=r.width+pad*2,h=r.height+pad*2;
- Object.assign(hole.style,{top:top+'px',left:left+'px',width:w+'px',height:h+'px',borderRadius:step.sel.includes('fabw')?'50%':'22px'});
- const last=i===TOUR.length-1;
- tip.innerHTML=`${step.sel.includes('fabw')?`<span class="dx">${DONXY()}</span>`:''}<div class="k">${step.k} · ${i+1} of ${TOUR.length}</div><b>${step.t}</b><p>${step.p}</p><div class="row2"><div class="tdots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>${last?'':'<button class="skip" data-act="tourskip">Skip</button>'}<button class="go" data-act="tournext">${last?"Let's go":'Next'}</button></div>`;
- const below=top+h+12, tipH=170;
- tip.style.top=(below+tipH<sr.height-10?below:Math.max(14,top-tipH-12))+'px';
-}
-/* ---------- learn ---------- */
-const VIDS=[['Newton\'s laws explained','Physics',12,'YouTube',0],['Forces and motion: full lesson','Physics',38,'MIT OpenCourseWare',1],['Solving quadratic equations','Maths',15,'YouTube',0],['Cell structure in 10 minutes','Biology',10,'YouTube',0],['Essay writing: strong introductions','English',9,'Khan Academy',1],['The causes of World War I','History',18,'YouTube',0]];
-function learn(){
- const ms=[['Maths',82],['Physics',61],['English',74],['Biology',88],['History',55]].filter(([n])=>!st.lf||st.lf===n).sort((a,b)=>a[1]-b[1]);
- return `<div class="mute" style="font-weight:700;margin-top:4px">Picked for your weakest subjects first</div><h1>Learn</h1>
- <div class="next glass in" style="margin-top:12px"><div class="mute" style="font-weight:700">Recommended · History</div><div class="big" style="margin:6px 0">Start with the basics</div><div class="mute">Your lowest mastery this week</div><div class="row" style="margin-top:14px"><button class="pill" data-vid="5">${ic('play',16)} Watch lessons</button></div></div>
- <div class="chips" style="margin:14px 0 6px"><button class="chip ${!st.lf?'on':''}" data-lf="">All</button>${Object.keys(SUB).map(n=>`<button class="chip ${st.lf===n?'on':''}" data-lf="${n}">${n}</button>`).join('')}</div>
- ${ms.map(([n,v])=>`<div class="card in" style="margin-bottom:10px"><div class="row">${sico(n)}<div style="flex:1"><b>${n}</b><div class="mute" style="font-size:12px">Mastery ${v}%</div></div></div>
-  <div style="height:6px;border-radius:6px;background:${SUB[n][0]};margin:10px 0;overflow:hidden"><i style="display:block;height:100%;width:${v}%;background:${SUB[n][1]};border-radius:6px"></i></div>
-  <div class="chips res4">${['Start here','Core lesson','Examples','Past questions'].map((l,i)=>`<button class="chip" data-vid="${n==='Physics'?i%2:n==='Maths'?2:n==='Biology'?3:n==='English'?4:5}">${l}</button>`).join('')}</div></div>`).join('')}
- <p class="mute" style="font-size:12px">Lessons open in YouTube. Saved and downloaded lists come in the next build (downloads only for openly licensed lessons).</p>`;
-}
 
-/* ---------- progress ---------- */
-function progress(){
- const hrs=[2.1,1.5,2.6,1.8,2.4,3,1.1],mx=3,ms=[['Maths',82],['Physics',61],['English',74],['Biology',88],['History',55]];
- const heat=Array.from({length:35},(_,i)=>i>28?0:[0,1,2,3,2,1,3][(i*5+3)%7]);
- return `<h2 style="margin-top:22px">Progress</h2>
- <div class="seg" style="margin:12px 0 4px"><span class="on">Week</span><span>Month</span><span>Term</span></div>
- <div class="card in" style="margin-top:12px"><div class="row" style="justify-content:space-between"><div><div class="mute" style="font-weight:700;font-size:12px">Focus time</div><div style="font-size:30px;font-weight:800;letter-spacing:-1px">14.5 h</div></div><span class="chip" style="background:#D9F6EA;color:#17805A">+18% vs last week</span></div>
-  <div class="bars">${hrs.map((h,i)=>`<div><i class="${i===0?'t':''}" style="height:${h/mx*100}%;animation-delay:${i*.06}s"></i>${DAYS[i][0]}</div>`).join('')}</div></div>
- <div class="bento" style="margin-top:10px"><div class="bt in gtile"><span class="l">Streak</span><span class="n">${st.streak}<small> days</small></span></div><div class="bt in gtile"><span class="l">Quiz average</span><span class="n">76<small>%</small></span></div></div>
- <h2>Study days</h2><div class="card in"><div class="heat">${heat.map(v=>`<i style="background:${['var(--line)','#DCD3FF','#A996FF','#6C4BFF'][v]}"></i>`).join('')}</div></div>
- <h2>Mastery by subject</h2><div class="card in">${ms.map(([s,v],i)=>`<div class="ms"><div class="row" style="justify-content:space-between;font-weight:700;font-size:14px"><span>${s}</span><span>${v}%</span></div><div class="bar"><i style="width:${v}%;background:${SUB[s][1]};animation-delay:${i*.08}s"></i></div></div>`).join('')}</div>
- <h2>Badges</h2><div class="badges">${[['Early bird',1],['5-day streak',1],['Quiz master',1],['Night owl',0]].map(([b,on])=>`<div class="badge ${on?'':'lock'}"><div class="orb fl${1+b.length%3}"><i></i><i></i><i></i><b>★</b></div>${b}</div>`).join('')}</div>
- <div class="card in" style="margin-top:14px;background:#E7E0FF;border-color:transparent"><b>Physics mid-term in 12 days</b><div style="font-size:14px;color:#4B2FD6">Two extra review sessions have been added to your plan.</div></div>`;
-}
-
-const STYLES=[['clay','Clay 3D','Soft, puffy and friendly','background:#F1ECFF','background:linear-gradient(160deg,#B8A2FF,#7552EE);box-shadow:inset 0 -4px 8px rgba(40,10,120,.25),inset 0 4px 8px rgba(255,255,255,.35)','background:radial-gradient(circle at 35% 30%,#FFE6CF,#FDBA74 50%,#EE8A3B)'],
-['vivid','Vivid Gradient','Bright and colourful','background:#fff;border:1px solid #F0EDFA','background:linear-gradient(120deg,#6D5BFF,#B14CFF,#FF4FA0,#FF9B57)','background:conic-gradient(#6D5BFF,#FF4FA0,#FF9B57,#6D5BFF)'],
-['blue','Classic Blue','Clear, calm and focused','background:#F4F7FF;border:1px solid #E2E8F5','background:linear-gradient(135deg,#1D4ED8,#3B82F6)','background:#2563EB'],
-['pop','Playful Pop','Bold, fun and game-like','background:#FFFBF0;border:2.5px solid #111','background:#FFD43B;border:2.5px solid #111;box-shadow:3px 3px 0 #111','background:#FF6FB5;border:2.5px solid #111'],
-['neon','Neon Night','Dark with glowing colour','background:#090B18','background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15)','background:conic-gradient(#22D3EE,#A855F7,#F472B6,#22D3EE);box-shadow:0 0 14px #A855F7']];
-const modePicker=()=>`<div class="styles">${STYLES.map(([k,n,d,bg,card,dot])=>`<button class="card ${st.mode===k?'on':''}" data-mode="${k}"><span class="pv" style="${bg}"><i style="${dot}"></i><b style="${card}"></b></span>${n}<span class="mute" style="font-size:12px;font-weight:600;margin-top:-6px">${d}</span></button>`).join('')}</div>`;
-const darkMQ=matchMedia('(prefers-color-scheme: dark)');
-function applyDm(){const dm=st.dm??1,on=dm===2||(dm===0&&darkMQ.matches);$('#screen').classList.toggle('dk',on&&st.mode!=='neon')}
-darkMQ.addEventListener?.('change',()=>applyDm());
-function setMode(m){st.mode=m;const sc=$('#screen');sc.classList.add('swap');if(m==='clay')delete sc.dataset.style;else sc.dataset.style=m;clearTimeout(setMode.h);setMode.h=setTimeout(()=>sc.classList.remove('swap'),700);try{localStorage.setItem('sf_style',m)}catch(e){}applyDm();render()}
-function me(){
- const ms=[['Maths',82],['Physics',61],['English',74],['Biology',88],['History',55]];
- const tg=(k,l)=>`<button data-tg="${k}">${l}<span class="tog ${st['n_'+k]===false?'':'on'}"></span></button>`;
- return `<div class="row in" style="margin-top:6px"><div class="avr" style="width:64px;height:64px"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" stroke="var(--line)" stroke-width="4" fill="none"/><circle cx="32" cy="32" r="29" stroke="var(--violet)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${2*Math.PI*29}" stroke-dashoffset="${2*Math.PI*29*(1-(st.xp%300)/300)}"/></svg><span class="av" style="width:50px;height:50px;font-size:20px">A</span></div><div><h1 style="margin:0;font-size:26px">Ama Mensah</h1><div class="mute" style="font-weight:700">Level ${Math.floor(st.xp/300)+1} · ${st.xp} XP · ${st.streak}-day streak</div></div></div>
- <div class="stat3 in"><div><small>Focus this week</small><b>14h 30m</b></div><div><small>Sessions done</small><b>11</b></div><div><small>Tasks done</small><b>12</b></div></div>
- <h2>Mastery by subject</h2><div class="card in">${ms.map(([n,v],i)=>`<div class="ms"><div class="row" style="justify-content:space-between;font-weight:700;font-size:14px"><span>${n}</span><span>${v}%</span></div><div class="bar"><i style="width:${v}%;background:${SUB[n][1]};animation-delay:${i*.08}s"></i></div></div>`).join('')}</div>
- <h2>Your style</h2>${modePicker()}
- <h2>Appearance</h2><div class="chips">${[[1,'Light'],[2,'Dark'],[0,'Follow phone']].map(([i,l])=>`<button class="chip ${(st.dm??1)===i?'on':''}" data-dm="${i}">${l}</button>`).join('')}</div><div class="set in" style="margin-top:10px"><button data-act="ambtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Moving background<small class="mute" style="font-size:12px;font-weight:600">Soft colours that follow your finger</small></span><span class="tog ${st.calm?'':'on'}"></span></button></div>${st.mode==='neon'?'<p class="mute" style="font-size:12px;margin-top:6px">Neon Night is always dark.</p>':''}
- <h2>Study hours</h2><div class="card in"><b>Weekdays ${(st.wd||'16:30-21:00').replace('-',' to ')}</b><div class="mute" style="font-size:13px">Weekends ${(st.we||'10:00-17:00').replace('-',' to ')}</div></div>
- <h2>Notifications</h2><div class="set in">${tg('cls','Class reminders')}${tg('study','Study reminders')}${tg('due','Deadline reminders')}<button data-act="qttog">Quiet time reminder${QT.on?' · '+QT.time:''}<span class="tog ${QT.on?'on':''}"></span></button></div>
- <h2>Quiet time</h2>${qtMini()}
- <h2>Help and support</h2><div class="set in"><button class="setl" data-act="tour" style="width:100%;text-align:left">${ic('play',20)}Replay the app tour<span class="v">2 min ›</span></button><a class="setl" href="tel:+233537436423">${ic('help',20)}Call support<span class="v">Talk to us ›</span></a><a class="setl" href="https://wa.me/233537436423?text=Hi%2C%20I%20need%20help%20with%20StudyFlow">${ic('donxy',20)}Chat on WhatsApp<span class="v">Message us ›</span></a></div>
- ${devCard()}
- <button class="pill soft full" style="margin-top:14px" data-act="logout">Log out</button>
- <p class="mute" style="text-align:center;font-size:12px">StudyFlow 0.3.0 · no ads, ever</p>`;
-}
-
-
-function devCard(){return `<div class="card in dev" style="margin-top:12px"><div class="row" style="gap:12px"><span class="av" style="width:44px;height:44px;font-size:15px;flex:none">D</span><div><b style="font-size:14px">Contact the developer</b><div class="mute" style="font-size:12px">Donxy · ideas, problems or questions</div></div></div><div class="row" style="gap:8px;margin-top:10px"><a class="pill soft" style="flex:1;justify-content:center;text-decoration:none" href="tel:+233537436423">${ic('help',16)} Call</a><a class="pill soft" style="flex:1;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/233537436423?text=Hi%20Donxy%2C%20I%27m%20using%20StudyFlow%20and%E2%80%A6">${ic('donxy',16)} WhatsApp</a></div></div>`}
-/* ---------- Donxy download (shown on Home, dock and Donxy) ---------- */
-const DLB={p:null,timer:null};
-function dlBanner(where){if(DLB.p===null)return '';const p=Math.round(DLB.p),mb=Math.round(584*DLB.p/100);
- return `<div class="card dlb in" id="dlb_${where}"><span class="ic">${DONXY()}</span><div class="tx"><b>${p>=100?'Donxy is ready':'Getting Donxy ready'}</b><small id="dlt_${where}">${p>=100?'Ask anything, even offline.':mb+' of 584 MB · keeps going if you leave the app'}</small><div class="tr"><i id="dli_${where}" style="width:${p}%"></i></div></div><span class="pc" id="dlp_${where}">${p}%</span></div>`}
-function dlTick(){DLB.p=Math.min(100,DLB.p+2.5+Math.random()*2.5);const p=Math.round(DLB.p),mb=Math.round(584*DLB.p/100);
- ['home','donxy'].forEach(w=>{const i=$('#dli_'+w);if(i){i.style.width=p+'%';$('#dlp_'+w).textContent=p+'%';$('#dlt_'+w).textContent=p>=100?'Ask anything, even offline.':mb+' of 584 MB · keeps going if you leave the app'}});
- dlDock();
- if(DLB.p>=100){clearInterval(DLB.timer);DLB.timer=null;notify('Donxy is ready','Your AI tutor is on your phone now. Ask anything.');setTimeout(()=>{DLB.p=null;dlDock();if(st.stage==='app')render()},2500);if(st.stage==='app')render()}}
-function dlDock(){const f=$('.fabw');if(!f)return;const arc=$('#fabarc'),C=2*Math.PI*31;let b=f.querySelector('.dlpct');
- if(DLB.p===null){f.classList.remove('dling');b?.remove();arc.style.strokeDashoffset=C*.4;return}
- f.classList.add('dling');arc.style.strokeDashoffset=C*(1-DLB.p/100);if(!b){b=document.createElement('span');b.className='dlpct';f.appendChild(b)}b.textContent=Math.round(DLB.p)+'%'}
-function dlStart(){clearInterval(DLB.timer);DLB.p=0;DLB.timer=setInterval(dlTick,700);if(st.stage==='app')render();dlDock()}
-/* ---------- quiet time ---------- */
-function qtIndexFor(day){if(!qtIndexFor.o){const o=VERSES.map((_,i)=>i);let r=72026;for(let i=o.length-1;i>0;i--){r=(r*1103515245+12345)%2147483648;const j=r%(i+1);[o[i],o[j]]=[o[j],o[i]]}qtIndexFor.o=o}return qtIndexFor.o[((day%VERSES.length)+VERSES.length)%VERSES.length]}
-const qtDay=()=>Math.floor(Date.now()/864e5);
-const qtToday=()=>qtIndexFor(qtDay());
-const QT={on:false,set:false,time:'06:00',favs:new Set(),streak:0,done:false,cur:null,theme:null,mins:5,left:300,timer:null};
-function qtRandom(){const pool=VERSES.map((_,i)=>i).filter(i=>(QT.theme===null||VERSES[i][2]===QT.theme)&&i!==QT.cur);return pool[Math.floor(Math.random()*pool.length)]}
-function qtMini(){const v=VERSES[qtToday()];return `<button class="qtc qtmini in" data-act="qtopen"><span class="k">Quiet time${QT.on?' · '+QT.time:''}<span class="pl">${QT.done?'Done today':QT.set?'Open':'Set it up'}</span></span><div class="vt">“${esc(v[1])}”</div><div class="rf" style="margin-top:6px;font-size:13px">${v[0]}</div></button>`}
-function quiet(){
- if(QT.cur===null)QT.cur=qtToday();
- const i=QT.cur,v=VERSES[i],isT=i===qtToday(),C=2*Math.PI*39,fr=1-QT.left/(QT.mins*60);
- return `<div class="focus" style="background:var(--bg)"><div style="position:relative">
- <div class="row" style="gap:12px"><button class="ibtn" data-act="qtclose" aria-label="Back">${ic('back',18)}</button><div><b style="font-size:17px">Quiet time</b><div class="mute" style="font-size:12px">${QT.streak?QT.streak+'-day quiet time streak':'A few calm minutes with God'}</div></div></div>
- <div class="qtc in" style="margin-top:16px"><i class="gl a"></i><i class="gl b"></i><div class="k">${isT?"Today's verse · ":''}${QT_THEMES[v[2]]}</div><div class="vt ${v[1].length>220?'long':''}">“${esc(v[1])}”</div><div class="rf">${v[0]}</div>
-  <div class="acts"><button data-act="qtread">Read the chapter</button><span style="flex:1"></span><button class="ib ${QT.favs.has(i)?'on':''}" data-act="qtfav" aria-label="Save verse">${QT.favs.has(i)?'♥':'♡'}</button><button class="ib" data-act="qtshare" aria-label="Share verse">⤴</button></div></div>
- <div class="row" style="gap:8px;margin-top:10px"><button class="pill soft" style="flex:1" data-act="qtnext">Another verse</button>${isT?'':'<button class="pill soft" style="flex:1" data-act="qttoday">Today\'s verse</button>'}</div>
- <p class="mute" style="font-size:12px;margin:14px 0 6px">Pick a theme</p>
- <div class="chips"><button class="chip ${QT.theme===null?'on':''}" data-qth="-1">Any</button>${QT_THEMES.map((t,k)=>`<button class="chip ${QT.theme===k?'on':''}" data-qth="${k}">${t}</button>`).join('')}</div>
- <h2>Be still</h2>
- <div class="card in still"><div class="orbq"><i></i><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="39" stroke="rgba(17,17,20,.08)" stroke-width="4" fill="none"/><circle id="qtarc" cx="43" cy="43" r="39" stroke="#E8A13A" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-fr)}" style="transition:stroke-dashoffset 1s linear"/></svg><b id="qtleft">${Math.floor(QT.left/60)}:${String(QT.left%60).padStart(2,'0')}</b></div>
-  <div style="flex:1"><b style="font-size:14px">${QT.done?'Done for today':QT.timer?'Breathe slowly…':'Sit quietly with the verse'}</b><div class="mute" style="font-size:12px">${QT.done?'You can still sit a while longer.':'Phone down, heart still.'}</div></div>
-  <button class="go" data-act="qtgo" aria-label="${QT.timer?'Pause':'Start'}">${ic(QT.timer?'pause':'play',24,2.4)}</button>
-  <div class="chips" style="flex-basis:100%;margin-top:4px">${[3,5,10].map(m=>`<button class="chip ${QT.mins===m?'on':''}" data-qtm="${m}">${m} minutes</button>`).join('')}</div></div>
- <div class="card in steps4" style="margin-top:10px"><b style="font-size:14px;width:auto;color:var(--ink)">A simple way to spend it</b>${[['Read','Read the verse slowly, two or three times.'],['Think','Which word or line stands out to you today?'],['Pray','Talk to God about it, and about your day and your studies.'],['Carry it','Take one line with you into the day.']].map(([h,b])=>`<div><b>${h}</b><span>${b}</span></div>`).join('')}</div>
- <h2>Daily reminder</h2>
- <div class="set in"><button data-act="qttog"><span>Remind me every day<div class="mute" style="font-size:12px;font-weight:600">${QT.on?'At '+QT.time+', with the day\'s verse':'Off'}</div></span><span class="tog ${QT.on?'on':''}"></span></button><button data-act="qtpick">Quiet time<span class="v" style="color:var(--ink);background:rgba(17,17,20,.06);padding:5px 12px;border-radius:99px">${QT.time}</span></button></div>
- <div class="chips" style="margin-top:8px">${[['05:00','5:00 dawn'],['06:00','6:00 morning'],['12:30','12:30 lunch'],['21:00','21:00 night']].map(([t,l])=>`<button class="chip ${QT.on&&QT.time===t?'on':''}" data-qtt="${t}">${l}</button>`).join('')}</div>
- ${QT.favs.size?`<h2>Saved verses</h2>${[...QT.favs].map(k=>`<button class="card in" style="display:block;width:100%;text-align:left;margin-bottom:8px" data-qtv="${k}"><b style="font-size:13px">${VERSES[k][0]}</b><div class="mute" style="font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(VERSES[k][1])}</div></button>`).join('')}`:''}
- <p class="mute" style="text-align:center;font-size:11px;margin:16px 0 30px">Bible text: World English Bible (public domain). ${VERSES.length} daily verses, plus the whole Bible offline in the app.</p>
- </div></div>`;
-}
-function qtTick(){if(QT.left>0){QT.left--;const l=$('#qtleft');if(l){l.textContent=Math.floor(QT.left/60)+':'+String(QT.left%60).padStart(2,'0');const C=2*Math.PI*39;$('#qtarc').style.strokeDashoffset=C*(QT.left/(QT.mins*60))}}if(QT.left<=0){clearInterval(QT.timer);QT.timer=null;qtDone()}}
-function qtDone(){if(!QT.done){QT.done=true;QT.streak++}render();notify('Quiet time done','See you tomorrow. Carry one line with you today.')}
-function qtPick(){sheet(`<div class="grab"></div><b style="font-size:18px">When is your quiet time?</b><p class="mute" style="font-size:13px;margin:4px 0 12px">StudyFlow reminds you every day at this time, with that day's verse.</p><input id="qttime" type="time" value="${QT.time}" style="width:100%;font-size:28px;font-weight:800;padding:12px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surf);color:var(--ink)"><button class="pill full" style="margin-top:14px" data-act="qtset">Set reminder</button>`)}
-function qtRead(){const v=VERSES[QT.cur];sheet(`<div class="grab"></div><b style="font-size:18px">${v[0].replace(/:.*/,'')}</b><div class="reader" style="margin-top:10px"><p class="mk"><sup>${v[0].split(':')[1]}</sup>${esc(v[1])}</p></div><p class="mute" style="font-size:12px;margin-top:12px">In the app the whole chapter opens here, with today's verses marked. The full Bible (World English Bible) is built in and works offline.</p>`)}
-
-/* ---------- shell ---------- */
-const TABS=[['home','Home','home'],['plan','Plan','plan'],['donxy','Donxy','spark'],['learn','Learn','video'],['me','Me','me']];
-function renderDock(){
- const inApp=st.stage==='app';dock.classList.toggle('away',!inApp);$('#dockfade').hidden=!inApp||st.tab==='donxy';
- if(!dock.firstChild)dock.innerHTML='<span class="dind" id="dind"></span>'+TABS.map(([k,l,i])=>k==='donxy'?`<button class="fabw" data-tab="donxy" aria-label="Ask Donxy, your AI tutor"><span class="wave"></span><span class="fab"><svg class="ring" viewBox="0 0 66 66"><defs><linearGradient id="fabg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BFF"/><stop offset="1" stop-color="#FF4FA0"/></linearGradient></defs><circle cx="33" cy="33" r="31" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none"/><circle id="fabarc" cx="33" cy="33" r="31" stroke="var(--violet)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${2*Math.PI*31}" stroke-dashoffset="${2*Math.PI*31*.4}"/></svg><span class="forb dx">${DONXY()}</span></span><span class="lbl2">Donxy</span></button>`:`<button data-tab="${k}" aria-label="${l}">${ic(i,24,2.1)}<span class="lbl">${l}</span></button>`).join('');setAiMode();
- dock.querySelectorAll('[data-tab]:not(.fabw)').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
- const on=dock.querySelector('button.on'),ind=$('#dind');
- dlDock();
- if(on){ind.style.opacity=1;requestAnimationFrame(()=>ind.style.transform=`translateX(${on.offsetLeft+(on.offsetWidth-48)/2}px)`)}else ind.style.opacity=0;
-}
-function render(){
- renderDock();
- const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);
- $('#chatin').hidden=!(inApp&&st.tab==='donxy');showAtt();
- view.classList.toggle('noDock',!inApp);
- if(st.stage==='focus'){view.innerHTML=focus();return}
- if(st.stage==='quiet'){view.innerHTML=quiet();return}
- if(st.stage==='quiz'){view.innerHTML=quiz();return}
- if(st.stage==='qcheck'){view.innerHTML=`<div class="focus" style="text-align:center"><div class="f3d" aria-hidden="true"><i class="sph"></i><i class="tor"></i><i class="cub"></i><i class="cap"></i><i class="dot"></i><i class="tri"></i></div><div style="position:relative;display:flex;flex-direction:column;height:100%"><div style="width:130px;height:130px;margin:40px auto 0" class="fl1">${ORB()}</div><h1 style="margin-top:22px">Session complete!</h1><p class="mute">Quick check on Physics · +40 XP for your focus</p><button class="pill full" style="margin-top:16px" data-act="takequiz">Take a 3-question quiz with Donxy</button><p class="mute" style="font-size:13px;margin-top:18px">Or rate how well you understood it:</p><div class="row" style="gap:8px">${['Not yet','Mostly','Nailed it'].map(l=>`<button class="pill soft" style="flex:1;padding:0 8px" data-rate="${l}">${l}</button>`).join('')}</div></div></div>`;return}
- if(!inApp){view.innerHTML=onboard();return}
- view.innerHTML={home,plan:planScreen,donxy,learn,me}[st.tab]();
- const xv=$('#xpv');if(xv&&st.xpShown!==undefined&&st.xpShown!==st.xp){const a=st.xpShown,b=st.xp,t0=performance.now();st.xpShown=b;const f=t=>{const p=Math.min(1,(t-t0)/1100),e=1-(1-p)**3;xv.innerHTML=Math.round(a+(b-a)*e)+'<small> XP</small>';if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
- if(st.xpShown===undefined)st.xpShown=st.xp;
-}
-function go(tab){if(tab==='donxy'){const f=dock.querySelector('.fabw');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
- if(tab==='progress')tab='me';if(tab===st.tab&&st.stage==='app')return;st.tab=tab;st.stage='app';render();view.scrollTop=0;view.animate([{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0)'}],{duration:350,easing:'ease-out'})}
-function notify(t,b){$('#notif').classList.remove('qt');$('#nt').textContent=t;$('#nb').textContent=b;$('#notif').classList.add('show');clearTimeout(notify.h);notify.h=setTimeout(()=>$('#notif').classList.remove('show'),3800)}
-function confetti(){const c=$('#confetti');c.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#C9B8FF','#FFD3B8','#B8F0DC','#BFE3FF','#111114','#6C4BFF'][i%6]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2700)}
-function sheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('show')}
-const closeSheet=()=>$('#sheet').classList.remove('show');
-function openVid(i){const v=VIDS[i];sheet(`<div class="grab"></div><div class="player">${v[3]==='YouTube'?'Official YouTube player plays here<br>(standard controls and captions)':esc(v[3])+' open-licence player'}</div><h2 style="margin-top:14px">${v[0]}</h2><p class="mute" style="margin-top:-6px">${v[3]} · ${v[1]} · ${v[2]} min</p><div class="row" style="gap:8px"><button class="pill soft" data-save="${i}">${st.saved.has(i)?'Saved':'Save for later'}</button><button class="pill" data-act="close">Close</button></div>`)}
-function startFocus(){closeSheet();view.scrollTop=0;st.stage='focus';left=2700;clearInterval(timer);timer=setInterval(tick,1000);render()}
-
-document.addEventListener('pointermove',e=>{const t=e.target.closest('.tilt');document.querySelectorAll('.tilt').forEach(x=>{if(x!==t)x.style.transform=''});if(!t)return;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform=`perspective(500px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-3px)`});
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.pill');if(!b)return;const r=b.getBoundingClientRect(),z=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(sp);setTimeout(()=>sp.remove(),600)});
-document.addEventListener('click',e=>{
- const b=e.target.closest('button,[data-ptab],[data-scat]');if(!b)return;const d=b.dataset;
- if(d.ptab2){st.ptab=d.ptab2}
- if(d.tab){closeSheet();go(d.tab)}
- if(d.rate){st.stage='app';st.tab='home';render();notify(d.rate==='Nailed it'?'Great! Physics sessions will space out':d.rate==='Mostly'?'Good. One more review planned this week':'No worries. Extra Physics time added','Your plan has been updated')}
- if(d.dmode){st.dmode=st.dmode===d.dmode?null:d.dmode;render();$('#q').placeholder=st.dmode?({explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise'}[st.dmode])+': which topic?':'Ask Donxy anything…'}
- if(d.lf!==undefined){st.lf=d.lf;render()}
- if(d.tg){st['n_'+d.tg]=st['n_'+d.tg]===false;render();notify(st['n_'+d.tg]===false?'Reminders off':'Reminders on','You can change this any time')}
- if(d.dm!==undefined){st.dm=+d.dm;try{localStorage.setItem('sf_dm',st.dm)}catch(e){}applyDm();render();notify(['Following your phone','Light appearance on','Dark appearance on'][st.dm],st.mode==='neon'&&st.dm!==2?'Neon Night always stays dark. Pick another style for light.':'Works with every style')}
- if(d.mode){setMode(d.mode)}
- if(d.scat){st.scat=d.scat;render()}
- if(d.prog){st.prog=st.prog===d.prog?null:d.prog;render()}
- if(d.sub){st.subs.has(d.sub)?st.subs.delete(d.sub):st.subs.add(d.sub);render()}
- if(d.wd){st.wd=d.wd;render()} if(d.we){st.we=d.we;render()}
- if(d.ptab){st.ptab=d.ptab;render()}
- if(d.tf){st.tfilter=d.tf;render()}
- if(d.acol!==undefined){st.acol=+d.acol;render()}
- if(d.done!==undefined){const t=TASKS.splice(+d.done,1)[0];render();if(t){st.xp+=20;notify('Task done, +20 XP',t[0])}}
- if(d.mood){st.mood=d.mood;render();notify(d.mood==='low'?'Lighter day planned':d.mood==='okay'?'Steady day ahead':'Let\'s go!',d.mood==='low'?'Shorter 25-minute sessions today, plus a break reminder':d.mood==='okay'?'Your normal plan stays as it is':'Want a bonus quiz tonight? Donxy has one ready')}
- if(d.day){st.day=d.day;render()}
- if(d.filter){st.filter=d.filter;render()}
- if(d.vf){st.vf=d.vf;render()}
- if(d.ask)ask(d.ask);
- if(d.vid)openVid(+d.vid);
- if(d.sess)sessSheet(+d.sess);
- if(d.save){const i=+d.save;st.saved.has(i)?st.saved.delete(i):st.saved.add(i);if($('#sheet').classList.contains('show'))openVid(i);render()}
- if(d.dl){st.dl.add(+d.dl);render();notify('Downloaded for offline','"'+VIDS[+d.dl][0]+'" · open licence')}
- if(d.age!==undefined){st.ai=true;setAiMode();st.stage=d.age==='0'?'parent':'setup';render();view.scrollTop=0}
- if(d.mv){const s=plan[st.day][+d.mv];s[0]=toT(Math.min(22*60,Math.max(7*60,toM(s[0])+ +d.d)));plan[st.day].sort((a,b)=>a[0].localeCompare(b[0]));closeSheet();render()}
- if(d.sw){const s=plan[st.day][+d.sw],k=Object.keys(SUB);s[1]=k[(k.indexOf(s[1])+1)%k.length];closeSheet();render()}
- if(d.ans!==undefined&&!answered){answered=true;const Q=QUIZ[qi],ok=+d.ans===Q[2];if(ok)score++;
-  document.querySelectorAll('.opt').forEach((o,i)=>{if(i===Q[2])o.classList.add('right');else if(i===+d.ans)o.classList.add('wrong')});
-  $('#expl').innerHTML=`<div class="glass in" style="padding:12px 14px;margin:4px 0 10px;font-size:14px"><b>${ok?'Correct!':'Not quite.'}</b> ${Q[3]}</div><button class="pill full in" data-act="nextq">${qi<2?'Next question':'See results'}</button>`}
- if(d.addall){(window.__ADDALL[d.addall]||[]).forEach(n=>st.subs.add(n));render();notify('Subjects added','Tap any to remove it')}
- if(d.qts){if(d.qts==='off')QT.on=false;else{QT.on=true;QT.set=true;QT.time=d.qts}render()}
- if(d.qth!==undefined){QT.theme=+d.qth<0?null:+d.qth;if(QT.theme!==null)QT.cur=qtRandom();render()}
- if(d.qtm){clearInterval(QT.timer);QT.timer=null;QT.mins=+d.qtm;QT.left=QT.mins*60;render()}
- if(d.qtt){QT.on=true;QT.set=true;QT.time=d.qtt;render();notify('Quiet time set','Every day at '+QT.time+', with the day\'s verse')}
- if(d.qtv!==undefined){QT.cur=+d.qtv;render();view.scrollTop=0}
- const a=d.act;if(!a)return;
- if(a==='ttlater'&&st.ttreturn){st.ttreturn=false;st.stage='app';st.tab='plan';render();return}
- if(a==='ttlater'){st.ttskipped=true;st.tmode=null;st.sstep=2;render();view.scrollTop=0;return}
- if(a==='ttnow'){st.stage='setup';st.sstep=1;st.tmode=null;st.ttreturn=true;render();view.scrollTop=0;return}
- if(a==='ambtog'){st.calm=!st.calm;$('#screen').classList.toggle('calm',!!st.calm);render();notify(st.calm?'Background is still':'Moving background on',st.calm?'Saves a little battery':'Touch the screen to see it react');return}
- if(a==='qtopen'){view.scrollTop=0;st.stage='quiet';render();if(!QT.set)setTimeout(qtPick,500);return}
- if(a==='qtclose'){clearInterval(QT.timer);QT.timer=null;st.stage='app';render();return}
- if(a==='qtnext'){QT.cur=qtRandom();render();return}
- if(a==='qttoday'){QT.cur=qtToday();render();return}
- if(a==='qtfav'){QT.favs.has(QT.cur)?QT.favs.delete(QT.cur):QT.favs.add(QT.cur);render();notify(QT.favs.has(QT.cur)?'Verse saved':'Removed from saved',VERSES[QT.cur][0]);return}
- if(a==='qtshare'){const v=VERSES[QT.cur],t='“'+v[1]+'”\n'+v[0]+' (WEB)';if(navigator.share)navigator.share({text:t}).catch(()=>{});else{navigator.clipboard?.writeText(t).catch(()=>{});notify('Verse copied','Paste it anywhere to share')}return}
- if(a==='qtread'){qtRead();return}
- if(a==='qtgo'){if(QT.timer){clearInterval(QT.timer);QT.timer=null}else{if(QT.left<=0)QT.left=QT.mins*60;QT.timer=setInterval(qtTick,1000)}render();return}
- if(a==='qttog'){if(!QT.on&&!QT.set){if(st.stage!=='quiet'){view.scrollTop=0;st.stage='quiet';render()}qtPick();return}QT.on=!QT.on;render();notify(QT.on?'Quiet time reminder on':'Quiet time reminder off',QT.on?'Every day at '+QT.time:'You can turn it back on any time');return}
- if(a==='qtpick'){qtPick();return}
- if(a==='qtset'){QT.time=$('#qttime')?.value||QT.time;QT.on=true;QT.set=true;closeSheet();render();notify('Quiet time set','Every day at '+QT.time+', with the day\'s verse');return}
- if(a==='obnext'){if(st.ob<OB.length-1){st.ob++;st.obDir='fr';render();autoOb()}else{clearTimeout(autoOb.h);st.stage='signin';render()}}
- if(a==='obprev'){st.ob--;st.obDir='fl';render();autoOb()}
- if(a==='skip'){clearTimeout(autoOb.h);st.stage='signin';render()}
- if(a==='google')sheet(`<div class="grab"></div><div style="text-align:center"><span class="gmark" style="margin:auto;width:30px;height:30px">G</span><h2 style="justify-content:center;margin:10px 0 2px">Choose an account</h2><div class="mute">to continue to StudyFlow</div></div><div style="margin-top:12px"><button class="acct" data-act="acct"><span class="av">A</span><div><b>Ama Mensah</b><div class="mute" style="font-size:13px">ama.mensah@gmail.com</div></div></button><button class="acct" data-act="acct"><span class="av" style="background:var(--line);color:var(--ink)">${ic('plus',18)}</span><b>Use another account</b></button></div><p class="mute" style="font-size:12px;margin-top:12px">Demo of Android's Google account picker. StudyFlow receives your name, email and profile picture only.</p>`);
- if(a==='acct'){closeSheet();st.stage='age';render()}
- if(a==='guest'){sheet(`<div class="grab"></div><b style="font-size:18px">What should we call you?</b><p class="mute" style="font-size:13px;margin:4px 0 12px">Just your first name, or leave it blank. Everything stays on this phone, and you can sign in any time from Me.</p><div class="glass row" style="padding:6px 6px 6px 16px;border-radius:99px"><input id="gname" placeholder="First name" maxlength="30" style="flex:1;border:0;background:none;font:16px Manrope;color:var(--ink);outline:none"><button class="pill sm" data-act="guestgo">Start</button></div>`);setTimeout(()=>$('#gname')?.focus(),300);return}
- if(a==='guestgo'){const n=($('#gname')?.value||'').trim();st.name=n||'Student';st.guest=true;closeSheet();st.stage='age';render();return}
- if(a==='parentok'){st.stage='setup';render()}
- if(a==='build'){st.stage='building';render();const L=['Reading your classes','Finding your free time','Giving weaker subjects more time','Adding breaks between sessions','Setting reminders'];L.forEach((l,i)=>setTimeout(()=>{const b=$('#blog');if(b)b.insertAdjacentHTML('beforeend',`<div class="in" style="padding:4px 0;font-weight:700"><span style="color:#16A34A">✓</span> ${l}</div>`)},450+i*500));setTimeout(()=>{st.stage='app';st.tab='home';render();view.scrollTop=0;confetti();notify('Your study plan is ready','17 sessions this week, built around your classes');if(!st.toured)setTimeout(startTour,1600)},3300);return;confetti();notify('Your study plan is ready','17 sessions this week, built around your classes')}
- if(a==='start'||a==='startnow')startFocus();
- if(a==='snooze')notify('Snoozed','We\'ll remind you again in 15 minutes');
- if(a==='pause'){if(timer){clearInterval(timer);timer=null}else timer=setInterval(tick,1000);render()}
- if(a==='exit'){clearInterval(timer);timer=null;st.stage='app';render()}
- if(a==='finish'){clearInterval(timer);timer=null;view.scrollTop=0;st.stage='qcheck';render();return}
- if(a==='takequiz'){view.scrollTop=0;st.stage='quiz';qi=0;score=0;answered=false;render()}
- if(a==='nextq'){qi++;answered=false;render();if(qi>=3&&score>=2)confetti()}
- if(a==='donequiz'){st.xp+=score*30+50;st.stage='app';st.tab='home';render()}
- if(a==='asktutor'){st.xp+=score*30+50;st.stage='app';st.tab='donxy';render();ask('Explain my mistakes from the Physics quiz')}
- if(a==='pdf'){downloadPdf();return}
- if(a==='tournext'){st.tourI++;showTour();return}
- if(a==='tourskip'){endTour(false);return}
- if(a==='tour'){startTour();return}
- if(a==='report'){sheet(`<div class="grab"></div><b style="font-size:18px">Report this answer</b><p class="mute" style="font-size:13px;margin:4px 0 8px">Tell us what's wrong. We use reports to make Donxy safer. Only the answer and your question are sent.</p><div class="attopts">${['Wrong or misleading','Offensive or unsafe','Not about studying','Something else'].map(r=>`<button data-act="repsend"><span>${r}</span></button>`).join('')}</div>`);return}
- if(a==='repsend'){closeSheet();notify('Thanks for reporting','We use reports to make Donxy safer');return}
- if(a==='attcam'){closeSheet();setTimeout(()=>setAtt({kind:'img',name:'Photo of notes.jpg',url:NOTES_IMG}),300);return}
- if(a==='attimg'){closeSheet();$('#fimg').click();return}
- if(a==='attdoc'){closeSheet();$('#fdoc').click();return}
- if(a==='unatt'){st.att=null;showAtt();$('#q').placeholder='Ask Donxy anything…';return}
- if(a==='regen'){genPlan();render();notify('Plan refreshed','Weaker subjects got extra time this week')}
- if(a==='close')closeSheet();
- if(a==='lockit'){st.locked=st.locked||new Set();const k=st.day+st.sel;st.locked.has(k)?st.locked.delete(k):st.locked.add(k);closeSheet();notify(st.locked.has(k)?'Session locked':'Session unlocked',st.locked.has(k)?'It stays put when you regenerate your plan':'It can move when you regenerate')}
- if(a==='doneit'){closeSheet();st.xp+=20;notify('Session done, +20 XP','Nice work. Your streak is safe today')}
- if(a==='missed'){closeSheet();notify('Marked as missed','We\'ll fit a catch-up session into your free time')}
- if(a==='snext'&&st.ttreturn&&st.sstep===1){st.ttreturn=false;st.stage='app';st.tab='plan';render();if(st.ccount)notify('Timetable added',st.ccount+' classes in your plan');return}
- if(a==='snext'){if(!(st.sstep||0)&&!st.subs.size){notify('Add at least one subject','Tap a subject to add it');return}st.sstep=(st.sstep||0)+1;render();view.scrollTop=0}
- if(a==='sback'){st.sstep--;render();view.scrollTop=0}
- if(a==='addsub'){const v=($('#subq')?.value||'').trim();if(v.length>1){st.subs.add(v);render()}}
- if(a==='typeit'){st.tmode='type';render()} if(a==='tback'){st.tmode='';render()}
- if(a==='readtt'){st.ttxt=$('#ttxt').value;const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];let day=null;st.rows=[];st.ttxt.split(/\n/).forEach(l=>{const dm=l.match(/^\s*(mon|tue|wed|thu|fri|sat|sun)[a-z]*[\s:]*/i);if(dm){day=D.findIndex(x=>x.toLowerCase()===dm[1].toLowerCase());l=l.slice(dm[0].length)}l.split(/[;,]/).forEach(sg=>{const m=sg.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?\s*-\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/i);if(!m)return;let h1=+m[1],h2=+m[4],warn='';if(m[6]&&m[6].toLowerCase()==='pm'&&h2<12){h2+=12;if(h1<12&&h1+12<=h2)h1+=12}else if(!m[3]&&!m[6]&&h1<7){h1+=12;h2+=12;warn='No am/pm, so we guessed afternoon'}const f=(h,mm)=>String(h).padStart(2,'0')+':'+(mm||'00');let rest=(sg.slice(0,m.index)+' '+sg.slice(m.index+m[0].length)).trim();const vm=rest.match(/\b(rm|room|lab|hall)\b\.?\s*\w+/i);let room='';if(vm){room=vm[0];rest=rest.replace(vm[0],'').trim()}st.rows.push([day===null?'Mon':D[day],f(h1,m[2]),f(h2,m[5]),rest||'?',room,day===null?'No day found':warn])})});render()}
- if(a==='addrows'){st.ccount=(st.ccount||0)+st.rows.length;notify(st.rows.length+' classes added','Your timetable is filling up');st.rows=[];st.tmode='';render()}
- if(a==='sample'){st.ccount=16;render();notify('Sample timetable added','16 classes across the week')}
- if(a==='snap'){st.snapping=true;render();setTimeout(()=>{st.snapping=false;st.tmode='type';st.ttxt='Monday: Mathematics 8:00-9:20 Room 12\nMonday: English 9:30-10:50 Room 4\nTuesday: Biology 8:00-9:20 Lab 2\nWednesday: Physics 8:00-9:20 Room 6';render();$('[data-act=readtt]').click();notify('Donxy read your photo','Check the classes below before adding them')},1600)}
- if(a==='addcls'){st.addcls=true;render();view.scrollTop=0}
- if(a==='closeadd'){st.addcls=false;render()}
- if(a==='saveclass'){st.addcls=false;school.Mon.push(['15:00','Maths']);school.Mon.sort((x,y)=>x[0].localeCompare(y[0]));render();confetti();notify('Class added','Mathematics · Monday 08:00. Your plan has been updated')}
- if(a==='addtask')sheet(`<div class="grab"></div><h2 style="margin-top:0">New task</h2>${[['task','Title','Revise chapter 4'],['book','Subject','Physics'],['clock','Due date','Thu, 3 Dec']].map(([i,l,v])=>`<label class="fld">${ic(i,20)}<span style="flex:1"><small>${l}</small><input value="${v}"></span></label>`).join('')}<div class="chips" style="margin:6px 0 14px"><span class="chip on">Assignment</span><span class="chip">Exam</span><span class="chip">Quiz</span></div><button class="pill full" data-act="savetask">Add task</button>`);
- if(a==='savetask'){TASKS.push(['Revise chapter 4','assignment','Physics','Thu, 3 Dec',5]);TASKS.sort((x,y)=>x[4]-y[4]);closeSheet();st.ptab='tasks';render();notify('Task added','Reminder set for the day before it\'s due')}
- if(a==='reset'){left=2700;render()}
- if(a==='notif'){st.notifOff=!st.notifOff;render()}
- if(a==='openstyle'){view.scrollTo({top:300,behavior:'smooth'})}
- if(a==='logout'){clearTimeout(autoOb.h);st.stage='signin';render()}
-});
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-$('#send').innerHTML=ic('send',18);
-const sendQ=()=>{ask($('#q').value);$('#q').value=''};
-$('#clip').innerHTML=ic('clip',20);
-$('#clip').addEventListener('click',()=>sheet(`<div class="grab"></div><b style="font-size:18px">Show Donxy something</b><p class="mute" style="font-size:13px;margin:4px 0 8px">Photos of notes or homework, or a PDF, Word, PowerPoint or text file (up to 20 MB).</p><div class="attopts"><button data-act="attcam">${ic('cam',20)}<span>Take a photo<small>Snap your notes or a question</small></span></button><button data-act="attimg">${ic('img',20)}<span>Choose a photo<small>From your gallery</small></span></button><button data-act="attdoc">${ic('book',20)}<span>Choose a file<small>PDF, Word, PowerPoint or text</small></span></button></div>`));
-$('#fimg').addEventListener('change',e=>pickFile(e.target,true));$('#fdoc').addEventListener('change',e=>pickFile(e.target,false));
-$('#send').addEventListener('click',sendQ);$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')sendQ()});
-$('#simClass').addEventListener('click',()=>notify('History in 10 minutes','Room 17 · 13:30'));
-document.addEventListener('input',e=>{if(e.target.id!=='subq')return;const q=e.target.value.trim(),r=$('#subres');if(!r)return;if(!q){r.innerHTML='';return}const m=(window.__SUBALL||[]).filter(n=>n.toLowerCase().includes(q.toLowerCase())).slice(0,12);r.innerHTML=`<div class="chips" style="flex-wrap:wrap;margin-top:10px">${m.map(n=>`<button class="chip ${st.subs.has(n)?'on':''}" data-sub="${esc(n)}">${st.subs.has(n)?'✓ ':''}${esc(n)}</button>`).join('')}${m.some(n=>n.toLowerCase()===q.toLowerCase())||q.length<2?'':`<button class="chip" data-act="addsub">+ Add "${esc(q)}"</button>`}</div>`});
-document.addEventListener('keydown',e=>{if(e.target.id==='subq'&&e.key==='Enter'){const v=e.target.value.trim();if(v.length>1){st.subs.add(v);render();setTimeout(()=>$('#subq')?.focus(),0)}}});
-
-/* living background: follow the finger, ripple on tap, drift with scroll */
-(()=>{const sc=$('#screen'),amb=$('#amb');let raf=0,last=null,hide;
- function setP(e){const r=sc.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  last=[x,y];if(!raf)raf=requestAnimationFrame(()=>{raf=0;amb.style.setProperty('--mx',((last[0]-.5)*2).toFixed(3));amb.style.setProperty('--my',((last[1]-.5)*2).toFixed(3));amb.style.setProperty('--gx',(last[0]*100).toFixed(1)+'%');amb.style.setProperty('--gy',(last[1]*100).toFixed(1)+'%')})}
- sc.addEventListener('pointermove',e=>{if(sc.classList.contains('calm'))return;setP(e);amb.classList.add('touch');clearTimeout(hide);hide=setTimeout(()=>amb.classList.remove('touch'),1400)},{passive:true});
- sc.addEventListener('pointerdown',e=>{if(sc.classList.contains('calm'))return;setP(e)},{passive:true});
- sc.addEventListener('pointerleave',()=>amb.classList.remove('touch'));
- view.addEventListener('scroll',()=>{amb.style.setProperty('--sy',Math.min(view.scrollTop,900))},{passive:true});
-})();
-$('#simDl').addEventListener('click',()=>{if(st.stage!=='app'){st.stage='app';st.tab='home'}dlStart()});
-$('#simQuiet').addEventListener('click',()=>{const v=VERSES[qtToday()];notify('Quiet time · '+v[0],v[1].length>110?v[1].slice(0,108)+'…':v[1]);$('#notif').classList.add('qt');$('#notif').dataset.qt='1'});
-$('#notif').addEventListener('click',e=>{if(e.currentTarget.dataset.qt){delete e.currentTarget.dataset.qt;$('#notif').classList.remove('show');if(st.stage==='app'||st.stage==='quiet'){QT.cur=qtToday();view.scrollTop=0;st.stage='quiet';render()}}});
-$('#simStudy').addEventListener('click',()=>notify('Time to charge your brain','Physics · Newton\'s laws · 45 min, quiz after'));
-$('#offline').addEventListener('click',e=>{st.online=!st.online;e.target.textContent=st.online?'Switch to offline mode':'Go back online';$('#net').textContent=st.online?'5G ▪▪▪ 86%':'Offline · 86%';if(st.online&&st.queued.length){const n=st.queued.length;st.queued.forEach(q=>st.chat.push(['ai','<i>Answer to: '+esc(q)+'</i><br>'+reply(q)]));st.queued=[];notify('Back online','Donxy answered '+n+' saved question'+(n>1?'s':''))}else notify(st.online?'Back online':'You\'re offline','Plan, reminders, quizzes and downloads still work');render()});
-$('#restart').addEventListener('click',()=>{clearInterval(timer);timer=null;closeSheet();st.stage='splash';render();splash()});
-document.addEventListener('keydown',e=>{if(st.stage!=='intro')return;if(e.key==='ArrowRight'&&st.ob<OB.length-1){st.ob++;st.obDir='fr';render();autoOb()}if(e.key==='ArrowLeft'&&st.ob>0){st.ob--;st.obDir='fl';render();autoOb()}});
-let sx=null;view.addEventListener('pointerdown',e=>{if(st.stage==='intro')sx=e.clientX});view.addEventListener('pointerup',e=>{if(sx===null||st.stage!=='intro')return;const dx=e.clientX-sx;sx=null;if(dx<-40&&st.ob<OB.length-1){st.ob++;st.obDir='fr';render();autoOb()}else if(dx>40&&st.ob>0){st.ob--;st.obDir='fl';render();autoOb()}});
-try{const m=localStorage.getItem('sf_style');st.dm=+(localStorage.getItem('sf_dm')??1);if(m&&m!=='clay')setMode(m)}catch(e){}applyDm();
-render();splash();
-}
-</script>
-</body>
-</html>
+/* ===== Timetable upload ===== */
+.ttup{width:100%;margin-top:14px;gap:12px;padding:14px;border:2px dashed rgba(124,92,255,.45)}
+.ttup .slic{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,#EFEAFF,#E3F4FF)}
+.ttspin{display:flex;gap:6px;justify-content:center}.ttspin i{width:10px;height:10px;border-radius:9px;background:#7C5CFF;animation:ttb 1s infinite ease-in-out}
+.ttspin i:nth-child(2){animation-delay:.15s}.ttspin i:nth-child(3){animation-delay:.3s}
+@keyframes ttb{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+.ttrow{opacity:.55}.ttrow.on{opacity:1}
+.ttck{width:24px;height:24px;flex:none;border-radius:8px;border:2px solid #C9BFFF;display:grid;place-items:center;font-weight:900;color:#fff;font-size:14px}
+.ttrow.on .ttck{background:#7C5CFF;border-color:#7C5CFF}
 </style>
 </head>
 <body>
@@ -1595,7 +1299,7 @@ function setup(){
   <div id="subres"></div>
   ${D.subs.length?`<h2>Added (${D.subs.length})</h2><div class="chips" style="flex-wrap:wrap">${D.subs.map(n=>`<button class="chip on" data-sub="${esc(n)}">${esc(n)}  ✕</button>`).join('')}</div>`:''}
   ${lvl}`+nav}
- if(k===1)return bar+`<h1>Your lecture timetable</h1><p class="mute">Add each lecture or class once. StudyFlow plans study time around them.</p>${classForm()}
+ if(k===1)return bar+`<h1>Your lecture timetable</h1><p class="mute">Upload your timetable and Donxy reads it for you, or add each class below.</p>${ttUpCard()}${classForm()}
   ${D.classes.length?`<h2>Added (${D.classes.length})</h2>${classList()}`:`<button class="card row in" style="text-align:left;margin-top:14px;width:100%;gap:12px" data-act="ttlater"><span class="tile" style="background:#FFE6D6;color:#B5531B">${ic('clock',20)}</span><div><b>Add it later</b><div class="mute" style="font-size:13px">Skip for now. Add classes any time from Plan.</div></div></button>`}`+nav;
  return bar+`<h1>When do you study?</h1><p class="mute">StudyFlow only plans study sessions inside these hours.</p>
   <label class="fld in" style="margin-top:14px">${ic('clock',20)}<span style="flex:1"><small>Weekdays</small><span class="row" style="gap:8px"><input type="time" id="wd0" value="${hm(D.hours.wd[0])}"> to <input type="time" id="wd1" value="${hm(D.hours.wd[1])}"></span></span></label>
@@ -1657,14 +1361,14 @@ function devCard(){return `<div class="card in" style="margin-top:16px"><div cla
    PLAN
    ===================================================================== */
 function planScreen(){
- if(st.addcls)return `<div class="row" style="margin-top:4px;gap:10px"><button class="ibtn" data-act="closeadd" aria-label="Back">${ic('back',18)}</button><h1 style="margin:0;font-size:26px">School timetable</h1></div>${classForm()}${D.classes.length?`<h2>Your classes</h2>${classList()}`:''}`;
+ if(st.addcls)return `<div class="row" style="margin-top:4px;gap:10px"><button class="ibtn" data-act="closeadd" aria-label="Back">${ic('back',18)}</button><h1 style="margin:0;font-size:26px">School timetable</h1></div>${ttUpCard()}${classForm()}${D.classes.length?`<h2>Your classes</h2>${classList()}`:''}`;
  const d=st.day,key=dateOf(d),start=6*60,end=23*60,px=.8;
  const items=[...classesOn(d).map(c=>({k:'cls',s:toM(c.s),m:toM(c.e)-toM(c.s),sub:c.sub,room:c.room})),...planDay(d).map(x=>({k:'stu',...x}))];
  const today=dIdx(new Date())===d,nowM=new Date().getHours()*60+new Date().getMinutes();
  return `<div class="row" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">This week</div><h1>Plan</h1></div><button class="pill sm" data-act="${st.ptab==='tasks'?'addtask':'addcls'}">${ic('plus',14)} ${st.ptab==='tasks'?'Task':'Class'}</button></div>
  <div class="seg" style="margin:10px 0 2px">${[['time','Timetable'],['tasks','Tasks and deadlines']].map(([k,n])=>`<span class="${st.ptab===k?'on':''}" data-ptab="${k}" role="button" tabindex="0">${n}</span>`).join('')}</div>
  ${st.ptab==='tasks'?tasksView():`
- ${!D.classes.length?`<div class="card in" style="margin:10px 0 4px"><b style="font-size:14px">Add your lecture timetable</b><div class="mute" style="font-size:12px">StudyFlow then plans study time around your classes.</div><button class="pill full" style="margin-top:10px" data-act="addcls">Add classes</button></div>`:''}
+ ${!D.classes.length?`<div class="card in" style="margin:10px 0 4px"><b style="font-size:14px">Add your lecture timetable</b><div class="mute" style="font-size:12px">StudyFlow then plans study time around your classes.</div><div class="row" style="gap:8px;margin-top:10px"><button class="pill" style="flex:1;justify-content:center" data-act="ttup">Upload timetable</button><button class="pill soft" data-act="addcls">Type it in</button></div></div>`:''}
  <button class="qtrow in" data-act="qtopen"><i class="qs"></i><span><b>${D.qt.on?'Quiet time · '+D.qt.time+' every day':'Quiet time'}</b><small>${D.qt.on?"Today's verse is ready":'Set a time for a daily Bible verse'}</small></span><em>${D.qt.on?'Open':'Set up'}</em></button>
  <div class="dates">${DAYS.map((x,i)=>{const dt=new Date(key);dt.setDate(dt.getDate()+(i-d));return `<button data-day="${i}" class="${d===i?'on':''}">${x[0]}<b>${dt.getDate()}</b>${planDay(i).length||classesOn(i).length?'<span class="dt"></span>':''}</button>`}).join('')}</div>
  ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${pad(h+6)}:00</div>`).join('')}
@@ -1814,7 +1518,12 @@ async function qtRead(){const v=VERSES[QT.cur];const m=v[0].match(/^(.+?) (\d+):
 const FB_CFG={apiKey:"AIzaSyA-ZEQu9004vEhvnQtm2jkhm5WVPcWIYpk",authDomain:"studyflow-44a88.firebaseapp.com",projectId:"studyflow-44a88",
   storageBucket:"studyflow-44a88.firebasestorage.app",messagingSenderId:"722783175405",appId:"1:722783175405:web:dbdb726abaa8c14e0c42e4"};
 const FB_V='12.6.0';
-const DX_MODELS=['gemini-3.8-flash','gemini-3.5-flash','gemini-3.1-flash-lite'];
+// Fastest first: Flash-Lite answers in a few seconds. 3.8 Flash is the stronger back-up.
+const DX_MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.1-flash-lite'];
+// Thinking setting per model (Flash-Lite can think the least; 3.8 Flash can't go below LOW).
+const dxThink=m=>/lite/.test(m)?'MINIMAL':'LOW';
+// Give up on a model that hasn't answered in time and try the next one, instead of waiting for ever.
+const DX_TIMEOUT=30000;
 const DX={state:navigator.onLine?'ready':'offline',ai:null,sdk:null,mi:0};
 async function dxSdk(){
   if(DX.ai)return DX;
@@ -1856,6 +1565,7 @@ const DX_MODE={explain:'Explain this directly and clearly. Start with what it is
 const PIC='PICTURE:';
 function dxFriendly(e){const m=String(e&&e.message||e).toLowerCase();
   const http=/\[\d{3}\b|\b[45]\d\d\b/.test(m);
+  if(/abort|timeout|timed out/.test(m))return 'That took too long to answer. Please ask again.';
   if(!http&&/failed to fetch|network|offline|load failed|networkerror/.test(m))return 'I couldn\'t reach the internet. Check your connection and try again.';
   if(/quota|429|resource_exhausted/.test(m))return 'I\'m getting a lot of questions right now. Please wait a minute and ask again.';
   if(/safety|blocked/.test(m))return 'Let\'s keep our chat about your studies. What topic would you like help with?';
@@ -1866,7 +1576,7 @@ function dxFriendly(e){const m=String(e&&e.message||e).toLowerCase();
 // A short reason under error messages, so a screenshot shows exactly what failed.
 const dxCode=e=>{const m=String(e&&e.message||e),c=(m.match(/\b[45]\d\d\b/)||[''])[0],md=DX_MODELS.find(x=>m.includes(x))||'';
   return [c,md,m.split('\n')[0].replace(/https?:\/\/\S+/g,'').replace(/^\[?FirebaseError\]?:?\s*/i,'').slice(0,90)].filter(Boolean).join(' · ')};
-const worthErr=e=>/quota|429|resource_exhausted|max_tokens|500|internal|not found|404|no longer available|unsupported|overloaded|503|unavailable/i.test(String(e&&e.message||e));
+const worthErr=e=>/quota|429|resource_exhausted|max_tokens|500|internal|abort|timeout|timed out|not found|404|no longer available|unsupported|overloaded|503|unavailable/i.test(String(e&&e.message||e));
 function tidyAnswer(t){const pic=t.split('\n').reverse().find(l=>l.trim().startsWith(PIC));
   let b=t.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n').trim().replace(/^(sure|okay|ok|of course|absolutely|certainly|great question|good question|alright)\b[!,.:]*\s*/i,'');
   const L=b.split('\n');while(L.length>1&&(/^\s*$/.test(L[L.length-1])||/^(do you want|would you like|want me to|let me know|shall i|i hope this helps|hope this helps|feel free)/i.test(L[L.length-1].trim())))L.pop();
@@ -1878,7 +1588,8 @@ async function shrink(f){if(!f.type.startsWith('image/')||f.size<1.5e6)return f;
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
 async function dxAsk(text,file){
   text=(text||'').trim();if(file&&!text)text=file.type.startsWith('image/')?'Help me understand this.':'Help me understand this document.';
-  if(!text||st.typing)return;
+  if(!text)return;
+  if(st.typing){st.dq=[text,file];toast('Got it. I\'ll answer that next.');return}
   const att=file?{name:file.name||'Photo',type:file.type,url:file.type.startsWith('image/')?URL.createObjectURL(file):null}:null;
   const msg=['me',text];msg.att=att;msg.file=file||null;st.chat.push(msg);
   if(DX_CARE.test(text)){const r=['ai',esc(DX_CARE_REPLY)];r.sys=1;st.chat.push(r);render();scrollChat();return}
@@ -1897,7 +1608,7 @@ async function dxAnswer(msg){
   let retried=-1;
   for(let k=DX.mi;k<DX_MODELS.length&&!err?.__sdk;k++){
     err=null;
-    try{const gc={temperature:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc});
+    try{const gc={temperature:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k])};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file?60000:DX_TIMEOUT});
       const res=await m.startChat({history:hist}).sendMessageStream(parts);
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
       for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n');const el=document.querySelector('.msgs .msg.ai:last-of-type');if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
@@ -1913,6 +1624,7 @@ async function dxAnswer(msg){
   if(i<0){st.chat.push(['ai','']);i=st.chat.length-1}
   if(!acc&&err){st.chat[i][1]=dxFriendly(err)+'\n('+dxCode(err)+')';st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];render();scrollChat();
+  if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}
 }
 /* Neat answers: **bold**, bullets, numbered steps, headings and maths symbols. */
 const SUP={0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹','-':'⁻','+':'⁺',n:'ⁿ'};
@@ -2029,6 +1741,8 @@ function restore(){const i=document.createElement('input');i.type='file';i.accep
 if(!Array.isArray(D.decks))D.decks=[];
 D.decks.forEach(x=>{if(x.status==='making')x.status='waiting'});
 const SL={db:null,busy:false};
+// Notes from slides: quality first (they're made once, in the background).
+const SL_MODELS=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite'];
 function slDb(){if(SL.db)return SL.db;SL.db=new Promise((ok,no)=>{const r=indexedDB.open('sf-slides',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});return SL.db}
 async function slPut(id,blob){const db=await slDb();return new Promise((ok,no)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(blob,id);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
 async function slGet(id){const db=await slDb();return new Promise((ok,no)=>{const r=db.transaction('files').objectStore('files').get(id);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
@@ -2053,6 +1767,13 @@ const xmlText=(x,tag)=>x.split(new RegExp(`</${tag}:p>`)).map(par=>[...par.match
 async function officeText(blob,name){const buf=await blob.arrayBuffer();
   if(/\.pptx$/i.test(name)){const f=await unzip(buf,n=>/^ppt\/slides\/slide\d+\.xml$/.test(n));
     return Object.keys(f).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/))).map((k,i)=>`--- Slide ${i+1} ---\n`+xmlText(f[k],'a')).join('\n\n')}
+  if(/\.xlsx$/i.test(name)){const f=await unzip(buf,n=>n==='xl/sharedStrings.xml'||/^xl\/worksheets\/sheet\d+\.xml$/.test(n));
+    const dex=x=>x.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+    const ss=[...(f['xl/sharedStrings.xml']||'').matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>dex([...m[1].matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(x=>x[1]).join('')));
+    return Object.keys(f).filter(k=>k.includes('worksheets')).sort().map((k,si)=>`--- Sheet ${si+1} ---\n`+[...f[k].matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].map(r=>
+      [...r[1].matchAll(/<c r="([A-Z]+\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)].map(c=>{const ty=(c[2].match(/t="(\w+)"/)||[])[1],body=c[3]||'';
+        const v=ty==='s'?ss[+((body.match(/<v>(\d+)<\/v>/)||[])[1])]:ty==='inlineStr'?dex([...body.matchAll(/<t[^>]*>([^<]*)<\/t>/g)].map(x=>x[1]).join('')):dex((body.match(/<v>([^<]*)<\/v>/)||[])[1]||'');
+        return v?`${c[1]}: ${v}`:''}).filter(Boolean).join(' | ')).filter(Boolean).join('\n')).join('\n\n')}
   if(/\.docx$/i.test(name)){const f=await unzip(buf,n=>n==='word/document.xml');return xmlText(f['word/document.xml']||'','w')}
   return await blob.text()}
 const SL_ACCEPT='application/pdf,image/*,.pptx,.docx,.txt,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain';
@@ -2087,8 +1808,8 @@ async function slidesMake(){if(SL.busy)return;SL.busy=true;
       else{const t=(await officeText(blob,d.name)).trim();if(t.length<20)throw new Error('Donxy couldn\'t find any text in this file. Try saving it as a PDF.');parts.push({text:'SLIDES:\n'+t.slice(0,60000)})}
       parts.push({text:`These are my lecture slides for ${d.course} ("${d.name}"). Turn them into clear study notes I can learn from.`});
       await dxSdk();let txt='',err=null,retried=-1;
-      for(let k=0;k<DX_MODELS.length;k++){err=null;
-        try{const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:slidesNotesPrompt(d.course),generationConfig:Object.assign({temperature:0.3,maxOutputTokens:32000},DX.noThink?{}:{thinkingConfig:{thinkingLevel:'LOW'}})});
+      for(let k=0;k<SL_MODELS.length;k++){err=null;
+        try{const m=DX.sdk.getGenerativeModel(DX.ai,{model:SL_MODELS[k],systemInstruction:slidesNotesPrompt(d.course),generationConfig:Object.assign({temperature:0.3,maxOutputTokens:32000},DX.noThink?{}:{thinkingConfig:{thinkingLevel:dxThink(SL_MODELS[k])}})},{timeout:180000});
           txt=(await m.generateContent(parts)).response.text();break}
         catch(e){err=e;
           if(!DX.noThink&&/thinking/i.test(String(e&&e.message))){DX.noThink=true;k--;continue}
@@ -2151,6 +1872,7 @@ function slidesScreen(){const sv=st.sv;
 
 /* Click handling for the slides feature. Returns true when it handled the click. */
 function slidesClick(d,t){
+  if(ttClick(d))return true;
   if(d.slcourse){SL.course=d.slcourse;document.querySelectorAll('[data-slcourse]').forEach(b=>b.classList.toggle('on',b===t));const x=$('#slcx');if(x)x.value='';return true}
   if(d.deck){st.sv={deck:d.deck};st.tab='home';st.stage='app';render();view.scrollTop=0;return true}
   if(d.sldel){if(confirm('Delete these slides and their notes from this phone?')){D.decks=D.decks.filter(x=>x.id!==d.sldel);slDel(d.sldel);save();render()}return true}
@@ -2195,6 +1917,66 @@ function showTour(){
  tip.style.top=(below+tipH<sr.height-10?below:Math.max(14,top-tipH-12))+'px';
 }
 function tourClick(d){if(d.act==='tournext'){st.tourI++;showTour();return true}if(d.act==='tourskip'){endTour(false);return true}if(d.act==='tour'){startTour();return true}return false}
+
+/* =====================================================================
+   TIMETABLE UPLOAD: a photo, screenshot, PDF, Word, Excel, PowerPoint or text
+   file of the school timetable. Donxy reads it and the student checks the classes.
+   ===================================================================== */
+const TT_ACCEPT='image/*,application/pdf,.pdf,.docx,.pptx,.xlsx,.csv,.txt,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+function ttUpCard(){return `<button class="card row in ttup" data-act="ttup"><span class="slic">🗓️</span><span style="flex:1;text-align:left"><b style="font-size:15px">Upload your timetable</b><small class="mute" style="display:block;font-size:12.5px">Photo, screenshot, PDF, Word, Excel or PowerPoint. Donxy reads it for you.</small></span><span class="pill sm">Upload</span></button>`}
+function ttUpload(){let inp=$('#ttf');if(!inp){inp=document.createElement('input');inp.type='file';inp.id='ttf';inp.hidden=true;document.body.appendChild(inp)}
+  inp.accept=TT_ACCEPT;inp.value='';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)ttRead(f)};inp.click()}
+function ttPrompt(){return `You read university and school timetables (any layout: grids, lists, tables, photos, screenshots).
+List every class the student has in the week. Reply with JSON only, in this shape:
+{"classes":[{"day":"Monday","course":"Introduction to Programming","code":"CSC 101","start":"08:00","end":"09:50","room":"LT 2"}]}
+Rules:
+- One entry per class per day. If a class repeats on several days, give one entry for each day.
+- "day" is the full English day name. Times are 24-hour HH:MM. If a time is like "8-10", it means 08:00 to 10:00.
+- If a cell spans several time slots, use the first slot's start and the last slot's end.
+- "course" is the course title if shown, otherwise the course code. Keep "code" if there is one, else "".
+- Leave out breaks, lunch, "free", chapel/assembly unless it's a real class.${D.subs.length?`
+- The student's courses are: ${D.subs.join('; ')}. When a class is clearly one of these, use that exact name as "course".`:''}
+- If the timetable is for many groups or programmes, use only the rows that are clearly for one group; if you can't tell, include all.
+- If you can't find a timetable, reply {"classes":[]}.`}
+async function ttRead(f){
+  if(!navigator.onLine){notify('You\'re offline','Connect to the internet to read your timetable, or type it in.');return}
+  if(/\.xls$|\.doc$|\.ppt$/i.test(f.name)){notify('Old file type','Please save it as PDF (or .xlsx, .docx, .pptx) and upload again.');return}
+  sheet(`<div style="text-align:center;padding:18px 6px"><div class="tdots ttspin"><i></i><i></i><i></i></div><b style="display:block;margin-top:12px;font-size:17px">Donxy is reading your timetable…</b><p class="mute" style="font-size:13px">${esc(f.name||'Photo')} · this takes a few seconds</p></div>`);
+  try{const parts=[];
+    if(/^image\//.test(f.type)||/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const g=await shrink(f);if(g.size>18e6)throw new Error('This file is too big. Try a photo or a PDF under 18 MB.');parts.push({inlineData:{data:await fileB64(g),mimeType:g.type||'application/pdf'}})}
+    else{const t=(await officeText(f,f.name||'')).trim();if(t.length<10)throw new Error('Donxy couldn\'t find any writing in this file. Try a photo or PDF of it.');parts.push({text:'TIMETABLE FILE ('+(f.name||'')+'):\n'+t.slice(0,60000)})}
+    parts.push({text:'Here is my timetable. List all my classes as JSON.'});
+    await dxSdk();let txt='',err=null;
+    for(const name of SL_MODELS){try{const gc={temperature:0,maxOutputTokens:16000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(name)};
+        txt=(await DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:ttPrompt(),generationConfig:gc},{timeout:90000}).generateContent(parts)).response.text();if(txt)break}
+      catch(e){err=e;if(!DX.noThink&&/thinking/i.test(String(e.message))){DX.noThink=true}if(!worthErr(e)&&!/thinking/i.test(String(e.message)))break}}
+    if(!txt)throw new Error(dxFriendly(err)+(err?' ('+dxCode(err)+')':''));
+    const rows=ttParse(txt);if(!rows.length)throw new Error('Donxy couldn\'t find any classes in this file. Try a clearer photo, or type them in.');
+    st.ttRows=rows;ttReview()}
+  catch(e){sheet(`<b style="font-size:17px">Couldn't read the timetable</b><p class="mute" style="font-size:13px;margin:6px 0 14px">${esc(e.message||'Something went wrong.')}</p><button class="pill full" data-act="ttup">Try another file</button><button class="pill soft full" style="margin-top:8px" data-act="ttmanual">Type it in instead</button>`)}}
+function ttParse(txt){let j;try{j=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch(e){const m=txt.match(/\{[\s\S]*\}/);try{j=JSON.parse(m?m[0]:'{}')}catch(e2){j={}}}
+  const tm=x=>{const m=String(x||'').match(/(\d{1,2})[:.]?(\d{2})?\s*(am|pm)?/i);if(!m)return null;let h=+m[1],mi=+(m[2]||0);const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(h>23||mi>59)return null;return hm(h*60+mi)};
+  const seen=new Set();
+  return (Array.isArray(j.classes)?j.classes:[]).map(c=>{const d=DAYL.findIndex(x=>x.toLowerCase().startsWith(String(c.day||'').toLowerCase().slice(0,3)));
+    let sub=String(c.course||c.code||'').trim().replace(/\s+/g,' ');const hit=D.subs.find(x=>x.toLowerCase()===sub.toLowerCase()||(c.code&&x.toLowerCase().includes(String(c.code).toLowerCase())));if(hit)sub=hit;
+    return {d,s:tm(c.start),e:tm(c.end),sub,room:String(c.room||'').trim().slice(0,40),on:true}})
+   .filter(r=>r.d>=0&&r.s&&r.e&&toM(r.e)>toM(r.s)&&r.sub.length>=2).filter(r=>{const k=[r.d,r.s,r.sub].join('|');if(seen.has(k))return false;seen.add(k);return true})
+   .sort((a,b)=>a.d-b.d||toM(a.s)-toM(b.s))}
+function ttReview(){const R=st.ttRows,n=R.filter(r=>r.on).length;
+  sheet(`<b style="font-size:18px">Check your classes</b><p class="mute" style="font-size:13px;margin:4px 0 10px">Donxy found ${R.length} classes. Untick any that aren't yours.</p>
+  <div style="max-height:52vh;overflow:auto;margin:0 -4px;padding:0 4px">${DAYS.map((dn,di)=>{const rs=R.map((r,i)=>[r,i]).filter(([r])=>r.d===di);if(!rs.length)return '';
+    return `<small class="mute" style="font-weight:800;display:block;margin:10px 0 4px">${DAYL[di]}</small>`+rs.map(([r,i])=>`<button class="card row ttrow ${r.on?'on':''}" data-ttrow="${i}" style="width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;gap:10px"><span class="ttck">${r.on?'✓':''}</span><span style="flex:1;min-width:0"><b style="font-size:14px;display:block">${esc(r.sub)}</b><small class="mute">${r.s} to ${r.e}${r.room?' · '+esc(r.room):''}</small></span></button>`).join('')}).join('')}</div>
+  <button class="pill full" style="margin-top:12px" data-act="ttadd" ${n?'':'disabled'}>Add ${n} class${n===1?'':'es'}</button>`)}
+function ttAdd(){const R=(st.ttRows||[]).filter(r=>r.on);if(!R.length)return;let n=0;
+  R.forEach((r,i)=>{if(D.classes.some(c=>c.d===r.d&&c.s===r.s&&c.sub.toLowerCase()===r.sub.toLowerCase()))return;if(!D.subs.some(x=>x.toLowerCase()===r.sub.toLowerCase()))addSub(r.sub);
+    D.classes.push({id:Date.now()+i,d:r.d,s:r.s,e:r.e,sub:r.sub,room:r.room});n++});
+  st.ttRows=null;replan();save();closeSheet();render();notify(n?`${n} classes added`:'Already added',n?'StudyFlow will plan your study time around them.':'These classes were already in your timetable.')}
+function ttClick(d){
+  if(d.ttrow!=null){const r=st.ttRows&&st.ttRows[+d.ttrow];if(r){r.on=!r.on;const sc=document.querySelector('#sheet [style*="overflow:auto"]')?.scrollTop;ttReview();const el=document.querySelector('#sheet [style*="overflow:auto"]');if(el&&sc)el.scrollTop=sc}return true}
+  if(d.act==='ttup'){ttUpload();return true}
+  if(d.act==='ttadd'){ttAdd();return true}
+  if(d.act==='ttmanual'){closeSheet();if(st.stage!=='setup'){st.tab='plan';st.addcls=true;st.stage='app';render()}return true}
+  return false}
 
 /* =====================================================================
    RENDER + DOCK
