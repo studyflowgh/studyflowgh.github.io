@@ -1167,6 +1167,13 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .msg.ai.typing{display:flex;align-items:center;gap:2px}
 .msg.ai.typing span{margin-left:8px;font-size:12.5px;font-weight:700;color:var(--mute)}
 .screen.dk .dxav,.screen.dk .dxhero-av{background:#221A44}
+
+/* Pictures: credit line and actions */
+.aimg .credit{display:block;font-size:11.5px;font-weight:600;line-height:1.45;color:var(--mute)}
+.aimg .credit b{color:var(--ink,#251D3A);font-weight:700}
+.aimg .credit a{color:var(--violet,#7C5CFF);font-weight:800;text-decoration:none}
+.imgacts{display:flex;flex-wrap:wrap;gap:6px}
+.imgacts .docbtn small{opacity:.7;font-weight:700;margin-left:2px}
 </style>
 </head>
 <body>
@@ -1663,9 +1670,14 @@ How to answer:
   write the complete document ready to use. Start with "# " and its title, use "## " for section headings, and write no
   intro ("Here is...") and no closing remarks. The student can save it as a Word document.
 - If the student sends a photo or PDF (homework, notes, a diagram), read it carefully and answer about it.
-- Pictures you make: if the student asks you to create, draw, generate or design an image, picture, illustration, poster,
-  logo or diagram, reply with ONLY one line: IMAGE: <a clear, detailed description of the picture to make>. The app makes it.
-  Never say you can't make images. Refuse offensive picture requests as in rule 2, without an IMAGE line.
+- Pictures: if the student asks you to create, draw, generate, design, find or show an image, photo, picture, illustration,
+  poster, logo or diagram, reply with ONLY one line: IMAGE: <kind> | <what the picture should show, in detail> | <2 to 5 search words>
+  kind is photo for real things (animals, plants, people, places, buildings, objects, artworks, historical events): the app shows
+  a real picture from Wikipedia, Wikimedia Commons, NASA or Openverse with its credit. kind is diagram for labelled science,
+  geography or process diagrams: the app finds a trusted diagram or draws one. kind is art for posters, logos, cartoons,
+  designs and imagined scenes: the app makes it. Search words must name the thing precisely (scientific or official names).
+  Example: IMAGE: photo | an adult African elephant walking in the savanna | African bush elephant
+  Never say you can't make or find images. Refuse offensive picture requests as in rule 2, without an IMAGE line.
 - If a picture would really help the student see it (a body part, cell, plant or animal, apparatus, map, landform,
   historical object or person), add one last line exactly like this: PICTURE: <short Wikipedia topic>
   For example: PICTURE: Human heart. Don't add it for maths, grammar or essays.
@@ -1757,7 +1769,7 @@ async function dxAnswer(msg){
   if(!acc&&err){st.chat[i][1]=dxFriendly(err)+'\n('+dxCode(err)+')';st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];
   const il=!st.chat[i].sys&&(acc||'').split('\n').map(l=>l.trim().replace(/^\*+|\*+$/g,'')).find(l=>l.toUpperCase().startsWith(IMG_LINE));
-  if(il){dxImage(i,il.slice(IMG_LINE.length).trim()||msg[1]);if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
+  if(il){dxImage(i,il.slice(IMG_LINE.length).trim()||msg[1],msg[1]);if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
   render();scrollChat();chatStore();
   if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}
 }
@@ -1787,13 +1799,13 @@ async function findPic(q,exact){const topic=exact?q.trim().slice(0,60):picTopic(
   try{const s=await (await fetch('https://en.wikipedia.org/w/rest.php/v1/search/page?q='+encodeURIComponent(topic)+'&limit=1')).json();const pg=s.pages&&s.pages[0];
     if(!pg||PIC_AVOID.test(pg.title))return PICS[topic]=null;
     const sm=await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(pg.key))).json();
-    const src=sm.thumbnail&&sm.thumbnail.source;if(!src)return PICS[topic]=null;
+    const src=sm.thumbnail&&sm.thumbnail.source;if(!src){const c=(await srcCommons(topic).catch(()=>[]))[0];LC.put(['pic',topic],c||null,120);return PICS[topic]=c||null}
     PICS[topic]={src:src.replace(/\/(\d+)px-/,'/640px-'),title:pg.title,url:(sm.content_urls&&sm.content_urls.mobile&&sm.content_urls.mobile.page)||'https://en.m.wikipedia.org/wiki/'+pg.key};LC.put(['pic',topic],PICS[topic],120);return PICS[topic]}
   catch(e){return null}}
 async function showPic(i,exact){const m=st.chat[i];if(!m)return;const box=document.querySelector(`[data-picbox="${i}"]`);if(box)box.innerHTML='<span class="mute" style="font-size:12px">Finding a picture…</span>';
   const p=(exact&&await findPic(exact,true))||await findPic(m.q||'');m.pic=p||'none';const y=view.scrollTop;render();view.scrollTop=y}
 const picHtml=(m,i)=>{if(m.sys||!m.q||!m[1]||m[1].length<40)return '';const pl=m[1].split('\n').find(l=>l.trim().startsWith(PIC));
-  if(m.pic&&m.pic!=='none')return `<a class="apic" href="${m.pic.url}" target="_blank" rel="noopener"><img src="${m.pic.src}" alt="${esc(m.pic.title)}" loading="lazy"><small>${esc(m.pic.title)} · picture from Wikipedia</small></a>`;
+  if(m.pic&&m.pic!=='none')return `<a class="apic" href="${m.pic.url}" target="_blank" rel="noopener"><img src="${m.pic.src}" alt="${esc(m.pic.title)}" loading="lazy"><small>${esc(m.pic.title)} · picture from ${esc(m.pic.site||'Wikipedia')}${m.pic.lic?' · '+esc(m.pic.lic):''}</small></a>`;
   if(m.pic==='none')return pl?'':'<small class="mute" style="display:block;margin-top:8px">No picture found for this one.</small>';
   if(pl){setTimeout(()=>showPic(i,pl.split(PIC)[1]),0);return `<div data-picbox="${i}"></div>`}
   return picWorth(m.q)?`<div data-picbox="${i}"><button class="picbtn" data-pic="${i}">🖼  Show picture</button></div>`:''};
@@ -1837,7 +1849,7 @@ function donxyScreen(){
   const msgs=st.chat.map((m,i)=>{const [w,t]=m;
     const att=m.att?(m.att.url?`<img class="att" src="${m.att.url}" alt="">`:`<div class="attf">📄 ${esc(m.att.name)}</div>`):'';
     if(w==='me')return `<div class="dxrow me"><div class="msg me">${att}${esc(t)}${m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':''}</div></div>`;
-    const isImg=m.imgBusy||m.imgUrl||m.svg||m.imgKey;
+    const isImg=m.imgBusy||m.imgUrl||m.svg||m.imgKey||m.found;
     const body=m.sys?esc(t).replace(/\n/g,'<br>'):(isImg?imgHtml(m,i)+(t?`<div class="ap" style="margin-top:6px;font-size:13px;opacity:.8">${esc(t)}</div>`:''):fmt(t.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n')));
     const acts=t&&!m.sys&&!isImg?`<div class="dxacts">
       <button data-copy="${i}" aria-label="Copy answer">${dxi('copy',15)}</button>
@@ -2172,7 +2184,7 @@ function ttClick(d){
 if(!Array.isArray(D.chats))D.chats=[];
 const CHAT_MAX=40,CHAT_MSGS=80;
 function chatStore(){
-  const msgs=st.chat.filter(m=>!m.pending||m[0]==='me').slice(-CHAT_MSGS).map(m=>{const o={w:m[0],t:m[1]};if(m.sys)o.sys=1;if(m.q)o.q=m.q;if(m.att)o.att={name:m.att.name||'Photo'};if(m.pic&&m.pic!=='none')o.pic=m.pic;if(m.svg)o.svg=m.svg;if(m.imgKey)o.imgKey=m.imgKey;if(m.imgDesc)o.imgDesc=m.imgDesc;if(m.imgBy)o.imgBy=m.imgBy;return o});
+  const msgs=st.chat.filter(m=>!m.pending||m[0]==='me').slice(-CHAT_MSGS).map(m=>{const o={w:m[0],t:m[1]};if(m.sys)o.sys=1;if(m.q)o.q=m.q;if(m.att)o.att={name:m.att.name||'Photo'};if(m.pic&&m.pic!=='none')o.pic=m.pic;if(m.svg)o.svg=m.svg;if(m.imgKey)o.imgKey=m.imgKey;if(m.imgDesc)o.imgDesc=m.imgDesc;if(m.imgBy)o.imgBy=m.imgBy;if(m.imgLine)o.imgLine=m.imgLine;if(m.found)o.found=m.found,o.fk=m.fk||0;return o});
   if(!msgs.some(m=>m.w==='me'))return;
   if(!st.chatId)st.chatId='c'+Date.now().toString(36);
   const first=msgs.find(m=>m.w==='me').t.replace(/^(Explain this directly[^:]*|Give me a 3-question[^:]*|Make 6 short flashcards[^:]*|Summarise this[^:]*|Write this as a complete[^:]*):\s*/i,'');
@@ -2180,7 +2192,7 @@ function chatStore(){
   D.chats=[entry,...D.chats.filter(c=>c.id!==st.chatId)].slice(0,CHAT_MAX);save()}
 function chatNew(){if(st.typing)return;chatStore();st.chat=[];st.chatId=null;st.dmode=null;closeSheet();render();view.scrollTop=0}
 function chatOpen(id){const c=D.chats.find(x=>x.id===id);if(!c||st.typing)return;chatStore();
-  st.chat=c.msgs.map(m=>{const a=[m.w,m.t];if(m.sys)a.sys=1;if(m.q)a.q=m.q;if(m.att)a.att={name:m.att.name};if(m.pic)a.pic=m.pic;if(m.svg)a.svg=m.svg;if(m.imgKey)a.imgKey=m.imgKey;if(m.imgDesc)a.imgDesc=m.imgDesc;if(m.imgBy)a.imgBy=m.imgBy;return a});
+  st.chat=c.msgs.map(m=>{const a=[m.w,m.t];if(m.sys)a.sys=1;if(m.q)a.q=m.q;if(m.att)a.att={name:m.att.name};if(m.pic)a.pic=m.pic;if(m.svg)a.svg=m.svg;if(m.imgKey)a.imgKey=m.imgKey;if(m.imgDesc)a.imgDesc=m.imgDesc;if(m.imgBy)a.imgBy=m.imgBy;if(m.imgLine)a.imgLine=m.imgLine;if(m.found)a.found=m.found,a.fk=m.fk||0;return a});
   st.chatId=c.id;closeSheet();render();scrollChat()}
 const chatWhen=t=>{const d=new Date(t),n=new Date();const days=Math.floor((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);
   return days===0?'Today, '+hm(d.getHours()*60+d.getMinutes()):days===1?'Yesterday':days<7?DAYL[(d.getDay()+6)%7]:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
@@ -2194,6 +2206,9 @@ function chatHistory(){
 function chatClick(d){
   if(d.chatopen){chatOpen(d.chatopen);return true}
   if(d.chatdel){D.chats=D.chats.filter(c=>c.id!==d.chatdel);if(st.chatId===d.chatdel)st.chatId=null;save();chatHistory();return true}
+  if(d.imgnext!=null){const m=st.chat[+d.imgnext];if(m&&m.found){m.fk=(m.fk+1)%m.found.length;const y=view.scrollTop;render();view.scrollTop=y;chatStore()}return true}
+  if(d.imgmake!=null||d.imgagain!=null){const i=+(d.imgmake??d.imgagain),m=st.chat[i];if(m&&m.imgLine)dxImage(i,m.imgLine,m.q,'make');return true}
+  if(d.imgfind!=null){const i=+d.imgfind,m=st.chat[i];if(m&&m.imgLine)dxImage(i,m.imgLine,m.q,'find');return true}
   if(d.imgsave!=null){const m=st.chat[+d.imgsave];if(m)saveImg(m);return true}
   if(d.docx!=null){const m=st.chat[+d.docx];if(m)saveDocx(m[1],m.q);return true}
   switch(d.act){case 'chathist':chatHistory();return true;case 'chatnew':chatNew();return true}
@@ -2312,48 +2327,127 @@ function cleanSvg(t){const m=String(t||'').match(/<svg[\s\S]*<\/svg>/i);if(!m)re
   if(!/xmlns=/.test(s))s=s.replace(/<svg/i,'<svg xmlns="http://www.w3.org/2000/svg"');
   return s.length<200000?s:null}
 const svgSrc=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-async function dxImage(i,desc){
-  const m=st.chat[i];if(!m)return;m.imgDesc=desc;m[1]='';m.imgBusy=1;render();scrollChat();
+/* ---------- Pictures: real ones from trusted sites, or made by Donxy ----------
+   Donxy writes "IMAGE: kind | what to show | search words".
+   photo   → a real picture from Wikipedia, Wikimedia Commons, NASA or Openverse (with credit); drawn if none is found
+   diagram → a trusted diagram from Wikimedia Commons first, otherwise Donxy draws one
+   art     → made by Donxy (Gemini's image model with billing on, otherwise a drawn illustration); real pictures if that fails */
+const SPACE_RE=/\b(planet|galaxy|nebula|stars?|moon|mars|jupiter|saturn|venus|mercury|neptune|uranus|pluto|comet|asteroid|astronaut|rocket|space|orbit|solar system|eclipse|telescope|iss|hubble|black hole|milky way)\b/i;
+function imgParse(line,q){
+  const p=String(line||'').split('|').map(x=>x.trim()).filter(Boolean);let kind='auto',desc,search;
+  if(p.length>=2&&/^(photo|real|picture|diagram|art|drawing|illustration|design)$/i.test(p[0])){kind=p[0].toLowerCase();desc=p[1];search=p[2]||p[1]}
+  else{desc=p.join(' ');search=desc}
+  desc=desc||q||'a picture';search=(search||desc).replace(/[^\p{L}\p{N} '\-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,80);
+  kind={real:'photo',picture:'photo',drawing:'art',illustration:'art',design:'art'}[kind]||kind;
+  if(kind==='auto')kind=/\b(poster|logo|cartoon|flyer|design|banner|card|invitation|imagine|fantasy|character|mascot|anime|painting|sticker)\b/i.test(desc)?'art'
+    :/\b(diagram|labell?ed|cycle|process|flow ?chart|structure|cross[- ]section|parts of|graph|chart|circuit)\b/i.test(desc)?'diagram':'photo';
+  return {kind,desc,search}}
+const stripTags=x=>String(x||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&[a-z]+;/g,' ').replace(/\s+/g,' ').trim();
+async function jget(u,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+const enc=encodeURIComponent;
+async function srcWikipedia(q){
+  const s=await jget('https://en.wikipedia.org/w/rest.php/v1/search/page?q='+enc(q)+'&limit=1');const pg=s.pages&&s.pages[0];if(!pg)return [];
+  const sm=await jget('https://en.wikipedia.org/api/rest_v1/page/summary/'+enc(pg.key));const th=sm.thumbnail&&sm.thumbnail.source;if(!th)return [];
+  return [{src:th.replace(/\/(\d+)px-/,'/900px-'),title:sm.title||pg.title,by:'',lic:'',page:(sm.content_urls&&sm.content_urls.mobile&&sm.content_urls.mobile.page)||'https://en.m.wikipedia.org/wiki/'+pg.key,site:'Wikipedia'}]}
+async function srcCommons(q){
+  const j=await jget('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch='+enc(q)
+    +'&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=900&iiextmetadatafilter=Artist|LicenseShortName|ObjectName');
+  return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).map(p=>{const ii=p.imageinfo&&p.imageinfo[0];
+    if(!ii||!/^image\/(jpeg|png|webp|svg\+xml)$/.test(ii.mime)||!ii.thumburl)return null;const md=ii.extmetadata||{};
+    return {src:ii.thumburl,title:stripTags(md.ObjectName&&md.ObjectName.value)||p.title.replace(/^File:|\.\w+$/g,''),by:stripTags(md.Artist&&md.Artist.value).slice(0,60),
+      lic:stripTags(md.LicenseShortName&&md.LicenseShortName.value),page:ii.descriptionurl,site:'Wikimedia Commons'}}).filter(Boolean)}
+async function srcOpenverse(q){
+  const j=await jget('https://api.openverse.org/v1/images/?q='+enc(q)+'&page_size=8&mature=false');
+  return (j.results||[]).filter(r=>!r.mature).map(r=>({src:r.thumbnail||r.url,title:r.title||q,by:String(r.creator||'').slice(0,60),
+    lic:/^(cc0|pdm)$/i.test(r.license)?(r.license==='pdm'?'Public domain':'CC0'):('CC '+String(r.license||'').toUpperCase()+' '+(r.license_version||'')).trim(),
+    page:r.foreign_landing_url||'https://openverse.org',site:'Openverse'+(r.source?' · '+r.source:'')}))}
+async function srcNasa(q){
+  const j=await jget('https://images-api.nasa.gov/search?media_type=image&q='+enc(q));
+  return ((j.collection&&j.collection.items)||[]).slice(0,6).map(it=>{const d=it.data&&it.data[0],l=it.links&&it.links[0];if(!d||!l)return null;
+    return {src:l.href,title:d.title,by:'NASA',lic:'Public domain',page:'https://images.nasa.gov/details/'+enc(d.nasa_id),site:'NASA'}}).filter(Boolean)}
+/** Up to 8 real pictures for [q], best sources first. Cached on the phone for 30 days. */
+async function picFind(q,kind){
+  if(!q||PIC_AVOID.test(q))return [];const key=['pics',kind+':'+q.toLowerCase()];const hit=LC.get(key,30*864e5);if(hit)return hit.v;
+  const plan=kind==='diagram'?[()=>srcCommons(q+' diagram'),()=>srcWikipedia(q),()=>srcCommons(q)]
+    :SPACE_RE.test(q)?[()=>srcNasa(q),()=>srcWikipedia(q),()=>srcCommons(q),()=>srcOpenverse(q)]
+    :[()=>srcWikipedia(q),()=>srcCommons(q),()=>srcOpenverse(q)];
+  const got=await Promise.allSettled(plan.map(f=>f()));const seen=new Set(),out=[];
+  for(const g of got)if(g.status==='fulfilled')for(const x of g.value){if(!x||seen.has(x.src)||PIC_AVOID.test(x.title+' '+x.page))continue;seen.add(x.src);out.push(x)}
+  const list=out.slice(0,8);if(list.length)LC.put(key,list,200);return list}
+/* Donxy makes the picture itself. */
+const SVG_SYS=`You are an expert illustrator of clear educational diagrams and friendly illustrations, drawing in SVG.
+Reply with ONLY one <svg> element, nothing else: xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600".
+Plan the layout first in your head: the main subject large and centred, labels around it with thin leader lines, nothing overlapping, nothing outside the viewBox.
+Style: a white background rect; soft, harmonious colours (2-4 main colours plus darker outlines); smooth <path> shapes, rounded corners, subtle <linearGradient> or <radialGradient> shading;
+labels in <text> with font-family="Arial, sans-serif", font-size 18-24, dark grey #333, correct spelling, short words; a title at the top (font-size 28, bold) when it helps.
+Be scientifically accurate for diagrams (correct parts, order and proportions). Use 20 to 120 elements.
+Forbidden: <script>, event attributes, <image>, <foreignObject>, external links, CSS @import, markdown fences.
+Never draw anything sexual, violent, hateful or offensive; for such a request reply with an empty <svg></svg>.`;
+function svgOk(svg){try{const d=new DOMParser().parseFromString(svg,'image/svg+xml');if(d.querySelector('parsererror'))return false;
+  return d.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,text').length>=6}catch(e){return false}}
+async function imgMake(m,P){
   await dxSdk().catch(()=>{});
-  // 1. Gemini's image model (works once billing is on; skipped for an hour after it says no).
+  const ask={photo:`A realistic, accurate, high-quality photograph of ${P.desc}. Natural light, sharp focus, no text.`,
+    diagram:`A clean, scientifically accurate educational diagram of ${P.desc}, on a white background, with clear, correctly spelled labels in a simple sans-serif font.`,
+    art:`${P.desc}. Polished, modern, good-looking design suitable for a university student. Only add text that was asked for, spelled exactly.`}[P.kind];
   if(!(DX.noImg>Date.now()))for(const name of IMG_MODELS){
     try{const md=DX.sdk.getGenerativeModel(DX.ai,{model:name,generationConfig:{responseModalities:['TEXT','IMAGE']}},{timeout:60000});
-      const r=await md.generateContent('Create a clear, good-looking image for a university student: '+desc+'. No text unless it is needed for labels.');
+      const r=await md.generateContent(ask);
       const parts=(r.response.candidates&&r.response.candidates[0]&&r.response.candidates[0].content&&r.response.candidates[0].content.parts)||[];
       const p=parts.find(x=>x.inlineData&&/^image\//.test(x.inlineData.mimeType));
       if(p){const bin=atob(p.inlineData.data),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
         const blob=new Blob([u],{type:p.inlineData.mimeType}),key='img-'+Date.now().toString(36);try{await slPut(key,blob)}catch(e){}
-        m.imgKey=key;m.imgUrl=URL.createObjectURL(blob);m.imgBy='ai';break}}
+        m.imgKey=key;m.imgUrl=URL.createObjectURL(blob);m.imgBy='ai';return true}}
     catch(e){if(/429|quota|limit|403|404|not found|billing|permission|unsupported/i.test(String(e&&e.message)))DX.noImg=Date.now()+36e5}}
-  // 2. Free: Donxy draws a labelled diagram.
-  if(!m.imgUrl){
-    const sys=`You draw clear, labelled educational diagrams and illustrations as SVG.
-Reply with ONLY one <svg> element: viewBox="0 0 800 600", width="800" height="600", a white or very light background rect,
-simple shapes, paths and gradients, readable <text> labels (font-family Arial, 18-26px), good colours, nothing outside the viewBox.
-No <script>, no event attributes, no <image>, no <foreignObject>, no external links, no markdown fences.
-Never draw anything sexual, violent, hateful or offensive; for such a request reply with an empty <svg></svg>.`;
-    for(const name of DX_MODELS){if(DX_COOL[name]>Date.now())continue;
-      try{const md=DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:sys,generationConfig:{temperature:0.4,maxOutputTokens:12000,thinkingConfig:{thinkingLevel:dxThink(name)}}},{timeout:60000});
-        const svg=cleanSvg((await md.generateContent('Draw: '+desc)).response.text());
-        if(svg&&/<(path|rect|circle|ellipse|polygon|line|text)\b/i.test(svg)){m.svg=svg;m.imgBy='svg';break}}
-      catch(e){if(/429|quota|resource_exhausted/i.test(String(e&&e.message)))DX_COOL[name]=Date.now()+jitter(60000)}}}
-  m.imgBusy=0;
-  m[1]=m.imgUrl||m.svg?desc.charAt(0).toUpperCase()+desc.slice(1):'I couldn\'t make that picture right now. Please try again in a minute.';
-  if(!m.imgUrl&&!m.svg)m.sys=1;
+  // Free: Donxy draws it (the careful model first, it draws better), checked before it's shown.
+  const order=[...new Set(['gemini-3.8-flash',...DX_MODELS])];
+  for(const name of order){if(DX_COOL[name]>Date.now())continue;
+    try{const md=DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:SVG_SYS,generationConfig:{temperature:0.5,maxOutputTokens:16000,thinkingConfig:{thinkingLevel:dxThink(name)}}},{timeout:90000});
+      const svg=cleanSvg((await md.generateContent(`Draw ${P.kind==='diagram'?'a labelled diagram of':P.kind==='photo'?'a detailed, realistic-looking illustration of':''} ${P.desc}`)).response.text());
+      if(svg&&svgOk(svg)){m.svg=svg;m.imgBy='svg';return true}}
+    catch(e){if(/429|quota|resource_exhausted/i.test(String(e&&e.message)))DX_COOL[name]=Date.now()+jitter(60000)}}
+  return false}
+/** [how]: 'find' a real picture, 'make' one, or leave it to the kind. Falls back to the other way when one fails. */
+async function dxImage(i,line,q,how){
+  const m=st.chat[i];if(!m)return;const P=imgParse(line,q);
+  Object.assign(m,{imgLine:line,imgDesc:P.desc,imgKind:P.kind,imgBusy:how||(P.kind==='art'?'make':'find'),found:null,fk:0,svg:null,imgUrl:null,imgKey:null,imgBy:null});m[1]='';delete m.sys;
+  render();scrollChat();
+  const first=m.imgBusy;let ok=false;
+  for(const step of first==='make'?['make','find']:['find','make']){
+    if(step==='find'){const l=await picFind(P.search,P.kind).catch(()=>[]);if(l.length){m.found=l;m.imgBy='found';ok=true}}
+    else{m.imgBusy='make';render();ok=await imgMake(m,P)}
+    if(ok)break}
+  m.imgBusy=0;m[1]=ok?P.desc.charAt(0).toUpperCase()+P.desc.slice(1):'I couldn\'t find or make that picture right now. Please try again in a minute.';
+  if(!ok)m.sys=1;
   render();scrollChat();chatStore()}
 function imgHtml(m,i){
-  if(m.imgBusy)return '<div class="aimg busy"><div class="tdots ttspin"><i></i><i></i><i></i></div><small>Donxy is making your picture…</small></div>';
-  if(m.imgKey&&!m.imgUrl){slGet(m.imgKey).then(b=>{if(b){m.imgUrl=URL.createObjectURL(b);render()}}).catch(()=>{});return ''}
+  if(m.imgBusy)return `<div class="aimg busy"><div class="tdots ttspin"><i></i><i></i><i></i></div><small>${m.imgBusy==='find'?'Donxy is finding a good picture…':'Donxy is making your picture…'}</small></div>`;
+  const b=(a,l)=>`<button class="docbtn" ${a}="${i}">${l}</button>`;
+  if(m.found&&m.found.length){const f=m.found[m.fk%m.found.length];
+    const credit=[f.by&&'by '+esc(f.by),f.lic&&esc(f.lic)].filter(Boolean).join(' · ');
+    return `<figure class="aimg"><img src="${esc(f.src)}" data-found="${i}" alt="${esc(f.title)}" referrerpolicy="no-referrer">
+      <figcaption class="credit"><span>📷 <b>${esc(f.title).slice(0,90)}</b>${credit?' · '+credit:''} · <a href="${esc(f.page)}" target="_blank" rel="noopener">${esc(f.site)}</a></span></figcaption>
+      <div class="imgacts">${m.found.length>1?b('data-imgnext',`↻ Another picture <small>${m.fk%m.found.length+1}/${m.found.length}</small>`):''}${b('data-imgmake','✏️ Draw it instead')}${b('data-imgsave','⬇ Save')}</div></figure>`}
+  if(m.imgKey&&!m.imgUrl){slGet(m.imgKey).then(x=>{if(x){m.imgUrl=URL.createObjectURL(x);render()}}).catch(()=>{});return ''}
   const src=m.imgUrl||(m.svg&&svgSrc(m.svg));if(!src)return '';
-  return `<figure class="aimg"><img src="${src}" alt="${esc(m.imgDesc||'Picture made by Donxy')}"><figcaption>${m.imgBy==='ai'?'Picture made by Donxy':'Diagram drawn by Donxy'}<button class="docbtn" data-imgsave="${i}">⬇ Save picture</button></figcaption></figure>`}
+  return `<figure class="aimg"><img src="${src}" alt="${esc(m.imgDesc||'Picture made by Donxy')}"><figcaption class="credit"><span>${m.imgBy==='ai'?'✨ Picture made by Donxy':'✏️ Drawn by Donxy'}</span></figcaption>
+    <div class="imgacts">${m.imgLine?b('data-imgagain','↻ Try again')+b('data-imgfind','📷 Find a real picture'):''}${b('data-imgsave','⬇ Save')}</div></figure>`}
+// A real picture that won't load is skipped; when none are left, Donxy makes one.
+document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IMG'||el.dataset.found==null)return;
+  const i=+el.dataset.found,m=st.chat[i];if(!m||!m.found)return;m.found.splice(m.fk%m.found.length,1);
+  if(!m.found.length){m.found=null;if(m.imgLine)dxImage(i,m.imgLine,m.q,'make');return}render()},true);
 async function saveImg(m){
   let blob=null;
-  if(m.imgKey)blob=await slGet(m.imgKey).catch(()=>null);
+  if(m.found&&m.found.length){const f=m.found[m.fk%m.found.length];
+    try{const r=await fetch(f.src,{referrerPolicy:'no-referrer'});if(r.ok)blob=await r.blob()}catch(e){}
+    if(!blob){window.open(f.page,'_blank','noopener');return}}
+  if(!blob&&m.imgKey)blob=await slGet(m.imgKey).catch(()=>null);
   if(!blob&&m.svg){const img=new Image();img.src=svgSrc(m.svg);await img.decode().catch(()=>{});
     const c=document.createElement('canvas');c.width=1600;c.height=1200;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1600,1200);g.drawImage(img,0,0,1600,1200);
     blob=await new Promise(r=>c.toBlob(r,'image/png'))}
   if(!blob){toast('Couldn\'t save the picture.');return}
-  const name=(m.imgDesc||'Donxy picture').replace(/[\\/:*?"<>|]+/g,'').slice(0,50)+(blob.type==='image/png'?'.png':blob.type==='image/jpeg'?'.jpg':'.png');
+  const ext=blob.type==='image/jpeg'?'.jpg':blob.type==='image/webp'?'.webp':'.png';
+  const name=(m.imgDesc||'Donxy picture').replace(/[\\/:*?"<>|]+/g,'').slice(0,50)+ext;
   const file=new File([blob],name,{type:blob.type||'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
@@ -2506,7 +2600,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,picFind,srcNasa,imgParse});
 
 }
 </script>
