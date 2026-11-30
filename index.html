@@ -1519,7 +1519,9 @@ const FB_CFG={apiKey:"AIzaSyA-ZEQu9004vEhvnQtm2jkhm5WVPcWIYpk",authDomain:"study
   storageBucket:"studyflow-44a88.firebasestorage.app",messagingSenderId:"722783175405",appId:"1:722783175405:web:dbdb726abaa8c14e0c42e4"};
 const FB_V='12.6.0';
 // Fastest first: Flash-Lite answers in a few seconds. 3.8 Flash is the stronger back-up.
-const DX_MODELS=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.1-flash-lite'];
+// All free. Each model has its own free allowance, so when one is busy the next answers straight away.
+const DX_MODELS=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash'];
+const DX_COOL={};   // model -> time its free allowance should be back
 // Thinking setting per model (Flash-Lite can think the least; 3.8 Flash can't go below LOW).
 const dxThink=m=>/lite/.test(m)?'MINIMAL':'LOW';
 // Give up on a model that hasn't answered in time and try the next one, instead of waiting for ever.
@@ -1600,13 +1602,15 @@ async function dxFlush(){for(const m of st.chat.filter(x=>x.pending)){m.pending=
 async function dxAnswer(msg){
   st.typing=true;render();scrollChat();
   const i0=st.chat.indexOf(msg);
-  const hist=st.chat.slice(Math.max(0,i0-8),i0).filter(m=>!m.sys&&!m.pending&&m[1]).map(([w,t])=>({role:w==='me'?'user':'model',parts:[{text:w==='me'?t:t.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}]}));
+  const hist=st.chat.slice(Math.max(0,i0-6),i0).filter(m=>!m.sys&&!m.pending&&m[1]).map(([w,t])=>({role:w==='me'?'user':'model',parts:[{text:w==='me'?t:t.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}]}));
   const ask=(st.dmode?DX_MODE[st.dmode]:'')+msg[1];
   const parts=[];if(msg.file){const f=await shrink(msg.file);parts.push({inlineData:{data:await fileB64(f),mimeType:f.type||msg.file.type}})}parts.push({text:ask});
   let acc='',err=null,i=-1;
   try{await dxSdk()}catch(e){err=e;e.__sdk=1}
-  let retried=-1;
-  for(let k=DX.mi;k<DX_MODELS.length&&!err?.__sdk;k++){
+  let waited=false;
+  for(let k=0;k<DX_MODELS.length&&!err?.__sdk;k++){
+    // Skip models that just ran out of free questions, unless every model has.
+    if(DX_COOL[DX_MODELS[k]]>Date.now()&&DX_MODELS.some(x=>!(DX_COOL[x]>Date.now())))continue;
     err=null;
     try{const gc={temperature:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k])};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file?60000:DX_TIMEOUT});
       const res=await m.startChat({history:hist}).sendMessageStream(parts);
@@ -1615,9 +1619,12 @@ async function dxAnswer(msg){
       DX.mi=k;break}
     catch(e){err=e;if(acc)break;
       if(!DX.noThink&&/thinking/i.test(String(e&&e.message))){DX.noThink=true;k--;continue}
-      // The free tier allows only a few questions per minute: wait a moment and try this model once more.
-      if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message))&&retried!==k){retried=k;const w=+(String(e.message).match(/retry in ([0-9.]+)s/i)||[])[1];
-        await new Promise(r=>setTimeout(r,Math.min(15000,Math.max(2000,(w||4)*1000))));k--;continue}
+      // Free allowance used up for this model: rest it for a minute and ask the next model now.
+      if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message))){const w=+(String(e.message).match(/retry in ([0-9.]+)s/i)||[])[1];
+        DX_COOL[DX_MODELS[k]]=Date.now()+Math.max(20,Math.min(120,w||60))*1000;
+        // Every model is busy: wait once (as Google suggests, at most 12 s), then try again from the top.
+        if(k===DX_MODELS.length-1&&!waited&&!acc){waited=true;await new Promise(r=>setTimeout(r,Math.min(12000,Math.max(2000,(w||5)*1000))));for(const x of DX_MODELS)delete DX_COOL[x];k=-1}
+        continue}
       if(!worthErr(e))break}
   }
   st.typing=false;
