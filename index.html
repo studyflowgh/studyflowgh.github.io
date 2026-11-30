@@ -1174,6 +1174,7 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .aimg .credit a{color:var(--violet,#7C5CFF);font-weight:800;text-decoration:none}
 .imgacts{display:flex;flex-wrap:wrap;gap:6px}
 .imgacts .docbtn small{opacity:.7;font-weight:700;margin-left:2px}
+.aimg .credit .okpic{font-style:normal;color:#1F9D6B;font-weight:800;margin-right:2px}
 </style>
 </head>
 <body>
@@ -1802,7 +1803,7 @@ async function findPic(q,exact){const topic=exact?q.trim().slice(0,60):picTopic(
   try{const s=await (await fetch('https://en.wikipedia.org/w/rest.php/v1/search/page?q='+encodeURIComponent(topic)+'&limit=1')).json();const pg=s.pages&&s.pages[0];
     if(!pg||PIC_AVOID.test(pg.title))return PICS[topic]=null;
     const sm=await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(pg.key))).json();
-    const src=sm.thumbnail&&sm.thumbnail.source;if(!src){const c=(await srcCommons(topic).catch(()=>[]))[0];LC.put(['pic',topic],c||null,120);return PICS[topic]=c||null}
+    const src=sm.thumbnail&&sm.thumbnail.source;if(!src){const c=(await picFind(topic,'photo',topic).catch(()=>[]))[0];LC.put(['pic',topic],c||null,120);return PICS[topic]=c||null}
     PICS[topic]={src:src.replace(/\/(\d+)px-/,'/640px-'),title:pg.title,url:(sm.content_urls&&sm.content_urls.mobile&&sm.content_urls.mobile.page)||'https://en.m.wikipedia.org/wiki/'+pg.key};LC.put(['pic',topic],PICS[topic],120);return PICS[topic]}
   catch(e){return null}}
 async function showPic(i,exact){const m=st.chat[i];if(!m)return;const box=document.querySelector(`[data-picbox="${i}"]`);if(box)box.innerHTML='<span class="mute" style="font-size:12px">Finding a picture…</span>';
@@ -2348,36 +2349,96 @@ function imgParse(line,q){
 const stripTags=x=>String(x||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&[a-z]+;/g,' ').replace(/\s+/g,' ').trim();
 async function jget(u,ms=10000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const enc=encodeURIComponent;
-async function srcWikipedia(q){
-  const s=await jget('https://en.wikipedia.org/w/rest.php/v1/search/page?q='+enc(q)+'&limit=1');const pg=s.pages&&s.pages[0];if(!pg)return [];
-  const sm=await jget('https://en.wikipedia.org/api/rest_v1/page/summary/'+enc(pg.key));const th=sm.thumbnail&&sm.thumbnail.source;if(!th)return [];
-  const o=sm.originalimage;const big=o&&o.width>900&&!/\.svg$/i.test(o.source);
-  return [{src:big?th.replace(/\/(\d+)px-/,'/900px-'):(o&&!/\.svg$/i.test(o.source)?o.source:th),title:sm.title||pg.title,by:'',lic:'',page:(sm.content_urls&&sm.content_urls.mobile&&sm.content_urls.mobile.page)||'https://en.m.wikipedia.org/wiki/'+pg.key,site:'Wikipedia'}]}
-async function srcCommons(q){
-  const j=await jget('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=10&gsrsearch='+enc(q)
-    +'&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=900&iiextmetadatafilter=Artist|LicenseShortName|ObjectName');
-  return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index).map(p=>{const ii=p.imageinfo&&p.imageinfo[0];
-    if(!ii||!/^image\/(jpeg|png|webp|svg\+xml)$/.test(ii.mime)||!ii.thumburl)return null;const md=ii.extmetadata||{};
-    return {src:ii.thumburl,title:stripTags(md.ObjectName&&md.ObjectName.value)||p.title.replace(/^File:|\.\w+$/g,''),by:stripTags(md.Artist&&md.Artist.value).slice(0,60),
-      lic:stripTags(md.LicenseShortName&&md.LicenseShortName.value),page:ii.descriptionurl,site:'Wikimedia Commons'}}).filter(Boolean)}
-async function srcOpenverse(q){
-  const j=await jget('https://api.openverse.org/v1/images/?q='+enc(q)+'&page_size=8&mature=false');
-  return (j.results||[]).filter(r=>!r.mature).map(r=>({src:r.thumbnail||r.url,title:r.title||q,by:String(r.creator||'').slice(0,60),
-    lic:/^(cc0|pdm)$/i.test(r.license)?(r.license==='pdm'?'Public domain':'CC0'):('CC '+String(r.license||'').toUpperCase()+' '+(r.license_version||'')).trim(),
-    page:r.foreign_landing_url||'https://openverse.org',site:'Openverse'+(r.source?' · '+r.source:'')}))}
+/* Real pictures, accuracy first. Only well-known sources: Wikipedia articles, Wikidata, Wikimedia Commons
+   (its reviewed Quality/Featured pictures first) and NASA. Every candidate is scored for relevance, then Donxy
+   looks at the best few and keeps only pictures that clearly show what was asked for. */
+const WP='https://en.wikipedia.org',CM='https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query';
+const PIC_STOP=new Set('the a an of and or in on at to for with from by its is are was were this that these those picture photo image diagram show me labelled labeled real'.split(' '));
+const picTokens=q=>[...new Set(String(q).toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!PIC_STOP.has(w)))];
+const PIC_JUNK=/\b(logo|icon|flag|coat of arms|seal|emblem|signature|stub|blank|locator|location map|wordmark|pictogram|button|banner|screenshot|collage|montage)\b/i;
+const fileOf=u=>{const m=String(u||'').match(/\/(?:commons|en)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/);return m?'File:'+decodeURIComponent(m[1]).replace(/_/g,' '):null};
+/** Files from the best-matching Wikipedia articles: the lead picture, the Wikidata picture and the article's own pictures. */
+async function wpFiles(q){
+  const s=await jget(WP+'/w/api.php?format=json&origin=*&action=query&list=search&srlimit=3&srsearch='+enc(q));
+  const out=[];let n=0;
+  for(const r of (s.query&&s.query.search)||[]){if(n>=2)break;
+    const sm=await jget(WP+'/api/rest_v1/page/summary/'+enc(r.title.replace(/ /g,'_'))).catch(()=>null);if(!sm||sm.type==='disambiguation')continue;n++;
+    const top=n===1,lead=fileOf(sm.originalimage&&sm.originalimage.source);
+    if(lead)out.push({file:lead,trust:top?6:4,why:sm.title,page:'https://en.m.wikipedia.org/wiki/'+enc(sm.title.replace(/ /g,'_'))});
+    if(top&&sm.wikibase_item){const c=await jget('https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetclaims&property=P18&entity='+sm.wikibase_item).catch(()=>null);
+      const f=c&&c.claims&&c.claims.P18&&c.claims.P18[0]&&c.claims.P18[0].mainsnak.datavalue&&c.claims.P18[0].mainsnak.datavalue.value;if(f)out.push({file:'File:'+f,trust:6,why:sm.title})}
+    const ml=await jget(WP+'/api/rest_v1/page/media-list/'+enc(r.title.replace(/ /g,'_'))).catch(()=>null);
+    ((ml&&ml.items)||[]).filter(x=>x.type==='image'&&x.title).slice(0,12).forEach((x,k)=>out.push({file:x.title.replace(/_/g,' '),trust:(top?4:3)+(k<3?1:0),why:sm.title+' '+((x.caption&&x.caption.text)||'')}))}
+  return out}
+async function cmSearch(q,extra,trust){
+  const j=await jget(CM+'&list=search&srnamespace=6&srlimit=12&srsearch='+enc(q+(extra?' '+extra:'')));
+  return ((j.query&&j.query.search)||[]).map(r=>({file:r.title,trust,why:stripTags(r.snippet)}))}
+/** Licence, author, size and picture links for Commons files (files that aren't on Commons, i.e. not freely licensed, drop out). */
+async function cmInfo(files){
+  const out={};for(let i=0;i<files.length;i+=45){
+    const j=await jget(CM+'&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=900&iiextmetadatafilter=Artist|LicenseShortName|ObjectName|ImageDescription&titles='+enc(files.slice(i,i+45).join('|')));
+    for(const p of Object.values((j.query&&j.query.pages)||{})){const ii=p.imageinfo&&p.imageinfo[0];if(!ii||p.missing!=null)continue;const md=ii.extmetadata||{},v=k=>stripTags(md[k]&&md[k].value);
+      out[p.title]={src:ii.thumburl||ii.url,check:(ii.thumburl||ii.url).replace(/\/\d+px-/,'/330px-'),w:ii.width,h:ii.height,mime:ii.mime,
+        title:v('ObjectName')||p.title.replace(/^File:|\.\w+$/g,''),about:v('ImageDescription').slice(0,300),by:v('Artist').slice(0,60),lic:v('LicenseShortName'),page:ii.descriptionurl,site:'Wikimedia Commons'}}}
+  return out}
 async function srcNasa(q){
   const j=await jget('https://images-api.nasa.gov/search?media_type=image&q='+enc(q));
   return ((j.collection&&j.collection.items)||[]).slice(0,6).map(it=>{const d=it.data&&it.data[0],l=it.links&&it.links[0];if(!d||!l)return null;
-    return {src:l.href.replace('~thumb.','~medium.'),title:d.title,by:'NASA',lic:'Public domain',page:'https://images.nasa.gov/details/'+enc(d.nasa_id),site:'NASA'}}).filter(Boolean)}
-/** Up to 8 real pictures for [q], best sources first. Cached on the phone for 30 days. */
-async function picFind(q,kind){
-  if(!q||PIC_AVOID.test(q))return [];const key=['pics',kind+':'+q.toLowerCase()];const hit=LC.get(key,30*864e5);if(hit)return hit.v;
-  const plan=kind==='diagram'?[()=>srcCommons(q+' diagram'),()=>srcWikipedia(q),()=>srcCommons(q)]
-    :SPACE_RE.test(q)?[()=>srcNasa(q),()=>srcWikipedia(q),()=>srcCommons(q),()=>srcOpenverse(q)]
-    :[()=>srcWikipedia(q),()=>srcCommons(q),()=>srcOpenverse(q)];
-  const got=await Promise.allSettled(plan.map(f=>f()));const seen=new Set(),out=[];
-  for(const g of got)if(g.status==='fulfilled')for(const x of g.value){if(!x||seen.has(x.src)||PIC_AVOID.test(x.title+' '+x.page))continue;seen.add(x.src);out.push(x)}
-  const list=out.slice(0,8);if(list.length)LC.put(key,list,200);return list}
+    return {src:l.href.replace('~thumb.','~medium.'),check:l.href,title:d.title,about:String(d.description||'').slice(0,300),by:'NASA',lic:'Public domain',
+      page:'https://images.nasa.gov/details/'+enc(d.nasa_id),site:'NASA',trust:5}}).filter(Boolean)}
+/** Scores how well a candidate matches the request (source trust + words + the kind of picture). */
+function picScore(c,toks,kind,ask){
+  const text=(c.title+' '+c.about+' '+(c.why||'')+' '+c.page).toLowerCase();let sc=c.trust||0;
+  const hits=toks.filter(t=>text.includes(t)).length;sc+=Math.min(4,hits*1.5);
+  if(toks.length&&!hits)sc-=4;
+  const isSvg=/svg/.test(c.mime||'')||/\.svg/i.test(c.src);
+  if(PIC_JUNK.test(c.title+' '+c.page)&&!PIC_JUNK.test(ask))sc-=8;
+  if(kind==='diagram'){if(isSvg||/diagram|labell?ed|structure|scheme|cycle|anatomy|cross.?section|illustration/i.test(text))sc+=3}
+  else if(isSvg||/\b(diagram|map|chart|graph|plot)\b/i.test(c.title))sc-=/\b(map|chart|graph)\b/i.test(ask)?0:3;
+  if(c.w&&c.h&&(c.w<400||c.h<300))sc-=10;
+  if(c.w&&c.h&&(c.w/c.h>3.2||c.h/c.w>3.2))sc-=3;
+  return sc}
+async function toB64(url){const r=await fetch(url,{referrerPolicy:'no-referrer'});if(!r.ok)throw new Error('HTTP '+r.status);const b=await r.blob();
+  if(!/^image\//.test(b.type)||b.size>2e6)throw new Error('not a picture');
+  return {mimeType:b.type,data:await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=no;f.readAsDataURL(b)})}}
+/** Donxy looks at the candidates and rates 0-10 how well each shows the request. null = it couldn't check. */
+async function picCheck(desc,cands){
+  try{await dxSdk();if(!DX.sdk||!DX.ai)return null;
+    const imgs=(await Promise.allSettled(cands.map(c=>toB64(c.check||c.src)))).map(r=>r.status==='fulfilled'?r.value:null);
+    const parts=[];imgs.forEach((im,k)=>{if(im){parts.push({text:'Picture '+(k+1)+':'});parts.push({inlineData:im})}});if(!parts.length)return null;
+    parts.push({text:`A university student asked for a picture of: "${desc}".
+Rate each picture from 0 to 10 for how accurately and clearly it shows exactly that: the right subject (right species, object, place, person, event or process), shown clearly as the main subject, good quality.
+Give 0-3 for a different or only related subject, a map, logo, icon, document scan, collage or a picture where the subject is tiny or unclear. For a diagram request, the diagram must be correct and readable.
+Reply with JSON only, like [{"n":1,"s":8}], one entry per picture.`});
+    for(const name of DX_MODELS){if(DX_COOL[name]>Date.now())continue;
+      try{const md=DX.sdk.getGenerativeModel(DX.ai,{model:name,generationConfig:{temperature:0,maxOutputTokens:2048,responseMimeType:'application/json',thinkingConfig:{thinkingLevel:dxThink(name)}}},{timeout:30000});
+        const arr=JSON.parse((await md.generateContent(parts)).response.text().replace(/^```(json)?|```$/g,'').trim());
+        const sc=cands.map(()=>null);for(const x of arr)if(x&&x.n>=1&&x.n<=cands.length)sc[x.n-1]=+x.s;return sc}
+      catch(e){if(/429|quota|resource_exhausted/i.test(String(e&&e.message)))DX_COOL[name]=Date.now()+jitter(60000)}}}
+  catch(e){}
+  return null}
+/** Up to 6 accurate real pictures for the request, best first. Cached on the phone for 30 days. */
+async function picFind(q,kind,desc){
+  if(!q||PIC_AVOID.test(q)||PIC_AVOID.test(desc||''))return [];const key=['pics2',kind+':'+q.toLowerCase()];const hit=LC.get(key,30*864e5);if(hit)return hit.v;
+  const toks=picTokens(q),ask=(desc||'')+' '+q;
+  const jobs=[wpFiles(q),cmSearch(q+(kind==='diagram'?' diagram':''),'incategory:Quality_images',3),cmSearch(q+(kind==='diagram'?' diagram':''),'',1)];
+  if(SPACE_RE.test(q))jobs.push(srcNasa(q));
+  const got=await Promise.allSettled(jobs),files={},direct=[];
+  got.forEach((g,k)=>{if(g.status!=='fulfilled')return;for(const x of g.value){if(x.file){const f=x.file.replace(/^(Image|file):/i,'File:');
+      if(!/\.(jpe?g|png|webp|svg|tiff?)$/i.test(f))continue;const o=files[f];if(!o||o.trust<x.trust)files[f]={trust:x.trust,why:(o?o.why+' ':'')+(x.why||'')}}else direct.push(x)}});
+  const info=await cmInfo(Object.keys(files)).catch(()=>({}));
+  let cands=[...Object.entries(info).map(([f,c])=>Object.assign(c,files[f]||{})),...direct]
+    .filter(c=>c.src&&!PIC_AVOID.test(c.title+' '+c.about+' '+c.page)).map(c=>(c.score=picScore(c,toks,kind,ask),c))
+    .filter(c=>c.score>0).sort((a,b)=>b.score-a.score);
+  const seen=new Set();cands=cands.filter(c=>!seen.has(c.src)&&seen.add(c.src)).slice(0,6);
+  if(!cands.length)return [];
+  // Donxy checks the best four. Only pictures it rates 7 or more are shown. If it can't check right now,
+  // only the most trusted matches are shown (a Wikipedia article's own picture with matching words).
+  const top=cands.slice(0,4),sc=await picCheck(desc||q,top);let list;
+  if(sc){list=top.map((c,k)=>Object.assign(c,{ok:sc[k]})).filter(c=>c.ok>=7).sort((a,b)=>b.ok-a.ok||b.score-a.score)}
+  else list=cands.filter(c=>c.score>=8).slice(0,3);
+  list=list.map(({src,title,by,lic,page,site,ok})=>({src,title,by,lic,page,site,ok}));
+  if(list.length)LC.put(key,list,200);return list}
 /* Donxy makes the picture itself. */
 const SVG_SYS=`You are an expert illustrator of clear educational diagrams and friendly illustrations, drawing in SVG.
 Reply with ONLY one <svg> element, nothing else: xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600".
@@ -2418,19 +2479,19 @@ async function dxImage(i,line,q,how){
   render();scrollChat();
   const first=m.imgBusy;let ok=false;
   for(const step of first==='make'?['make','find']:['find','make']){
-    if(step==='find'){const l=await picFind(P.search,P.kind).catch(()=>[]);if(l.length){m.found=l;m.imgBy='found';ok=true}}
+    if(step==='find'){const l=await picFind(P.search,P.kind,P.desc).catch(()=>[]);if(l.length){m.found=l;m.imgBy='found';ok=true}}
     else{m.imgBusy='make';render();ok=await imgMake(m,P)}
     if(ok)break}
   m.imgBusy=0;m[1]=ok?P.desc.charAt(0).toUpperCase()+P.desc.slice(1):'I couldn\'t find or make that picture right now. Please try again in a minute.';
   if(!ok)m.sys=1;
   render();scrollChat();chatStore()}
 function imgHtml(m,i){
-  if(m.imgBusy)return `<div class="aimg busy"><div class="tdots ttspin"><i></i><i></i><i></i></div><small>${m.imgBusy==='find'?'Donxy is finding a good picture…':'Donxy is making your picture…'}</small></div>`;
+  if(m.imgBusy)return `<div class="aimg busy"><div class="tdots ttspin"><i></i><i></i><i></i></div><small>${m.imgBusy==='find'?'Donxy is finding and checking pictures…':'Donxy is making your picture…'}</small></div>`;
   const b=(a,l)=>`<button class="docbtn" ${a}="${i}">${l}</button>`;
   if(m.found&&m.found.length){const f=m.found[m.fk%m.found.length];
     const credit=[f.by&&'by '+esc(f.by),f.lic&&esc(f.lic)].filter(Boolean).join(' · ');
     return `<figure class="aimg"><img src="${esc(f.src)}" data-found="${i}" alt="${esc(f.title)}" referrerpolicy="no-referrer">
-      <figcaption class="credit"><span>📷 <b>${esc(f.title).slice(0,90)}</b>${credit?' · '+credit:''} · <a href="${esc(f.page)}" target="_blank" rel="noopener">${esc(f.site)}</a></span></figcaption>
+      <figcaption class="credit"><span>${f.ok>=7?'<em class="okpic">✓ Checked by Donxy</em> ':''}📷 <b>${esc(f.title).slice(0,90)}</b>${credit?' · '+credit:''} · <a href="${esc(f.page)}" target="_blank" rel="noopener">${esc(f.site)}</a></span></figcaption>
       <div class="imgacts">${m.found.length>1?b('data-imgnext',`↻ Another picture <small>${m.fk%m.found.length+1}/${m.found.length}</small>`):''}${b('data-imgmake','✏️ Draw it instead')}${b('data-imgsave','⬇ Save')}</div></figure>`}
   if(m.imgKey&&!m.imgUrl){slGet(m.imgKey).then(x=>{if(x){m.imgUrl=URL.createObjectURL(x);render()}}).catch(()=>{});return ''}
   const src=m.imgUrl||(m.svg&&svgSrc(m.svg));if(!src)return '';
@@ -2604,7 +2665,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,picFind,srcNasa,imgParse});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,picFind,srcNasa,imgParse,picScore,picCheck});
 
 }
 </script>
