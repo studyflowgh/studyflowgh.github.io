@@ -1777,7 +1777,7 @@ const DX_GENERIC=new Set('what which when where who whom whose why how does did 
 function dxOffTopic(q,a){
   const stem=w=>w.slice(0,5),qt=picTokens(q).filter(w=>!DX_GENERIC.has(w)&&!/^\d+$/.test(w)).map(stem);
   // Casual chat ("I'm tired", "hi", sharing news) isn't checked: a friendly reply doesn't need the same words.
-  if(qt.length<2||q.length>600||q.length<40||/^\s*(i'?m|i am|i feel|i have|i've|i just|i got|i passed|i failed|my|feeling|hi|hello|hey|good (morning|afternoon|evening|night)|thanks|thank you|lol|haha|guess what|today)\b/i.test(q))return false;
+  if(qt.length<2||q.length>600||q.length<25||/^\s*(i'?m|i am|i feel|i have|i've|i just|i got|i passed|i failed|my|feeling|hi|hello|hey|good (morning|afternoon|evening|night)|thanks|thank you|lol|haha|guess what|today)\b/i.test(q))return false;
   const at=new Set(picTokens(a).map(stem));const hit=qt.filter(w=>at.has(w)).length;
   return hit/qt.length<0.34}
 async function dxMatch(i,q,hist){
