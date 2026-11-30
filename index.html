@@ -1677,7 +1677,7 @@ How to answer:
 - Pictures: if the student asks you to create, draw, generate, design, find or show an image, photo, picture, illustration,
   poster, logo or diagram, reply with ONLY one line: IMAGE: <kind> | <what the picture should show, in detail> | <2 to 5 search words>
   kind is photo for real things (animals, plants, people, places, buildings, objects, artworks, historical events): the app shows
-  a real picture from Wikipedia, Wikimedia Commons, NASA or Openverse with its credit. kind is diagram for labelled science,
+  an accurate real picture from Wikipedia, Wikimedia Commons or NASA with its credit. kind is diagram for labelled science,
   geography or process diagrams: the app finds a trusted diagram or draws one. kind is art for posters, logos, cartoons,
   designs and imagined scenes: the app makes it. Search words must name the thing precisely (scientific or official names).
   Example: IMAGE: photo | an adult African elephant walking in the savanna | African bush elephant
@@ -2333,7 +2333,7 @@ function cleanSvg(t){const m=String(t||'').match(/<svg[\s\S]*<\/svg>/i);if(!m)re
 const svgSrc=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 /* ---------- Pictures: real ones from trusted sites, or made by Donxy ----------
    Donxy writes "IMAGE: kind | what to show | search words".
-   photo   → a real picture from Wikipedia, Wikimedia Commons, NASA or Openverse (with credit); drawn if none is found
+   photo   → an accurate real picture from Wikipedia, Wikidata, Wikimedia Commons or NASA (with credit), checked by Donxy; drawn if none passes
    diagram → a trusted diagram from Wikimedia Commons first, otherwise Donxy draws one
    art     → made by Donxy (Gemini's image model with billing on, otherwise a drawn illustration); real pictures if that fails */
 const SPACE_RE=/\b(planet|galaxy|nebula|stars?|moon|mars|jupiter|saturn|venus|mercury|neptune|uranus|pluto|comet|asteroid|astronaut|rocket|space|orbit|solar system|eclipse|telescope|iss|hubble|black hole|milky way)\b/i;
