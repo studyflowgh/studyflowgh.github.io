@@ -1243,6 +1243,12 @@ const col=s=>PAL[Math.max(0,D.subs.indexOf(s))%PAL.length];
 const abbr=s=>s.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'S';
 const sico=s=>`<span class="sico" style="background:${col(s)[0]};color:${col(s)[1]};font-size:12px;font-weight:800">${esc(abbr(s))}</span>`;
 const mast=s=>D.mastery[s]??50;
+/* Mastery moves with every rated focus session and every quiz question Donxy marks. */
+const RES_LINE=/^\s*\**\s*RESULT\s*:\s*(right|wrong)\s*\|?\s*(.*?)\**\s*$/i;
+function quizMastery(r,course){const c=(course||'').trim().toLowerCase();
+  const sub=D.subs.find(x=>x.toLowerCase()===c)||D.subs.find(x=>c&&(x.toLowerCase().includes(c)||c.includes(x.toLowerCase())));
+  if(!sub)return;const up=/right/i.test(r);D.mastery[sub]=Math.max(5,Math.min(98,mast(sub)+(up?4:-3)));save();
+  notify(up?'Correct · '+sub+' mastery up':'Keep going','Your '+sub+' mastery is now '+D.mastery[sub]+'%.')}
 
 /* =====================================================================
    SMART PLAN: study sessions fitted into free time, weaker subjects first
@@ -1538,7 +1544,7 @@ function learn(){
   :`<div class="card in" style="padding:16px"><b>Add subjects first</b><div class="mute" style="font-size:13px">Go to Me → Subjects.</div></div>`}
  ${D.savedVids.length?`<button class="card in" style="margin-top:12px;padding:14px 16px;width:100%;text-align:left" data-act="lvsaved"><div class="row" style="gap:12px"><span style="font-size:22px;color:#E0459B">♥</span><div style="flex:1"><b>Saved lessons</b><div class="mute" style="font-size:12px">${D.savedVids.length} saved</div></div>›</div></button>`:''}
  ${subs.length>1?`<div class="chips" style="margin-top:14px">${['All',...subs].map(x=>`<button class="chip ${(st.lf||'All')===x?'on':''}" data-lf="${esc(x)}">${esc(x==='All'?x:short(x))}</button>`).join('')}</div>`:''}
- ${subs.filter(x=>!st.lf||st.lf==='All'||st.lf===x).map(s=>{const c=col(s),m=mast(s);return `<div class="card in" style="margin-top:12px;padding:14px 16px"><div class="row" style="gap:12px">${sico(s)}<div style="flex:1"><b>${esc(s)}</b><div class="mute" style="font-size:12px">Mastery ${m}%</div></div></div>
+ ${subs.filter(x=>!st.lf||st.lf==='All'||st.lf===x).map(s=>{const c=col(s),m=mast(s);return `<div class="card in" style="margin-top:12px;padding:14px 16px"><div class="row" style="gap:12px">${sico(s)}<div style="flex:1"><b>${esc(s)}</b><div class="mute" style="font-size:12px">${D.mastery[s]==null?'Mastery not measured yet':'Mastery '+m+'%'}</div></div></div>
   <div style="height:6px;border-radius:6px;background:${c[0]};margin:10px 0;overflow:hidden"><i style="display:block;height:100%;width:${m}%;background:${c[1]};border-radius:6px"></i></div>
   <div class="chips res4">${[['Start here','introduction lesson'],['Core lesson','full lesson'],['Examples','worked examples'],['Past questions','past questions solved']].map(([l,q])=>`<button class="chip" data-lsub="${esc(s)}" data-lq="${q}" data-ll="${l}">${l}${ext}</button>`).join('')}</div></div>`}).join('')}
  <p class="mute" style="font-size:12px;text-align:center;margin-top:14px">${YT_WEB_KEY?'Lessons play right here in StudyFlow.':'Lessons open in YouTube.'} Your mastery grows as you rate your focus sessions.</p>`}
@@ -1672,7 +1678,9 @@ Rules:
 5. If the student shares writing from a photo or file, use it and refer to it.
 6. If a student seems upset or unsafe, be kind and encourage them to talk to someone they trust or a counsellor.
    Always use clean, respectful language yourself. Never use abusive, offensive, crude or insulting words, even if the student does.
-7. If you are not sure, say so. Don't make up facts.`.replace('Ama',D.name||'the student').replace('Biology, Calculus, Microeconomics',D.subs.join(', ')||'not set yet');
+7. If you are not sure, say so. Don't make up facts.
+8. Ask a short question first when you really need it: if a request is unclear, could mean very different things, or is missing something important (for example which course or level, how long a document should be, the full maths question, or what a picture should show), ask one or two short questions and wait for the answer. If a sensible guess will do, just answer and say what you assumed. Don\'t ask about things the student already told you.
+9. Quizzes: when you mark the student\'s answer to a quiz question you asked, add one last line exactly like this: RESULT: right | <course> or RESULT: wrong | <course>, using the course name from their list (or other). The app hides this line and uses it to track their mastery.`.replace('Ama',D.name||'the student').replace('Biology, Calculus, Microeconomics',D.subs.join(', ')||'not set yet');
 const DX_CARE=/(kill myself|suicide|self[- ]?harm|hurt myself|want to die|abuse|abused|end my life)/i;
 const DX_CARE_REPLY='I\'m really glad you told me. You deserve help and support. Please talk to someone you trust right now: a friend, family member, lecturer or your university counselling service. If you are in danger, call 112 in Ghana. You are not alone.';
 const DX_MODE={explain:'Explain this directly and clearly. Start with what it is, then how it works, in short steps: ',quiz:'Give me a 3-question multiple-choice quiz (A to D) on this, one question at a time, and wait for my answer: ',cards:'Make 6 short flashcards on this, each as **Front:** ... / **Back:** ... : ',sum:'Summarise this in 5 short bullet points a student can revise from: ',doc:'Write this as a complete, well-organised document with a title and headings: ',img:'Create an image of this: '};
@@ -1728,7 +1736,7 @@ async function dxAnswer(msg){
     try{const gc={temperature:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k])};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file?60000:DX_TIMEOUT});
       const res=await m.startChat({history:hist}).sendMessageStream(parts);
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
-      for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
+      for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
       DX.mi=k;break}
     catch(e){err=e;if(acc)break;
       if(!DX.noThink&&/thinking/i.test(String(e&&e.message))){DX.noThink=true;k--;continue}
@@ -1743,6 +1751,9 @@ async function dxAnswer(msg){
   }
   st.typing=false;
   if(i<0){st.chat.push(['ai','']);i=st.chat.length-1}
+  const res=(acc||'').split('\n').map(l=>l.match(RES_LINE)).find(Boolean);
+  acc=(acc||'').split('\n').filter(l=>!RES_LINE.test(l)).join('\n').trim();
+  if(res)quizMastery(res[1],res[2]);
   if(!acc&&err){st.chat[i][1]=dxFriendly(err)+'\n('+dxCode(err)+')';st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];
   const il=!st.chat[i].sys&&(acc||'').split('\n').map(l=>l.trim().replace(/^\*+|\*+$/g,'')).find(l=>l.toUpperCase().startsWith(IMG_LINE));
@@ -1851,7 +1862,7 @@ function dxClick(d){
 function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  return `<div class="row in" style="gap:14px;margin-top:6px"><span class="av" style="width:64px;height:64px;font-size:24px">${esc((D.name||'S')[0].toUpperCase())}</span><div><h1 style="margin:0">${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700">Level ${level()} · ${D.xp} XP · ${stk}-day streak</div></div></div>
  <div class="stat3 in" style="margin-top:14px">${[['Study streak',stk+' days'],['Sessions done',Object.keys(D.done).length],['Tasks done',D.tasks.filter(t=>t.done).length]].map(([l,v])=>`<div class="card"><span class="mute" style="font-size:12px;font-weight:700">${l}</span><b>${v}</b></div>`).join('')}</div>
- ${D.subs.length?`<h2>Mastery by subject</h2><div class="card in" style="padding:6px 16px">${D.subs.map(s=>`<div class="ms"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(s)}</b><b style="font-size:14px">${mast(s)}%</b></div><div class="bar"><i style="width:${mast(s)}%;background:${col(s)[1]}"></i></div></div>`).join('')}</div>`:''}
+ ${D.subs.length?`<h2>Mastery by subject</h2><div class="card in" style="padding:6px 16px">${D.subs.map(s=>`<div class="ms"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(s)}</b><b style="font-size:14px">${D.mastery[s]==null?'<span class="mute" style="font-weight:700">Not measured yet</span>':mast(s)+'%'}</b></div><div class="bar"><i style="width:${D.mastery[s]==null?0:mast(s)}%;background:${col(s)[1]}"></i></div></div>`).join('')}<p class="mute" style="font-size:12px;margin:10px 0 8px">Mastery grows when you rate a focus session or answer a Donxy quiz on that course.</p></div>`:''}
  <h2>Your study</h2>
  <div class="set in"><button data-act="editsubs">Subjects<span class="v">${D.subs.length}</span></button><button data-act="addcls2">School timetable<span class="v">${D.classes.length} classes</span></button><button data-act="hours">Study hours<span class="v">${hm(D.hours.wd[0])}–${hm(D.hours.wd[1])}</span></button><button data-act="qtopen">Quiet time<span class="v">${D.qt.on?D.qt.time:'Off'}</span></button><button data-act="slopen2">Course slides<span class="v">${D.decks.length}</span></button><button data-act="tour">Replay the app tour<span class="v">›</span></button></div>
  <h2>Reminders</h2><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding: classes 10 minutes before, study sessions at the start, and quiet time. Add them again if your plan changes.</div><button class="pill full" style="margin-top:10px" data-act="ics">Add to Calendar</button></div>
