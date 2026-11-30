@@ -1675,13 +1675,17 @@ How to answer:
   intro ("Here is...") and no closing remarks. The student can save it as a Word document.
 - If the student sends a photo or PDF (homework, notes, a diagram), read it carefully and answer about it.
 - Pictures: if the student asks you to create, draw, generate, design, find or show an image, photo, picture, illustration,
-  poster, logo or diagram, reply with ONLY one line: IMAGE: <kind> | <what the picture should show, in detail> | <2 to 5 search words>
-  kind is photo for real things (animals, plants, people, places, buildings, objects, artworks, historical events): the app shows
-  an accurate real picture from Wikipedia, Wikimedia Commons or NASA with its credit. kind is diagram for labelled science,
-  geography or process diagrams: the app finds a trusted diagram or draws one. kind is art for posters, logos, cartoons,
-  designs and imagined scenes: the app makes it. Search words must name the thing precisely (scientific or official names).
-  Example: IMAGE: photo | an adult African elephant walking in the savanna | African bush elephant
-  Never say you can't make or find images. Refuse offensive picture requests as in rule 2, without an IMAGE line.
+  poster, logo or diagram, reply with ONLY one line: IMAGE: <kind> | <what to show> | <search words>
+  kind: photo for any real thing in the world (animals, plants, people, places, buildings, machines, vehicles, objects, food,
+  artworks, events): the app finds an accurate real picture from Wikipedia, Wikidata, Wikimedia Commons or NASA with its credit.
+  diagram ONLY when the student asks for a diagram, labels, parts, a cross-section, a process or a cycle: the app finds a trusted
+  diagram or draws one. art for posters, logos, cartoons, designs and imagined scenes: the app makes it.
+  <what to show>: say only what the student asked for, in a few words. Don\'t add details, views or parts they didn\'t ask for.
+  <search words>: the subject\'s usual name as on Wikipedia, 1 to 4 words (the scientific or official name if there is one).
+  If the subject was named earlier in the chat ("a picture of it", "the engine"), use that subject.
+  Examples: IMAGE: photo | a V8 engine | V8 engine   IMAGE: photo | an African elephant | African bush elephant
+  IMAGE: diagram | labelled parts of a flower | flower anatomy
+  Never say you can\'t make or find images. Refuse offensive picture requests as in rule 2, without an IMAGE line.
 - If a picture would really help the student see it (a body part, cell, plant or animal, apparatus, map, landform,
   historical object or person), add one last line exactly like this: PICTURE: <short Wikipedia topic>
   For example: PICTURE: Human heart. Don't add it for maths, grammar or essays.
@@ -2358,17 +2362,28 @@ const picTokens=q=>[...new Set(String(q).toLowerCase().normalize('NFKD').replace
 const PIC_JUNK=/\b(logo|icon|flag|coat of arms|seal|emblem|signature|stub|blank|locator|location map|wordmark|pictogram|button|banner|screenshot|collage|montage)\b/i;
 const fileOf=u=>{const m=String(u||'').match(/\/(?:commons|en)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/);return m?'File:'+decodeURIComponent(m[1]).replace(/_/g,' '):null};
 /** Files from the best-matching Wikipedia articles: the lead picture, the Wikidata picture and the article's own pictures. */
-async function wpFiles(q){
-  const s=await jget(WP+'/w/api.php?format=json&origin=*&action=query&list=search&srlimit=3&srsearch='+enc(q));
+async function wpFiles(qs){
   const out=[];let n=0;
-  for(const r of (s.query&&s.query.search)||[]){if(n>=2)break;
+  for(const q of qs){if(n)break;
+  const s=await jget(WP+'/w/api.php?format=json&origin=*&action=query&list=search&srlimit=3&srsearch='+enc(q)).catch(()=>null);
+  for(const r of (s&&s.query&&s.query.search)||[]){if(n>=2)break;
     const sm=await jget(WP+'/api/rest_v1/page/summary/'+enc(r.title.replace(/ /g,'_'))).catch(()=>null);if(!sm||sm.type==='disambiguation')continue;n++;
     const top=n===1,lead=fileOf(sm.originalimage&&sm.originalimage.source);
     if(lead)out.push({file:lead,trust:top?6:4,why:sm.title,page:'https://en.m.wikipedia.org/wiki/'+enc(sm.title.replace(/ /g,'_'))});
     if(top&&sm.wikibase_item){const c=await jget('https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetclaims&property=P18&entity='+sm.wikibase_item).catch(()=>null);
       const f=c&&c.claims&&c.claims.P18&&c.claims.P18[0]&&c.claims.P18[0].mainsnak.datavalue&&c.claims.P18[0].mainsnak.datavalue.value;if(f)out.push({file:'File:'+f,trust:6,why:sm.title})}
     const ml=await jget(WP+'/api/rest_v1/page/media-list/'+enc(r.title.replace(/ /g,'_'))).catch(()=>null);
-    ((ml&&ml.items)||[]).filter(x=>x.type==='image'&&x.title).slice(0,12).forEach((x,k)=>out.push({file:x.title.replace(/_/g,' '),trust:(top?4:3)+(k<3?1:0),why:sm.title+' '+((x.caption&&x.caption.text)||'')}))}
+    ((ml&&ml.items)||[]).filter(x=>x.type==='image'&&x.title).slice(0,12).forEach((x,k)=>out.push({file:x.title.replace(/_/g,' '),trust:(top?4:3)+(k<3?1:0),why:sm.title+' '+((x.caption&&x.caption.text)||'')}))}}
+  return out}
+/** Wikidata knows over 100 million things worldwide in every language: its matching items' official pictures. */
+async function wdFiles(q){
+  const s=await jget('https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbsearchentities&language=en&uselang=en&type=item&limit=4&search='+enc(q));
+  const ids=((s&&s.search)||[]).map(x=>x.id).slice(0,4);if(!ids.length)return [];
+  const e=await jget('https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&props=claims|labels|descriptions&languages=en&ids='+ids.join('|'));
+  const out=[];ids.forEach((id,k)=>{const it=e.entities&&e.entities[id];if(!it)return;
+    const lab=((it.labels&&it.labels.en&&it.labels.en.value)||'')+' '+((it.descriptions&&it.descriptions.en&&it.descriptions.en.value)||'');
+    for(const prop of ['P18','P5555','P1442']){const c=it.claims&&it.claims[prop]&&it.claims[prop][0];const f=c&&c.mainsnak&&c.mainsnak.datavalue&&c.mainsnak.datavalue.value;
+      if(typeof f==='string')out.push({file:'File:'+f,trust:(k===0?5:3)+(prop==='P18'?0:-1),why:lab})}});
   return out}
 async function cmSearch(q,extra,trust){
   const j=await jget(CM+'&list=search&srnamespace=6&srlimit=12&srsearch='+enc(q+(extra?' '+extra:'')));
@@ -2402,13 +2417,16 @@ async function toB64(url){const r=await fetch(url,{referrerPolicy:'no-referrer'}
   if(!/^image\//.test(b.type)||b.size>2e6)throw new Error('not a picture');
   return {mimeType:b.type,data:await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=no;f.readAsDataURL(b)})}}
 /** Donxy looks at the candidates and rates 0-10 how well each shows the request. null = it couldn't check. */
-async function picCheck(desc,cands){
+async function picCheck(desc,cands,subject,kind){
   try{await dxSdk();if(!DX.sdk||!DX.ai)return null;
     const imgs=(await Promise.allSettled(cands.map(c=>toB64(c.check||c.src)))).map(r=>r.status==='fulfilled'?r.value:null);
     const parts=[];imgs.forEach((im,k)=>{if(im){parts.push({text:'Picture '+(k+1)+':'});parts.push({inlineData:im})}});if(!parts.length)return null;
-    parts.push({text:`A university student asked for a picture of: "${desc}".
-Rate each picture from 0 to 10 for how accurately and clearly it shows exactly that: the right subject (right species, object, place, person, event or process), shown clearly as the main subject, good quality.
-Give 0-3 for a different or only related subject, a map, logo, icon, document scan, collage or a picture where the subject is tiny or unclear. For a diagram request, the diagram must be correct and readable.
+    parts.push({text:`A university student asked for ${kind==='diagram'?'a diagram':'a picture'} of: "${desc}" (the subject: "${subject}").
+Rate each picture from 0 to 10:
+9-10: clearly shows exactly the subject as asked${kind==='diagram'?' (a correct, readable diagram)':''}.
+7-8: clearly shows the right subject (right species, model, object, place, person or event) as the main thing, even if it doesn't show every detail asked for.
+4-6: related to the subject but not quite it, or the subject is small or unclear.
+0-3: a different subject, a map, logo, icon, text page, collage, or poor quality.
 Reply with JSON only, like [{"n":1,"s":8}], one entry per picture.`});
     for(const name of DX_MODELS){if(DX_COOL[name]>Date.now())continue;
       try{const md=DX.sdk.getGenerativeModel(DX.ai,{model:name,generationConfig:{temperature:0,maxOutputTokens:2048,responseMimeType:'application/json',thinkingConfig:{thinkingLevel:dxThink(name)}}},{timeout:30000});
@@ -2421,7 +2439,10 @@ Reply with JSON only, like [{"n":1,"s":8}], one entry per picture.`});
 async function picFind(q,kind,desc){
   if(!q||PIC_AVOID.test(q)||PIC_AVOID.test(desc||''))return [];const key=['pics2',kind+':'+q.toLowerCase()];const hit=LC.get(key,30*864e5);if(hit)return hit.v;
   const toks=picTokens(q),ask=(desc||'')+' '+q;
-  const jobs=[wpFiles(q),cmSearch(q+(kind==='diagram'?' diagram':''),'incategory:Quality_images',3),cmSearch(q+(kind==='diagram'?' diagram':''),'',1)];
+  // Several ways of asking, from the exact search words to the main words of the request.
+  const core=picTokens(q).slice(0,3).join(' '),fromDesc=picTokens(desc||'').slice(0,4).join(' ');
+  const qs=[...new Set([q,core,fromDesc].filter(x=>x&&x.length>2))];
+  const jobs=[wpFiles(qs),wdFiles(q).catch(()=>[]),cmSearch(q+(kind==='diagram'?' diagram':''),'incategory:Quality_images',3),cmSearch(q+(kind==='diagram'?' diagram':''),'',1)];
   if(SPACE_RE.test(q))jobs.push(srcNasa(q));
   const got=await Promise.allSettled(jobs),files={},direct=[];
   got.forEach((g,k)=>{if(g.status!=='fulfilled')return;for(const x of g.value){if(x.file){const f=x.file.replace(/^(Image|file):/i,'File:');
@@ -2434,7 +2455,8 @@ async function picFind(q,kind,desc){
   if(!cands.length)return [];
   // Donxy checks the best four. Only pictures it rates 7 or more are shown. If it can't check right now,
   // only the most trusted matches are shown (a Wikipedia article's own picture with matching words).
-  const top=cands.slice(0,4),sc=await picCheck(desc||q,top);let list;
+  if(kind==='diagram')cands.forEach(c=>{if(c.check)c.check=c.check.replace(/\/330px-/,'/640px-')});
+  const top=cands.slice(0,4),sc=await picCheck(desc||q,top,q,kind);let list;
   if(sc){list=top.map((c,k)=>Object.assign(c,{ok:sc[k]})).filter(c=>c.ok>=7).sort((a,b)=>b.ok-a.ok||b.score-a.score)}
   else list=cands.filter(c=>c.score>=8).slice(0,3);
   list=list.map(({src,title,by,lic,page,site,ok})=>({src,title,by,lic,page,site,ok}));
@@ -2442,12 +2464,22 @@ async function picFind(q,kind,desc){
 /* Donxy makes the picture itself. */
 const SVG_SYS=`You are an expert illustrator of clear educational diagrams and friendly illustrations, drawing in SVG.
 Reply with ONLY one <svg> element, nothing else: xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600".
-Plan the layout first in your head: the main subject large and centred, labels around it with thin leader lines, nothing overlapping, nothing outside the viewBox.
+Plan the layout first in your head: the main subject large and centred (inside x 190-610), labels around it with thin leader lines, nothing overlapping. Every label must fit inside the picture: left labels use text-anchor="end" with x at least 175, right labels use text-anchor="start" with x at most 625, and labels are short (under 22 characters per line).
 Style: a white background rect; soft, harmonious colours (2-4 main colours plus darker outlines); smooth <path> shapes, rounded corners, subtle <linearGradient> or <radialGradient> shading;
 labels in <text> with font-family="Arial, sans-serif", font-size 18-24, dark grey #333, correct spelling, short words; a title at the top (font-size 28, bold) when it helps.
 Be scientifically accurate for diagrams (correct parts, order and proportions). Use 20 to 120 elements.
 Forbidden: <script>, event attributes, <image>, <foreignObject>, external links, CSS @import, markdown fences.
 Never draw anything sexual, violent, hateful or offensive; for such a request reply with an empty <svg></svg>.`;
+/** Makes the picture's frame fit everything drawn, so no label is cut off at the edges. */
+function svgFit(svg){try{const box=document.createElement('div');box.style.cssText='position:absolute;left:-99999px;top:0;width:800px;height:600px;visibility:hidden';
+  box.innerHTML=svg;document.body.appendChild(box);const el=box.querySelector('svg');let out=svg;
+  if(el){const b=el.getBBox(),vb=el.viewBox&&el.viewBox.baseVal;const v=vb&&vb.width?vb:{x:0,y:0,width:800,height:600};
+    const x0=Math.min(v.x,b.x)-12,y0=Math.min(v.y,b.y)-12,x1=Math.max(v.x+v.width,b.x+b.width)+12,y1=Math.max(v.y+v.height,b.y+b.height)+12;
+    if(x0<v.x-12||y0<v.y-12||x1>v.x+v.width+12||y1>v.y+v.height+12){el.setAttribute('viewBox',[x0,y0,x1-x0,y1-y0].map(n=>Math.round(n)).join(' '));
+      el.setAttribute('width',Math.round(x1-x0));el.setAttribute('height',Math.round(y1-y0));
+      const bg=el.querySelector('rect');if(bg&&+bg.getAttribute('width')>=700){bg.setAttribute('x',x0);bg.setAttribute('y',y0);bg.setAttribute('width',x1-x0);bg.setAttribute('height',y1-y0)}
+      out=el.outerHTML}}
+  box.remove();return out}catch(e){return svg}}
 function svgOk(svg){try{const d=new DOMParser().parseFromString(svg,'image/svg+xml');if(d.querySelector('parsererror'))return false;
   return d.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line,text').length>=6}catch(e){return false}}
 async function imgMake(m,P){
@@ -2469,7 +2501,7 @@ async function imgMake(m,P){
   for(const name of order){if(DX_COOL[name]>Date.now())continue;
     try{const md=DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:SVG_SYS,generationConfig:{temperature:0.5,maxOutputTokens:16000,thinkingConfig:{thinkingLevel:dxThink(name)}}},{timeout:90000});
       const svg=cleanSvg((await md.generateContent(`Draw ${P.kind==='diagram'?'a labelled diagram of':P.kind==='photo'?'a detailed, realistic-looking illustration of':''} ${P.desc}`)).response.text());
-      if(svg&&svgOk(svg)){m.svg=svg;m.imgBy='svg';return true}}
+      if(svg&&svgOk(svg)){m.svg=svgFit(svg);m.imgBy='svg';return true}}
     catch(e){if(/429|quota|resource_exhausted/i.test(String(e&&e.message)))DX_COOL[name]=Date.now()+jitter(60000)}}
   return false}
 /** [how]: 'find' a real picture, 'make' one, or leave it to the kind. Falls back to the other way when one fails. */
@@ -2665,7 +2697,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,picFind,srcNasa,imgParse,picScore,picCheck});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
 </script>
