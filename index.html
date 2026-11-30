@@ -1855,11 +1855,18 @@ const DX_CARE_REPLY='I\'m really glad you told me. You deserve help and support.
 const DX_MODE={explain:'Explain this directly and clearly. Start with what it is, then how it works, in short steps: ',quiz:'Give me a 3-question multiple-choice quiz (A to D) on this, one question at a time, and wait for my answer: ',cards:'Make 6 short flashcards on this, each as **Front:** ... / **Back:** ... : ',sum:'Summarise this in 5 short bullet points a student can revise from: '};
 const PIC='PICTURE:';
 function dxFriendly(e){const m=String(e&&e.message||e).toLowerCase();
-  if(/fetch|network|offline|load failed/.test(m))return 'I couldn\'t reach the internet. Check your connection and try again.';
+  const http=/\[\d{3}\b|\b[45]\d\d\b/.test(m);
+  if(!http&&/failed to fetch|network|offline|load failed|networkerror/.test(m))return 'I couldn\'t reach the internet. Check your connection and try again.';
   if(/quota|429|resource_exhausted/.test(m))return 'I\'m getting a lot of questions right now. Please wait a minute and ask again.';
   if(/safety|blocked/.test(m))return 'Let\'s keep our chat about your studies. What topic would you like help with?';
+  if(/api.not.enabled|service_disabled|permission_denied|api key|api-key|403/.test(m))return 'Donxy isn\'t switched on for StudyFlow yet. Please tell the developer (Me › Contact the developer).';
+  if(/app.?check|attestation/.test(m))return 'StudyFlow couldn\'t confirm it\'s the real app. Please tell the developer.';
+  if(/location|region/.test(m))return 'Donxy isn\'t available in this region yet.';
   return 'Something went wrong on my side. Please try again.'}
-const worthErr=e=>/quota|429|resource_exhausted|not found|404|no longer available|unsupported|overloaded|503|unavailable/i.test(String(e&&e.message||e));
+// A short reason under error messages, so a screenshot shows exactly what failed.
+const dxCode=e=>{const m=String(e&&e.message||e),c=(m.match(/\b[45]\d\d\b/)||[''])[0],md=DX_MODELS.find(x=>m.includes(x))||'';
+  return [c,md,m.split('\n')[0].replace(/https?:\/\/\S+/g,'').replace(/^\[?FirebaseError\]?:?\s*/i,'').slice(0,90)].filter(Boolean).join(' · ')};
+const worthErr=e=>/quota|429|resource_exhausted|max_tokens|500|internal|not found|404|no longer available|unsupported|overloaded|503|unavailable/i.test(String(e&&e.message||e));
 function tidyAnswer(t){const pic=t.split('\n').reverse().find(l=>l.trim().startsWith(PIC));
   let b=t.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n').trim().replace(/^(sure|okay|ok|of course|absolutely|certainly|great question|good question|alright)\b[!,.:]*\s*/i,'');
   const L=b.split('\n');while(L.length>1&&(/^\s*$/.test(L[L.length-1])||/^(do you want|would you like|want me to|let me know|shall i|i hope this helps|hope this helps|feel free)/i.test(L[L.length-1].trim())))L.pop();
@@ -1890,12 +1897,13 @@ async function dxAnswer(msg){
   let retried=-1;
   for(let k=DX.mi;k<DX_MODELS.length&&!err?.__sdk;k++){
     err=null;
-    try{const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:{temperature:0.4,maxOutputTokens:1500}});
+    try{const gc={temperature:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc});
       const res=await m.startChat({history:hist}).sendMessageStream(parts);
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
       for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n');const el=document.querySelector('.msgs .msg.ai:last-of-type');if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
       DX.mi=k;break}
     catch(e){err=e;if(acc)break;
+      if(!DX.noThink&&/thinking/i.test(String(e&&e.message))){DX.noThink=true;k--;continue}
       // The free tier allows only a few questions per minute: wait a moment and try this model once more.
       if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message))&&retried!==k){retried=k;const w=+(String(e.message).match(/retry in ([0-9.]+)s/i)||[])[1];
         await new Promise(r=>setTimeout(r,Math.min(15000,Math.max(2000,(w||4)*1000))));k--;continue}
@@ -1903,7 +1911,7 @@ async function dxAnswer(msg){
   }
   st.typing=false;
   if(i<0){st.chat.push(['ai','']);i=st.chat.length-1}
-  if(!acc&&err){const code=(String(err.message).match(/\b[45]\d\d\b/)||[''])[0];st.chat[i][1]=dxFriendly(err)+(code?'\n('+code+')':'');st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
+  if(!acc&&err){st.chat[i][1]=dxFriendly(err)+'\n('+dxCode(err)+')';st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];render();scrollChat();
 }
 /* Neat answers: **bold**, bullets, numbered steps, headings and maths symbols. */
@@ -2080,13 +2088,14 @@ async function slidesMake(){if(SL.busy)return;SL.busy=true;
       parts.push({text:`These are my lecture slides for ${d.course} ("${d.name}"). Turn them into clear study notes I can learn from.`});
       await dxSdk();let txt='',err=null,retried=-1;
       for(let k=0;k<DX_MODELS.length;k++){err=null;
-        try{const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:slidesNotesPrompt(d.course),generationConfig:{temperature:0.3,maxOutputTokens:8000}});
+        try{const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:slidesNotesPrompt(d.course),generationConfig:Object.assign({temperature:0.3,maxOutputTokens:32000},DX.noThink?{}:{thinkingConfig:{thinkingLevel:'LOW'}})});
           txt=(await m.generateContent(parts)).response.text();break}
         catch(e){err=e;
+          if(!DX.noThink&&/thinking/i.test(String(e&&e.message))){DX.noThink=true;k--;continue}
           if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message))&&retried!==k){retried=k;const w=+(String(e.message).match(/retry in ([0-9.]+)s/i)||[])[1];
             await new Promise(r=>setTimeout(r,Math.min(20000,Math.max(3000,(w||5)*1000))));k--;continue}
           if(!worthErr(e))break}}
-      if(!txt&&err){const code=(String(err.message).match(/\b[45]\d\d\b/)||[''])[0];throw new Error(dxFriendly(err)+(code?' ('+code+')':''))}
+      if(!txt&&err){throw new Error(dxFriendly(err)+' ('+dxCode(err)+')')}
       txt=tidyAnswer(txt).split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n').trim();
       if(!txt)throw new Error('Donxy couldn\'t read anything in this file.');
       d.notes=txt;d.status='ready';save();notify('Your notes are ready',d.course+' · '+d.name)}
