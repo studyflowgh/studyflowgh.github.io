@@ -1610,7 +1610,7 @@ function setup(){
   if(((!pg&&!st.progOther&&!cnt)||st.progPick)&&!st.progBusy){
    return bar+`<h1>What do you study?</h1><p class="mute">Pick your programme. You'll tick your courses next.</p>
    <div class="glass row" style="margin-top:14px;padding:8px 14px;border-radius:99px;gap:8px">${ic('search',18)}<input id="progq" placeholder="Search programmes" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"></div>
-   <div class="plist">${progGroups().map(([g,ns])=>`<div class="pgh">${esc(g)}</div>`+ns.map(n=>`<button class="prow" data-prog="${esc(n)}" data-name="${esc(progKey(n+' '+g+' '+(PROG_ALIAS[n]||'')))}"><span class="pe">${PROG_ICON[n]||'🎓'}</span><span><b>${esc(n)}</b><small>${PROG[n].length} courses${D.customProgs&&D.customProgs[n]?' · added by you':''}</small></span><em>›</em></button>`).join('')).join('')}
+   <div class="plist">${progGroups().map(([g,ns])=>`<div class="pgh">${esc(g)}</div>`+ns.map(n=>`<button class="prow" data-prog="${esc(n)}" data-name="${esc(progKey(n+' '+(PROG_ALIAS[n]||'')))}"><span class="pe">${PROG_ICON[n]||'🎓'}</span><span><b>${esc(n)}</b><small>${PROG[n].length} courses${D.customProgs&&D.customProgs[n]?' · added by you':''}</small></span><em>›</em></button>`).join('')).join('')}
    <div class="pnone mute" hidden>No programme matches that yet.</div>
    <button class="prow other" id="progaddb" data-act="progother" data-name="other not listed"><span class="pe">✏️</span><span><b>My programme isn't listed</b><small>Type its name in the search box to add it</small></span><em>›</em></button></div>`+nav}
   // Step B: tick your courses (checklist), add any that are missing.
