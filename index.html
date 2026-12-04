@@ -1216,6 +1216,21 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .aimg .gcap{font-style:italic;font-size:12px;font-weight:500;text-align:center;margin-top:6px;line-height:1.45;color:var(--mute)}
 .aimg .gcap a{font-style:normal}
 .abody{margin-top:12px}
+/* Course setup: programme list, then a course checklist */
+.plist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.prow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:18px;background:var(--surf,#fff);box-shadow:0 8px 20px -16px rgba(70,40,170,.5)}
+.prow .pe{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;background:rgba(124,92,240,.09);flex:none}
+.prow span:nth-child(2){flex:1;min-width:0}.prow b{display:block;font-size:15px;color:var(--ink)}.prow small{font-size:12px;color:var(--mute)}
+.prow em{font-style:normal;font-size:22px;color:var(--violet,#7C5CFF);font-weight:700}
+.prow.other{background:transparent;box-shadow:none;border:1.5px dashed var(--line)}
+.clist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.crow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;border-radius:16px;background:var(--surf,#fff);font-size:14.5px;font-weight:600;color:var(--ink);box-shadow:0 6px 16px -14px rgba(70,40,170,.5)}
+.crow i{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:900;color:#fff}
+.crow.on{background:rgba(124,92,240,.08)}.crow.on i{background:var(--violet,#7C5CFF);border-color:var(--violet,#7C5CFF)}
+.crow span{flex:1}.crow em{font-style:normal;color:var(--mute);font-size:13px}
+.lnk{font-size:13.5px;font-weight:800;color:var(--violet,#7C5CFF);background:none;padding:4px 0}
+.cmore{margin-top:14px}.cmore summary{cursor:pointer;font-size:14px;font-weight:800;color:var(--ink);padding:8px 0;list-style:none}
+.cmore summary::before{content:'＋ ';color:var(--violet,#7C5CFF)}.cmore[open] summary::before{content:'－ '}
 </style>
 </head>
 <body>
@@ -1409,21 +1424,32 @@ function nameScreen(){
  <label class="fld in" style="margin-top:16px">${ic('user',20)}<span style="flex:1"><small>First name</small><input id="nm" autocomplete="given-name" maxlength="24" placeholder="e.g. Ama" style="width:100%;border:0;background:none;font:600 17px Manrope,system-ui;color:var(--ink);outline:none"></span></label>
  <button class="pill full" style="margin-top:14px" data-act="name">Continue</button></div>`}
 
+const PROG_ICON={'Computer Science':'💻','Information Technology':'🖥️','Electrical Engineering':'⚡','Mechanical Engineering':'⚙️','Civil Engineering':'🏗️','Medicine':'🩺','Nursing':'💉','Pharmacy':'💊','Business Administration':'📊','Accounting':'🧾','Economics':'📈','Law':'⚖️','Education':'🍎','Psychology':'🧠','Agriculture':'🌱','Mass Communication':'🎙️'};
 const SHSCORE=['Core Mathematics','English Language','Integrated Science','Social Studies'];
 const ALLSUBS=[...new Set([...Object.values(PROG).flat(),...CORE])].sort();
 function setup(){
  const k=st.sstep,bar=`<div class="row" style="gap:6px;margin:6px 0 16px">${[0,1,2].map(i=>`<i style="flex:1;height:5px;border-radius:5px;background:${i<=k?'var(--violet)':'var(--line)'}"></i>`).join('')}</div>`;
  const nav=st.editing?`<button class="pill full" style="margin-top:20px" data-act="editdone">Done</button>`:`<div class="row" style="gap:8px;margin-top:20px">${k?`<button class="pill soft" data-act="sback">Back</button>`:''}<button class="pill" style="flex:1" data-act="${k<2?(k===1&&!D.classes.length?'ttlater':'snext'):'build'}">${k<2?(k===1&&!D.classes.length?'Skip for now':'Continue'):'Build my study plan'}</button></div>`;
- if(k===0){const has=n=>D.subs.includes(n);
-  const chips=l=>`<div class="chips" style="flex-wrap:wrap">${l.map(n=>`<button class="chip ${has(n)?'on':''}" data-sub="${esc(n)}">${has(n)?'✓ ':''}${esc(n)}</button>`).join('')}</div>`;
-  const c=st.scat,pg=st.prog;
-  const lvl=`<h2>Your programme</h2><div class="chips" style="flex-wrap:wrap">${pg?`<button class="chip on" data-prog="">${esc(pg)} ✕</button>`:Object.keys(PROG).map(n=>`<button class="chip" data-prog="${esc(n)}">${esc(n)}</button>`).join('')}</div>
-     ${pg?`<button class="pill soft full" style="margin-top:12px" data-addall="prog">Add all ${esc(pg)} courses</button><h2>Courses</h2>${chips(PROG[pg])}<h2>University-wide courses</h2>${chips(CORE.filter(x=>!PROG[pg].includes(x)))}`:`<p class="mute" style="font-size:13px">Pick your programme to see its courses, or type your courses above.</p>`}`;
-  return bar+`<h1>Your courses</h1><p class="mute">Pick your programme, then tap your courses. Can't see one? Type it.</p>
-  <div class="glass row" style="margin-top:14px;padding:6px 6px 6px 14px;border-radius:99px;gap:8px">${ic('search',18)}<input id="subq" placeholder="Search or type a course" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"><button class="pill sm" data-act="addsub">Add</button></div>
-  <div id="subres"></div>
-  ${D.subs.length?`<h2>Added (${D.subs.length})</h2><div class="chips" style="flex-wrap:wrap">${D.subs.map(n=>`<button class="chip on" data-sub="${esc(n)}">${esc(n)}  ✕</button>`).join('')}</div>`:''}
-  ${lvl}`+nav}
+ if(k===0){const has=n=>D.subs.includes(n),pg=st.prog;
+  const row=(n,extra='')=>`<button class="crow ${has(n)?'on':''}" data-sub="${esc(n)}"><i>${has(n)?'✓':''}</i><span>${esc(n)}</span>${extra}</button>`;
+  const addBox=`<div class="glass row" style="margin-top:12px;padding:6px 6px 6px 14px;border-radius:99px;gap:8px">${ic('plus',18)}<input id="subq" placeholder="Type a course that isn't listed" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"><button class="pill sm" data-act="addsub">Add</button></div><div id="subres"></div>`;
+  const cnt=D.subs.length;
+  // Step A: what do you study? One tap on a programme (or "not listed").
+  if((!pg&&!st.progOther&&!cnt)||st.progPick){
+   return bar+`<h1>What do you study?</h1><p class="mute">Pick your programme. You'll tick your courses next.</p>
+   <div class="glass row" style="margin-top:14px;padding:8px 14px;border-radius:99px;gap:8px">${ic('search',18)}<input id="progq" placeholder="Search programmes" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"></div>
+   <div class="plist">${Object.keys(PROG).map(n=>`<button class="prow" data-prog="${esc(n)}" data-name="${esc(n.toLowerCase())}"><span class="pe">${PROG_ICON[n]||'🎓'}</span><span><b>${esc(n)}</b><small>${PROG[n].length} courses</small></span><em>›</em></button>`).join('')}
+   <button class="prow other" data-act="progother" data-name="other not listed"><span class="pe">✏️</span><span><b>My programme isn't listed</b><small>Type your own courses</small></span><em>›</em></button></div>`+nav}
+  // Step B: tick your courses (checklist), add any that are missing.
+  const list=pg?PROG[pg]:[],extra=D.subs.filter(n=>!list.includes(n));
+  const core=CORE.filter(x=>!list.includes(x)&&!extra.includes(x));
+  return bar+`<h1>Tick your courses</h1><p class="mute">${pg?`${esc(pg)} · tap each course you're taking this semester.`:'Add the courses you\'re taking this semester.'}</p>
+   <div class="row" style="justify-content:space-between;margin:10px 0 2px"><button class="lnk" data-act="progchange">${pg?'Change programme':'Pick a programme instead'}</button>${pg?`<button class="lnk" data-addall="prog">Select all</button>`:''}</div>
+   ${list.length?`<div class="clist">${list.map(n=>row(n)).join('')}</div>`:''}
+   ${extra.length?`<h2>${pg?'Also added':'Your courses'}</h2><div class="clist">${extra.map(n=>row(n,'<em>✕</em>')).join('')}</div>`:''}
+   ${addBox}
+   ${core.length?`<details class="cmore"><summary>University-wide courses (Communication Skills and more)</summary><div class="clist">${core.map(n=>row(n)).join('')}</div></details>`:''}
+   ${nav.replace('>Continue<',`>${cnt?`Continue with ${cnt} course${cnt>1?'s':''}`:'Continue'}<`)}`}
  if(k===1)return bar+`<h1>Your lecture timetable</h1><p class="mute">Upload your timetable and Donxy reads it for you, or add each class below.</p>${ttUpCard()}${classForm()}
   ${D.classes.length?`<h2>Added (${D.classes.length})</h2>${classList()}`:`<button class="card row in" style="text-align:left;margin-top:14px;width:100%;gap:12px" data-act="ttlater"><span class="tile" style="background:#FFE6D6;color:#B5531B">${ic('clock',20)}</span><div><b>Add it later</b><div class="mute" style="font-size:13px">Skip for now. Add classes any time from Plan.</div></div></button>`}`+nav;
  return bar+`<h1>When do you study?</h1><p class="mute">StudyFlow only plans study sessions inside these hours.</p>
@@ -1747,7 +1773,8 @@ How to answer:
 - In study answers, do not end with questions, quizzes or "Do you want...". Stop when the explanation is complete.
 - Documents: when asked to write a letter, CV, essay, report, notes, proposal, minutes, speech or any other document,
   write the complete document ready to use. Start with "# " and its title, use "## " for section headings, and write no
-  intro ("Here is...") and no closing remarks. The student can save it as a Word document.
+  intro ("Here is...") and no closing remarks. The app adds Word and PDF buttons, so when a student asks for a PDF or Word file,
+  just write the document; never say you can't make files.
 - If the student sends a photo or file (homework, worksheet, past paper, notes, a diagram), read all of it carefully.
   If it contains questions or exercises, answer EVERY one of them, in order, using the file's own part headings ("## Part A: …")
   and numbering ("**1. …**", restating each question in a few words), each with full working and its own **Answer:** line.
@@ -1828,7 +1855,7 @@ function tidyAnswer(t){const pic=t.split('\n').reverse().find(l=>l.trim().starts
   b=L.join('\n').trim();b=b.charAt(0).toUpperCase()+b.slice(1);return pic?b+'\n'+pic.trim():b}
 /* Does the reply answer the question asked? A quick local check first (are the question's key words in the reply?).
    Only when it looks off does Donxy review it, and the reply is replaced by a corrected one if it really missed. */
-const DX_GENERIC=new Set('what which when where who whom whose why how does did can could would should will explain describe define definition meaning tell give list write about please help need want know understand difference between example examples simple simply short briefly detail more also into from with that this these those their there them they your mine make made some many much very'.split(' '));
+const DX_GENERIC=new Set('what which when where who whom whose why how does did can could would should will explain describe define definition meaning tell give list write about please help need want know understand difference between example examples simple simply short briefly detail more also into from with that this these those their there them they your mine make made some many much very question questions student students please kindly answer solve show using give'.split(' '));
 function dxOffTopic(q,a){
   const stem=w=>w.slice(0,5),qt=picTokens(q).filter(w=>!DX_GENERIC.has(w)&&!/^\d+$/.test(w)).map(stem);
   // Casual chat ("I'm tired", "hi", sharing news) isn't checked: a friendly reply doesn't need the same words.
@@ -1837,6 +1864,7 @@ function dxOffTopic(q,a){
   return hit/qt.length<0.34}
 async function dxMatch(i,q,hist){
   const m=st.chat[i];if(!m||!dxOffTopic(q,m[1]))return;
+  if(DX_MODELS.some(x=>DX_COOL[x]>Date.now()))return; // busy: save the allowance for answers
   try{const md=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS.find(x=>!(DX_COOL[x]>Date.now()))||DX_MODELS[0],systemInstruction:DX_PROMPT(),
       generationConfig:{temperature:0.2,maxOutputTokens:8192,responseMimeType:'application/json',thinkingConfig:{thinkingLevel:'LOW'}}},{timeout:30000});
     const last=hist.slice(-2).map(h=>(h.role==='user'?'Student: ':'Donxy: ')+h.parts[0].text.slice(0,600)).join('\n');
@@ -1877,7 +1905,11 @@ async function dxAnswer(msg){
   const gate=dxGate();if(gate){st.chat.push(['ai',gate]);st.chat[st.chat.length-1].sys=1;render();scrollChat();chatStore();if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
   st.typing=true;render();scrollChat();
   const i0=st.chat.indexOf(msg);
-  const hist=st.chat.slice(Math.max(0,i0-6),i0).filter(m=>!m.sys&&!m.pending&&m[1]).map(([w,t])=>({role:w==='me'?'user':'model',parts:[{text:w==='me'?t:t.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}]}));
+  // Gemini needs the history to start with the student and to take turns; tidy it so a picture-only or error reply can't break that.
+  let hist=st.chat.slice(Math.max(0,i0-6),i0).filter(m=>!m.sys&&!m.pending&&(m[1]||m.body)).map(m=>({role:m[0]==='me'?'user':'model',parts:[{text:m[0]==='me'?m[1]:(m.body||m[1]).replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}]}));
+  hist=hist.reduce((a,h)=>{const l=a[a.length-1];if(l&&l.role===h.role)l.parts[0].text+='\n\n'+h.parts[0].text;else a.push(h);return a},[]);
+  while(hist.length&&hist[0].role!=='user')hist.shift();
+  if(hist.length&&hist[hist.length-1].role==='user')hist.pop();
   const ask=(st.dmode?DX_MODE[st.dmode]:'')+(msg.file&&(msg[1]===FILE_SAY_IMG||msg[1]===FILE_SAY_DOC)?FILE_ASK:msg.file?msg[1]+'\n\n(Do exactly what I asked about this file. Only if I didn\'t say which part, cover every question in it.)':msg[1]);
   const parts=[];if(msg.file){const f=await shrink(msg.file);parts.push({inlineData:{data:await fileB64(f),mimeType:f.type||msg.file.type}})}parts.push({text:ask});
   let acc='',err=null,i=-1;
@@ -1885,8 +1917,10 @@ async function dxAnswer(msg){
   try{await dxSdk()}catch(e){err=e;e.__sdk=1}
   let waited=false;
   for(let k=0;k<DX_MODELS.length&&!err?.__sdk;k++){
-    // Skip models that just ran out of free questions, unless every model has.
-    if(DX_COOL[DX_MODELS[k]]>Date.now()&&DX_MODELS.some(x=>!(DX_COOL[x]>Date.now())))continue;
+    // Skip models that just ran out of free questions. If every model is full, don't call at all until one is free again:
+    // with many students at once this stops phones from hammering the shared allowance.
+    if(DX_COOL[DX_MODELS[k]]>Date.now()){if(DX_MODELS.some(x=>!(DX_COOL[x]>Date.now())))continue;
+      const wait=Math.min(...DX_MODELS.map(x=>DX_COOL[x]))-Date.now();err=new Error('429 all busy, retry in '+Math.ceil(wait/1000)+'s');break}
     err=null;
     try{const gc={temperature:hard?0.2:0.4,maxOutputTokens:msg.file||hard?16384:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k],hard)};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file||hard?60000:DX_TIMEOUT});
       const chat=m.startChat({history:hist});let res=await chat.sendMessageStream(parts),more=0;
@@ -1907,7 +1941,7 @@ async function dxAnswer(msg){
       if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message))){const w=+(String(e.message).match(/retry in ([0-9.]+)s/i)||[])[1];
         DX_COOL[DX_MODELS[k]]=Date.now()+jitter(Math.max(20,Math.min(120,w||60))*1000);
         // Every model is busy: wait once (as Google suggests, at most 12 s), then try again from the top.
-        if(k===DX_MODELS.length-1&&!waited&&!acc){waited=true;await new Promise(r=>setTimeout(r,jitter(Math.min(12000,Math.max(2000,(w||5)*1000)))));for(const x of DX_MODELS)delete DX_COOL[x];k=-1}
+        if(k===DX_MODELS.length-1&&!waited&&!acc&&w&&w<=8){waited=true;await new Promise(r=>setTimeout(r,jitter(Math.max(2000,w*1000))));for(const x of DX_MODELS)delete DX_COOL[x];k=-1}
         continue}
       if(worthErr(e))DX_COOL[DX_MODELS[k]]=Date.now()+jitter(20000);
       if(!worthErr(e))break}
@@ -1949,17 +1983,13 @@ const picWorth=q=>!/[0-9][0-9 ]*[+\-×*/=^]|solve|calculate|simplify|factori|equ
 const picTopic=q=>q.split(':').pop().replace(/[^\p{L}\p{N} '-]/gu,' ').replace(/\b(explain|describe|what|whats|is|are|was|were|the|a|an|of|in|on|to|how|does|do|did|why|when|where|which|who|define|definition|meaning|tell|me|about|please|simply|simple|briefly|give|show|picture|diagram|draw|and|its|it|this|that|with|for|can|you|i|my|need|help|understand|work|works|happen|happens|mean|means|function|functions|role|parts|part|structure|label|labelled|labeled|directly|clearly|start|then|short|steps|step|by)\b/gi,' ').replace(/\s+/g,' ').trim().slice(0,60);
 async function findPic(q,exact){const topic=exact?q.trim().slice(0,60):picTopic(q);if(topic.length<3||PIC_AVOID.test(q)||PIC_AVOID.test(topic))return null;
   if(topic in PICS)return PICS[topic];
-  const saved=LC.get(['pic',topic],30*864e5);if(saved)return PICS[topic]=saved.v;
-  try{const s=await (await fetch('https://en.wikipedia.org/w/rest.php/v1/search/page?q='+encodeURIComponent(topic)+'&limit=1')).json();const pg=s.pages&&s.pages[0];
-    if(!pg||PIC_AVOID.test(pg.title))return PICS[topic]=null;
-    const sm=await (await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(pg.key))).json();
-    const src=sm.thumbnail&&sm.thumbnail.source;if(!src){const c=(await picFind(topic,'photo',topic).catch(()=>[]))[0];LC.put(['pic',topic],c||null,120);return PICS[topic]=c||null}
-    PICS[topic]={src:src.replace(/\/(\d+)px-/,'/640px-'),title:pg.title,url:(sm.content_urls&&sm.content_urls.mobile&&sm.content_urls.mobile.page)||'https://en.m.wikipedia.org/wiki/'+pg.key};LC.put(['pic',topic],PICS[topic],120);return PICS[topic]}
-  catch(e){return null}}
+  // The same checked search as picture requests: only a picture Donxy confirms matches is shown.
+  const f=(await picFind(topic,'photo',topic).catch(()=>[]))[0];
+  return PICS[topic]=f?{src:f.src,title:f.title,url:f.page,site:f.site,lic:f.lic}:null}
 async function showPic(i,exact){const m=st.chat[i];if(!m)return;const box=document.querySelector(`[data-picbox="${i}"]`);if(box)box.innerHTML='<span class="mute" style="font-size:12px">Finding a picture…</span>';
   const p=(exact&&await findPic(exact,true))||await findPic(m.q||'');m.pic=p||'none';const y=view.scrollTop;render();view.scrollTop=y}
 const picHtml=(m,i)=>{if(m.sys||!m.q||!m[1]||m[1].length<40)return '';const pl=m[1].split('\n').find(l=>l.trim().startsWith(PIC));
-  if(m.pic&&m.pic!=='none')return `<a class="apic" href="${m.pic.url}" target="_blank" rel="noopener"><img src="${m.pic.src}" alt="${esc(m.pic.title)}" loading="lazy"><small>${esc(m.pic.title)} · picture from ${esc(m.pic.site||'Wikipedia')}${m.pic.lic?' · '+esc(m.pic.lic):''}</small></a>`;
+  if(m.pic&&m.pic!=='none')return `<a class="apic" href="${esc(m.pic.url||'#')}" target="_blank" rel="noopener"><img src="${esc(m.pic.src)}" alt="${esc(m.pic.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.apic').remove()"><small>${esc(m.pic.title)} · picture from ${esc(m.pic.site||'Wikipedia')}${m.pic.lic?' · '+esc(m.pic.lic):''}</small></a>`;
   if(m.pic==='none')return pl?'':'<small class="mute" style="display:block;margin-top:8px">No picture found for this one.</small>';
   if(pl){setTimeout(()=>showPic(i,pl.split(PIC)[1]),0);return `<div data-picbox="${i}"></div>`}
   return picWorth(m.q)?`<div data-picbox="${i}"><button class="picbtn" data-pic="${i}">🖼  Show picture</button></div>`:''};
@@ -2009,7 +2039,7 @@ function donxyScreen(){
     const acts=t&&!m.sys&&!isImg?`<div class="dxacts">
       <button data-copy="${i}" aria-label="Copy answer">${dxi('copy',15)}</button>
       <button data-speak="${i}" aria-label="${DX.speaking===i?'Stop reading':'Read aloud'}" class="${DX.speaking===i?'on':''}">${dxi(DX.speaking===i?'stop':'speak',15)}</button>
-      ${looksLikeDoc(t)?`<button class="wide" data-docx="${i}">${dxi('doc',15)}Word</button>`:''}
+      ${looksLikeDoc(t)?`<button class="wide" data-docx="${i}">${dxi('doc',15)}Word</button><button class="wide" data-pdf="${i}">${dxi('doc',15)}PDF</button>`:''}
       <button data-rep="${i}" aria-label="Report this answer">${dxi('flag',15)}</button></div>`:'';
     return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg?picHtml(m,i):''}</div>${acts}</div></div>`}).join('');
   return head+modes+`<div class="msgs">${msgs}${st.typing?`<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="msg ai typing"><i></i><i></i><i></i><span>Donxy is thinking</span></div></div>`:''}</div>`;
@@ -2254,14 +2284,14 @@ setTimeout(slidesMake,1500);
    FIRST-TIME TOUR: spotlight + coach card (same as the prototype)
    ===================================================================== */
 const TOUR=[
- {sel:'.next',k:'Home',t:'Your next study session',p:'StudyFlow plans study time around your classes. When it\'s time, tap Start focus for a timer, then a quick quiz.'},
- {sel:'.slidesc',k:'Home',t:'Upload your course slides',p:'Add your lecture slides for any course. Donxy reads them and writes clear notes, and when that course is on your study timetable, the notes are waiting on your Up next card.'},
- {sel:'.ask',k:'Home',t:'Ask Donxy anything',p:'Stuck on a topic? Type it here and Donxy explains it straight away, step by step.'},
+ {sel:'.next',k:'Home',t:'Your next study session',p:'StudyFlow plans study time around your classes. When it\'s time, tap Start focus for a timer, then a quick quiz. Every session grows your mastery from 0%.'},
+ {sel:'.slidesc',k:'Home',t:'Upload your course slides',p:'Add your lecture slides for any course. Donxy reads them and writes clear notes, ready when that course is on your study timetable.'},
+ {sel:'.ask',k:'Home',t:'Ask Donxy anything',p:'Stuck on a topic? Ask here. Snap a worksheet and add a message, and Donxy solves every question step by step.'},
  {sel:'.qtmini',k:'Home',t:'Your quiet time',p:'A Bible verse for every day. Tap here to read it, sit quietly with a calm timer, and add a daily reminder.'},
- {sel:'#dock [data-tab=plan]',k:'Plan',t:'Your whole week',p:'See every class and study session, add tasks and exams, and add your lecture timetable.'},
- {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor and companion',p:'Ask about your courses or anything else, or just chat about your day. Donxy can write documents you save as Word files, make pictures, and your old chats stay in History.'},
- {sel:'#dock [data-tab=learn]',k:'Learn',t:'Lessons that fit you',p:'Short videos for each course. Save any for later.'},
- {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and style',p:'Streaks and XP live here. You can also change your look, study hours, and replay this tour.'},
+ {sel:'#dock [data-tab=plan]',k:'Plan',t:'Your whole week',p:'Every class and study session, your tasks and exams. Upload your timetable from a photo or any file.'},
+ {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor and companion',p:'Ask about your courses or anything else, or just chat about your day. Donxy remembers what matters to you, checks its answers, writes documents you save as Word or PDF, and finds accurate pictures with their sources.'},
+ {sel:'#dock [data-tab=learn]',k:'Learn',t:'Lessons that fit you',p:'Short videos for each course, starting with the one you need most. Save any for later.'},
+ {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress, memory and reminders',p:'Mastery and streaks live here. See or erase what Donxy remembers, add alarm-style reminders to your Calendar, read the privacy policy, and replay this tour.'},
 ];
 function startTour(){st.sv=null;go('home');st.tourI=0;setTimeout(showTour,400)}
 function endTour(done){$('#tour')?.remove();D.tourDone=true;save();if(done){confetti();notify("You're all set!","Replay the tour any time from Me")}if(IOS&&!STANDALONE&&!D.installSeen)setTimeout(installSheet,2200)}
@@ -2375,6 +2405,7 @@ function chatClick(d){
   if(d.imgfind!=null){const i=+d.imgfind,m=st.chat[i];if(m&&m.imgLine)dxImage(i,m.imgLine,m.q,'find');return true}
   if(d.imgsave!=null){const m=st.chat[+d.imgsave];if(m)saveImg(m);return true}
   if(d.docx!=null){const m=st.chat[+d.docx];if(m)saveDocx(m[1],m.q);return true}
+  if(d.pdf!=null){const m=st.chat[+d.pdf];if(m)savePdf(m[1],m.q);return true}
   switch(d.act){case 'chathist':chatHistory();return true;case 'chatnew':chatNew();return true}
   return false}
 // Coming back after 30 minutes away starts a fresh conversation (the old one is kept in History).
@@ -2476,6 +2507,32 @@ async function saveDocx(md,q){
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
   toast('Saved '+name)}
 const looksLikeDoc=t=>t&&(t.length>450||/^\s*#\s+/m.test(t));
+/* PDF: the same document as a PDF file (jsPDF, loaded only when a student taps PDF). */
+let JSPDF=null;
+function loadJsPdf(){return JSPDF||(JSPDF=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+  sc.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):no(new Error('no jsPDF'));sc.onerror=()=>{JSPDF=null;no(new Error('offline'))};document.head.appendChild(sc)}))}
+// PDF's built-in fonts cover Western characters only, so maths symbols are written in plain form.
+const PDFMAP={'−':'-','×':'x','÷':'/','≤':'<=','≥':'>=','≠':'!=','≈':'~','→':'->','⟹':'=>','⇒':'=>','∞':'infinity','π':'pi','θ':'theta','α':'alpha','β':'beta','γ':'gamma','δ':'delta','Δ':'Delta','λ':'lambda','μ':'mu','σ':'sigma','Σ':'Sum','Ω':'Ohm','ω':'omega','√':'sqrt','∫':'integral ','∂':'d','·':'.','•':'-','“':'"','”':'"','‘':"'",'’':"'",'–':'-','—':'-','…':'...','✓':'(check)','₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','⁰':'^0','¹':'^1','⁴':'^4','⁵':'^5','⁶':'^6','⁷':'^7','⁸':'^8','⁹':'^9','ⁿ':'^n','⁺':'^+','⁻':'^-'};
+const pdfText=t=>String(t).replace(/./gu,c=>PDFMAP[c]??(c.charCodeAt(0)<256?c:(c.normalize('NFKD').replace(/[^\x20-\xff]/g,''))));
+async function mdToPdf(md){
+  const PDF=await loadJsPdf(),pdf=new PDF({unit:'pt',format:'a4'}),W=595,H=842,M=56,TW=W-2*M;let y=M;
+  const put=(txt,size,bold,ind=0,gapBefore=0,color=[28,21,48])=>{y+=gapBefore;pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(...color);
+    for(const ln of pdf.splitTextToSize(pdfText(txt),TW-ind)){if(y+size>H-M){pdf.addPage();y=M}pdf.text(ln,M+ind,y+size);y+=size*1.4}};
+  for(const raw of texify(md).split('\n')){const line=mkText(mathify(raw,isMathLine(raw))).replace(/\*\*(.+?)\*\*/g,'$1').replace(/`/g,'');let m;
+    if(!line.trim()){y+=6;continue}
+    if((m=line.match(/^\s*#\s+(.*)/)))put(m[1],20,true,0,4,[91,63,209]);
+    else if((m=line.match(/^\s*#{2,4}\s+(.*)/)))put(m[1],14,true,0,8);
+    else if((m=line.match(/^\s*[-*•]\s+(.*)/)))put('-  '+m[1],11,false,12);
+    else if((m=line.match(/^\s*(\d+)[.)]\s+(.*)/)))put(m[1]+'.  '+m[2],11,false,12);
+    else if((m=line.match(/^\s*(Final answer|Answer)\s*:?\s*(.*)/i)))put('Answer: '+m[2],11.5,true,0,4,[91,63,209]);
+    else put(line,11,false)}
+  const n=pdf.getNumberOfPages();for(let k=1;k<=n;k++){pdf.setPage(k);pdf.setFont('helvetica','normal');pdf.setFontSize(8.5);pdf.setTextColor(120,115,140);pdf.text('Made with Donxy in StudyFlow',M,H-28);pdf.text(k+' / '+n,W-M,H-28,{align:'right'})}
+  return pdf.output('blob')}
+async function savePdf(md,q){
+  let blob;try{blob=await mdToPdf(md)}catch(e){toast('Couldn\'t make the PDF. Check your connection and try again.');return}
+  const name=docTitle(md,q)+'.pdf',file=new File([blob],name,{type:'application/pdf'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Saved '+name)}
 
 /* =====================================================================
    IMAGES: when a student asks for a picture, Donxy replies with a line
@@ -2700,10 +2757,10 @@ function imgHtml(m,i){
   const b=(a,l)=>`<button class="docbtn" ${a}="${i}">${l}</button>`;
   if(m.found&&m.found.length){
     const lnk=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:t;
-    const n=m.found.length,shown=[m.found[m.fk%n]].concat(n>1?[m.found[(m.fk+1)%n]]:[]);
+    const n=m.found.length,fk=(m.fk|0)%n,shown=[m.found[fk]].concat(n>1?[m.found[(fk+1)%n]]:[]).filter(Boolean);
     const fig=(f,k)=>{const credit=f.siteUrl?`Photo by ${lnk(f.byUrl,esc(f.by||'unknown'))} on ${lnk(f.siteUrl,esc(f.site))}`
         :`Source: ${lnk(f.page,esc(f.site))}${f.by?' · '+esc(f.by):''}${f.lic?' · '+esc(f.lic):''}`;
-      return `<figure class="aimg${k?' second':''}"><img src="${esc(f.src)}" data-found="${i}" data-fk="${(m.fk+k)%n}" alt="${esc(f.title)}" referrerpolicy="no-referrer" loading="lazy">
+      return `<figure class="aimg${k?' second':''}"><img src="${esc(f.src)}" data-found="${i}" data-fk="${(fk+k)%n}" alt="${esc(f.title)}" referrerpolicy="no-referrer" loading="lazy">
       <figcaption class="credit gcap">${esc(f.title).slice(0,110)}. ${credit}${f.ok>=7?' <em class="okpic">✓ Checked</em>':''}</figcaption></figure>`};
     return `<div class="aimgs">${shown.map(fig).join('')}<div class="imgacts">${n>2?b('data-imgnext',`↻ More pictures`):''}${b('data-imgmake','✏️ Draw it instead')}${b('data-imgsave','⬇ Save')}</div></div>`}
   if(m.imgKey&&!m.imgUrl){slGet(m.imgKey).then(x=>{if(x){m.imgUrl=URL.createObjectURL(x);render()}}).catch(()=>{});return ''}
@@ -2763,7 +2820,7 @@ document.addEventListener('click',e=>{
  if(d.sub){const n=d.sub;D.subs.includes(n)?D.subs=D.subs.filter(x=>x!==n):D.subs.push(n);replan();save();render();return}
  if(d.addall){const l=d.addall==='jhs'?CAT.jhs:d.addall==='core'?SHSCORE:PROG[st.prog]||[];l.forEach(addSub);render();notify('Courses added','Tap any to remove it');return}
  if(d.scat){st.scat=d.scat;render();return}
- if(d.prog!==undefined){st.prog=d.prog||null;render();return}
+ if(d.prog!==undefined){st.prog=d.prog||null;st.progPick=false;st.progOther=false;render();return}
  if(d.ttday){const i=+d.ttday;st.ttDays=st.ttDays.includes(i)?st.ttDays.filter(x=>x!==i):[...st.ttDays,i];if(!st.ttDays.length)st.ttDays=[i];render();return}
  if(d.delclass){D.classes=D.classes.filter(c=>c.id!=d.delclass);replan();save();render();return}
  if(d.len){D.sessLen=+d.len;replan();save();document.querySelectorAll('[data-len]').forEach(b=>b.classList.toggle('on',+b.dataset.len===D.sessLen));return}
@@ -2808,6 +2865,8 @@ document.addEventListener('click',e=>{
   case 'skip':D.introSeen=true;save();st.stage='name';render();break;
   case 'welcome':D.introSeen=true;save();st.stage='name';render();setTimeout(()=>$('#nm')?.focus(),300);break;
   case 'name':{const v=$('#nm').value.trim();if(!v){$('#nm').focus();return}D.name=v.slice(0,24);save();st.stage='setup';st.sstep=0;render();break}
+  case 'progother':st.progOther=true;st.progPick=false;render();break;
+  case 'progchange':st.prog=null;st.progOther=false;st.progPick=true;render();break;
   case 'addsub':{const v=$('#subq')?.value||'';addSub(v);render();break}
   case 'sback':st.sstep--;render();view.scrollTop=0;break;
   case 'snext':if(st.sstep===0&&!D.subs.length){notify('Add at least one subject','Search, or tap a level below.');return}st.sstep++;render();view.scrollTop=0;break;
@@ -2859,7 +2918,7 @@ document.addEventListener('click',e=>{
  }
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-document.addEventListener('input',e=>{if(e.target.id!=='subq')return;const q=e.target.value.trim(),r=$('#subres');if(!r)return;if(!q){r.innerHTML='';return}
+document.addEventListener('input',e=>{if(e.target.id==='progq'){const q=e.target.value.trim().toLowerCase();document.querySelectorAll('.prow').forEach(b=>{b.style.display=!q||b.dataset.name.includes(q)?'':'none'});return}if(e.target.id!=='subq')return;const q=e.target.value.trim(),r=$('#subres');if(!r)return;if(!q){r.innerHTML='';return}
  const m=ALLSUBS.filter(n=>n.toLowerCase().includes(q.toLowerCase())).slice(0,12);
  r.innerHTML=`<div class="chips" style="flex-wrap:wrap;margin-top:10px">${m.map(n=>`<button class="chip ${D.subs.includes(n)?'on':''}" data-sub="${esc(n)}">${D.subs.includes(n)?'✓ ':''}${esc(n)}</button>`).join('')}${m.some(n=>n.toLowerCase()===q.toLowerCase())||q.length<2?'':`<button class="chip" data-act="addsub">+ Add "${esc(q)}"</button>`}</div>`});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='subq'){addSub(e.target.value);render();setTimeout(()=>$('#subq')?.focus(),0)}if(e.target.id==='nm')$('[data-act=name]')?.click();if(e.target.id==='dq'){const v=e.target.value;e.target.value='';e.target.blur();dxSend(v)}});
@@ -2884,7 +2943,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}pfSet(f);setTimeout(()=>$('#dq')?.focus(),50)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,ics,dxOffTopic,memAdd,DX_PROMPT,redact,dxAsk,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,ics,dxOffTopic,memAdd,DX_PROMPT,redact,dxAsk,DX_HARD,picFind,mdToPdf,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
 </script>
