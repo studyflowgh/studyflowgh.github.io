@@ -1380,6 +1380,13 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .iv .ivcap b{display:block;font:700 15px Manrope,system-ui;line-height:1.35}
 .iv .ivcap small{display:block;font-size:12.5px;opacity:.8;margin-top:3px}
 .iv .ivcap em{display:block;font-style:normal;font-size:11.5px;opacity:.55;margin-top:8px}
+
+/* iPhone setup video */
+.ios1 .k{font:800 11.5px Manrope,system-ui;letter-spacing:1.4px;text-transform:uppercase;color:var(--violet);margin-top:10px}
+.ios1 h1{margin-top:6px}
+.hvid{margin-top:14px;border-radius:22px;overflow:hidden;background:#0d0a1c;box-shadow:0 24px 50px -24px rgba(70,40,170,.6);aspect-ratio:9/16;max-height:62vh;margin-left:auto;margin-right:auto}
+.hvid video{width:100%;height:100%;display:block;object-fit:contain;background:#0d0a1c}
+.sheet .hvid{max-height:58vh}
 </style>
 </head>
 <body>
@@ -1448,6 +1455,9 @@ try{navigator.storage?.persist?.()}catch(e){}
 /* ---------- screen state (not saved) ---------- */
 const st={stage:D.setupDone?'app':(D.name?'setup':(D.introSeen?'name':'intro')),ob:0,obDir:'fr',dmode:null,chat:[],typing:false,tab:'home',sstep:0,day:dIdx(new Date()),ptab:'time',
   scat:'shs',prog:null,ttDays:[0],focus:null,learnF:'All'};
+// iPhone in Safari, not set up yet: show the 2-minute setup video first (setup should happen in the Home Screen app,
+// because iPhone keeps Safari's data and the Home Screen app's data apart).
+if(IOS&&!STANDALONE&&!D.setupDone&&!D.howtoSeen)st.stage='iosstart';
 const view=$('#view'),dock=$('#dock');
 
 /* ---------- subject colours ---------- */
@@ -2271,7 +2281,7 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  <div class="stat3 in" style="margin-top:14px">${[['Study streak',stk+' days'],['Sessions done',Object.keys(D.done).length],['Tasks done',D.tasks.filter(t=>t.done).length]].map(([l,v])=>`<div class="card"><span class="mute" style="font-size:12px;font-weight:700">${l}</span><b>${v}</b></div>`).join('')}</div>
  ${D.subs.length?`<h2>Mastery by subject</h2><div class="card in" style="padding:6px 16px">${D.subs.map(s=>`<div class="ms"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(s)}</b><b style="font-size:14px">${mast(s)}%</b></div><div class="bar"><i style="width:${mast(s)}%;background:${col(s)[1]}"></i></div></div>`).join('')}<p class="mute" style="font-size:12px;margin:10px 0 8px">Every course starts at 0%. Mastery grows as you finish focus sessions and answer Donxy quizzes on it.</p></div>`:''}
  <h2>Your study</h2>
- <div class="set in"><button data-act="editsubs">Subjects<span class="v">${D.subs.length}</span></button><button data-act="addcls2">School timetable<span class="v">${D.classes.length} classes</span></button><button data-act="hours">Study hours<span class="v">${hm(D.hours.wd[0])}–${hm(D.hours.wd[1])}</span></button><button data-act="qtopen">Quiet time<span class="v">${D.qt.on?D.qt.time:'Off'}</span></button><button data-act="slopen2">Course slides<span class="v">${D.decks.length}</span></button><button data-act="tour">Replay the app tour<span class="v">›</span></button></div>
+ <div class="set in"><button data-act="editsubs">Subjects<span class="v">${D.subs.length}</span></button><button data-act="addcls2">School timetable<span class="v">${D.classes.length} classes</span></button><button data-act="hours">Study hours<span class="v">${hm(D.hours.wd[0])}–${hm(D.hours.wd[1])}</span></button><button data-act="qtopen">Quiet time<span class="v">${D.qt.on?D.qt.time:'Off'}</span></button><button data-act="slopen2">Course slides<span class="v">${D.decks.length}</span></button>${IOS||!navigator.userAgent.includes('Android')?'<button data-act="howto">Watch the setup video<span class="v">▶</span></button>':''}<button data-act="tour">Replay the app tour<span class="v">›</span></button></div>
  <h2>Reminders</h2><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time. Add them again if your plan changes.</div><button class="pill full" style="margin-top:10px" data-act="ics">⏰ Add alarm reminders to Calendar</button>
    <div class="mute" style="font-size:12px;margin-top:10px"><b>Make them loud like an alarm:</b> on iPhone, open Settings › Sounds &amp; Haptics › Calendar Alerts and pick a loud tone (for example Radar). Calendar alerts stay quiet when the iPhone is on silent; only the Clock app's alarms ring then, so set a Clock alarm for anything you must not miss.</div></div>
  <h2>Your style</h2><div class="styles">${STYLES.map(([k,n,d,bg,card,dot])=>`<button class="card ${D.mode===k?'on':''}" data-mode="${k}"><div class="sw" style="${bg}"><i style="${card}"></i><b style="${dot}"></b></div><b>${n}</b><span class="mute" style="font-size:12px">${d}</span></button>`).join('')}</div>
@@ -2294,7 +2304,20 @@ function hoursSheet(){sheet(`<b style="font-size:18px">Study hours</b>
  <small class="mute" style="font-weight:700">Session length</small><div class="chips" style="margin:6px 0 12px">${[25,45,60].map(m=>`<button class="chip ${D.sessLen===m?'on':''}" data-len="${m}">${m} min</button>`).join('')}</div>
  <button class="pill full" data-act="savehours">Save</button>`)}
 function readHours(){const g=id=>$('#'+id)?.value;if(g('wd0')){replan();D.hours.wd=[toM(g('wd0')),toM(g('wd1'))];D.hours.we=[toM(g('we0')),toM(g('we1'))]}}
-function installSheet(){sheet(`<b style="font-size:20px">Add StudyFlow to your Home Screen</b><p class="mute" style="font-size:13px;margin:4px 0 14px">Then it opens full screen, like an app, and works offline.</p>
+const HOWTO_VID=`<div class="hvid"><video src="media/setup-guide.mp4" poster="media/setup-guide.jpg" controls playsinline preload="none"></video></div>`;
+function iosStart(){
+ if(st.iosDone)return `<div class="ios1 in" style="text-align:center;padding-top:60px"><img src="apple-touch-icon.png" alt="" style="width:92px;height:92px;border-radius:22px;box-shadow:0 20px 40px -18px rgba(70,40,170,.6)">
+  <h1 style="margin-top:22px">Now open StudyFlow from your Home Screen</h1><p class="mute">Find the new StudyFlow icon and tap it. Set up there, and you can close this Safari tab.</p>
+  <button class="lnk" style="margin-top:22px" data-act="iossafari">Set up in Safari instead</button></div>`;
+ return `<div class="ios1 in"><div class="k">iPhone setup · 2 minutes</div><h1>Watch this first</h1>
+ <p class="mute">See how to add StudyFlow to your Home Screen, set it up, and turn on reminders and alarms.</p>${HOWTO_VID}
+ ${[['1','Tap the Share button','The square with an arrow in Safari. On iOS 26, tap ••• first.'],['2','Tap “Add to Home Screen”, then “Add”','Scroll down the list if you need to.'],['3','Open StudyFlow from the new icon','Set up there. Your plan, chats and reminders live in that app.']].map(([n,h,b])=>`<div class="row" style="gap:12px;align-items:flex-start;margin-top:12px"><span class="av" style="width:30px;height:30px;font-size:13px;flex:none">${n}</span><div><b style="font-size:15px">${h}</b><div class="mute" style="font-size:13px">${b}</div></div></div>`).join('')}
+ <div class="pnote" style="margin-top:14px">Set up from the Home Screen icon, not here in Safari. iPhone keeps the two apart, so anything set up in Safari won't move across.</div>
+ <button class="pill full" style="margin-top:16px" data-act="iosgot">I've added it to my Home Screen</button>
+ <button class="pill soft full" style="margin-top:8px" data-act="iossafari">Continue in Safari for now</button></div>`}
+function howtoSheet(){sheet(`<b style="font-size:20px">How to set up StudyFlow</b><p class="mute" style="font-size:13px;margin:4px 0 12px">Add it to your Home Screen, set it up, and turn on reminders and alarms.</p>${HOWTO_VID}<button class="pill full" style="margin-top:12px" data-act="closesheet">Done</button>`)}
+document.addEventListener('ended',e=>{if(e.target.closest&&e.target.closest('.hvid')){D.howtoSeen=true;save()}},true);
+function installSheet(){sheet(`<b style="font-size:20px">Add StudyFlow to your Home Screen</b><p class="mute" style="font-size:13px;margin:4px 0 14px">Then it opens full screen, like an app, and works offline.</p>${HOWTO_VID}<div style="height:14px"></div>
  ${[['1','Tap the Share button','The square with an arrow, at the bottom of Safari (or top right on iPad). On iOS 26, tap ••• first if you don\'t see it.'],['2','Choose "Add to Home Screen"','Scroll down the list if you need to.'],['3','Tap "Add"','Open StudyFlow from its new icon from now on.']].map(([n,h,b])=>`<div class="row" style="gap:12px;align-items:flex-start;margin-bottom:12px"><span class="av" style="width:30px;height:30px;font-size:13px;flex:none">${n}</span><div><b style="font-size:15px">${h}</b><div class="mute" style="font-size:13px">${b}</div></div></div>`).join('')}
  <p class="mute" style="font-size:12px">Use Safari for this. Your study data stays on this phone.</p><button class="pill full" style="margin-top:6px" data-act="closesheet">Got it</button>`);D.installSeen=true;save()}
 
@@ -3054,7 +3077,7 @@ function renderDock(){const inApp=st.stage==='app';dock.classList.toggle('away',
 function render(){renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
  if(['setup','building','app','focus'].includes(st.stage)&&D.name&&D.adult!==true)h=ageScreen();
- else if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
+ else if(st.stage==='iosstart')h=iosStart();else if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
  else if(st.stage==='focus')h=focusScreen();else if(st.stage==='quiet')h=quiet();
  else h={home,plan:planScreen,learn,me,donxy:donxyScreen}[st.tab]();
  const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
@@ -3152,6 +3175,9 @@ document.addEventListener('click',e=>{
   case 'ics':exportIcs();break;
   case 'icsshare':navigator.share({files:[exportIcs.file],title:'StudyFlow reminders'}).catch(()=>{});break;
   case 'install':installSheet();break;
+  case 'howto':howtoSheet();break;
+  case 'iosgot':D.howtoSeen=true;save();st.iosDone=true;render();break;
+  case 'iossafari':D.howtoSeen=true;save();st.iosDone=false;st.stage=D.name?'setup':(D.introSeen?'name':'intro');render();if(st.stage==='intro')setTimeout(autoOb,1500);break;
   case 'closesheet':closeSheet();break;
   case 'ambtog':D.calm=!D.calm;save();applyLook();render();break;
   case 'memtoggle':D.memOn=!D.memOn;save();render();break;

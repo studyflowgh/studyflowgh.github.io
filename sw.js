@@ -1,5 +1,5 @@
 // StudyFlow offline support: keeps the app working without internet.
-const CACHE = 'studyflow-v40';
+const CACHE = 'studyflow-v41';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -23,6 +23,8 @@ self.addEventListener('fetch', e => {
     })));
     return;
   }
+  // The setup video streams straight from the network (iPhone needs range requests for video, and it's too big to keep offline).
+  if (url.origin === location.origin && url.pathname.includes('/media/')) return;
   // Everything else from our site or Google Fonts: saved copy first, then network (and save it).
   if (url.origin === location.origin || url.host.endsWith('gstatic.com') || url.host === 'fonts.googleapis.com') {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
