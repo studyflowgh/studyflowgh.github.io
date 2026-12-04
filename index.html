@@ -1835,6 +1835,7 @@ const dxThink=(m,hard)=>hard?'LOW':(/lite/.test(m)?'MINIMAL':'LOW');
 const DX_HARD=/\d\s*[-+×x*/^=<>]\s*\(?[\d a-z]|\b(solve|calculate|compute|evaluate|differentiat|derivative|integrat|prove|show that|simplify|factori[sz]e|equation|inequalit|probability|matrix|matrices|vector|limit|logarithm|trigonometr|physics|velocity|acceleration|force|energy|circuit|chemistry|balance the|mole|molar|stoichiometr|ph of|code|program|algorithm|debug|error in|sql|python|java|javascript|c\+\+|excel formula|accounting|journal entr|ledger|balance sheet|depreciation|interest|npv|irr|elasticity|statistic|standard deviation|variance|regression|hypothesis|grammar|translate)\b/i;
 // Give up on a model that hasn't answered in time and try the next one, instead of waiting for ever.
 const DX_TIMEOUT=30000;
+const DX_FIRST=9000; // ms to wait for the first words (×2 for maths, code and files, which think first)
 const DX={state:navigator.onLine?'ready':'offline',ai:null,sdk:null,mi:0};
 async function dxSdk(){
   if(DX.ai)return DX;
@@ -1847,6 +1848,8 @@ async function dxSdk(){
     ac.initializeAppCheck(app,{provider:new ac.ReCaptchaEnterpriseProvider(RECAPTCHA_KEY),isTokenAutoRefreshEnabled:true})}catch(e){}}
   DX.ai=DX.sdk.getAI(app,{backend:new DX.sdk.GoogleAIBackend()});return DX;
 }
+// Load the AI library while the student looks at Home, so the first question doesn't wait for the download.
+setTimeout(()=>{if(navigator.onLine&&D.setupDone)dxSdk().catch(()=>{})},2500);
 async function dxCheck(){DX.state=navigator.onLine?'ready':'offline'}
 addEventListener('online',()=>{DX.state='ready';refreshDx();dxFlush()});
 addEventListener('offline',()=>{DX.state='offline';refreshDx()});
@@ -2052,13 +2055,19 @@ async function dxAnswer(msg){
       const wait=Math.min(...DX_MODELS.map(x=>DX_COOL[x]))-Date.now();err=new Error('429 all busy, retry in '+Math.ceil(wait/1000)+'s');break}
     err=null;
     try{const gc={temperature:hard?0.2:0.4,maxOutputTokens:msg.file||hard?16384:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k],hard)};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file||hard?60000:DX_TIMEOUT});
-      const chat=m.startChat({history:hist});let res=await chat.sendMessageStream(parts),more=0;
+      const chat=m.startChat({history:hist});let res,more=0,it,first;
+      // Don't sit through a slow or stuck model: if the first words haven't started within a few seconds, ask the next model.
+      const ft=DX_MODELS.slice(k+1).some(x=>!(DX_COOL[x]>Date.now()))?DX_FIRST*(msg.file||hard?2:1):(msg.file||hard?60000:DX_TIMEOUT); // the last model gets its full time
+      first=await Promise.race([(async()=>{res=await chat.sendMessageStream(parts);it=res.stream[Symbol.asyncIterator]();return it.next()})(),
+        new Promise((_,no)=>setTimeout(()=>no(new Error('slow start, timed out')),ft))]);
+      const show=c=>{acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)&&!MEM_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()};
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
       while(true){
-      for await(const c of res.stream){acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)&&!MEM_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()}
+      if(first){if(!first.done)show(first.value);first=null}
+      if(it)for(let n=await it.next();!n.done;n=await it.next())show(n.value);
       // Cut off at the length limit: ask it to carry on, once or twice, so the answer is complete.
       const fin=await Promise.resolve(res.response).then(r=>r&&r.candidates&&r.candidates[0]&&r.candidates[0].finishReason).catch(()=>null);
-      if(fin==='MAX_TOKENS'&&more<2&&acc){more++;res=await chat.sendMessageStream('Continue exactly where you stopped. Do not repeat anything.');continue}
+      if(fin==='MAX_TOKENS'&&more<2&&acc){more++;res=await chat.sendMessageStream('Continue exactly where you stopped. Do not repeat anything.');it=res.stream[Symbol.asyncIterator]();continue}
       if(/SAFETY|PROHIBITED|BLOCKLIST|SPII/.test(fin||'')&&!acc.trim())acc='I can\'t help with that one. Is there something else I can help you with?';
       break}
       // Nothing came back: ask the next model instead of showing an empty answer.
@@ -2084,10 +2093,12 @@ async function dxAnswer(msg){
   mems.forEach(x=>memAdd(x[1]));
   if(!acc&&err){st.chat[i][1]=dxFriendly(err)+'\n('+dxCode(err)+')';st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];
-  if(!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)))await dxMatch(i,msg[1],hist);
+  const chk=!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE));
   const il=!st.chat[i].sys&&(acc||'').split('\n').map(l=>l.trim().replace(/^\*+|\*+$/g,'')).find(l=>l.toUpperCase().startsWith(IMG_LINE));
   if(il){st.chat[i].body=tidyAnswer((acc||'').split('\n').filter(l=>!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n').trim())||'';dxImage(i,il.slice(IMG_LINE.length).trim()||msg[1],msg[1]);if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
   render();scrollChat();chatStore();
+  // The answer is already on screen; the match check runs behind it and only steps in if the answer missed the question.
+  if(chk)dxMatch(i,msg[1],hist).then(()=>{render();chatStore()}).catch(()=>{});
   if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}
 }
 /* Neat answers: **bold**, bullets, numbered steps, headings and maths symbols. */
