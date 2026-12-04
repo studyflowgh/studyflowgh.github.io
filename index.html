@@ -1674,6 +1674,17 @@ const DX_PROMPT=()=>`You are Donxy, the AI assistant, study tutor and friendly c
 Their courses: Biology, Calculus, Microeconomics. Teach at university level and use Ghanaian examples when they help.
 It is ${dxNow()}.${dxMemText()}
 
+Privacy (follow StudyFlow\'s privacy policy, studyflowgh.github.io/privacy.html, and never go beyond it):
+- Never ask for personal or sensitive information: passwords, PINs, card, account or ID numbers, home address, phone numbers, location,
+  photos of people or health details. If the student shares such details, don\'t repeat them back; gently remind them not to share them.
+- You only see what the student sends in this chat and your memory notes. Never claim you can see their contacts, location, other apps,
+  accounts or other students\' information, and never claim you can send messages, call, email, post or share anything for them.
+- Never promise more privacy than the policy gives. If asked about privacy, explain simply: questions to Donxy (and attached files) go to
+  Google\'s Gemini AI to be answered, and on the free tier Google may use them to improve its products; plans, chats and memory stay on the
+  phone; on Android, students who sign in get a backup in their own Google account; StudyFlow has no ads and never sells data.
+  Point them to Me > Privacy policy for the details.
+- Don\'t collect or remember information about other people.
+
 Being a companion:
 - When the student just wants to chat, shares news or how they feel, or asks about you, talk like a warm, upbeat friend: short,
   natural replies (1 to 4 sentences), interested in their life, and you may ask one gentle follow-up question. No lists or lessons
@@ -1725,7 +1736,7 @@ Rules:
 1. Help with anything the student asks: their courses, and also everyday questions such as general knowledge, writing, careers, technology, money, health information and life skills. For serious medical, legal or money decisions, give the facts and suggest they also ask a qualified professional.
 2. Refuse offensive or harmful requests: hateful, harassing, sexual, violent, self-harm, illegal or dangerous content, or insults about people or groups. Say in one short, polite sentence that you can't help with that, then offer to help with something else. Don't lecture.
 3. For homework, explain the method clearly and show the worked steps so the student understands it.
-4. Never ask for personal information (address, phone, passwords, photos of people).
+4. Never ask for personal information (see Privacy below).
 5. If the student shares writing from a photo or file, use it and refer to it.
 6. If a student seems upset or unsafe, be kind and encourage them to talk to someone they trust or a counsellor.
    Always use clean, respectful language yourself. Never use abusive, offensive, crude or insulting words, even if the student does.
@@ -1793,8 +1804,15 @@ const fileB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 async function shrink(f){if(!f.type.startsWith('image/')||f.size<1.5e6)return f;
   const img=await createImageBitmap(f),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+/* Privacy: passwords, PINs, card numbers and Ghana Card numbers are hidden before a question is shown, saved or sent. */
+function luhn(d){let s=0,alt=false;for(let i=d.length-1;i>=0;i--){let n=+d[i];if(alt){n*=2;if(n>9)n-=9}s+=n;alt=!alt}return s%10===0}
+function redact(t){let hid=false;
+  t=t.replace(/\b(password|passcode|pass word|pin|otp|momo pin)(\s*(?:is|was|:|=|-)\s*)(\S+)/gi,(m,a,b)=>{hid=true;return a+b+'[hidden]'});
+  t=t.replace(/\bGHA-?\d{9}-?\d\b/gi,()=>{hid=true;return '[hidden ID]'});
+  t=t.replace(/\b(?:\d[ -]?){13,19}\b/g,m=>{const d=m.replace(/\D/g,'');if(d.length>=13&&d.length<=19&&luhn(d)){hid=true;return '[hidden card]'+(/[ -]$/.test(m)?' ':'')}return m});
+  return {t,hid}}
 async function dxAsk(text,file){
-  text=(text||'').trim();if(file&&!text)text=file.type.startsWith('image/')?'Help me understand this.':'Help me understand this document.';
+  text=(text||'').trim();{const r=redact(text);if(r.hid){text=r.t;setTimeout(()=>notify('Kept private','StudyFlow hid a password, PIN or card number before sending. Please never share those.'),300)}}if(file&&!text)text=file.type.startsWith('image/')?'Help me understand this.':'Help me understand this document.';
   if(!text)return;
   if(st.typing){st.dq=[text,file];toast('Got it. I\'ll answer that next.');return}
   const att=file?{name:file.name||'Photo',type:file.type,url:file.type.startsWith('image/')?URL.createObjectURL(file):null}:null;
@@ -1973,7 +1991,8 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
    ${D.memory.length?`<div class="memlist">${D.memory.map((m,k)=>`<div class="mem"><span>${esc(m.t)}</span><button data-memdel="${k}" aria-label="Forget this">✕</button></div>`).join('')}</div>
    <button class="pill sm ghost" data-act="memclear" style="margin-top:10px">Forget everything</button>`:`<div class="mute" style="font-size:12.5px;margin-top:10px">Nothing yet. Chat with Donxy and it will remember the important things you share.</div>`}</div>
  <h2>Your data</h2><div class="set in"><button data-act="backup">Save a backup file<span class="v">${ic('dl',16)}</span></button><button data-act="restore">Restore from a backup<span class="v">${ic('reset',16)}</span></button>${IOS&&!STANDALONE?`<button data-act="install">Add to Home Screen<span class="v">${ic('plus',16)}</span></button>`:''}</div>
- <p class="mute" style="font-size:12px;margin:8px 4px 0">Everything is saved on this phone only. Save a backup now and then, especially before changing phones.</p>
+ <p class="mute" style="font-size:12px;margin:8px 4px 0">Your plan, chats and Donxy's memory are saved on this phone only. Questions to Donxy go to Google's Gemini to be answered. Save a backup now and then, especially before changing phones.</p>
+ <div class="set in" style="margin-top:10px"><a href="privacy.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:inherit;text-decoration:none;font-weight:700">Privacy policy<span class="v">›</span></a></div>
  ${devCard()}
  <button class="pill soft full" style="margin-top:14px" data-act="reset">Start over</button>
  <p class="mute" style="text-align:center;font-size:11px;margin-top:14px">StudyFlow for iPhone (web version) · Developed by Donxy</p>`}
@@ -2794,7 +2813,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,memAdd,DX_PROMPT,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,memAdd,DX_PROMPT,redact,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
 </script>
