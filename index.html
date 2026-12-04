@@ -2032,7 +2032,8 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  ${D.subs.length?`<h2>Mastery by subject</h2><div class="card in" style="padding:6px 16px">${D.subs.map(s=>`<div class="ms"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(s)}</b><b style="font-size:14px">${mast(s)}%</b></div><div class="bar"><i style="width:${mast(s)}%;background:${col(s)[1]}"></i></div></div>`).join('')}<p class="mute" style="font-size:12px;margin:10px 0 8px">Every course starts at 0%. Mastery grows as you finish focus sessions and answer Donxy quizzes on it.</p></div>`:''}
  <h2>Your study</h2>
  <div class="set in"><button data-act="editsubs">Subjects<span class="v">${D.subs.length}</span></button><button data-act="addcls2">School timetable<span class="v">${D.classes.length} classes</span></button><button data-act="hours">Study hours<span class="v">${hm(D.hours.wd[0])}–${hm(D.hours.wd[1])}</span></button><button data-act="qtopen">Quiet time<span class="v">${D.qt.on?D.qt.time:'Off'}</span></button><button data-act="slopen2">Course slides<span class="v">${D.decks.length}</span></button><button data-act="tour">Replay the app tour<span class="v">›</span></button></div>
- <h2>Reminders</h2><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding: classes 10 minutes before, study sessions at the start, and quiet time. Add them again if your plan changes.</div><button class="pill full" style="margin-top:10px" data-act="ics">Add to Calendar</button></div>
+ <h2>Reminders</h2><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time. Add them again if your plan changes.</div><button class="pill full" style="margin-top:10px" data-act="ics">⏰ Add alarm reminders to Calendar</button>
+   <div class="mute" style="font-size:12px;margin-top:10px"><b>Make them loud like an alarm:</b> on iPhone, open Settings › Sounds &amp; Haptics › Calendar Alerts and pick a loud tone (for example Radar). Calendar alerts stay quiet when the iPhone is on silent; only the Clock app's alarms ring then, so set a Clock alarm for anything you must not miss.</div></div>
  <h2>Your style</h2><div class="styles">${STYLES.map(([k,n,d,bg,card,dot])=>`<button class="card ${D.mode===k?'on':''}" data-mode="${k}"><div class="sw" style="${bg}"><i style="${card}"></i><b style="${dot}"></b></div><b>${n}</b><span class="mute" style="font-size:12px">${d}</span></button>`).join('')}</div>
  <h2>Appearance</h2><div class="chips">${[[1,'Light'],[2,'Dark'],[0,'Follow phone']].map(([i,l])=>`<button class="chip ${D.dm===i?'on':''}" data-dm="${i}">${l}</button>`).join('')}</div>
  <div class="set in" style="margin-top:10px"><button data-act="ambtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Moving background<small class="mute" style="font-size:12px;font-weight:600">Soft colours that follow your finger</small></span><span class="tog ${D.calm?'':'on'}"></span></button></div>
@@ -2066,7 +2067,9 @@ function ics(){
  const BY=['MO','TU','WE','TH','FR','SA','SU'];
  const dt=(d,m)=>{const t=dateOf(d);return t.getFullYear()+pad(t.getMonth()+1)+pad(t.getDate())+'T'+pad(Math.floor(m/60))+pad(m%60)+'00'};
  const ev=(uid,title,d,s,e,rule,alarm,desc)=>{L.push('BEGIN:VEVENT','UID:'+uid+'@studyflow','DTSTAMP:'+stamp,'DTSTART:'+dt(d,s),'DTEND:'+dt(d,e),'RRULE:'+rule,'SUMMARY:'+title.replace(/[,;]/g,' '));if(desc)L.push('DESCRIPTION:'+desc.replace(/[,;]/g,' '));
-  L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title.replace(/[,;]/g,' '),'TRIGGER:-PT'+alarm+'M','END:VALARM','END:VEVENT')};
+  // Two alerts, so a reminder is harder to miss: a few minutes before, and again right on time (both play the alert sound).
+  const al=(m)=>L.push('BEGIN:VALARM','ACTION:AUDIO','TRIGGER:'+(m?'-PT'+m+'M':'PT0S'),'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title.replace(/[,;]/g,' '),'TRIGGER:'+(m?'-PT'+m+'M':'PT0S'),'END:VALARM');
+  al(alarm||5);if(alarm)al(0);else al(0);L.push('END:VEVENT')};
  D.classes.forEach(c=>ev('c'+c.id,c.sub+' (class)',c.d,toM(c.s),toM(c.e),'FREQ=WEEKLY;BYDAY='+BY[c.d],10,c.room?'Room '+c.room:''));
  for(let d=0;d<7;d++)planDay(d).forEach((x,i)=>ev('s'+d+'-'+i+'-'+x.s,'Study: '+x.sub,d,x.s,x.s+x.m,'FREQ=WEEKLY;BYDAY='+BY[d],0,'Open StudyFlow and start focus'));
  if(D.qt.on){const q=toM(D.qt.time);ev('qt','Quiet time',dIdx(new Date()),q,q+10,'FREQ=DAILY',0,'Open StudyFlow for today\'s verse')}
@@ -2881,7 +2884,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}pfSet(f);setTimeout(()=>$('#dq')?.focus(),50)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,memAdd,DX_PROMPT,redact,dxAsk,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,ics,dxOffTopic,memAdd,DX_PROMPT,redact,dxAsk,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
 </script>
