@@ -1203,6 +1203,19 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .msg.ai .ah:first-child{margin-top:0}
 .msg .am{margin:6px 0 8px;padding:8px 12px;border-radius:12px;border-left:3px solid rgba(124,92,240,.45);background:rgba(124,92,240,.05);line-height:1.75}
 .msg.ai .aans{margin:8px 0 12px}
+/* Attachment waiting above the message box */
+.dqprev{position:absolute!important;left:14px;right:14px;bottom:150px;z-index:8;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 8px;border-radius:18px;animation:rise .3s ease both}
+.dqprev img,.dqprev .pfdoc{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;display:grid;place-items:center;font-size:24px;background:rgba(124,92,240,.1)}
+.dqprev div{flex:1;min-width:0}.dqprev b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dqprev small{font-size:12px;color:var(--mute)}
+.dqprev button{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.06);font-size:13px;color:var(--mute)}
+/* Pictures inside an answer, captioned like a reference work */
+.aimgs{display:flex;flex-direction:column;gap:12px}
+.aimgs .aimg{margin:0}
+.aimgs .aimg img{width:100%;max-height:340px;object-fit:cover;border-radius:16px;background:rgba(124,92,240,.06)}
+.aimg .gcap{font-style:italic;font-size:12px;font-weight:500;text-align:center;margin-top:6px;line-height:1.45;color:var(--mute)}
+.aimg .gcap a{font-style:normal}
+.abody{margin-top:12px}
 </style>
 </head>
 <body>
@@ -1741,15 +1754,19 @@ How to answer:
   Never stop after the first question, never answer only some of them, and never ask whether to continue.
   If it is notes or a diagram, explain everything in it clearly, section by section.
 - Pictures: if the student asks you to create, draw, generate, design, find or show an image, photo, picture, illustration,
-  poster, logo or diagram, reply with ONLY one line: IMAGE: <kind> | <what to show> | <search words>
+  poster, logo, map or diagram, start your reply with one line: IMAGE: <kind> | <what to show> | <search words>
+  then (except for art) write 2 to 5 short, useful sentences or bullets about the subject, like a good encyclopedia caption
+  (what it is, where it is, key facts). The app shows the pictures above your words.
   kind: photo for any real thing in the world (animals, plants, people, places, buildings, machines, vehicles, objects, food,
-  artworks, events): the app finds an accurate real picture from Wikipedia, Wikidata, Wikimedia Commons or NASA with its credit.
+  artworks, maps, events): the app finds accurate real pictures from official and trusted websites, Wikipedia, Wikimedia Commons,
+  NASA, Unsplash and Pexels, checks them, and shows each with its source.
   diagram ONLY when the student asks for a diagram, labels, parts, a cross-section, a process or a cycle: the app finds a trusted
   diagram or draws one. art for posters, logos, cartoons, designs and imagined scenes: the app makes it.
   <what to show>: say only what the student asked for, in a few words. Don\'t add details, views or parts they didn\'t ask for.
   <search words>: the subject\'s usual name as on Wikipedia, 1 to 4 words (the scientific or official name if there is one).
   If the subject was named earlier in the chat ("a picture of it", "the engine"), use that subject.
-  Examples: IMAGE: photo | a V8 engine | V8 engine   IMAGE: photo | an African elephant | African bush elephant
+  Examples: IMAGE: photo | a V8 engine | V8 engine   IMAGE: photo | the main entrance of Ho Technical University | Ho Technical University
+  IMAGE: photo | a map of Ghana's 16 regions | Ghana regions map
   IMAGE: diagram | labelled parts of a flower | flower anatomy
   Never say you can\'t make or find images. Refuse offensive picture requests as in rule 2, without an IMAGE line.
 - If a picture would really help the student see it (a body part, cell, plant or animal, apparatus, map, landform,
@@ -1838,6 +1855,13 @@ function redact(t){let hid=false;
   t=t.replace(/\bGHA-?\d{9}-?\d\b/gi,()=>{hid=true;return '[hidden ID]'});
   t=t.replace(/\b(?:\d[ -]?){13,19}\b/g,m=>{const d=m.replace(/\D/g,'');if(d.length>=13&&d.length<=19&&luhn(d)){hid=true;return '[hidden card]'+(/[ -]$/.test(m)?' ':'')}return m});
   return {t,hid}}
+/* A photo or file waits above the message box so the student can add a message, then both are sent together. */
+function pfSet(f){st.pf=f||null;let el=$('#dqprev');
+  if(!f){el?.remove();const q=$('#dq');if(q&&q.dataset.ph)q.placeholder=q.dataset.ph;return}
+  if(!el){el=document.createElement('div');el.id='dqprev';el.className='dqprev glass';$('#screen').appendChild(el)}
+  const img=f.type.startsWith('image/');el.innerHTML=`${img?`<img src="${URL.createObjectURL(f)}" alt="">`:`<span class="pfdoc">📄</span>`}<div><b>${esc(f.name||'Photo')}</b><small>Add a message, or just tap send</small></div><button data-act="pfclear" aria-label="Remove attachment">✕</button>`;
+  const q=$('#dq');if(q){q.dataset.ph=q.placeholder;q.placeholder=img?'Add a message about this photo…':'Add a message about this file…'}}
+function dxSend(v){const f=st.pf;if(!f&&!String(v||'').trim())return;pfSet(null);dxAsk(v,f)}
 async function dxAsk(text,file){
   text=(text||'').trim();{const r=redact(text);if(r.hid){text=r.t;setTimeout(()=>notify('Kept private','StudyFlow hid a password, PIN or card number before sending. Please never share those.'),300)}}if(file&&!text)text=file.type.startsWith('image/')?FILE_SAY_IMG:FILE_SAY_DOC;
   if(!text)return;
@@ -1854,7 +1878,7 @@ async function dxAnswer(msg){
   st.typing=true;render();scrollChat();
   const i0=st.chat.indexOf(msg);
   const hist=st.chat.slice(Math.max(0,i0-6),i0).filter(m=>!m.sys&&!m.pending&&m[1]).map(([w,t])=>({role:w==='me'?'user':'model',parts:[{text:w==='me'?t:t.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}]}));
-  const ask=(st.dmode?DX_MODE[st.dmode]:'')+(msg.file&&(msg[1]===FILE_SAY_IMG||msg[1]===FILE_SAY_DOC)?FILE_ASK:msg.file?msg[1]+'\n\n(If this file contains several questions, answer every one of them in order.)':msg[1]);
+  const ask=(st.dmode?DX_MODE[st.dmode]:'')+(msg.file&&(msg[1]===FILE_SAY_IMG||msg[1]===FILE_SAY_DOC)?FILE_ASK:msg.file?msg[1]+'\n\n(Do exactly what I asked about this file. Only if I didn\'t say which part, cover every question in it.)':msg[1]);
   const parts=[];if(msg.file){const f=await shrink(msg.file);parts.push({inlineData:{data:await fileB64(f),mimeType:f.type||msg.file.type}})}parts.push({text:ask});
   let acc='',err=null,i=-1;
   const hard=DX_HARD.test(ask)||!!msg.file||st.dmode==='doc';
@@ -1899,7 +1923,7 @@ async function dxAnswer(msg){
   st.chat[i].q=msg[1];
   if(!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)))await dxMatch(i,msg[1],hist);
   const il=!st.chat[i].sys&&(acc||'').split('\n').map(l=>l.trim().replace(/^\*+|\*+$/g,'')).find(l=>l.toUpperCase().startsWith(IMG_LINE));
-  if(il){dxImage(i,il.slice(IMG_LINE.length).trim()||msg[1],msg[1]);if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
+  if(il){st.chat[i].body=tidyAnswer((acc||'').split('\n').filter(l=>!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n').trim())||'';dxImage(i,il.slice(IMG_LINE.length).trim()||msg[1],msg[1]);if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
   render();scrollChat();chatStore();
   if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}
 }
@@ -1981,7 +2005,7 @@ function donxyScreen(){
     const att=m.att?(m.att.url?`<img class="att" src="${m.att.url}" alt="">`:`<div class="attf">📄 ${esc(m.att.name)}</div>`):'';
     if(w==='me')return `<div class="dxrow me"><div class="msg me">${att}${esc(t)}${m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':''}</div></div>`;
     const isImg=m.imgBusy||m.imgUrl||m.svg||m.imgKey||m.found;
-    const body=m.sys?esc(t).replace(/\n/g,'<br>'):(isImg?imgHtml(m,i)+(t?`<div class="ap" style="margin-top:6px;font-size:13px;opacity:.8">${esc(t)}</div>`:''):fmt(t.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n')));
+    const body=m.sys?esc(t).replace(/\n/g,'<br>'):(isImg?imgHtml(m,i)+(m.body&&!m.imgBusy?`<div class="abody">${fmt(m.body)}</div>`:t&&!m.imgBusy?`<div class="ap" style="margin-top:6px;font-size:13px;opacity:.8">${esc(t)}</div>`:''):fmt(t.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n')));
     const acts=t&&!m.sys&&!isImg?`<div class="dxacts">
       <button data-copy="${i}" aria-label="Copy answer">${dxi('copy',15)}</button>
       <button data-speak="${i}" aria-label="${DX.speaking===i?'Stop reading':'Read aloud'}" class="${DX.speaking===i?'on':''}">${dxi(DX.speaking===i?'stop':'speak',15)}</button>
@@ -2321,7 +2345,7 @@ function ttClick(d){
 if(!Array.isArray(D.chats))D.chats=[];
 const CHAT_MAX=40,CHAT_MSGS=80;
 function chatStore(){
-  const msgs=st.chat.filter(m=>!m.pending||m[0]==='me').slice(-CHAT_MSGS).map(m=>{const o={w:m[0],t:m[1]};if(m.sys)o.sys=1;if(m.q)o.q=m.q;if(m.att)o.att={name:m.att.name||'Photo'};if(m.pic&&m.pic!=='none')o.pic=m.pic;if(m.svg)o.svg=m.svg;if(m.imgKey)o.imgKey=m.imgKey;if(m.imgDesc)o.imgDesc=m.imgDesc;if(m.imgBy)o.imgBy=m.imgBy;if(m.imgLine)o.imgLine=m.imgLine;if(m.found)o.found=m.found,o.fk=m.fk||0;return o});
+  const msgs=st.chat.filter(m=>!m.pending||m[0]==='me').slice(-CHAT_MSGS).map(m=>{const o={w:m[0],t:m[1]};if(m.sys)o.sys=1;if(m.q)o.q=m.q;if(m.att)o.att={name:m.att.name||'Photo'};if(m.pic&&m.pic!=='none')o.pic=m.pic;if(m.svg)o.svg=m.svg;if(m.imgKey)o.imgKey=m.imgKey;if(m.imgDesc)o.imgDesc=m.imgDesc;if(m.imgBy)o.imgBy=m.imgBy;if(m.imgLine)o.imgLine=m.imgLine;if(m.body)o.body=m.body;if(m.found)o.found=m.found,o.fk=m.fk||0;return o});
   if(!msgs.some(m=>m.w==='me'))return;
   if(!st.chatId)st.chatId='c'+Date.now().toString(36);
   const first=msgs.find(m=>m.w==='me').t.replace(/^(Explain this directly[^:]*|Give me a 3-question[^:]*|Make 6 short flashcards[^:]*|Summarise this[^:]*|Write this as a complete[^:]*):\s*/i,'');
@@ -2329,7 +2353,7 @@ function chatStore(){
   D.chats=[entry,...D.chats.filter(c=>c.id!==st.chatId)].slice(0,CHAT_MAX);save()}
 function chatNew(){if(st.typing)return;chatStore();st.chat=[];st.chatId=null;st.dmode=null;closeSheet();render();view.scrollTop=0}
 function chatOpen(id){const c=D.chats.find(x=>x.id===id);if(!c||st.typing)return;chatStore();
-  st.chat=c.msgs.map(m=>{const a=[m.w,m.t];if(m.sys)a.sys=1;if(m.q)a.q=m.q;if(m.att)a.att={name:m.att.name};if(m.pic)a.pic=m.pic;if(m.svg)a.svg=m.svg;if(m.imgKey)a.imgKey=m.imgKey;if(m.imgDesc)a.imgDesc=m.imgDesc;if(m.imgBy)a.imgBy=m.imgBy;if(m.imgLine)a.imgLine=m.imgLine;if(m.found)a.found=m.found,a.fk=m.fk||0;return a});
+  st.chat=c.msgs.map(m=>{const a=[m.w,m.t];if(m.sys)a.sys=1;if(m.q)a.q=m.q;if(m.att)a.att={name:m.att.name};if(m.pic)a.pic=m.pic;if(m.svg)a.svg=m.svg;if(m.imgKey)a.imgKey=m.imgKey;if(m.imgDesc)a.imgDesc=m.imgDesc;if(m.imgBy)a.imgBy=m.imgBy;if(m.imgLine)a.imgLine=m.imgLine;if(m.body)a.body=m.body;if(m.found)a.found=m.found,a.fk=m.fk||0;return a});
   st.chatId=c.id;closeSheet();render();scrollChat()}
 const chatWhen=t=>{const d=new Date(t),n=new Date();const days=Math.floor((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);
   return days===0?'Today, '+hm(d.getHours()*60+d.getMinutes()):days===1?'Yesterday':days<7?DAYL[(d.getDay()+6)%7]:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
@@ -2343,7 +2367,7 @@ function chatHistory(){
 function chatClick(d){
   if(d.chatopen){chatOpen(d.chatopen);return true}
   if(d.chatdel){D.chats=D.chats.filter(c=>c.id!==d.chatdel);if(st.chatId===d.chatdel)st.chatId=null;save();chatHistory();return true}
-  if(d.imgnext!=null){const m=st.chat[+d.imgnext];if(m&&m.found){m.fk=(m.fk+1)%m.found.length;const y=view.scrollTop;render();view.scrollTop=y;chatStore()}return true}
+  if(d.imgnext!=null){const m=st.chat[+d.imgnext];if(m&&m.found){m.fk=(m.fk+2)%m.found.length;const y=view.scrollTop;render();view.scrollTop=y;chatStore()}return true}
   if(d.imgmake!=null||d.imgagain!=null){const i=+(d.imgmake??d.imgagain),m=st.chat[i];if(m&&m.imgLine)dxImage(i,m.imgLine,m.q,'make');return true}
   if(d.imgfind!=null){const i=+d.imgfind,m=st.chat[i];if(m&&m.imgLine)dxImage(i,m.imgLine,m.q,'find');return true}
   if(d.imgsave!=null){const m=st.chat[+d.imgsave];if(m)saveImg(m);return true}
@@ -2533,6 +2557,18 @@ async function srcStock(q){
   const j=await jget(PHOTO_PROXY+'/search?n=8&q='+enc(q),8000);
   return ((j&&j.results)||[]).map(r=>({src:r.src,check:r.check,title:r.title,about:r.title,by:r.by,byUrl:r.byUrl,lic:r.lic,page:r.page,site:r.site,siteUrl:r.siteUrl,
     uid:r.site==='Unsplash'?r.id:'',w:r.w,h:r.h,mime:'image/jpeg',trust:3}))}
+/* Pictures from across the web (official websites, universities, government, news), through Brave Search's image
+   index and StudyFlow's photo service (which keeps the key secret). Trusted and official sites rank higher; social
+   media, watermarked stock sites and low-confidence results rank lower or are dropped. Donxy checks every one. */
+const WEB_TRUST=/(\.gov(\.[a-z]{2})?|\.edu(\.[a-z]{2})?|\.ac\.[a-z]{2}|\.mil|\.int)$|(^|\.)(un\.org|who\.int|unesco\.org|worldbank\.org|britannica\.com|nationalgeographic\.com|smithsonianmag\.com|si\.edu|bbc\.co\.uk|bbc\.com|reuters\.com|apnews\.com|aljazeera\.com|graphic\.com\.gh|myjoyonline\.com|citinewsroom\.com|gna\.org\.gh|ghanaweb\.com|nasa\.gov|noaa\.gov|nih\.gov|cdc\.gov|mayoclinic\.org|clevelandclinic\.org|khanacademy\.org|wikipedia\.org|wikimedia\.org|nature\.com|sciencedirect\.com)$/i;
+const WEB_BAD=/(^|\.)(pinterest\.[a-z.]+|pinimg\.com|facebook\.com|fbcdn\.net|instagram\.com|tiktok\.com|x\.com|twitter\.com|reddit\.com|redd\.it|quora\.com|shutterstock\.com|alamy\.com|dreamstime\.com|istockphoto\.com|gettyimages\.[a-z.]+|123rf\.com|depositphotos\.com|vecteezy\.com|freepik\.com|aliexpress\.com|amazon\.[a-z.]+|ebay\.[a-z.]+|etsy\.com|jumia\.[a-z.]+)$/i;
+async function srcWeb(q){
+  if(!PHOTO_PROXY)return [];
+  const j=await jget(PHOTO_PROXY+'/web-images?q='+enc(q),9000);
+  return ((j&&j.results)||[]).filter(r=>r.src&&r.site&&!WEB_BAD.test(r.site)&&r.conf!=='low').map(r=>{
+    const site=String(r.site).replace(/^www\./,''),official=WEB_TRUST.test(site);
+    return {src:r.src,check:PHOTO_PROXY+'/thumb?u='+enc(r.src),title:r.title||q,about:r.title||'',by:'',lic:'',page:r.page,site,w:r.w,h:r.h,mime:'image/jpeg',web:1,
+      trust:(r.conf==='high'?3:2)+(official?2:0)}})}
 async function srcNasa(q){
   const j=await jget('https://images-api.nasa.gov/search?media_type=image&q='+enc(q));
   return ((j.collection&&j.collection.items)||[]).slice(0,6).map(it=>{const d=it.data&&it.data[0],l=it.links&&it.links[0];if(!d||!l)return null;
@@ -2582,6 +2618,7 @@ async function picFind(q,kind,desc){
   const jobs=[wpFiles(qs),wdFiles(q).catch(()=>[]),cmSearch(q+(kind==='diagram'?' diagram':''),'incategory:Quality_images',3),cmSearch(q+(kind==='diagram'?' diagram':''),'',1)];
   if(SPACE_RE.test(q))jobs.push(srcNasa(q));
   if(kind!=='diagram')jobs.push(srcStock(q).catch(()=>[]));
+  jobs.push(srcWeb(q+(kind==='diagram'?' diagram':'')).catch(()=>[]));
   const got=await Promise.allSettled(jobs),files={},direct=[];
   got.forEach((g,k)=>{if(g.status!=='fulfilled')return;for(const x of g.value){if(x.file){const f=x.file.replace(/^(Image|file):/i,'File:');
       if(!/\.(jpe?g|png|webp|svg|tiff?)$/i.test(f))continue;const o=files[f];if(!o||o.trust<x.trust)files[f]={trust:x.trust,why:(o?o.why+' ':'')+(x.why||'')}}else direct.push(x)}});
@@ -2594,10 +2631,10 @@ async function picFind(q,kind,desc){
   // Donxy checks the best four. Only pictures it rates 7 or more are shown. If it can't check right now,
   // only the most trusted matches are shown (a Wikipedia article's own picture with matching words).
   if(kind==='diagram')cands.forEach(c=>{if(c.check)c.check=c.check.replace(/\/330px-/,'/640px-')});
-  const top=cands.slice(0,5),sc=await picCheck(desc||q,top,q,kind);let list;
-  if(sc){list=top.map((c,k)=>Object.assign(c,{ok:sc[k]})).filter(c=>c.ok>=7).sort((a,b)=>b.ok-a.ok||b.score-a.score)}
+  const top=cands.slice(0,6),sc=await picCheck(desc||q,top,q,kind);let list;
+  if(sc){list=top.map((c,k)=>Object.assign(c,{ok:sc[k]})).filter(c=>c.ok>=7||(c.ok==null&&c.score>=8)).sort((a,b)=>(b.ok??7)-(a.ok??7)||b.score-a.score)}
   else list=cands.filter(c=>c.score>=8).slice(0,3);
-  list=list.map(({src,title,by,byUrl,lic,page,site,siteUrl,uid,ok})=>({src,title,by,byUrl,lic,page,site,siteUrl,uid,ok}));
+  list=list.map(({src,title,by,byUrl,lic,page,site,siteUrl,uid,ok,web})=>({src,title,by,byUrl,lic,page,site,siteUrl,uid,ok,web}));
   if(list.length)LC.put(key,list,200);return list}
 /* Donxy makes the picture itself. */
 const SVG_SYS=`You are an expert illustrator of clear educational diagrams and friendly illustrations, drawing in SVG.
@@ -2652,25 +2689,27 @@ async function dxImage(i,line,q,how){
     if(step==='find'){const l=await picFind(P.search,P.kind,P.desc).catch(()=>[]);if(l.length){m.found=l;m.imgBy='found';ok=true}}
     else{m.imgBusy='make';render();ok=await imgMake(m,P)}
     if(ok)break}
-  m.imgBusy=0;m[1]=ok?P.desc.charAt(0).toUpperCase()+P.desc.slice(1):'I couldn\'t find or make that picture right now. Please try again in a minute.';
+  m.imgBusy=0;m[1]=ok?(m.body||P.desc.charAt(0).toUpperCase()+P.desc.slice(1)):(m.body||'I couldn\'t find or make that picture right now. Please try again in a minute.');
   if(!ok)m.sys=1;
   render();scrollChat();chatStore()}
 function imgHtml(m,i){
   if(m.imgBusy)return `<div class="aimg busy"><div class="tdots ttspin"><i></i><i></i><i></i></div><small>${m.imgBusy==='find'?'Donxy is finding and checking pictures…':'Donxy is making your picture…'}</small></div>`;
   const b=(a,l)=>`<button class="docbtn" ${a}="${i}">${l}</button>`;
-  if(m.found&&m.found.length){const f=m.found[m.fk%m.found.length];
+  if(m.found&&m.found.length){
     const lnk=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:t;
-    const credit=f.siteUrl?`Photo by ${lnk(f.byUrl,esc(f.by||'unknown'))} on`:[f.by&&'by '+esc(f.by),f.lic&&esc(f.lic)].filter(Boolean).join(' · ');
-    return `<figure class="aimg"><img src="${esc(f.src)}" data-found="${i}" alt="${esc(f.title)}" referrerpolicy="no-referrer">
-      <figcaption class="credit"><span>${f.ok>=7?'<em class="okpic">✓ Checked by Donxy</em> ':''}📷 <b>${esc(f.title).slice(0,90)}</b>${credit?' · '+credit:''}${f.siteUrl?' ':' · '}<a href="${esc(f.siteUrl||f.page)}" target="_blank" rel="noopener">${esc(f.site)}</a></span></figcaption>
-      <div class="imgacts">${m.found.length>1?b('data-imgnext',`↻ Another picture <small>${m.fk%m.found.length+1}/${m.found.length}</small>`):''}${b('data-imgmake','✏️ Draw it instead')}${b('data-imgsave','⬇ Save')}</div></figure>`}
+    const n=m.found.length,shown=[m.found[m.fk%n]].concat(n>1?[m.found[(m.fk+1)%n]]:[]);
+    const fig=(f,k)=>{const credit=f.siteUrl?`Photo by ${lnk(f.byUrl,esc(f.by||'unknown'))} on ${lnk(f.siteUrl,esc(f.site))}`
+        :`Source: ${lnk(f.page,esc(f.site))}${f.by?' · '+esc(f.by):''}${f.lic?' · '+esc(f.lic):''}`;
+      return `<figure class="aimg${k?' second':''}"><img src="${esc(f.src)}" data-found="${i}" data-fk="${(m.fk+k)%n}" alt="${esc(f.title)}" referrerpolicy="no-referrer" loading="lazy">
+      <figcaption class="credit gcap">${esc(f.title).slice(0,110)}. ${credit}${f.ok>=7?' <em class="okpic">✓ Checked</em>':''}</figcaption></figure>`};
+    return `<div class="aimgs">${shown.map(fig).join('')}<div class="imgacts">${n>2?b('data-imgnext',`↻ More pictures`):''}${b('data-imgmake','✏️ Draw it instead')}${b('data-imgsave','⬇ Save')}</div></div>`}
   if(m.imgKey&&!m.imgUrl){slGet(m.imgKey).then(x=>{if(x){m.imgUrl=URL.createObjectURL(x);render()}}).catch(()=>{});return ''}
   const src=m.imgUrl||(m.svg&&svgSrc(m.svg));if(!src)return '';
   return `<figure class="aimg"><img src="${src}" alt="${esc(m.imgDesc||'Picture made by Donxy')}"><figcaption class="credit"><span>${m.imgBy==='ai'?'✨ Picture made by Donxy':'✏️ Drawn by Donxy'}</span></figcaption>
     <div class="imgacts">${m.imgLine?b('data-imgagain','↻ Try again')+b('data-imgfind','📷 Find a real picture'):''}${b('data-imgsave','⬇ Save')}</div></figure>`}
 // A real picture that won't load is skipped; when none are left, Donxy makes one.
 document.addEventListener('error',e=>{const el=e.target;if(!el||el.tagName!=='IMG'||el.dataset.found==null)return;
-  const i=+el.dataset.found,m=st.chat[i];if(!m||!m.found)return;m.found.splice(m.fk%m.found.length,1);
+  const i=+el.dataset.found,m=st.chat[i];if(!m||!m.found)return;m.found.splice(+(el.dataset.fk??m.fk)%m.found.length,1);if(m.found.length)m.fk%=m.found.length;
   if(!m.found.length){m.found=null;if(m.imgLine)dxImage(i,m.imgLine,m.q,'make');return}render()},true);
 async function saveImg(m){
   let blob=null;
@@ -2706,7 +2745,8 @@ function render(){renderDock();const inApp=st.stage==='app';$('#screen').classLi
  const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
  if(showCi)$('#dq').placeholder=st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise',doc:'Document',img:'Image'}[st.dmode]+(st.dmode==='doc'?': what should I write?':st.dmode==='img'?': what should I draw?':': which topic?'):'Ask Donxy anything…';
  view.innerHTML=st.stage==='focus'?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'')}
-function go(tab){st.sv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
+function go(t,...r){if(t!=='donxy'&&st.pf)pfSet(null);return go0(t,...r)}
+function go0(tab){st.sv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
 
 /* =====================================================================
    EVENTS
@@ -2758,7 +2798,8 @@ document.addEventListener('click',e=>{
   case 'ageunder':D.adult=false;save();render();break;
   case 'agereset':delete D.adult;save();render();break;
   case 'dxattach':$('#dqf').click();break;
-  case 'dxsend':{const q=$('#dq');const v=q.value;q.value='';dxAsk(v);q.blur();break}
+  case 'dxsend':{const q=$('#dq');const v=q.value;q.value='';dxSend(v);q.blur();break}
+  case 'pfclear':pfSet(null);break;
   case 'obnext':if(st.ob<OB.length-1){st.ob++;st.obDir='fr';render();autoOb()}else{D.introSeen=true;save();st.stage='name';render();setTimeout(()=>$('#nm')?.focus(),300)}break;
   case 'obprev':if(st.ob>0){st.ob--;st.obDir='fl';render();autoOb()}break;
   case 'skip':D.introSeen=true;save();st.stage='name';render();break;
@@ -2818,7 +2859,7 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()})
 document.addEventListener('input',e=>{if(e.target.id!=='subq')return;const q=e.target.value.trim(),r=$('#subres');if(!r)return;if(!q){r.innerHTML='';return}
  const m=ALLSUBS.filter(n=>n.toLowerCase().includes(q.toLowerCase())).slice(0,12);
  r.innerHTML=`<div class="chips" style="flex-wrap:wrap;margin-top:10px">${m.map(n=>`<button class="chip ${D.subs.includes(n)?'on':''}" data-sub="${esc(n)}">${D.subs.includes(n)?'✓ ':''}${esc(n)}</button>`).join('')}${m.some(n=>n.toLowerCase()===q.toLowerCase())||q.length<2?'':`<button class="chip" data-act="addsub">+ Add "${esc(q)}"</button>`}</div>`});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='subq'){addSub(e.target.value);render();setTimeout(()=>$('#subq')?.focus(),0)}if(e.target.id==='nm')$('[data-act=name]')?.click();if(e.target.id==='dq'){const v=e.target.value;e.target.value='';e.target.blur();dxAsk(v)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='subq'){addSub(e.target.value);render();setTimeout(()=>$('#subq')?.focus(),0)}if(e.target.id==='nm')$('[data-act=name]')?.click();if(e.target.id==='dq'){const v=e.target.value;e.target.value='';e.target.blur();dxSend(v)}});
 // timers keep the right time if the phone sleeps
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.focus?.endsAt)ftick();if(!document.hidden&&st.stage==='app')render()});
 
@@ -2839,7 +2880,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)})();
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
-  if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
+  if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}pfSet(f);setTimeout(()=>$('#dq')?.focus(),50)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
 if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,memAdd,DX_PROMPT,redact,dxAsk,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
