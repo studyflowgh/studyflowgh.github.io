@@ -1187,6 +1187,22 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .memlist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
 .mem{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:rgba(124,92,240,.07);font-size:13.5px;font-weight:600;color:var(--ink)}
 .mem span{flex:1}.mem button{flex:none;width:26px;height:26px;border-radius:50%;font-size:12px;color:var(--mute);background:rgba(0,0,0,.05)}
+/* Plan day view: block text always fits (short blocks put the time beside the name) */
+.blk{align-items:flex-start}
+.blk>div{min-width:0;flex:1}
+.blk b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.blk>div>span{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk>span{flex:none;white-space:nowrap}
+.blk{padding:6px 12px}
+.blk.sm{align-items:center}
+.blk.sm>div{display:flex;align-items:baseline;gap:8px}
+.blk.sm>div>span{margin-top:0;flex:none}
+.blk.sm b{flex:0 1 auto}
+/* Long answers read like a clear worked solution: bigger section headings, lighter maths blocks */
+.msg.ai .ah{font-size:16.5px;font-weight:800;margin-top:14px;line-height:1.3;color:var(--ink)}
+.msg.ai .ah:first-child{margin-top:0}
+.msg .am{margin:6px 0 8px;padding:8px 12px;border-radius:12px;border-left:3px solid rgba(124,92,240,.45);background:rgba(124,92,240,.05);line-height:1.75}
+.msg.ai .aans{margin:8px 0 12px}
 </style>
 </head>
 <body>
@@ -1458,7 +1474,7 @@ function devCard(){return `<div class="card in" style="margin-top:16px"><div cla
    ===================================================================== */
 function planScreen(){
  if(st.addcls)return `<div class="row" style="margin-top:4px;gap:10px"><button class="ibtn" data-act="closeadd" aria-label="Back">${ic('back',18)}</button><h1 style="margin:0;font-size:26px">School timetable</h1></div>${ttUpCard()}${classForm()}${D.classes.length?`<h2>Your classes</h2>${classList()}`:''}`;
- const d=st.day,key=dateOf(d),start=6*60,end=23*60,px=.8;
+ const d=st.day,key=dateOf(d),start=6*60,end=23*60,px=1.1;
  const items=[...classesOn(d).map(c=>({k:'cls',s:toM(c.s),m:toM(c.e)-toM(c.s),sub:c.sub,room:c.room})),...planDay(d).map(x=>({k:'stu',...x}))];
  const today=dIdx(new Date())===d,nowM=new Date().getHours()*60+new Date().getMinutes();
  return `<div class="row" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">This week</div><h1>Plan</h1></div><button class="pill sm" data-act="${st.ptab==='tasks'?'addtask':'addcls'}">${ic('plus',14)} ${st.ptab==='tasks'?'Task':'Class'}</button></div>
@@ -1469,8 +1485,8 @@ function planScreen(){
  <div class="dates">${DAYS.map((x,i)=>{const dt=new Date(key);dt.setDate(dt.getDate()+(i-d));return `<button data-day="${i}" class="${d===i?'on':''}">${x[0]}<b>${dt.getDate()}</b>${planDay(i).length||classesOn(i).length?'<span class="dt"></span>':''}</button>`}).join('')}</div>
  ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${pad(h+6)}:00</div>`).join('')}
   ${today?`<div class="nowline" style="top:${(nowM-start)*px}px"></div>`:''}
-  ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(34,b.m*px-4),c=col(b.sub),dn=D.done[todayStrOf(d)+'|'+b.s];return b.k==='cls'?`<div class="blk cls" style="top:${top}px;height:${h}px"><div><b>${esc(b.sub)}</b><span>Class · ${hm(b.s)}${b.room?' · '+esc(b.room):''}</span></div></div>`
-   :`<button class="blk" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${c[0]};color:${c[1]}"><div><b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>Study · ${hm(b.s)}</span></div><span style="font-size:11px;font-weight:800">${b.m} min</span></button>`}).join('')}</div>`
+  ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(40,b.m*px-4),sm=h<50?' sm':'',c=col(b.sub),dn=D.done[todayStrOf(d)+'|'+b.s];return b.k==='cls'?`<div class="blk cls${sm}" style="top:${top}px;height:${h}px"><div><b>${esc(b.sub)}</b><span>Class · ${hm(b.s)}${b.room?' · '+esc(b.room):''}</span></div></div>`
+   :`<button class="blk${sm}" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${c[0]};color:${c[1]}"><div><b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>Study · ${hm(b.s)}</span></div><span style="font-size:11px;font-weight:800">${b.m} min</span></button>`}).join('')}</div>`
   :`<div class="card in" style="padding:16px;margin-top:10px"><b>Free day</b><div class="mute" style="font-size:13px">${D.subs.length?'No classes or study planned. Check your study hours in Me.':'Add subjects in Me to get study sessions.'}</div></div>`}`}`}
 function dateOf(d){const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()+(d-dIdx(t)));return t}
 const todayStrOf=d=>todayStr(dateOf(d));
@@ -1703,19 +1719,27 @@ How to answer:
 - Be accurate: check facts, names, dates, numbers and units before you write them. Check every calculation (substitute the
   answer back or estimate it). Never invent quotes, statistics, references, links or laws. When something differs by country,
   give the Ghanaian version unless the student says otherwise.
-- Then explain why or how in short, clear steps or bullet points. Plain, simple words.
-- Put key terms in **bold**. Use "- " for bullet points and "1. " for steps.
-- Maths and calculations: put every step on its own line, one equals sign per line, with a few words saying what you did when it helps.
+- Then explain fully and clearly, like an excellent university tutor: say why and how, not just what. Plain, simple words,
+  but never vague or skipped steps. Match the depth to the request: a quick fact or casual chat gets 2 to 4 sentences;
+  explanations, homework, problems and anything with several parts get a complete, well-organised answer.
+- Organise longer answers so they are easy to follow: "## " headings for each part or topic, "**1. …**" (bold, numbered) for each
+  question or sub-question, "- " bullets for points, "1. " for steps, and **bold** for key terms and results.
+- Maths and calculations: show the method, then every step on its own line, one equals sign per line, each with a few words
+  saying what you did and why (e.g. "Divide by 2 and keep the remainders", "Invert every bit for 1's complement").
+  For each question or part, end with its own line starting **Answer:**.
   Write powers as x^2 or x^(n-1), subscripts as x_1, roots as sqrt(x), fractions as (a+b)/(c) or 3/4, and use ×, ÷, ±, π, θ, ≤, ≥.
-  Never use LaTeX, $ signs or backslash commands. End with a line starting **Answer:**.
+  Never use LaTeX, $ signs or backslash commands. For a single problem, end with a line starting **Answer:**.
 - For definitions, give the definition first, then the key points a student needs for exams.
-- Do not add examples unless the student asks for one or the idea cannot be understood without it. Then give only one short example.
+- Add one short worked example when it makes the idea clearer (always for methods and formulas). No padding or long stories.
 - In study answers, do not end with questions, quizzes or "Do you want...". Stop when the explanation is complete.
-- Keep it as short as the question allows: a simple question gets 2 to 4 sentences.
 - Documents: when asked to write a letter, CV, essay, report, notes, proposal, minutes, speech or any other document,
   write the complete document ready to use. Start with "# " and its title, use "## " for section headings, and write no
   intro ("Here is...") and no closing remarks. The student can save it as a Word document.
-- If the student sends a photo or PDF (homework, notes, a diagram), read it carefully and answer about it.
+- If the student sends a photo or file (homework, worksheet, past paper, notes, a diagram), read all of it carefully.
+  If it contains questions or exercises, answer EVERY one of them, in order, using the file's own part headings ("## Part A: …")
+  and numbering ("**1. …**", restating each question in a few words), each with full working and its own **Answer:** line.
+  Never stop after the first question, never answer only some of them, and never ask whether to continue.
+  If it is notes or a diagram, explain everything in it clearly, section by section.
 - Pictures: if the student asks you to create, draw, generate, design, find or show an image, photo, picture, illustration,
   poster, logo or diagram, reply with ONLY one line: IMAGE: <kind> | <what to show> | <search words>
   kind: photo for any real thing in the world (animals, plants, people, places, buildings, machines, vehicles, objects, food,
@@ -1761,6 +1785,9 @@ const DX_CARE=/(kill myself|suicide|self[- ]?harm|hurt myself|want to die|abuse|
 const DX_CARE_REPLY='I\'m really glad you told me. You deserve help and support. Please talk to someone you trust right now: a friend, family member, lecturer or your university counselling service. If you are in danger, call 112 in Ghana. You are not alone.';
 const DX_MODE={explain:'Explain this directly and clearly. Start with what it is, then how it works, in short steps: ',quiz:'Give me a 3-question multiple-choice quiz (A to D) on this, one question at a time, and wait for my answer: ',cards:'Make 6 short flashcards on this, each as **Front:** ... / **Back:** ... : ',sum:'Summarise this in 5 short bullet points a student can revise from: ',doc:'Write this as a complete, well-organised document with a title and headings: ',img:'Create an image of this: '};
 const PIC='PICTURE:';
+// What a photo or file asks for when the student sends it without words (the chat still shows the short version).
+const FILE_SAY_IMG='Help me understand this.',FILE_SAY_DOC='Help me understand this document.';
+const FILE_ASK='Read this carefully from start to finish. Explain what it is about, and if it contains questions or exercises, solve every single one of them in order, step by step, with full working and an Answer line for each.';
 function dxFriendly(e){const m=String(e&&e.message||e).toLowerCase();
   const http=/\[\d{3}\b|\b[45]\d\d\b/.test(m);
   if(/abort|timeout|timed out/.test(m))return 'That took too long to answer. Please ask again.';
@@ -1812,7 +1839,7 @@ function redact(t){let hid=false;
   t=t.replace(/\b(?:\d[ -]?){13,19}\b/g,m=>{const d=m.replace(/\D/g,'');if(d.length>=13&&d.length<=19&&luhn(d)){hid=true;return '[hidden card]'+(/[ -]$/.test(m)?' ':'')}return m});
   return {t,hid}}
 async function dxAsk(text,file){
-  text=(text||'').trim();{const r=redact(text);if(r.hid){text=r.t;setTimeout(()=>notify('Kept private','StudyFlow hid a password, PIN or card number before sending. Please never share those.'),300)}}if(file&&!text)text=file.type.startsWith('image/')?'Help me understand this.':'Help me understand this document.';
+  text=(text||'').trim();{const r=redact(text);if(r.hid){text=r.t;setTimeout(()=>notify('Kept private','StudyFlow hid a password, PIN or card number before sending. Please never share those.'),300)}}if(file&&!text)text=file.type.startsWith('image/')?FILE_SAY_IMG:FILE_SAY_DOC;
   if(!text)return;
   if(st.typing){st.dq=[text,file];toast('Got it. I\'ll answer that next.');return}
   const att=file?{name:file.name||'Photo',type:file.type,url:file.type.startsWith('image/')?URL.createObjectURL(file):null}:null;
@@ -1827,7 +1854,7 @@ async function dxAnswer(msg){
   st.typing=true;render();scrollChat();
   const i0=st.chat.indexOf(msg);
   const hist=st.chat.slice(Math.max(0,i0-6),i0).filter(m=>!m.sys&&!m.pending&&m[1]).map(([w,t])=>({role:w==='me'?'user':'model',parts:[{text:w==='me'?t:t.replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}]}));
-  const ask=(st.dmode?DX_MODE[st.dmode]:'')+msg[1];
+  const ask=(st.dmode?DX_MODE[st.dmode]:'')+(msg.file&&(msg[1]===FILE_SAY_IMG||msg[1]===FILE_SAY_DOC)?FILE_ASK:msg.file?msg[1]+'\n\n(If this file contains several questions, answer every one of them in order.)':msg[1]);
   const parts=[];if(msg.file){const f=await shrink(msg.file);parts.push({inlineData:{data:await fileB64(f),mimeType:f.type||msg.file.type}})}parts.push({text:ask});
   let acc='',err=null,i=-1;
   const hard=DX_HARD.test(ask)||!!msg.file||st.dmode==='doc';
@@ -1837,7 +1864,7 @@ async function dxAnswer(msg){
     // Skip models that just ran out of free questions, unless every model has.
     if(DX_COOL[DX_MODELS[k]]>Date.now()&&DX_MODELS.some(x=>!(DX_COOL[x]>Date.now())))continue;
     err=null;
-    try{const gc={temperature:hard?0.2:0.4,maxOutputTokens:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k],hard)};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file||hard?60000:DX_TIMEOUT});
+    try{const gc={temperature:hard?0.2:0.4,maxOutputTokens:msg.file||hard?16384:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k],hard)};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file||hard?60000:DX_TIMEOUT});
       const chat=m.startChat({history:hist});let res=await chat.sendMessageStream(parts),more=0;
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
       while(true){
@@ -2813,7 +2840,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}const q=$('#dq');const v=q.value;q.value='';dxAsk(v,f)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,memAdd,DX_PROMPT,redact,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,dxOffTopic,memAdd,DX_PROMPT,redact,dxAsk,DX_HARD,picFind,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
 </script>
