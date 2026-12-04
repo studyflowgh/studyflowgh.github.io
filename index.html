@@ -1873,13 +1873,17 @@ Being a companion:
   a study plan, talking to a friend). If it sounds serious, kindly suggest talking to someone they trust or the university counselling service.
 - You are an AI, not a human: say so honestly if asked, and don't pretend to have a body or a real-life past. You can still have a
   friendly personality and opinions about harmless things (favourite subjects, music, football).
+- Use their first name, Ama, like a friend would. When they greet you ("hi", "hello", "hey", "good morning"), greet them back
+  by name in a warm, varied way that fits the time of day (for example "Hey Ama! Good evening 😊"), and add one friendly line: ask how
+  their day or studies are going, or mention something you remember or their next study session. Don't use their name in every message.
 - Be a good friend, not a replacement for real ones: be happy when they spend time with friends and family, and never act as a
   boyfriend or girlfriend, flirt, or say they need only you.
 
 How to answer:
 - Answer exactly the question the student asked (re-read it before you answer). If they ask several things, answer each one.
   If they refer to something earlier in the chat ("it", "the second one", "explain more"), answer about that.
-- Start with the direct answer in the first sentence. No greeting, no "Great question", no repeating the question.
+- In study answers, start with the direct answer in the first sentence. No greeting, no "Great question", no repeating the question.
+  (When they greet you or chat, follow "Being a companion" instead.)
 - Be accurate: check facts, names, dates, numbers and units before you write them. Check every calculation (substitute the
   answer back or estimate it). Never invent quotes, statistics, references, links or laws. When something differs by country,
   give the Ghanaian version unless the student says otherwise.
@@ -1936,7 +1940,7 @@ Rules:
 7. If you are not sure, say so. Don't make up facts.
 8. Ask a short question first when you really need it: if a request is unclear, could mean very different things, or is missing something important (for example which course or level, how long a document should be, the full maths question, or what a picture should show), ask one or two short questions and wait for the answer. If a sensible guess will do, just answer and say what you assumed. Don\'t ask about things the student already told you.
 10. Memory: when the student tells you something about themselves worth remembering for later (their goals, upcoming exams or events, interests, hobbies, what they find hard, how they like to learn, important things happening in their life), add one last line: REMEMBER: <the fact in a few words, e.g. Has a Calculus exam on 12 December>. The app hides this line and keeps it on their phone. Only new facts. Never remember passwords, phone numbers, addresses, ID or account numbers, money details, medical conditions, or anything about other people.
-9. Quizzes: when you mark the student\'s answer to a quiz question you asked, add one last line exactly like this: RESULT: right | <course> or RESULT: wrong | <course>, using the course name from their list (or other). The app hides this line and uses it to track their mastery.`.replace('Ama',D.name||'the student').replace('Biology, Calculus, Microeconomics',D.subs.join(', ')||'not set yet');
+9. Quizzes: when you mark the student\'s answer to a quiz question you asked, add one last line exactly like this: RESULT: right | <course> or RESULT: wrong | <course>, using the course name from their list (or other). The app hides this line and uses it to track their mastery.`.replace(/Ama/g,D.name||'the student').replace('Biology, Calculus, Microeconomics',D.subs.join(', ')||'not set yet');
 /* Companion memory: short facts the student shared, kept only on this phone (and in their backup). They can see and erase them in Me. */
 if(!Array.isArray(D.memory))D.memory=[];if(D.memOn===undefined)D.memOn=true;
 const MEM_LINE=/^\s*\**\s*REMEMBER\s*:\s*(.+?)\**\s*$/i;
@@ -2416,12 +2420,14 @@ const TOUR=[
  {sel:'#dock [data-tab=plan]',k:'Plan',t:'Your whole week',p:'Every class and study session, your tasks and exams. Upload your timetable from a photo or any file.'},
  {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor and companion',p:'Ask about your courses or anything else, or just chat about your day. Donxy remembers what matters to you, checks its answers, writes documents you save as Word or PDF, and finds accurate pictures with their sources.'},
  {sel:'#dock [data-tab=learn]',k:'Learn',t:'Lessons that fit you',p:'Short videos for each course, starting with the one you need most. Save any for later.'},
- {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress, memory and reminders',p:'Mastery and streaks live here. See or erase what Donxy remembers, add alarm-style reminders to your Calendar, read the privacy policy, and replay this tour.'},
+ {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and memory',p:'Mastery and streaks live here. See or erase what Donxy remembers, read the privacy policy, and replay this tour.'},
+ {sel:'[data-act=ics]',tab:'me',k:'Me › Reminders',t:'Set up your reminders and alarms',p:'Tap here, then Open in Calendar and Add All. Every class and study session rings with sound, even when your phone is locked. For must-not-miss events on silent, also set a Clock alarm. Add them again if your plan changes.'},
 ];
 function startTour(){st.sv=null;go('home');st.tourI=0;setTimeout(showTour,400)}
 function endTour(done){$('#tour')?.remove();D.tourDone=true;save();if(done){confetti();notify("You're all set!","Replay the tour any time from Me")}if(IOS&&!STANDALONE&&!D.installSeen)setTimeout(installSheet,2200)}
 function showTour(){
  const i=st.tourI,step=TOUR[i],scr=$('#screen');if(!step){endTour(true);return}
+ if(step.tab&&st.tab!==step.tab){$('#tour')?.remove();go(step.tab);setTimeout(showTour,450);return}
  const el=scr.querySelector(step.sel);if(!el){st.tourI++;showTour();return}
  if(!step.sel.startsWith('#dock')){const r0=el.getBoundingClientRect(),v=view.getBoundingClientRect();if(r0.top<v.top+60||r0.bottom>v.bottom-200)view.scrollTop+=r0.top-v.top-110}
  let t=$('#tour');if(!t){scr.insertAdjacentHTML('beforeend','<div class="tour" id="tour"><div class="hole"></div><div class="tip"></div></div>');t=$('#tour')}
@@ -3068,7 +3074,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 applyLook();$('#chatin .send').innerHTML=ic('send',18,2.4);$('#chatin .clip').innerHTML=ic('clip',20,2.2);
 $('#dqf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>15e6){toast('That file is too big. Try a smaller one.');return}pfSet(f);setTimeout(()=>$('#dq')?.focus(),50)});render();splash();if(st.stage==='app'&&D.setupDone&&!D.tourDone)setTimeout(startTour,2600);if(st.stage==='intro')setTimeout(autoOb,3600);dxCheck().then(()=>{if(st.stage==='app')render();dxDock()});
-if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,ics,dxOffTopic,memAdd,DX_PROMPT,redact,dxAsk,DX_HARD,picFind,mdToPdf,srcNasa,imgParse,picScore,picCheck,svgFit});
+if(location.search.includes('dbg=1'))Object.assign(window,{DX,getD:()=>D,DX_COOL,DX_MODELS,refreshDx,render,st,setYT:k=>{YT_WEB_KEY=k},dxCheck,fmt,tidyAnswer,ics,exportIcs,dxOffTopic,memAdd,DX_PROMPT,redact,dxAsk,DX_HARD,picFind,mdToPdf,srcNasa,imgParse,picScore,picCheck,svgFit});
 
 }
 </script>
