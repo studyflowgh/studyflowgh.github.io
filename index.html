@@ -1359,6 +1359,10 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .pbusy{display:flex;align-items:center;gap:14px;padding:18px;margin-top:16px}.pbusy b{display:block;font-size:15px}.pbusy small{display:block;font-size:12.5px}
 .pbusy .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(124,92,255,.2);border-top-color:var(--violet);animation:pspin .8s linear infinite;flex:none}
 @keyframes pspin{to{transform:rotate(360deg)}}
+/* iPhone Safari doesn't clip blurred, spinning layers to the sphere's rounded edge, so their square corners showed.
+   Clip each colour layer to the sphere's circle itself (the layers are 150% of the sphere, so a 33.3% circle = the sphere's edge). */
+.orb i:nth-child(1),.orb i:nth-child(2){clip-path:circle(33.333% at 50% 50%)}
+.orb i:nth-child(3){border-radius:50%}
 </style>
 </head>
 <body>
