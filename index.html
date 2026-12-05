@@ -2235,6 +2235,29 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .screen.dk .lx-top small,.screen.dk .lx-links button,.screen.dk .lx-qz{color:#B9A6FF}
 .lx-search input{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important;border-radius:0!important}
 .lx-sl,.lx-sl *{text-shadow:none!important}
+/* ===== Plan: days ahead, clear labels, holidays ===== */
+.pdates{display:flex;gap:6px;overflow-x:auto;margin:12px -20px 6px;padding:10px 20px 6px;scrollbar-width:none;scroll-snap-type:x proximity}.pdates::-webkit-scrollbar{display:none}
+.pdates button{position:relative;flex:0 0 50px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 7px;border-radius:18px;font-size:11px;font-weight:700;color:var(--mute);scroll-snap-align:start;transition:all .25s}
+.pdates button b{font-size:17px;color:var(--ink)}
+.pdates button .pm{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#8C6CF5}
+.pdates button .dt{width:5px;height:5px;border-radius:50%;background:var(--violet,#7C5CF0);margin-top:3px}.pdates button .dt.off{background:transparent}
+.pdates button .he{font-size:11px;line-height:1;margin-top:2px}
+.pdates button.hol{background:rgba(255,159,106,.14)}.pdates button.spc{background:rgba(229,139,240,.12)}
+.pdates button.on{background:linear-gradient(180deg,#9A7CFF,#7C5CF0);color:rgba(255,255,255,.85);box-shadow:0 10px 18px -10px rgba(110,70,240,.8);transform:translateY(-2px)}.pdates button.on b{color:#fff}.pdates button.on .dt{background:#fff}
+.hcard{display:flex;align-items:center;gap:12px;margin:8px 0 4px;padding:12px 14px;border-radius:20px}
+.hcard.h{background:linear-gradient(120deg,#FFF1E3,#FCE6F4);color:#7A3E12}.hcard.s{background:linear-gradient(120deg,#F1ECFF,#FCE9F6);color:#4B33C9}
+.hce{font-size:26px}.hcard b{display:block;font-size:14.5px}.hcard small{font-size:12px;font-weight:600;opacity:.85}
+.plegend{display:flex;gap:16px;margin:10px 2px 2px;font-size:12px;font-weight:700;color:var(--mute)}.plegend span{display:flex;align-items:center;gap:6px}
+.plegend i{width:12px;height:12px;border-radius:4px}.plegend .lc{background:linear-gradient(135deg,#3B2A86,#5B3FD1)}.plegend .ls{background:#EDE6FF;border:1.5px dashed #A48BFF}
+.blk.cls{background:linear-gradient(135deg,#2E2170,#5B3FD1)!important;border:0!important;color:#fff!important;box-shadow:0 10px 20px -14px rgba(46,33,112,.9)}
+.blk.cls b{color:#fff!important}.blk.cls span{color:rgba(255,255,255,.8)!important;opacity:1}
+.blk.cls.holc{opacity:.55}
+.blk:not(.cls){border:1.5px dashed rgba(106,75,227,.28)}
+.btag{display:block;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.8px;margin-bottom:2px;color:rgba(255,255,255,.85)}
+.btag.stu{color:#7C5CF0}
+.blk.sm .btag{display:none}
+.btag u{text-decoration:none}.blk.sm .btag{display:inline;margin-right:5px}.blk.sm .btag u{display:none}.blk.sm>div{display:flex;align-items:center;gap:4px;min-width:0}.blk.sm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcard p{margin:6px 0 0;font-size:13px;line-height:1.45;font-weight:600;opacity:.95}
 </style>
 </head>
 <body>
@@ -2640,19 +2663,21 @@ function devCard(){return `<div class="card in" style="margin-top:16px"><div cla
    ===================================================================== */
 function planScreen(){
  if(st.addcls)return `<div class="row" style="margin-top:4px;gap:10px"><button class="ibtn" data-act="closeadd" aria-label="Back">${ic('back',18)}</button><h1 style="margin:0;font-size:26px">School timetable</h1></div>${ttUpCard()}${classForm()}${D.classes.length?`<h2>Your classes</h2>${classList()}`:''}`;
- const d=st.day,key=dateOf(d),start=6*60,end=23*60,px=1.1;
- const items=[...classesOn(d).map(c=>({k:'cls',s:toM(c.s),m:toM(c.e)-toM(c.s),sub:c.sub,room:c.room})),...planDay(d).map(x=>({k:'stu',...x}))];
- const today=dIdx(new Date())===d,nowM=new Date().getHours()*60+new Date().getMinutes();
- return `<div class="row" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">This week</div><h1>Plan</h1></div><div class="row" style="gap:8px"><button class="pill sm pfocus" data-act="quickfocus" aria-label="Start a focus session"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 1.6M9.5 2.5h5"/></svg> Focus</button><button class="pill sm" data-act="${st.ptab==='tasks'?'addtask':'addcls'}">${ic('plus',14)} ${st.ptab==='tasks'?'Task':'Class'}</button></div></div>
+ if(st.pd==null)st.pd=0;const T0=new Date();T0.setHours(0,0,0,0);const sel=new Date(T0.getTime()+st.pd*864e5),d=dIdx(sel),selS=todayStr(sel),start=6*60,end=23*60,px=1.1;
+ const items=[...classesOn(d).map(c=>({k:'cls',s:toM(c.s),m:toM(c.e)-toM(c.s),sub:c.sub,room:c.room})),...(st.pd===0?planDay(d):planFresh(d)).map(x=>({k:'stu',...x}))];
+ const today=st.pd===0,nowM=new Date().getHours()*60+new Date().getMinutes(),hol=calOn(selS),isHol=hol.some(x=>x.type==='h');
+ return `<div class="row" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">${st.pd===0?'Today':sel.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1>Plan</h1></div><div class="row" style="gap:8px"><button class="pill sm pfocus" data-act="quickfocus" aria-label="Start a focus session"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 1.6M9.5 2.5h5"/></svg> Focus</button><button class="pill sm" data-act="${st.ptab==='tasks'?'addtask':'addcls'}">${ic('plus',14)} ${st.ptab==='tasks'?'Task':'Class'}</button></div></div>
  <div class="seg" style="margin:10px 0 2px">${[['time','Timetable'],['tasks','Tasks and deadlines']].map(([k,n])=>`<span class="${st.ptab===k?'on':''}" data-ptab="${k}" role="button" tabindex="0">${n}</span>`).join('')}</div>
  ${st.ptab==='tasks'?tasksView():`
  ${!D.classes.length?`<div class="card in" style="margin:10px 0 4px"><b style="font-size:14px">Add your lecture timetable</b><div class="mute" style="font-size:12px">StudyFlow then plans study time around your classes.</div><div class="row" style="gap:8px;margin-top:10px"><button class="pill" style="flex:1;justify-content:center" data-act="ttup">Upload timetable</button><button class="pill soft" data-act="addcls">Type it in</button></div></div>`:''}
  ${qtOn()?`<button class="qtrow in" data-act="qtopen"><i class="qs"></i><span><b>${D.qt.on?'Quiet time · '+t12s(D.qt.time)+' every day':'Quiet time'}</b><small>${D.qt.on?"Today's verse is ready":'Set a time for a daily '+(isMus()?'Qur\'an':'Bible')+' verse'}</small></span><em>${D.qt.on?'Open':'Set up'}</em></button>`:''}
- <div class="dates">${DAYS.map((x,i)=>{const dt=new Date(key);dt.setDate(dt.getDate()+(i-d));return `<button data-day="${i}" class="${d===i?'on':''}">${x[0]}<b>${dt.getDate()}</b>${planDay(i).length||classesOn(i).length?'<span class="dt"></span>':''}</button>`}).join('')}</div>
+ <div class="pdates" id="pdates">${Array.from({length:42},(_,k)=>{const dt=new Date(T0.getTime()+k*864e5),ds=todayStr(dt),w=dIdx(dt),h=calOn(ds),m=dt.getDate()===1||k===0?dt.toLocaleDateString('en-GB',{month:'short'}):'';return `<button data-pd="${k}" class="${st.pd===k?'on':''} ${h.some(x=>x.type==='h')?'hol':h.length?'spc':''}">${m?`<i class="pm">${m}</i>`:''}${k===0?'Today':DAYS[w].slice(0,3)}<b>${dt.getDate()}</b>${h.length?`<span class="he">${h[0].emoji}</span>`:classesOn(w).length?'<span class="dt"></span>':'<span class="dt off"></span>'}</button>`}).join('')}</div>
+ ${hol.map(x=>`<div class="hcard ${x.type==='h'?'h':'s'} in"><span class="hce">${x.emoji}</span><span><b>${esc(x.name)}</b><small>${x.type==='h'?'Public holiday'+(x.est?' · date to be confirmed':'')+' · lectures may not hold':'Special day'}</small><p>${esc(x.msg)}</p></span></div>`).join('')}
+ ${items.length?`<div class="plegend"><span><i class="lc"></i>School class</span><span><i class="ls"></i>Personal study</span></div>`:''}
  ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${(h+6)%12||12} ${h+6<12?'AM':'PM'}</div>`).join('')}
   ${today&&nowM>=start&&nowM<=end?`<div class="nowline" style="top:${(nowM-start)*px+8}px"><span>${t12(nowM)}</span></div>`:''}
-  ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(40,b.m*px-4),sm=h<50?' sm':'',c=col(b.sub),dn=D.done[todayStrOf(d)+'|'+b.s],cur=today&&nowM>=b.s&&nowM<b.s+b.m,past=today&&nowM>=b.s+b.m,st2=(cur?' cur':'')+(past?' past':''),pr=cur?Math.round((nowM-b.s)/b.m*100):0;return b.k==='cls'?`<div class="blk cls${sm}${st2}" style="top:${top}px;height:${h}px;--p:${pr};--i:${n}"><div><b>${esc(b.sub)}</b><span>Class · ${t12(b.s)}${b.room?' · '+esc(b.room):''}</span></div></div>`
-   :`<button class="blk${sm}${st2}" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${c[0]};color:${c[1]};--p:${pr};--i:${n}"><div><b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>Study · ${t12(b.s)}</span></div><span style="font-size:11px;font-weight:800">${cur?`<em class="nowtag">${b.s+b.m-nowM} min left</em>`:b.m+' min'}</span></button>`}).join('')}</div>`
+  ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(40,b.m*px-4),sm=h<50?' sm':'',c=col(b.sub),dn=D.done[selS+'|'+b.s],cur=today&&nowM>=b.s&&nowM<b.s+b.m,past=today&&nowM>=b.s+b.m,st2=(cur?' cur':'')+(past?' past':''),pr=cur?Math.round((nowM-b.s)/b.m*100):0;return b.k==='cls'?`<div class="blk cls${sm}${st2}${isHol?' holc':''}" style="top:${top}px;height:${h}px;--p:${pr};--i:${n}"><div><em class="btag">🎓<u> CLASS</u></em><b>${esc(b.sub)}</b><span>${t12(b.s)} – ${t12(b.s+b.m)}${b.room?' · '+esc(b.room):''}${isHol?' · may not hold':''}</span></div></div>`
+   :`<button class="blk${sm}${st2}" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${c[0]};color:${c[1]};--p:${pr};--i:${n}"><div><em class="btag stu">📖<u> PERSONAL STUDY</u></em><b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>${t12(b.s)} – ${t12(b.s+b.m)}</span></div><span style="font-size:11px;font-weight:800">${cur?`<em class="nowtag">${b.s+b.m-nowM} min left</em>`:b.m+' min'}</span></button>`}).join('')}</div>`
   :`<div class="card in" style="padding:16px;margin-top:10px"><b>Free day</b><div class="mute" style="font-size:13px">${D.subs.length?'No classes or study planned. Check your study hours in Me.':'Add subjects in Me to get study sessions.'}</div></div>`}`}`}
 setInterval(()=>{if(st.stage==='app'&&st.tab==='plan'&&!st.addcls&&!$('#sheet')?.classList.contains('show')&&!document.hidden){const y=view.scrollTop;render();view.scrollTop=y}},60000);
 function dateOf(d){const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()+(d-dIdx(t)));return t}
@@ -3468,6 +3493,9 @@ function ics(){
   for(let k=0;k<21;k++){const day=new Date(base.getTime()+(k+1)*864e5),ds=day.getFullYear()+pad(day.getMonth()+1)+pad(day.getDate());
    [[450,0],[1170,1]].forEach(([m,pm])=>{const [t,b]=nudgeText(pm,k+off+pm*3);L.push('BEGIN:VEVENT','UID:n'+ds+pm+'@studyflow','DTSTAMP:'+stamp,'DTSTART:'+ds+'T'+pad(Math.floor(m/60))+pad(m%60)+'00','DTEND:'+ds+'T'+pad(Math.floor(m/60))+pad(m%60+5)+'00',
     'SUMMARY:'+t.replace(/[,;]/g,' '),'DESCRIPTION:'+b.replace(/[,;]/g,' '),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+b.replace(/[,;]/g,' '),'TRIGGER:PT0S','END:VALARM','END:VEVENT')})}}
+ // Holidays and special days for the next 3 months, with the greeting at 7:00 AM.
+ {const t0=todayStr(),t1=todayStr(new Date(Date.now()+92*864e5));calItems().filter(x=>x.date>=t0&&x.date<=t1).forEach(x=>{const ds=x.date.replace(/-/g,'');
+  L.push('BEGIN:VEVENT','UID:h'+ds+x.name.replace(/[^A-Za-z]/g,'').slice(0,12)+'@studyflow','DTSTAMP:'+stamp,'DTSTART:'+ds+'T070000','DTEND:'+ds+'T071000','SUMMARY:'+(x.emoji+' '+x.name).replace(/[,;]/g,' '),'DESCRIPTION:'+x.msg.replace(/[,;]/g,' '),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x.msg.replace(/[,;]/g,' '),'TRIGGER:PT0S','END:VALARM','END:VEVENT')})}
  L.push('END:VCALENDAR');return L.join('\r\n')}
 async function exportIcs(){const n=D.classes.length+[0,1,2,3,4,5,6].reduce((a,d)=>a+planDay(d).length,0)+(D.qt.on&&qtOn()?21:0)+(D.nudges!==false?42:0);
  if(!n){notify('Nothing to add yet','Add classes or subjects first.');return}
@@ -4485,6 +4513,243 @@ setTimeout(()=>{if(st.stage==='app'&&D.nudges!==false&&D.lastSeen&&Date.now()-D.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){D.lastSeen=Date.now();save()}});
 if(location.search.includes('dbg=1')){window.qzBankFill=qzBankFill;window.qzMarkLocal=qzMarkLocal;window.qzBegin=qzBegin}
 
+const CAL0={
+ "version": "2026-12-05",
+ "note": "Ghana public holidays (type h) and special days (type s). Edit this file to update every StudyFlow app; est = date not yet announced.",
+ "items": [
+  {
+   "date": "2026-12-24",
+   "name": "Christmas Eve",
+   "type": "s",
+   "emoji": "🎄",
+   "msg": "Christmas Eve! Rest well tonight, and if you study, keep it light. Tomorrow is for joy and family. 💜"
+  },
+  {
+   "date": "2026-12-25",
+   "name": "Christmas Day",
+   "type": "h",
+   "emoji": "🎄",
+   "msg": "Merry Christmas from StudyFlow! 🎄 Enjoy the day with family and friends. You've worked hard this year."
+  },
+  {
+   "date": "2026-12-26",
+   "name": "Boxing Day",
+   "type": "h",
+   "emoji": "🎁",
+   "msg": "Happy Boxing Day! 🎁 Rest, recharge and enjoy the holiday. A short revision later keeps your streak alive."
+  },
+  {
+   "date": "2026-12-31",
+   "name": "New Year's Eve",
+   "type": "s",
+   "emoji": "✨",
+   "msg": "Last day of the year! ✨ Look back at how far you've come. Next year, we go even further together."
+  },
+  {
+   "date": "2027-01-01",
+   "name": "New Year's Day",
+   "type": "h",
+   "emoji": "🎉",
+   "msg": "Happy New Year! 🎉 New year, fresh start. Set one study goal today and StudyFlow will help you hit it."
+  },
+  {
+   "date": "2027-01-07",
+   "name": "Constitution Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Happy Constitution Day, Ghana! 🇬🇭 Enjoy the holiday, and remember: your future is built one study session at a time."
+  },
+  {
+   "date": "2027-02-08",
+   "name": "Ramadan begins (expected)",
+   "type": "s",
+   "emoji": "🌙",
+   "msg": "Ramadan Mubarak to everyone fasting. 🌙 May this month bring you peace, strength and focus.",
+   "est": true
+  },
+  {
+   "date": "2027-02-14",
+   "name": "Valentine's Day · National Chocolate Day",
+   "type": "s",
+   "emoji": "🍫",
+   "msg": "Happy Valentine's and National Chocolate Day! 🍫 Share some love today, and show your books some love too. 💜"
+  },
+  {
+   "date": "2027-03-06",
+   "name": "Independence Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Happy Independence Day, Ghana! 🇬🇭 Freedom and justice. Celebrate today, and keep building the Ghana of tomorrow with your education."
+  },
+  {
+   "date": "2027-03-08",
+   "name": "International Women's Day",
+   "type": "s",
+   "emoji": "💜",
+   "msg": "Happy International Women's Day! 💜 To every woman chasing her dreams through education: we celebrate you."
+  },
+  {
+   "date": "2027-03-09",
+   "name": "Eid al-Fitr (expected)",
+   "type": "h",
+   "emoji": "🌙",
+   "msg": "Eid Mubarak! 🌙 Wishing you and your family joy and blessings. Enjoy the celebration.",
+   "est": true
+  },
+  {
+   "date": "2027-03-26",
+   "name": "Good Friday",
+   "type": "h",
+   "emoji": "✝️",
+   "msg": "A blessed Good Friday to all who observe it. ✝️ Take time to reflect and rest today."
+  },
+  {
+   "date": "2027-03-28",
+   "name": "Easter Sunday",
+   "type": "s",
+   "emoji": "🌅",
+   "msg": "Happy Easter! 🌅 Wishing you joy, hope and new beginnings."
+  },
+  {
+   "date": "2027-03-29",
+   "name": "Easter Monday",
+   "type": "h",
+   "emoji": "🐣",
+   "msg": "Happy Easter Monday! 🐣 Enjoy the holiday. A short focus session later keeps your momentum going."
+  },
+  {
+   "date": "2027-05-01",
+   "name": "May Day (Workers' Day)",
+   "type": "h",
+   "emoji": "🛠️",
+   "msg": "Happy May Day! 🛠️ Today we celebrate hard work, and you're putting in the work every day."
+  },
+  {
+   "date": "2027-05-09",
+   "name": "Mother's Day",
+   "type": "s",
+   "emoji": "💐",
+   "msg": "Happy Mother's Day! 💐 Call or hug the women who raised you. They're proud of you."
+  },
+  {
+   "date": "2027-05-16",
+   "name": "Eid al-Adha (expected)",
+   "type": "h",
+   "emoji": "🐑",
+   "msg": "Eid al-Adha Mubarak! 🐑 May your sacrifices be accepted and your days filled with blessings.",
+   "est": true
+  },
+  {
+   "date": "2027-05-25",
+   "name": "African Union Day",
+   "type": "s",
+   "emoji": "🌍",
+   "msg": "Happy African Union Day! 🌍 Proudly African. Your education is part of Africa's rise."
+  },
+  {
+   "date": "2027-06-20",
+   "name": "Father's Day",
+   "type": "s",
+   "emoji": "👔",
+   "msg": "Happy Father's Day! 👔 Thank the men who believed in you. Make them proud this semester."
+  },
+  {
+   "date": "2027-07-01",
+   "name": "Republic Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Happy Republic Day, Ghana! 🇬🇭 Enjoy the holiday and keep shining."
+  },
+  {
+   "date": "2027-08-04",
+   "name": "Founders' Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Happy Founders' Day! 🇬🇭 We honour those who built Ghana. Today, you're building your own future."
+  },
+  {
+   "date": "2027-08-12",
+   "name": "International Youth Day",
+   "type": "s",
+   "emoji": "🙌",
+   "msg": "Happy International Youth Day! 🙌 The future belongs to young people who learn. That's you."
+  },
+  {
+   "date": "2027-09-21",
+   "name": "Kwame Nkrumah Memorial Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Kwame Nkrumah Memorial Day. 🇬🇭 “Forward ever, backward never.” Enjoy the holiday and keep moving forward."
+  },
+  {
+   "date": "2027-10-05",
+   "name": "World Teachers' Day",
+   "type": "s",
+   "emoji": "🍎",
+   "msg": "Happy World Teachers' Day! 🍎 Thank a lecturer or teacher who made a difference for you."
+  },
+  {
+   "date": "2027-10-10",
+   "name": "World Mental Health Day",
+   "type": "s",
+   "emoji": "🧠",
+   "msg": "World Mental Health Day. 🧠 Your mind matters more than any grade. Rest, talk to someone, and be kind to yourself."
+  },
+  {
+   "date": "2027-12-03",
+   "name": "Farmers' Day",
+   "type": "h",
+   "emoji": "🌾",
+   "msg": "Happy Farmers' Day! 🌾 Thank you to the farmers who feed Ghana. Enjoy the holiday."
+  },
+  {
+   "date": "2027-12-24",
+   "name": "Christmas Eve",
+   "type": "s",
+   "emoji": "🎄",
+   "msg": "Christmas Eve! Rest well tonight. Tomorrow is for joy and family. 💜"
+  },
+  {
+   "date": "2027-12-25",
+   "name": "Christmas Day",
+   "type": "h",
+   "emoji": "🎄",
+   "msg": "Merry Christmas from StudyFlow! 🎄 Enjoy the day with family and friends."
+  },
+  {
+   "date": "2027-12-26",
+   "name": "Boxing Day",
+   "type": "h",
+   "emoji": "🎁",
+   "msg": "Happy Boxing Day! 🎁 Rest, recharge and enjoy the holiday."
+  },
+  {
+   "date": "2027-12-31",
+   "name": "New Year's Eve",
+   "type": "s",
+   "emoji": "✨",
+   "msg": "Last day of the year! ✨ Look back at how far you've come. Next year, we go further."
+  }
+ ]
+};
+/* =====================================================================
+   GHANA CALENDAR: public holidays and special days, with a greeting on the day.
+   Built in (CAL0), then refreshed once a day from holidays.json on the StudyFlow site,
+   so new dates (e.g. Eid, a moved holiday) reach every student without an app update.
+   ===================================================================== */
+function calItems(){const r=D.calR&&D.calR.items||[],m=new Map();[...CAL0.items,...r].forEach(x=>m.set(x.date+'|'+x.name.replace(/\s*\(expected\)/,''),x));
+  // An announced date replaces its "expected" one.
+  const out=[...m.values()];return out.filter(x=>!(x.est&&out.some(y=>!y.est&&y!==x&&y.name.replace(/\s*\(expected\)/,'')===x.name.replace(/\s*\(expected\)/,'')&&Math.abs(new Date(y.date)-new Date(x.date))<6*864e5))).sort((a,b)=>a.date.localeCompare(b.date))}
+const calOn=ds=>calItems().filter(x=>x.date===ds);
+async function calRefresh(){if(!navigator.onLine)return;const today=todayStr();if(D.calChecked===today)return;
+  try{const r=await fetch('holidays.json?d='+today,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(Array.isArray(j.items)){D.calR={version:j.version,items:j.items};D.calChecked=today;save();if(st.tab==='plan'&&st.stage==='app'){const y=view.scrollTop;render();view.scrollTop=y}}}catch(e){}}
+// On a holiday or special day: a friendly greeting when StudyFlow opens (once a day).
+function calGreet(){if(st.stage!=='app'||D.adult!==true)return;const ds=todayStr();if(!D.calG)D.calG={};const h=calOn(ds).filter(x=>!D.calG[ds+x.name]);
+  h.forEach((x,i)=>setTimeout(()=>{notify(x.emoji+' '+x.name,x.msg+(D.name?'':''));D.calG[ds+x.name]=1;save()},1200+i*4500));
+  Object.keys(D.calG).forEach(k=>{if(k.slice(0,10)<ds.slice(0,8)+'01')delete D.calG[k]})}
+setTimeout(()=>{calRefresh().finally(calGreet)},3000);addEventListener('online',()=>setTimeout(calRefresh,5000));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{calRefresh().finally(calGreet)},1500)});
+
 /* =====================================================================
    RENDER + DOCK
    ===================================================================== */
@@ -4548,6 +4813,7 @@ document.addEventListener('click',e=>{
  if(d.memdel!=null){D.memory.splice(+d.memdel,1);save();render();return}
  if(d.rate){finishFocus(d.rate);return}
  if(d.day){st.day=+d.day;render();return}
+ if(d.pd!=null){st.pd=+d.pd;const sx=($('#pdates')||{}).scrollLeft||0,y=view.scrollTop;render();const p=$('#pdates');if(p){p.scrollLeft=sx;const b=p.querySelector('.on');if(b&&(b.offsetLeft<p.scrollLeft||b.offsetLeft+b.offsetWidth>p.scrollLeft+p.clientWidth))p.scrollTo({left:b.offsetLeft-20,behavior:'smooth'})}view.scrollTop=y;return}
  if(d.ptab){st.ptab=d.ptab;render();return}
  if(d.taskdone){const x=D.tasks.find(x=>x.id==d.taskdone);if(x){x.done=!x.done;if(x.done){D.xp+=15;notify('Nice! +15 XP',x.title)}}save();render();return}
  if(d.mode){D.mode=d.mode;save();applyLook();render();return}

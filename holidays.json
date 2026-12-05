@@ -1,0 +1,219 @@
+{
+ "version": "2026-12-05",
+ "note": "Ghana public holidays (type h) and special days (type s). Edit this file to update every StudyFlow app; est = date not yet announced.",
+ "items": [
+  {
+   "date": "2026-12-24",
+   "name": "Christmas Eve",
+   "type": "s",
+   "emoji": "🎄",
+   "msg": "Christmas Eve! Rest well tonight, and if you study, keep it light. Tomorrow is for joy and family. 💜"
+  },
+  {
+   "date": "2026-12-25",
+   "name": "Christmas Day",
+   "type": "h",
+   "emoji": "🎄",
+   "msg": "Merry Christmas from StudyFlow! 🎄 Enjoy the day with family and friends. You've worked hard this year."
+  },
+  {
+   "date": "2026-12-26",
+   "name": "Boxing Day",
+   "type": "h",
+   "emoji": "🎁",
+   "msg": "Happy Boxing Day! 🎁 Rest, recharge and enjoy the holiday. A short revision later keeps your streak alive."
+  },
+  {
+   "date": "2026-12-31",
+   "name": "New Year's Eve",
+   "type": "s",
+   "emoji": "✨",
+   "msg": "Last day of the year! ✨ Look back at how far you've come. Next year, we go even further together."
+  },
+  {
+   "date": "2027-01-01",
+   "name": "New Year's Day",
+   "type": "h",
+   "emoji": "🎉",
+   "msg": "Happy New Year! 🎉 New year, fresh start. Set one study goal today and StudyFlow will help you hit it."
+  },
+  {
+   "date": "2027-01-07",
+   "name": "Constitution Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Happy Constitution Day, Ghana! 🇬🇭 Enjoy the holiday, and remember: your future is built one study session at a time."
+  },
+  {
+   "date": "2027-02-08",
+   "name": "Ramadan begins (expected)",
+   "type": "s",
+   "emoji": "🌙",
+   "msg": "Ramadan Mubarak to everyone fasting. 🌙 May this month bring you peace, strength and focus.",
+   "est": true
+  },
+  {
+   "date": "2027-02-14",
+   "name": "Valentine's Day · National Chocolate Day",
+   "type": "s",
+   "emoji": "🍫",
+   "msg": "Happy Valentine's and National Chocolate Day! 🍫 Share some love today, and show your books some love too. 💜"
+  },
+  {
+   "date": "2027-03-06",
+   "name": "Independence Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Happy Independence Day, Ghana! 🇬🇭 Freedom and justice. Celebrate today, and keep building the Ghana of tomorrow with your education."
+  },
+  {
+   "date": "2027-03-08",
+   "name": "International Women's Day",
+   "type": "s",
+   "emoji": "💜",
+   "msg": "Happy International Women's Day! 💜 To every woman chasing her dreams through education: we celebrate you."
+  },
+  {
+   "date": "2027-03-09",
+   "name": "Eid al-Fitr (expected)",
+   "type": "h",
+   "emoji": "🌙",
+   "msg": "Eid Mubarak! 🌙 Wishing you and your family joy and blessings. Enjoy the celebration.",
+   "est": true
+  },
+  {
+   "date": "2027-03-26",
+   "name": "Good Friday",
+   "type": "h",
+   "emoji": "✝️",
+   "msg": "A blessed Good Friday to all who observe it. ✝️ Take time to reflect and rest today."
+  },
+  {
+   "date": "2027-03-28",
+   "name": "Easter Sunday",
+   "type": "s",
+   "emoji": "🌅",
+   "msg": "Happy Easter! 🌅 Wishing you joy, hope and new beginnings."
+  },
+  {
+   "date": "2027-03-29",
+   "name": "Easter Monday",
+   "type": "h",
+   "emoji": "🐣",
+   "msg": "Happy Easter Monday! 🐣 Enjoy the holiday. A short focus session later keeps your momentum going."
+  },
+  {
+   "date": "2027-05-01",
+   "name": "May Day (Workers' Day)",
+   "type": "h",
+   "emoji": "🛠️",
+   "msg": "Happy May Day! 🛠️ Today we celebrate hard work, and you're putting in the work every day."
+  },
+  {
+   "date": "2027-05-09",
+   "name": "Mother's Day",
+   "type": "s",
+   "emoji": "💐",
+   "msg": "Happy Mother's Day! 💐 Call or hug the women who raised you. They're proud of you."
+  },
+  {
+   "date": "2027-05-16",
+   "name": "Eid al-Adha (expected)",
+   "type": "h",
+   "emoji": "🐑",
+   "msg": "Eid al-Adha Mubarak! 🐑 May your sacrifices be accepted and your days filled with blessings.",
+   "est": true
+  },
+  {
+   "date": "2027-05-25",
+   "name": "African Union Day",
+   "type": "s",
+   "emoji": "🌍",
+   "msg": "Happy African Union Day! 🌍 Proudly African. Your education is part of Africa's rise."
+  },
+  {
+   "date": "2027-06-20",
+   "name": "Father's Day",
+   "type": "s",
+   "emoji": "👔",
+   "msg": "Happy Father's Day! 👔 Thank the men who believed in you. Make them proud this semester."
+  },
+  {
+   "date": "2027-07-01",
+   "name": "Republic Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Happy Republic Day, Ghana! 🇬🇭 Enjoy the holiday and keep shining."
+  },
+  {
+   "date": "2027-08-04",
+   "name": "Founders' Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Happy Founders' Day! 🇬🇭 We honour those who built Ghana. Today, you're building your own future."
+  },
+  {
+   "date": "2027-08-12",
+   "name": "International Youth Day",
+   "type": "s",
+   "emoji": "🙌",
+   "msg": "Happy International Youth Day! 🙌 The future belongs to young people who learn. That's you."
+  },
+  {
+   "date": "2027-09-21",
+   "name": "Kwame Nkrumah Memorial Day",
+   "type": "h",
+   "emoji": "🇬🇭",
+   "msg": "Kwame Nkrumah Memorial Day. 🇬🇭 “Forward ever, backward never.” Enjoy the holiday and keep moving forward."
+  },
+  {
+   "date": "2027-10-05",
+   "name": "World Teachers' Day",
+   "type": "s",
+   "emoji": "🍎",
+   "msg": "Happy World Teachers' Day! 🍎 Thank a lecturer or teacher who made a difference for you."
+  },
+  {
+   "date": "2027-10-10",
+   "name": "World Mental Health Day",
+   "type": "s",
+   "emoji": "🧠",
+   "msg": "World Mental Health Day. 🧠 Your mind matters more than any grade. Rest, talk to someone, and be kind to yourself."
+  },
+  {
+   "date": "2027-12-03",
+   "name": "Farmers' Day",
+   "type": "h",
+   "emoji": "🌾",
+   "msg": "Happy Farmers' Day! 🌾 Thank you to the farmers who feed Ghana. Enjoy the holiday."
+  },
+  {
+   "date": "2027-12-24",
+   "name": "Christmas Eve",
+   "type": "s",
+   "emoji": "🎄",
+   "msg": "Christmas Eve! Rest well tonight. Tomorrow is for joy and family. 💜"
+  },
+  {
+   "date": "2027-12-25",
+   "name": "Christmas Day",
+   "type": "h",
+   "emoji": "🎄",
+   "msg": "Merry Christmas from StudyFlow! 🎄 Enjoy the day with family and friends."
+  },
+  {
+   "date": "2027-12-26",
+   "name": "Boxing Day",
+   "type": "h",
+   "emoji": "🎁",
+   "msg": "Happy Boxing Day! 🎁 Rest, recharge and enjoy the holiday."
+  },
+  {
+   "date": "2027-12-31",
+   "name": "New Year's Eve",
+   "type": "s",
+   "emoji": "✨",
+   "msg": "Last day of the year! ✨ Look back at how far you've come. Next year, we go further."
+  }
+ ]
+}
