@@ -1892,6 +1892,33 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .gsrc>div{display:flex;flex-wrap:wrap;gap:6px}
 .gsrc a{font-size:12px;font-weight:700;color:var(--violet,#6A4BE3);background:rgba(106,75,227,.08);padding:4px 10px;border-radius:99px;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gsug{display:block;width:100%;height:64px;border:0;margin-top:8px;border-radius:14px;overflow:hidden}
+/* Donxy home v4: simple and elegant */
+.dxz{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(28px,9vh,80px) 10px 22px;animation:dxsIn .5s both}
+.dxz-av{position:relative;width:76px;height:76px;border-radius:26px;background:var(--surf,#fff);display:grid;place-items:center;box-shadow:0 18px 40px -16px rgba(110,70,230,.55);animation:dxfloat 3.6s ease-in-out infinite;margin-bottom:16px}
+.dxz-av::after{content:"";position:absolute;inset:-14px;border-radius:36px;background:radial-gradient(circle,rgba(142,107,255,.22),transparent 70%);z-index:-1}
+.dxz-av .dxm{width:76%;height:76%}
+.dxz small{font-size:14px;font-weight:700;color:var(--mute)}
+.dxz h1{margin:4px 0 0;font-size:25px;line-height:1.15;letter-spacing:-.6px;font-weight:800;background:linear-gradient(100deg,#6D5BFF,#E64FB0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dxh-row{margin:0 0 14px}
+.dxh-row>div{justify-content:safe center}
+.dxz-acts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding-bottom:100px}
+.dxz-acts button{display:flex;align-items:center;gap:7px;padding:6px 13px 6px 6px;border-radius:999px;background:var(--surf,#fff);font-size:13px;font-weight:800;color:var(--ink);box-shadow:0 8px 18px -14px rgba(70,40,170,.55);transition:transform .15s}
+.dxz-acts button span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c)}
+.dxz-acts button:active{transform:scale(.94)}
+.screen.dk .dxz-acts button{background:rgba(255,255,255,.07)}
+/* Developer profile card in chat */
+.devp{margin-top:12px;padding:14px;border-radius:20px;background:linear-gradient(150deg,rgba(142,107,255,.12),rgba(230,79,176,.08));display:grid;grid-template-columns:56px 1fr;gap:4px 12px;align-items:center}
+.devp img{width:56px;height:56px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 8px 18px -8px rgba(110,70,230,.6)}
+.devp-t b{display:block;font-size:15px;color:var(--ink)}.devp-t small{font-size:12px;color:var(--mute);font-weight:700}
+.devp-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.devp-tags span{font-size:11.5px;font-weight:700;color:var(--violet,#6A4BE3);background:rgba(255,255,255,.75);padding:4px 9px;border-radius:99px}
+.devp-b{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.devp-b a{flex:1;text-align:center;padding:9px 0;border-radius:14px;font-size:13px;font-weight:800;text-decoration:none;color:#fff;background:linear-gradient(135deg,#8E6BFF,#C04FD0)}
+.devp-b a+a{background:var(--surf,#fff);color:var(--violet,#6A4BE3)}
+.dxz h1{text-shadow:none!important;filter:none;-webkit-text-fill-color:transparent;opacity:1}
+.dxh-row>small{text-align:center}
+.dxz-acts{display:grid;grid-template-columns:1fr 1fr;max-width:300px;margin:0 auto;gap:8px}
+.dxz-acts button{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -2247,7 +2274,11 @@ function dueSoon(){const t=D.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCo
  return `<h2>Due soon <button data-act="totasks">All tasks →</button></h2>`+t.map(taskRow).join('')}
 function daysLeft(due){const a=new Date(todayStr()+'T00:00'),b=new Date(due+'T00:00');return Math.round((b-a)/864e5)}
 function taskRow(x){const n=daysLeft(x.due);return `<div class="card row in" style="padding:12px 14px;margin-bottom:8px;gap:12px"><button class="ibtn" data-taskdone="${x.id}" aria-label="Mark done" style="${x.done?'background:var(--violet);color:#fff':''}">${x.done?'✓':''}</button><div style="flex:1"><b style="font-size:14px;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.title)}</b><div class="mute" style="font-size:12px">${esc(x.sub||'')}${x.sub?' · ':''}due ${new Date(x.due+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div></div>${x.done?'':`<span class="left" style="font-size:12px;font-weight:800">${n<0?'Late':n===0?'Today':n+' day'+(n>1?'s':'')}</span>`}</div>`}
-function devCard(){return `<div class="card in" style="margin-top:16px"><div class="row" style="gap:12px"><span class="av" style="width:44px;height:44px;font-size:15px;flex:none">D</span><div><b style="font-size:14px">Contact the developer</b><div class="mute" style="font-size:12px">Donxy · ideas, problems or questions</div></div></div><div class="row" style="gap:8px;margin-top:10px"><a class="pill soft" style="flex:1;justify-content:center;text-decoration:none" href="tel:+233537436423">Call</a><a class="pill soft" style="flex:1;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/233537436423?text=Hi%20Donxy%2C%20I%27m%20using%20StudyFlow%20and%E2%80%A6">WhatsApp</a></div></div>`}
+/* The developer's profile card: shown in the chat when a student asks who made StudyFlow. Contact is by link only. */
+function devProfile(){return `<div class="devp"><img src="media/dev.jpg" alt="Edward Arthur Frimpong (Donxy)" loading="lazy"><div class="devp-t"><b>Edward Arthur Frimpong</b><small>Donxy · App developer &amp; designer</small></div>
+ <div class="devp-tags"><span>App development</span><span>Graphic design</span><span>Donxy Graphics</span><span>Entrepreneur</span></div>
+ <div class="devp-b"><a href="https://wa.me/233537436423?text=Hi%20Donxy%2C%20I%27m%20using%20StudyFlow%20and%E2%80%A6" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+233537436423">Call</a></div></div>`}
+function devCard(){return `<div class="card in" style="margin-top:16px"><div class="row" style="gap:12px"><img src="media/dev.jpg" alt="Donxy" style="width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none"><div><b style="font-size:14px">Contact the developer</b><div class="mute" style="font-size:12px">Donxy · ideas, problems or questions</div></div></div><div class="row" style="gap:8px;margin-top:10px"><a class="pill soft" style="flex:1;justify-content:center;text-decoration:none" href="tel:+233537436423">Call</a><a class="pill soft" style="flex:1;justify-content:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/233537436423?text=Hi%20Donxy%2C%20I%27m%20using%20StudyFlow%20and%E2%80%A6">WhatsApp</a></div></div>`}
 
 /* =====================================================================
    PLAN
@@ -2504,6 +2535,7 @@ const DX_STYLE_HI={calm:n=>`Okay, ${n}. I'll keep things calm and gentle. Take a
  funny:n=>`Funny mode on, ${n} 😂 Studying doesn't have to be as serious as a lecturer who just found a typo in your assignment. What are we tackling?`,
  brief:n=>`Got it, ${n}. Short answers. Ask away.`,
  pro:n=>`Very well, ${n}. I will keep my responses formal, structured and precise. How may I assist you with your studies today?`};
+const DEV_LINE=/^\s*\**\s*DEVCARD\s*\**\s*$/i;
 const STY_LINE=/^\s*\**\s*STYLE\s*:\s*([a-z ]+?)\**\s*$/i;
 function dxSetStyle(k,say){if(!DX_STYLES.some(x=>x[0]===k))return;D.dxStyle=k;save();
   if(say){st.chat.push(['ai',DX_STYLE_HI[k](D.name||'friend')]);chatStore()}}
@@ -2512,6 +2544,7 @@ function dxStyleSheet(){const cur=D.dxStyle;return `<b class="shtt">Donxy's pers
 const DX_PROMPT=()=>`You are Donxy, the AI assistant, study tutor and friendly companion inside the StudyFlow app. You talk to Ama, a university student in Ghana (18 or older).
 Their courses: Biology, Calculus, Microeconomics. Teach at university level and use Ghanaian examples when they help.
 It is ${dxNow()}.${dxMemText()}${dxStyleText()}
+About StudyFlow's developer: StudyFlow was created by Edward Arthur Frimpong, popularly known as Donxy (you, the AI assistant, carry his nickname). He is a creative app developer, graphic designer and entrepreneur who loves turning ideas into apps that solve real problems and make everyday life easier for students. Through his brand Donxy Graphics he does branding and visual design. He values excellence, originality, attention to detail and always learning. When someone asks who made, built or developed StudyFlow (or about the developer or Donxy the person), answer warmly in 2 to 4 sentences in your style, and add one last line exactly: DEVCARD. The app hides that line and shows his profile card with his photo and ways to contact him. Never share his phone number in the text.
 Current facts: what you remember from training can be out of date. Ghana's President is John Dramani Mahama (sworn in on 7 January 2025) and the Vice President is Professor Jane Naana Opoku-Agyemang. For anything else that may have changed (who holds a post, news, prices, results, dates), use Google Search results when you have them; if you don't, say what you last knew and suggest checking a reliable source. Never present old information as current.
 
 Privacy (follow StudyFlow\'s privacy policy, studyflowgh.github.io/privacy.html, and never go beyond it):
@@ -2723,7 +2756,7 @@ async function dxAnswer(msg){
       const ft=DX_MODELS.slice(k+1).some(x=>!(DX_COOL[x]>Date.now()))?DX_FIRST*(msg.file||hard?2:1):(msg.file||hard?60000:DX_TIMEOUT); // the last model gets its full time
       first=await Promise.race([(async()=>{res=await chat.sendMessageStream(parts);it=res.stream[Symbol.asyncIterator]();return it.next()})(),
         new Promise((_,no)=>setTimeout(()=>no(new Error('slow start, timed out')),ft))]);
-      const show=c=>{acc+=c.text();st.chat[i][1]=picNorm(acc).split('\n').filter(l=>!isPic(l)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)&&!MEM_LINE.test(l)&&!STY_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()};
+      const show=c=>{acc+=c.text();st.chat[i][1]=picNorm(acc).split('\n').filter(l=>!isPic(l)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)&&!MEM_LINE.test(l)&&!STY_LINE.test(l)&&!DEV_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()};
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
       while(true){
       if(first){if(!first.done)show(first.value);first=null}
@@ -2757,7 +2790,9 @@ async function dxAnswer(msg){
   const res=(acc||'').split('\n').map(l=>l.match(RES_LINE)).find(Boolean);
   const mems=(acc||'').split('\n').map(l=>l.match(MEM_LINE)).filter(Boolean);
   const sty=(acc||'').split('\n').map(l=>l.match(STY_LINE)).filter(Boolean).pop();
-  acc=(acc||'').split('\n').filter(l=>!RES_LINE.test(l)&&!MEM_LINE.test(l)&&!STY_LINE.test(l)).join('\n').trim();
+  const dev=(acc||'').split('\n').some(l=>DEV_LINE.test(l));
+  acc=(acc||'').split('\n').filter(l=>!RES_LINE.test(l)&&!MEM_LINE.test(l)&&!STY_LINE.test(l)&&!DEV_LINE.test(l)).join('\n').trim();
+  if(dev)st.chat[i].dev=1;
   if(sty){const k=sty[1].trim().toLowerCase().split(/\s+/)[0];if(DX_STYLES.some(x=>x[0]===k)&&k!==D.dxStyle){dxSetStyle(k);setTimeout(()=>toast(`Donxy is now ${dxSty()[2]} ${dxSty()[1]}`),400)}}
   if(res)quizMastery(res[1],res[2]);
   mems.forEach(x=>memAdd(x[1]));
@@ -2840,10 +2875,10 @@ function donxyScreen(){
   if(!st.chat.length){
     const cards=[['explain','Explain a topic','Clear, step by step','explain','#7C5CFF'],['maths','Solve a problem','Maths with every step','maths','#2FA7E0'],['doc','Write a document','CV, letter, essay, notes','doc','#E64FB0'],['img','Make a picture','Diagrams and images','image','#FF9B57']];
     const fn=esc((D.name||'there').split(' ')[0]);
-    return head+`<div class="dxw"><div class="dxw-av">${DONXY()}</div><div class="dxw-b"><b>${dxGreet()}, ${fn} 👋</b><span>What are we learning today?</span><small>Ask about ${esc(D.subs.slice(0,2).join(' or ')||'your courses')}, or just chat.</small></div></div>
-     ${D.dxStyle?`<div class="dxh-row"><small>Feeling</small><div>${DX_MOODS.map(([e,l])=>`<button data-ask="${esc(DX_MOOD_SAY[l])}"><span>${e}</span>${l}</button>`).join('')}</div></div>`
+    return head+`<div class="dxz"><div class="dxz-av">${DONXY()}</div><small>${dxGreet()}, ${fn} 👋</small><h1>What are we learning today?</h1></div>
+     ${D.dxStyle?`<div class="dxh-row"><div>${DX_MOODS.map(([e,l])=>`<button data-ask="${esc(DX_MOOD_SAY[l])}"><span>${e}</span>${l}</button>`).join('')}</div></div>`
       :`<div class="dxh-row dxstyle-pick"><small>How should I talk to you?</small><div>${DX_STYLES.map(([k,e,l])=>`<button data-dxstyle="${k}"><span>${e}</span>${{brief:'Brief',pro:'Formal'}[k]||l}</button>`).join('')}</div></div>`}
-     <div class="dxh-acts">${cards.map(([k,t,sub,ic,c])=>`<button data-dxcard="${k}" style="--c:${c}" aria-label="${t}: ${sub}"><span>${dxi(ic,21)}</span>${{explain:'Explain',maths:'Solve',doc:'Write',img:'Picture'}[k]}</button>`).join('')}</div>`}
+     <div class="dxz-acts">${cards.map(([k,t,sub,ic,c])=>`<button data-dxcard="${k}" style="--c:${c}" aria-label="${t}: ${sub}"><span>${dxi(ic,15)}</span>${{explain:'Explain',maths:'Solve',doc:'Write',img:'Picture'}[k]}</button>`).join('')}</div>`}
   const msgs=st.chat.map((m,i)=>{const [w,t]=m;
     const att=m.att?(m.att.url?`<img class="att" src="${m.att.url}" alt="">`:`<div class="attf">📄 ${esc(m.att.name)}</div>`):'';
     if(w==='me')return `<div class="dxrow me"><div class="msg me">${att}${esc(t)}${m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':''}</div></div>`;
@@ -2854,7 +2889,7 @@ function donxyScreen(){
       <button data-speak="${i}" aria-label="${DX.speaking===i?'Stop reading':'Read aloud'}" class="${DX.speaking===i?'on':''}">${dxi(DX.speaking===i?'stop':'speak',15)}</button>
       ${looksLikeDoc(t)?`<button class="wide" data-docx="${i}">${dxi('doc',15)}Word</button><button class="wide" data-pdf="${i}">${dxi('doc',15)}PDF</button>`:''}
       <button data-rep="${i}" aria-label="Report this answer">${dxi('flag',15)}</button></div>`:'';
-    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg&&!m.gsrc?picHtml(m,i):''}${gsHtml(m)}</div>${acts}</div></div>`}).join('');
+    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg&&!m.gsrc&&!m.dev?picHtml(m,i):''}${gsHtml(m)}${m.dev?devProfile():''}</div>${acts}</div></div>`}).join('');
   return head+modes+`<div class="msgs">${msgs}${st.typing?`<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="msg ai typing"><i></i><i></i><i></i><span>Donxy is thinking</span></div></div>`:''}</div>`;
 }
 function dxClick(d){
@@ -3305,7 +3340,7 @@ function ttClick(d){
 if(!Array.isArray(D.chats))D.chats=[];
 const CHAT_MAX=40,CHAT_MSGS=80;
 function chatStore(){
-  const msgs=st.chat.filter(m=>!m.pending||m[0]==='me').slice(-CHAT_MSGS).map(m=>{const o={w:m[0],t:m[1]};if(m.sys)o.sys=1;if(m.q)o.q=m.q;if(m.att)o.att={name:m.att.name||'Photo'};if(m.pic&&m.pic!=='none')o.pic=m.pic;if(m.svg)o.svg=m.svg;if(m.imgKey)o.imgKey=m.imgKey;if(m.imgDesc)o.imgDesc=m.imgDesc;if(m.imgBy)o.imgBy=m.imgBy;if(m.imgLine)o.imgLine=m.imgLine;if(m.body)o.body=m.body;if(m.gsrc)o.gsrc=m.gsrc;if(m.gsug)o.gsug=m.gsug;if(m.found)o.found=m.found,o.fk=m.fk||0;return o});
+  const msgs=st.chat.filter(m=>!m.pending||m[0]==='me').slice(-CHAT_MSGS).map(m=>{const o={w:m[0],t:m[1]};if(m.sys)o.sys=1;if(m.q)o.q=m.q;if(m.att)o.att={name:m.att.name||'Photo'};if(m.pic&&m.pic!=='none')o.pic=m.pic;if(m.svg)o.svg=m.svg;if(m.imgKey)o.imgKey=m.imgKey;if(m.imgDesc)o.imgDesc=m.imgDesc;if(m.imgBy)o.imgBy=m.imgBy;if(m.imgLine)o.imgLine=m.imgLine;if(m.body)o.body=m.body;if(m.gsrc)o.gsrc=m.gsrc;if(m.dev)o.dev=1;if(m.gsug)o.gsug=m.gsug;if(m.found)o.found=m.found,o.fk=m.fk||0;return o});
   if(!msgs.some(m=>m.w==='me'))return;
   if(!st.chatId)st.chatId='c'+Date.now().toString(36);
   const first=msgs.find(m=>m.w==='me').t.replace(/^(Explain this directly[^:]*|Give me a 3-question[^:]*|Make 6 short flashcards[^:]*|Summarise this[^:]*|Write this as a complete[^:]*):\s*/i,'');
@@ -3313,7 +3348,7 @@ function chatStore(){
   D.chats=[entry,...D.chats.filter(c=>c.id!==st.chatId)].slice(0,CHAT_MAX);save()}
 function chatNew(){if(st.typing)return;chatStore();st.chat=[];st.chatId=null;st.dmode=null;closeSheet();render();view.scrollTop=0}
 function chatOpen(id){const c=D.chats.find(x=>x.id===id);if(!c||st.typing)return;chatStore();
-  st.chat=c.msgs.map(m=>{const a=[m.w,m.t];if(m.sys)a.sys=1;if(m.q)a.q=m.q;if(m.att)a.att={name:m.att.name};if(m.pic)a.pic=m.pic;if(m.svg)a.svg=m.svg;if(m.imgKey)a.imgKey=m.imgKey;if(m.imgDesc)a.imgDesc=m.imgDesc;if(m.imgBy)a.imgBy=m.imgBy;if(m.imgLine)a.imgLine=m.imgLine;if(m.body)a.body=m.body;if(m.gsrc)a.gsrc=m.gsrc;if(m.gsug)a.gsug=m.gsug;if(m.found)a.found=m.found,a.fk=m.fk||0;return a});
+  st.chat=c.msgs.map(m=>{const a=[m.w,m.t];if(m.sys)a.sys=1;if(m.q)a.q=m.q;if(m.att)a.att={name:m.att.name};if(m.pic)a.pic=m.pic;if(m.svg)a.svg=m.svg;if(m.imgKey)a.imgKey=m.imgKey;if(m.imgDesc)a.imgDesc=m.imgDesc;if(m.imgBy)a.imgBy=m.imgBy;if(m.imgLine)a.imgLine=m.imgLine;if(m.body)a.body=m.body;if(m.gsrc)a.gsrc=m.gsrc;if(m.dev)a.dev=1;if(m.gsug)a.gsug=m.gsug;if(m.found)a.found=m.found,a.fk=m.fk||0;return a});
   st.chatId=c.id;closeSheet();render();scrollChat()}
 const chatWhen=t=>{const d=new Date(t),n=new Date();const days=Math.floor((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);
   return days===0?'Today, '+t12(d.getHours()*60+d.getMinutes()):days===1?'Yesterday':days<7?DAYL[(d.getDay()+6)%7]:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
