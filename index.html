@@ -4028,17 +4028,17 @@ const QZ_L=['A','B','C','D'];
 const qzKey=q=>String(q||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,90);
 function qzPick(sub){
   if(!D.subs.length){notify('Add your courses first','Go to Me › Your courses.');return}
-  st.qzSub=sub&&D.subs.includes(sub)?sub:null; // the student chooses the courseif(!st.qzN)st.qzN=15;
+  st.qzSub=sub&&D.subs.includes(sub)?sub:(st.qzSub&&D.subs.includes(st.qzSub)?st.qzSub:(D.subs.slice().sort((a,b)=>mast(a)-mast(b))[0]));if(!st.qzN)st.qzN=15;
   sheet(qzPickHtml())}
 function qzPickHtml(){const n=st.qzN||15,past=D.qzLog.filter(x=>x.sub===st.qzSub);const best=past.length?Math.max(...past.map(x=>Math.round(x.score/x.total*100))):null;
   return `<div class="qzp"><div class="qzp-h"><span class="qzp-ic">🧠</span><div><b>Quiz me</b><small>${n} multiple-choice questions · ${n} minutes</small></div></div>
-  <small class="qzp-l">Which course? <em>${st.qzSub?'':'(tap one)'}</em></small><div class="qzp-c">${D.subs.map(s=>`<button class="${s===st.qzSub?'on':''}" data-qzsub="${esc(s)}">${esc(s)}<i>${mast(s)}%</i></button>`).join('')}</div>
+  <small class="qzp-l">Course</small><div class="qzp-c">${D.subs.map(s=>`<button class="${s===st.qzSub?'on':''}" data-qzsub="${esc(s)}">${esc(s)}<i>${mast(s)}%</i></button>`).join('')}</div>
   <small class="qzp-l">Topic <em>(optional)</em></small><input id="qztopic" class="qzp-in" placeholder="e.g. Linked lists, or leave blank for the whole course" maxlength="80" value="${esc(st.qzTopic||'')}">
   <small class="qzp-l">Length</small><div class="qzp-n">${[15,20,30].map(k=>`<button class="${k===n?'on':''}" data-qzn="${k}"><b>${k}</b><small>questions</small></button>`).join('')}</div>
   <small class="qzp-l">Questions</small><div class="qzp-src"><button class="${!st.qzOff&&navigator.onLine?'on':''}" data-qzoff="0" ${navigator.onLine?'':'disabled'}><b>✨ Fresh from Donxy</b><small>${navigator.onLine?'New questions every time':'Needs internet'}</small></button><button class="${st.qzOff||!navigator.onLine?'on':''}" data-qzoff="1"><b>📦 Offline set</b><small>${qzBankCount()?qzBankCount()+' questions ready':'Getting ready…'}</small></button></div>
   <div class="qzp-rules"><span>⏱ ${n} min timer</span><span>✅ Answers explained</span><span>🔒 No chatting during the quiz</span></div>
   ${best!=null&&st.qzSub?`<div class="qzp-best">Your best in ${esc(st.qzSub)}: <b>${best}%</b> · ${past.length} quiz${past.length>1?'zes':''} taken</div>`:''}
-  <button class="pill full qzp-go" data-act="qzstart" ${st.qzSub?'':'disabled'}>${st.qzSub?'Start quiz on '+esc(short(st.qzSub)):'Choose a course to start'}</button>
+  <button class="pill full qzp-go" data-act="qzstart">Start quiz</button>
   <p class="qzp-note">Leaving StudyFlow during the quiz ends it, and you'll see your results.</p></div>`}
 
 async function qzStart(){if(!st.qzSub){toast('Choose a course first');return}const sub=st.qzSub,n=st.qzN||15,topic=(($('#qztopic')||{}).value||'').trim().slice(0,80);st.qzTopic=topic;
