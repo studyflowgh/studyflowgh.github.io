@@ -1953,6 +1953,84 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .v4 .s4wm .st b{color:#6A51E3}
 .screen.dk .v4 .s4wm .st b{color:#B9A9FF}
 .logo .sq{background:linear-gradient(150deg,#846BED,#755DE9 55%,#6A51E3)}
+/* ===== Quiz me ===== */
+.qzcard{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px 14px 14px 12px;border-radius:24px;text-align:left;color:#fff;background:linear-gradient(120deg,#6D5BFF,#9B5CF0 55%,#E64FB0);box-shadow:0 16px 30px -16px rgba(120,70,230,.8);position:relative;overflow:hidden}
+.qzcard::after{content:"";position:absolute;width:140px;height:140px;right:-40px;top:-60px;border-radius:50%;background:rgba(255,255,255,.14)}
+.qzcard-ic{width:46px;height:46px;flex:none;border-radius:16px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:24px}
+.qzcard-t{flex:1;display:flex;flex-direction:column}.qzcard-t b{font-size:17px}.qzcard-t small{font-size:12.5px;opacity:.88;font-weight:600}
+.qzcard-go{position:relative;z-index:1;padding:9px 16px;border-radius:99px;background:#fff;color:#6A4BE3;font-weight:800;font-size:13.5px}
+.qzcard:active{transform:scale(.98)}
+.dxz-quiz{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 14px 10px 10px;border-radius:20px;color:#fff;text-align:left;background:linear-gradient(120deg,#6D5BFF,#B44FD8);box-shadow:0 12px 24px -14px rgba(120,70,230,.85)}
+.dxz-quiz span{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:18px}
+.dxz-quiz b{font-size:14.5px}.dxz-quiz small{flex:1;font-size:12px;opacity:.85;font-weight:600}.dxz-quiz i{font-style:normal;font-size:22px;opacity:.9}
+/* picker */
+.qzp-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}.qzp-ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#EFEAFF,#FFE4F1)}
+.qzp-h b{display:block;font-size:20px}.qzp-h small{color:var(--mute);font-weight:600;font-size:13px}
+.qzp-l{display:block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:12px 2px 7px}.qzp-l em{text-transform:none;letter-spacing:0;font-style:normal;font-weight:600}
+.qzp-c{display:flex;flex-wrap:wrap;gap:6px}.qzp-c button{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;background:rgba(106,75,227,.07);font-size:13px;font-weight:700;color:var(--ink)}
+.qzp-c button i{font-style:normal;font-size:11px;color:var(--mute);font-weight:800}.qzp-c button.on{background:#6A4BE3;color:#fff}.qzp-c button.on i{color:rgba(255,255,255,.8)}
+.qzp-in{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.1));background:var(--surf,#fff);font:inherit;font-size:14px;color:var(--ink)}
+.qzp-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qzp-n button{padding:10px 0;border-radius:16px;background:rgba(106,75,227,.07);color:var(--ink);display:flex;flex-direction:column;align-items:center}
+.qzp-n b{font-size:20px}.qzp-n small{font-size:11px;color:var(--mute);font-weight:700}.qzp-n button.on{background:linear-gradient(135deg,#8E6BFF,#C04FD0);color:#fff}.qzp-n button.on small{color:rgba(255,255,255,.85)}
+.qzp-rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.qzp-rules span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(43,196,138,.1);color:#1F8F63}
+.qzp-best{margin-top:12px;font-size:13px;color:var(--mute);font-weight:600}.qzp-best b{color:var(--ink)}
+.qzp-go{margin-top:16px;height:52px;font-size:16px}.qzp-note{margin:10px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+/* quiz screen */
+.qz{display:flex;flex-direction:column;min-height:calc(100dvh - 40px);padding-top:6px}
+.qzh{display:flex;align-items:center;gap:10px}.qzh-m{flex:1;min-width:0}.qzh-m small{display:block;font-size:12px;font-weight:800;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.qzseg{display:flex;gap:3px}.qzseg i{flex:1;height:6px;border-radius:4px;background:rgba(106,75,227,.14);transition:background .3s}
+.qzseg i.cur{background:#A48BFF;animation:fblink 1.4s infinite}.qzseg i.ok{background:#2BC48A}.qzseg i.no{background:#F0567A}
+.qzt{display:flex;align-items:center;gap:4px;padding:7px 11px;border-radius:99px;background:var(--surf,#fff);font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 6px 14px -10px rgba(70,40,170,.5)}
+.qzt b{font-size:15px;color:var(--ink)}.qzt.low{background:#FFE6EA}.qzt.low b{color:#D6334E}.qzt.low{animation:qzpulse 1s infinite}
+@keyframes qzpulse{50%{transform:scale(1.06)}}
+.qztbar{height:3px;border-radius:3px;background:rgba(106,75,227,.1);margin:10px 0 0;overflow:hidden}.qztbar i{display:block;height:100%;background:linear-gradient(90deg,#8E6BFF,#E64FB0);transform-origin:left;transition:transform 1s linear}
+.qzstat{display:flex;justify-content:space-between;align-items:center;margin:16px 2px 10px;font-size:13px;color:var(--mute);font-weight:700}.qzstat b{color:var(--ink);font-size:15px}
+.qzst{padding:4px 10px;border-radius:99px;background:rgba(255,145,82,.12);color:#C96A1E}
+.qzq{padding:20px 18px;border-radius:24px;background:var(--surf,#fff);box-shadow:0 14px 30px -20px rgba(70,40,170,.55);animation:qzin .35s cubic-bezier(.2,1,.3,1) both}
+.qzq p{margin:0;font-size:18px;line-height:1.4;font-weight:700;color:var(--ink)}
+@keyframes qzin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.qzo{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+.qzo button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:18px;background:var(--surf,#fff);text-align:left;color:var(--ink);font-size:15px;font-weight:600;border:2px solid transparent;box-shadow:0 8px 18px -16px rgba(70,40,170,.6);transition:transform .15s,background .25s,border-color .25s;animation:qzin .35s both}
+.qzo button:nth-child(2){animation-delay:.04s}.qzo button:nth-child(3){animation-delay:.08s}.qzo button:nth-child(4){animation-delay:.12s}
+.qzo button span{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(106,75,227,.1);color:#6A4BE3}
+.qzo button em{flex:1;font-style:normal}.qzo button b{font-size:16px}
+.qzo button:not([disabled]):active{transform:scale(.98);border-color:#A48BFF}
+.qzo button.ok{background:#E3F8EF;border-color:#2BC48A;animation:qzok .4s both}.qzo button.ok span{background:#2BC48A;color:#fff}.qzo button.ok b{color:#1F9E6E}
+.qzo button.no{background:#FFE9ED;border-color:#F0567A;animation:qzno .4s both}.qzo button.no span{background:#F0567A;color:#fff}.qzo button.no b{color:#D6334E}
+.qzo button.dim{opacity:.5}
+@keyframes qzok{40%{transform:scale(1.03)}}@keyframes qzno{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.qzex{margin-top:12px;padding:13px 15px;border-radius:18px;animation:dxsIn .35s both}.qzex b{font-size:15px}.qzex p{margin:5px 0 0;font-size:13.5px;line-height:1.45;font-weight:600}
+.qzex.ok{background:#E3F8EF;color:#156B4A}.qzex.no{background:#FFF3E3;color:#8A4A10}
+.qznext{margin-top:14px;height:52px;font-size:16px}
+.qzhint{text-align:center;font-size:12.5px;color:var(--mute);font-weight:600;margin:14px 0 0}
+/* writing */
+.qzgen{position:relative;justify-content:center}.qzx{position:absolute;top:6px;left:0}
+.qzgen-m{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:22vh}
+.qzgen-orb{width:84px;height:84px;border-radius:28px;background:var(--surf,#fff);display:grid;place-items:center;box-shadow:0 18px 40px -16px rgba(110,70,230,.6);animation:dxfloat 2.4s ease-in-out infinite;margin-bottom:10px}.qzgen-orb .dxm{width:76%;height:76%}
+.qzgen-m b{font-size:19px;color:var(--ink)}.qzgen-m small{font-size:13px;color:var(--mute);font-weight:700}
+.qzgen-dots{display:flex;gap:6px;margin:14px 0}.qzgen-dots i{width:9px;height:9px;border-radius:50%;background:#8E6BFF;animation:fblink 1.2s infinite}.qzgen-dots i:nth-child(2){animation-delay:.2s}.qzgen-dots i:nth-child(3){animation-delay:.4s}
+.qzgen-tips{display:flex;flex-direction:column;gap:6px}.qzgen-tips span{font-size:13px;font-weight:700;color:var(--ink);background:var(--surf,#fff);padding:8px 14px;border-radius:99px;animation:dxsIn .5s both}
+.qzgen-tips span:nth-child(2){animation-delay:.6s}.qzgen-tips span:nth-child(3){animation-delay:1.2s}
+/* results */
+.qzr{padding-bottom:30px}.qzr-top{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:16px}
+.qzr-ring{position:relative;width:150px;height:150px}.qzr-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.qzr-ring .t{fill:none;stroke:rgba(106,75,227,.12);stroke-width:11}.qzr-ring .p{fill:none;stroke:url(#fgr);stroke:#8E6BFF;stroke-width:11;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.9,.3,1)}
+.qzr-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.qzr-ring b{font-size:34px;color:var(--ink)}.qzr-ring small{font-size:12.5px;color:var(--mute);font-weight:700}
+.qzr-top h1{margin:12px 0 2px;font-size:25px}.qzr-top p{margin:0;color:var(--mute);font-weight:700;font-size:13.5px}
+.qzr-why{margin-top:10px;font-size:12.5px;font-weight:700;color:#8A4A10;background:#FFF3E3;padding:6px 12px;border-radius:99px}
+.qzr-st{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:18px}.qzr-st div{background:var(--surf,#fff);border-radius:16px;padding:10px 4px;text-align:center}
+.qzr-st b{display:block;font-size:19px;color:var(--ink)}.qzr-st b.g{color:#1F9E6E}.qzr-st b.r{color:#D6334E}.qzr-st small{font-size:11px;color:var(--mute);font-weight:700}
+.qzr-xp{margin-top:10px;text-align:center;font-size:12.5px;font-weight:700;color:#6A4BE3;background:rgba(106,75,227,.08);padding:8px 12px;border-radius:14px}
+.qzr-tabs{display:flex;gap:6px;margin:18px 0 10px;background:rgba(106,75,227,.07);padding:4px;border-radius:99px}.qzr-tabs button{flex:1;padding:9px;border-radius:99px;font-size:13px;font-weight:800;color:var(--mute)}.qzr-tabs button.on{background:var(--surf,#fff);color:var(--ink)}
+.qzr-list{display:flex;flex-direction:column;gap:10px}
+.qzr-it{background:var(--surf,#fff);border-radius:20px;padding:14px;border-left:5px solid #2BC48A}.qzr-it.no{border-left-color:#F0567A}.qzr-it.skip{border-left-color:#E8A23A}
+.qzr-it small{font-size:11.5px;font-weight:800;color:var(--mute)}.qzr-it p{margin:4px 0 8px;font-size:14.5px;font-weight:700;color:var(--ink);line-height:1.4}
+.qzr-a{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;padding:7px 10px;border-radius:12px;margin-top:5px}.qzr-a span{width:22px;height:22px;flex:none;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.qzr-a.ok{background:#E3F8EF;color:#156B4A}.qzr-a.ok span{background:#2BC48A}.qzr-a.no{background:#FFE9ED;color:#9C2238}.qzr-a.no span{background:#F0567A}
+.qzr-e{margin-top:8px;font-size:13px;line-height:1.45;color:var(--ink);opacity:.85}
+.qzr-none{text-align:center;padding:24px;font-weight:700;color:var(--ink)}
+.qzr-b{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.screen.dk .qzq,.screen.dk .qzo button,.screen.dk .qzr-it,.screen.dk .qzr-st div,.screen.dk .qzt{background:rgba(255,255,255,.07)}
 </style>
 </head>
 <body>
@@ -2271,6 +2349,7 @@ function building(){return `<div style="text-align:center;padding-top:22vh"><div
 const greetWord=d=>{const h=d.getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
 // The + beside the profile picture: the things students add most, in one place.
 function quickAdd(){sheet(`<b class="shtt">Add</b><div class="set qadd">${[
+ ['qzpick','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/></svg>','','Quiz me','15 timed questions on a course'],
  ['addtask','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg>','','Task or deadline','Homework, a test or an exam'],
  ['addcls2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg>','','Class','Add a lecture to your timetable'],
  ...(D.adult===true?[['slup','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg>','','Course slides','Donxy turns them into notes']]:[]),
@@ -2292,6 +2371,7 @@ function home(){if(st.sv)return slidesScreen();
   <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-focus="${esc(nx.sub)}|${nx.s}|${nx.m}">${ic('play',16)} Start focus</button></div></div>`
  :`<div class="next glass in"><div class="mute" style="font-weight:700">${D.subs.length?'All done for today':'Let\'s get you set up'}</div><div class="big" style="margin:8px 0 4px;font-size:30px">${D.subs.length?'Nice work':'Add subjects'}</div><div class="mute">${D.subs.length?'Fancy a short extra session? Pick any subject.':'Add your subjects in Me to get a study plan.'}</div>
   <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-act="${D.subs.length?'quickfocus':'editsubs'}">${ic(D.subs.length?'play':'plus',16)} ${D.subs.length?'Quick focus':'Add subjects'}</button></div></div>`}
+ ${D.subs.length?`<button class="qzcard in" data-act="qzpick"><span class="qzcard-ic">🧠</span><span class="qzcard-t"><b>Quiz me</b><small>15 timed questions · answers explained</small></span><span class="qzcard-go">Start</span></button>`:''}
  ${slidesCard()}
  <div class="glass in sumc" style="margin-top:12px"><div><span class="mute" style="font-weight:700;font-size:12px">Today's classes</span><b>${cls.length}</b></div><div><span class="mute" style="font-weight:700;font-size:12px">Free study time</span><b>${Math.floor(free/60)}h ${free%60?pad(free%60)+'m':''}</b></div></div>
  <button class="qtc qtmini in" data-act="qtopen"><span class="k">Quiet time${D.qt.on?' · '+t12s(D.qt.time):''}<span class="pl">${D.qt.last===key?'Done today':D.qt.set?'Open':'Set it up'}</span></span><div class="vt">“${esc(v[1])}”</div><div class="rf" style="margin-top:6px;font-size:13px">${v[0]}</div></button>
@@ -2917,7 +2997,7 @@ function donxyScreen(){
     return head+`<div class="dxz"><div class="dxz-av">${DONXY()}</div><small>${dxGreet()}, ${fn} 👋</small><h1>What are we learning today?</h1></div>
      ${D.dxStyle?`<div class="dxh-row"><div>${DX_MOODS.map(([e,l])=>`<button data-ask="${esc(DX_MOOD_SAY[l])}"><span>${e}</span>${l}</button>`).join('')}</div></div>`
       :`<div class="dxh-row dxstyle-pick"><small>How should I talk to you?</small><div>${DX_STYLES.map(([k,e,l])=>`<button data-dxstyle="${k}"><span>${e}</span>${{brief:'Brief',pro:'Formal'}[k]||l}</button>`).join('')}</div></div>`}
-     <div class="dxz-acts">${cards.map(([k,t,sub,ic,c])=>`<button data-dxcard="${k}" style="--c:${c}" aria-label="${t}: ${sub}"><span>${dxi(ic,15)}</span>${{explain:'Explain',maths:'Solve',doc:'Write',img:'Picture'}[k]}</button>`).join('')}</div>`}
+     <div class="dxz-acts">${cards.map(([k,t,sub,ic,c])=>`<button data-dxcard="${k}" style="--c:${c}" aria-label="${t}: ${sub}"><span>${dxi(ic,15)}</span>${{explain:'Explain',maths:'Solve',doc:'Write',img:'Picture'}[k]}</button>`).join('')}<button class="dxz-quiz" data-act="qzpick"><span>🧠</span><b>Quiz me</b><small>15 timed questions</small><i>›</i></button></div>`}
   const msgs=st.chat.map((m,i)=>{const [w,t]=m;
     const att=m.att?(m.att.url?`<img class="att" src="${m.att.url}" alt="">`:`<div class="attf">📄 ${esc(m.att.name)}</div>`):'';
     if(w==='me')return `<div class="dxrow me"><div class="msg me">${att}${esc(t)}${m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':''}</div></div>`;
@@ -3049,7 +3129,9 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  <h2>Help</h2><div class="set in meset">${IOS||!navigator.userAgent.includes('Android')?`<button data-act="howto"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></span><span class="ml">Watch the setup video</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="tour"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="ml">Replay the app tour</span><span class="v"><span class="chev">›</span></span></button><button data-mes="dev"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><span class="ml">Contact the developer</span><span class="v"><span class="chev">›</span></span></button></div>
  <button class="meout" data-act="reset">Start over</button>
  <p class="mute" style="text-align:center;font-size:11px;margin-top:14px">StudyFlow for iPhone (web version) · Developed by Donxy</p>`}
-const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time. Add them again if your plan changes.</div><button class="pill full" style="margin-top:10px" data-act="ics">⏰ Add alarm reminders to Calendar</button>
+const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time${D.nudges!==false?', plus a short encouraging message each morning and evening for the next 3 weeks':''}. Add them again if your plan changes.</div>
+   <div class="set" style="margin-top:10px"><button data-act="nudgetog"><span class="ml">💜 Encouraging messages</span><span class="v"><span class="vc">${D.nudges!==false?'On':'Off'}</span><span class="chev">›</span></span></button></div>
+   <button class="pill full" style="margin-top:10px" data-act="ics">⏰ Add alarm reminders to Calendar</button>
    <div class="mute" style="font-size:12px;margin-top:10px"><b>Make them loud like an alarm:</b> on iPhone, open Settings › Sounds &amp; Haptics › Calendar Alerts and pick a loud tone (for example Radar). Calendar alerts stay quiet when the iPhone is on silent; only the Clock app's alarms ring then, so set a Clock alarm for anything you must not miss.</div></div>`,
  look:()=>`<b class="shtt">Appearance</b><b class="shh">Style</b><div class="styles">${STYLES.map(([k,n,d,bg,card,dot])=>`<button class="card ${D.mode===k?'on':''}" data-mode="${k}"><div class="sw" style="${bg}"><i style="${card}"></i><b style="${dot}"></b></div><b>${n}</b><span class="mute" style="font-size:12px">${d}</span></button>`).join('')}</div>
 <b class="shh">Light or dark</b><div class="chips">${[[1,'Light'],[2,'Dark'],[0,'Follow phone']].map(([i,l])=>`<button class="chip ${D.dm===i?'on':''}" data-dm="${i}">${l}</button>`).join('')}</div>
@@ -3090,6 +3172,18 @@ function installSheet(){sheet(`<b style="font-size:20px">Add StudyFlow to your H
 /* =====================================================================
    CALENDAR REMINDERS (.ics): classes, study sessions and quiet time
    ===================================================================== */
+/* Encouraging nudges: a morning and an evening message a day, never the same twice in a row. */
+const NUDGE_AM=[['Good morning, {name} ☀️','A fresh day, a fresh start. How about 25 minutes of {course} today?'],['Rise and shine, {name}! 📚','Small steps every day beat cramming. Your plan for today is ready.'],
+ ['{name}, your brain is fresh 🧠','Mornings are perfect for hard topics. Try {course} first.'],['New day, new wins ✨','Take a 15-question quiz and see how much you really know.'],
+ ['Hey {name} 👋','Didn\'t get something in class? Donxy can explain it simply.'],['Today could be the day it clicks 💡','Open StudyFlow and give {course} one focused session.'],
+ ['One small step, {name} 👣','Even 15 minutes counts. Your future self will thank you.']];
+const NUDGE_PM=[['Quick one before bed? 🌙','A 15-minute review tonight makes tomorrow\'s class easier.'],['{name}, keep your streak alive 🔥','One short session today keeps your streak going.'],
+ ['How was class today? 💬','Tell Donxy what was hard and get it explained in plain words.'],['You\'re closer than you think 🚀','Every session moves your {course} mastery up. Keep going!'],
+ ['Test yourself 🧠','15 quick questions on {course}. Can you beat your last score?'],['Proud of you, {name} 💜','Showing up is the hardest part. Open StudyFlow and do just one thing.'],
+ ['Exams come faster than we think ⏳','A little {course} today means much less stress later.']];
+function nudgeText(pm,k){const L=pm?NUDGE_PM:NUDGE_AM,[t,b]=L[((k%L.length)+L.length)%L.length];
+  const weak=D.subs.slice().sort((a,b)=>mast(a)-mast(b)),course=weak[k%Math.max(1,Math.min(2,weak.length))]||'your courses',name=(D.name||'friend').split(' ')[0];
+  const f=x=>x.replace(/\{name\}/g,name).replace(/\{course\}/g,course);return [f(t),f(b)]}
 function ics(){
  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StudyFlow//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:StudyFlow'];
  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
@@ -3102,8 +3196,13 @@ function ics(){
  D.classes.forEach(c=>ev('c'+c.id,c.sub+' (class)',c.d,toM(c.s),toM(c.e),'FREQ=WEEKLY;BYDAY='+BY[c.d],10,c.room?'Room '+c.room:''));
  for(let d=0;d<7;d++)planDay(d).forEach((x,i)=>ev('s'+d+'-'+i+'-'+x.s,'Study: '+x.sub,d,x.s,x.s+x.m,'FREQ=WEEKLY;BYDAY='+BY[d],0,'Open StudyFlow and start focus'));
  if(D.qt.on){const q=toM(D.qt.time);ev('qt','Quiet time',dIdx(new Date()),q,q+10,'FREQ=DAILY',0,'Open StudyFlow for today\'s verse')}
+ // Encouragement for the next 3 weeks: 7:30 AM and 7:30 PM, a different message each time.
+ if(D.nudges!==false){const base=new Date();base.setHours(0,0,0,0);const off=Math.floor(Math.random()*7);
+  for(let k=0;k<21;k++){const day=new Date(base.getTime()+(k+1)*864e5),ds=day.getFullYear()+pad(day.getMonth()+1)+pad(day.getDate());
+   [[450,0],[1170,1]].forEach(([m,pm])=>{const [t,b]=nudgeText(pm,k+off+pm*3);L.push('BEGIN:VEVENT','UID:n'+ds+pm+'@studyflow','DTSTAMP:'+stamp,'DTSTART:'+ds+'T'+pad(Math.floor(m/60))+pad(m%60)+'00','DTEND:'+ds+'T'+pad(Math.floor(m/60))+pad(m%60+5)+'00',
+    'SUMMARY:'+t.replace(/[,;]/g,' '),'DESCRIPTION:'+b.replace(/[,;]/g,' '),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+b.replace(/[,;]/g,' '),'TRIGGER:PT0S','END:VALARM','END:VEVENT')})}}
  L.push('END:VCALENDAR');return L.join('\r\n')}
-async function exportIcs(){const n=D.classes.length+[0,1,2,3,4,5,6].reduce((a,d)=>a+planDay(d).length,0)+(D.qt.on?1:0);
+async function exportIcs(){const n=D.classes.length+[0,1,2,3,4,5,6].reduce((a,d)=>a+planDay(d).length,0)+(D.qt.on?1:0)+(D.nudges!==false?42:0);
  if(!n){notify('Nothing to add yet','Add classes or subjects first.');return}
  const blob=new Blob([ics()],{type:'text/calendar'}),file=new File([blob],'StudyFlow.ics',{type:'text/calendar'});
  sheet(`<b style="font-size:18px">Add ${n} reminders to Calendar</b><p class="mute" style="font-size:13px;margin:4px 0 12px">Your iPhone shows the events. Tap <b>Add All</b>, choose a calendar, and you're done. If you change your plan later, add them again (delete the old StudyFlow events first).</p>
@@ -3833,6 +3932,150 @@ function ivOpen(img){
 document.addEventListener('click',e=>{const img=e.target.closest&&e.target.closest('.msg .aimg img,.msg img.att');if(!img||e.target.closest('#iv'))return;e.preventDefault();e.stopPropagation();ivOpen(img)},true);
 
 /* =====================================================================
+   QUIZ ME: timed multiple-choice quizzes written by Donxy.
+   - At least 15 fresh questions per quiz (never repeats recent ones for that course).
+   - Answer, then see the right answer and why. Timer: 1 minute per question; when it runs out the quiz ends.
+   - No chatting during a quiz. Leaving the app ends the quiz: on return the student sees results and the answers.
+   ===================================================================== */
+if(!D.qzHist)D.qzHist={};if(!Array.isArray(D.qzLog))D.qzLog=[];
+const QZ_SEC=60; // seconds per question
+const QZ_L=['A','B','C','D'];
+const qzKey=q=>String(q||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,90);
+function qzPick(sub){
+  if(!D.subs.length){notify('Add your courses first','Go to Me › Your courses.');return}
+  st.qzSub=sub&&D.subs.includes(sub)?sub:(st.qzSub&&D.subs.includes(st.qzSub)?st.qzSub:(D.subs.slice().sort((a,b)=>mast(a)-mast(b))[0]));if(!st.qzN)st.qzN=15;
+  sheet(qzPickHtml())}
+function qzPickHtml(){const n=st.qzN||15,past=D.qzLog.filter(x=>x.sub===st.qzSub);const best=past.length?Math.max(...past.map(x=>Math.round(x.score/x.total*100))):null;
+  return `<div class="qzp"><div class="qzp-h"><span class="qzp-ic">🧠</span><div><b>Quiz me</b><small>${n} multiple-choice questions · ${n} minutes</small></div></div>
+  <small class="qzp-l">Course</small><div class="qzp-c">${D.subs.map(s=>`<button class="${s===st.qzSub?'on':''}" data-qzsub="${esc(s)}">${esc(s)}<i>${mast(s)}%</i></button>`).join('')}</div>
+  <small class="qzp-l">Topic <em>(optional)</em></small><input id="qztopic" class="qzp-in" placeholder="e.g. Linked lists, or leave blank for the whole course" maxlength="80" value="${esc(st.qzTopic||'')}">
+  <small class="qzp-l">Length</small><div class="qzp-n">${[15,20,30].map(k=>`<button class="${k===n?'on':''}" data-qzn="${k}"><b>${k}</b><small>questions</small></button>`).join('')}</div>
+  <div class="qzp-rules"><span>⏱ ${n} min timer</span><span>✅ Answers explained</span><span>🔒 No chatting during the quiz</span></div>
+  ${best!=null?`<div class="qzp-best">Your best in ${esc(st.qzSub)}: <b>${best}%</b> · ${past.length} quiz${past.length>1?'zes':''} taken</div>`:''}
+  <button class="pill full qzp-go" data-act="qzstart">Start quiz</button>
+  <p class="qzp-note">Leaving StudyFlow during the quiz ends it, and you'll see your results.</p></div>`}
+
+async function qzStart(){const sub=st.qzSub,n=st.qzN||15,topic=(($('#qztopic')||{}).value||'').trim().slice(0,80);st.qzTopic=topic;
+  if(!navigator.onLine){notify('You\'re offline','Quizzes need the internet so Donxy can write fresh questions.');return}
+  closeSheet();st.qzGen={sub,topic,n,at:Date.now()};st.stage='quiz';render();
+  let qs=null,err=null;try{qs=await qzMake(sub,topic,n)}catch(e){err=e}
+  if(st.stage!=='quiz'||!st.qzGen)return; // cancelled while writing
+  st.qzGen=null;
+  if(!qs||qs.length<Math.min(12,n)){st.stage='app';render();notify('Couldn\'t make the quiz',err&&/429|quota|busy/i.test(String(err.message||err))?'Donxy is very busy. Try again in a minute.':'Please try again.');return}
+  const now=Date.now();D.qz={sub,topic,qs,ans:qs.map(()=>null),cur:0,startedAt:now,endsAt:now+qs.length*QZ_SEC*1000,streak:0,best:0};
+  const h=D.qzHist[sub]=(D.qzHist[sub]||[]).concat(qs.map(q=>qzKey(q.q)));if(h.length>240)D.qzHist[sub]=h.slice(-240);save();
+  st.qzLive=true;qzTimer();render()}
+
+async function qzMake(sub,topic,n){await dxSdk();
+  const avoid=(D.qzHist[sub]||[]).slice(-60);
+  const angles=['definitions and key ideas','applying concepts to short scenarios','calculations or worked steps where the course has them','comparing and contrasting related ideas','common mistakes and misconceptions','real examples from Ghana and everyday life','cause and effect','interpreting a short statement, formula or code snippet'];
+  const mix=angles.sort(()=>Math.random()-.5).slice(0,4).join('; ');
+  const prompt=`Write a university-level multiple-choice quiz for a student in Ghana.
+Course: ${sub}${topic?`\nTopic: ${topic}`:'\nCover a wide spread of this course\'s main topics.'}
+Number of questions: exactly ${n+2} (some may be dropped).
+Mix: about a third easy, a third medium, a third hard. Focus this time on: ${mix}. Make every question about a different idea.
+Rules:
+- Each question has exactly 4 options, one clearly correct, three plausible but wrong. No "all of the above" or "none of the above".
+- Keep questions under 40 words and options under 15 words. Plain text; write maths with Unicode (x², √, π, ≤, →), no LaTeX.
+- The explanation says in 1 or 2 short sentences why the correct answer is right (and, if useful, why a tempting option is wrong).
+- Facts must be correct and current. If unsure about a fact, don't use it.
+${avoid.length?`- Do NOT repeat or closely rephrase any of these questions the student already had:\n${avoid.map(x=>'  * '+x).join('\n')}`:''}
+Reply with JSON only: {"questions":[{"q":"question","options":["","","",""],"answer":<index 0-3 of the correct option>,"explain":"why"}]}
+Random seed: ${Math.random().toString(36).slice(2,8)}`;
+  let last=null;
+  for(const mdl of DX_MODELS){if(DX_COOL[mdl]>Date.now())continue;
+    try{const gc={temperature:0.9,maxOutputTokens:12000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
+      const md=DX.sdk.getGenerativeModel(DX.ai,{model:mdl,generationConfig:gc},{timeout:70000});
+      const t=(await md.generateContent(prompt)).response.text();
+      const j=JSON.parse(t.replace(/^```(json)?|```$/g,'').trim());const seen=new Set(avoid);
+      const out=[];for(const x of (j.questions||j||[])){const o=(x.options||[]).map(s=>String(s).trim()).filter(Boolean),a=+x.answer,q=String(x.q||x.question||'').trim();
+        if(!q||o.length!==4||new Set(o.map(s=>s.toLowerCase())).size!==4||!(a>=0&&a<4))continue;const k=qzKey(q);if(seen.has(k))continue;seen.add(k);
+        // Shuffle the options so the right answer isn't always in the same place.
+        const idx=[0,1,2,3].sort(()=>Math.random()-.5);out.push({q,o:idx.map(i=>o[i]),a:idx.indexOf(a),e:String(x.explain||x.explanation||'').trim()})}
+      if(out.length>=Math.min(12,n))return out.slice(0,n);last=new Error('too few questions')}
+    catch(e){last=e;if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message)))DX_COOL[mdl]=Date.now()+60000;else if(!DX.noThink&&/thinking/i.test(String(e&&e.message)))DX.noThink=true}}
+  throw last||new Error('no model')}
+
+let qzT=null;
+function qzTimer(){clearInterval(qzT);qzT=setInterval(()=>{const z=D.qz;if(!z||z.done){clearInterval(qzT);return}
+  const left=Math.max(0,Math.round((z.endsAt-Date.now())/1000)),el=$('#qzt');
+  if(el){el.textContent=Math.floor(left/60)+':'+pad(left%60);el.parentElement.classList.toggle('low',left<=60)}
+  const bar=$('#qztb');if(bar)bar.style.transform=`scaleX(${left/(z.qs.length*QZ_SEC)})`;
+  if(left<=0)qzFinish('time')},1000)}
+
+function qzAnswer(i){const z=D.qz;if(!z||z.done||z.ans[z.cur]!=null)return;z.ans[z.cur]=i;const ok=i===z.qs[z.cur].a;
+  z.streak=ok?(z.streak||0)+1:0;z.best=Math.max(z.best||0,z.streak);save();try{navigator.vibrate?.(ok?12:[30,40,30])}catch(e){}
+  render();if(ok&&z.streak>=3&&z.streak%3===0)confetti()}
+function qzNext(){const z=D.qz;if(!z)return;if(z.cur<z.qs.length-1){z.cur++;save();render();view.scrollTop=0}else qzFinish('done')}
+
+/* Ends the quiz: why = 'done' | 'time' | 'quit' | 'left'. Mastery and XP follow the score. */
+function qzFinish(why){const z=D.qz;if(!z||z.done)return;clearInterval(qzT);z.done=true;z.why=why;z.endedAt=Math.min(Date.now(),z.endsAt);
+  const right=z.ans.filter((a,i)=>a===z.qs[i].a).length,answered=z.ans.filter(a=>a!=null).length,wrong=answered-right;
+  const sub=D.subs.find(s=>s===z.sub);if(sub){D.mastery[sub]=Math.max(0,Math.min(100,mast(sub)+Math.max(-15,Math.min(25,right*2-wrong))));mLog(sub,{qT:answered,qR:right})}
+  D.xp=(D.xp||0)+right*5;D.qzLog.push({sub:z.sub,score:right,total:z.qs.length,at:Date.now(),secs:Math.round((z.endedAt-z.startedAt)/1000)});if(D.qzLog.length>200)D.qzLog=D.qzLog.slice(-200);
+  D.qzLast=z;D.qz=null;st.qzLive=false;st.qzRev='miss';save();st.stage='quizres';render();view.scrollTop=0;
+  if(right/z.qs.length>=0.8)setTimeout(confetti,400)}
+
+function quizScreen(){
+  if(st.qzGen){const g=st.qzGen;return `<div class="qz qzgen"><button class="ibtn qzx" data-act="qzcancel" aria-label="Cancel">${ic('back',18)}</button>
+    <div class="qzgen-m"><div class="qzgen-orb">${DONXY()}</div><b>Donxy is writing ${g.n} fresh questions</b><small>${esc(g.sub)}${g.topic?' · '+esc(g.topic):''}</small>
+    <div class="qzgen-dots"><i></i><i></i><i></i></div>
+    <div class="qzgen-tips"><span>⏱ You'll have ${g.n} minutes</span><span>💡 Every answer is explained</span><span>🔥 Get 3 in a row for a streak</span></div></div></div>`}
+  const z=D.qz;if(!z){st.stage='app';return home()}
+  const q=z.qs[z.cur],a=z.ans[z.cur],done=a!=null,ok=a===q.a,left=Math.max(0,Math.round((z.endsAt-Date.now())/1000)),right=z.ans.filter((x,i)=>x===z.qs[i].a).length;
+  return `<div class="qz"><div class="qzh"><button class="ibtn" data-act="qzquit" aria-label="End quiz">✕</button>
+    <div class="qzh-m"><small>${esc(z.sub)}</small><div class="qzseg">${z.qs.map((x,i)=>`<i class="${z.ans[i]==null?(i===z.cur?'cur':''):z.ans[i]===x.a?'ok':'no'}"></i>`).join('')}</div></div>
+    <div class="qzt ${left<=60?'low':''}"><span>⏱</span><b id="qzt">${Math.floor(left/60)}:${pad(left%60)}</b></div></div>
+   <div class="qztbar"><i id="qztb" style="transform:scaleX(${left/(z.qs.length*QZ_SEC)})"></i></div>
+   <div class="qzstat"><span>Question <b>${z.cur+1}</b> of ${z.qs.length}</span><span class="qzst">${z.streak>=2?`🔥 ${z.streak} in a row`:`✅ ${right} correct`}</span></div>
+   <div class="qzq" key="${z.cur}"><p>${esc(q.q)}</p></div>
+   <div class="qzo">${q.o.map((o,i)=>{const cls=done?(i===q.a?'ok':i===a?'no':'dim'):'';return `<button class="${cls}" data-qza="${i}" ${done?'disabled':''}><span>${QZ_L[i]}</span><em>${esc(o)}</em>${done&&i===q.a?'<b>✓</b>':done&&i===a?'<b>✕</b>':''}</button>`}).join('')}</div>
+   ${done?`<div class="qzex ${ok?'ok':'no'}"><b>${ok?['Correct! 🎉','Nice one! ✨','Spot on! 💪','You got it! 🙌'][z.cur%4]:`Not quite. The answer is ${QZ_L[q.a]}.`}</b>${q.e?`<p>${esc(q.e)}</p>`:''}</div>
+    <button class="pill full qznext" data-act="qznext">${z.cur<z.qs.length-1?'Next question →':'See my results'}</button>`:`<p class="qzhint">Pick an answer. You'll see the right one and why.</p>`}
+  </div>`}
+
+function quizResults(){const z=D.qzLast;if(!z){st.stage='app';return home()}
+  const n=z.qs.length,right=z.ans.filter((a,i)=>a===z.qs[i].a).length,skip=z.ans.filter(a=>a==null).length,wrong=n-right-skip,pct=Math.round(right/n*100),secs=Math.round((z.endedAt-z.startedAt)/1000);
+  const [title,emoji]=pct>=90?['Outstanding','🏆']:pct>=75?['Great work','🌟']:pct>=60?['Good effort','💪']:pct>=40?['Keep going','📚']:['Let\'s review','🧠'];
+  const C=2*Math.PI*52,why={time:'Time ran out, so the quiz ended.',left:'You left StudyFlow, so the quiz ended automatically.',quit:'You ended the quiz early.',done:''}[z.why||'done'];
+  const list=z.qs.map((q,i)=>({q,i,a:z.ans[i]})).filter(x=>st.qzRev==='all'||x.a!==x.q.a);
+  return `<div class="qzr"><div class="qzr-top"><div class="qzr-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="p" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><span><b data-count="${pct}">${pct}%</b><small>${right} of ${n}</small></span></div>
+   <h1>${emoji} ${title}</h1><p>${esc(z.sub)}${z.topic?' · '+esc(z.topic):''}</p>${why?`<div class="qzr-why">${why}</div>`:''}</div>
+   <div class="qzr-st"><div><b class="g">${right}</b><small>Correct</small></div><div><b class="r">${wrong}</b><small>Wrong</small></div><div><b>${skip}</b><small>Not answered</small></div><div><b>${Math.floor(secs/60)}:${pad(secs%60)}</b><small>Time</small></div></div>
+   <div class="qzr-xp">+${right*5} XP · Best streak ${z.best||0} 🔥 · ${esc(z.sub)} mastery now ${mast(z.sub)}%</div>
+   <div class="qzr-tabs"><button class="${st.qzRev!=='all'?'on':''}" data-qzrev="miss">To review (${wrong+skip})</button><button class="${st.qzRev==='all'?'on':''}" data-qzrev="all">All questions</button></div>
+   <div class="qzr-list">${list.length?list.map(({q,i,a})=>`<div class="qzr-it ${a==null?'skip':a===q.a?'ok':'no'}"><small>Question ${i+1} · ${a==null?'Not answered':a===q.a?'Correct':'Wrong'}</small><p>${esc(q.q)}</p>
+     ${a!=null&&a!==q.a?`<div class="qzr-a no"><span>${QZ_L[a]}</span>Your answer: ${esc(q.o[a])}</div>`:''}<div class="qzr-a ok"><span>${QZ_L[q.a]}</span>${a===q.a?'Your answer: ':'Correct: '}${esc(q.o[q.a])}</div>${q.e?`<div class="qzr-e">💡 ${esc(q.e)}</div>`:''}</div>`).join(''):`<div class="qzr-none">🎉 Nothing to review. You got every question right!</div>`}</div>
+   <div class="qzr-b"><button class="pill full" data-act="qzagain">New quiz on ${esc(z.sub)}</button><button class="pill full soft" data-act="qzdone">Done</button></div></div>`}
+
+function qzClick(d){
+  if(d.qzsub){st.qzSub=d.qzsub;st.qzTopic=($('#qztopic')||{}).value||'';$('#sheetBody').innerHTML='<div class="grab"></div>'+qzPickHtml();return true}
+  if(d.qzn){st.qzN=+d.qzn;st.qzTopic=($('#qztopic')||{}).value||'';$('#sheetBody').innerHTML='<div class="grab"></div>'+qzPickHtml();return true}
+  if(d.qza!=null){qzAnswer(+d.qza);return true}
+  if(d.qzrev){st.qzRev=d.qzrev;render();return true}
+  switch(d.act){
+    case 'qzpick':qzPick();return true;
+    case 'qzstart':qzStart();return true;
+    case 'qznext':qzNext();return true;
+    case 'qzcancel':st.qzGen=null;st.stage='app';render();return true;
+    case 'qzquit':sheet(`<b class="shtt">End the quiz now?</b><p class="mute" style="font-size:14px;margin:0 0 14px">Questions you haven't answered count as not answered. You'll see your results and the right answers.</p>
+      <div class="row" style="gap:8px"><button class="pill full soft" data-act="qzstay">Keep going</button><button class="pill full" data-act="qzend">End quiz</button></div>`);return true;
+    case 'qzstay':closeSheet();return true;
+    case 'qzend':closeSheet();qzFinish('quit');return true;
+    case 'qzagain':qzPick(D.qzLast&&D.qzLast.sub);return true;
+    case 'qzdone':st.stage='app';render();return true}
+  return false}
+
+// Leaving the app during a quiz ends it; coming back shows the results.
+document.addEventListener('visibilitychange',()=>{const z=D.qz;if(!z||z.done)return;
+  if(document.hidden){z.left=Date.now();save()}else if(z.left)qzFinish('left')});
+addEventListener('pagehide',()=>{const z=D.qz;if(z&&!z.done){z.left=Date.now();save()}});
+
+// Welcome back: after a day away, a friendly nudge when StudyFlow opens.
+setTimeout(()=>{if(st.stage==='app'&&D.nudges!==false&&D.lastSeen&&Date.now()-D.lastSeen>18*36e5){const [t,b]=nudgeText(new Date().getHours()>=15,Math.floor(Date.now()/864e5));notify(t,b)}D.lastSeen=Date.now();save()},6500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){D.lastSeen=Date.now();save()}});
+
+/* =====================================================================
    RENDER + DOCK
    ===================================================================== */
 const TABS=[['home','Home','home'],['plan','Plan','plan'],['donxy','Donxy','spark'],['learn','Learn','video'],['me','Me','me']];
@@ -3855,11 +4098,12 @@ const DOODLE={
  star:'<path class="fill" d="M32 4c2 14 12 24 26 28-14 2-24 12-26 26-2-14-12-24-26-26 14-4 24-14 26-28z"/>'};
 const DOODLES=[['cap',6,5,50,0],['book',74,14,46,1],['bulb',84,36,32,2],['pencil',4,28,36,3],['atom',72,58,42,4],['calc',8,52,32,5],['flask',42,78,30,6],['globe',84,78,34,7],['ruler',36,40,40,8],['clock',48,10,26,9],['cap',58,30,34,15],['book',18,72,36,16],['bulb',26,16,26,17],['pencil',64,90,30,18],['atom',4,90,30,19],['globe',52,52,26,20],['flask',88,4,26,21],['calc',90,50,24,22],['star',62,6,16,10],['star',20,22,11,11],['star',88,62,13,12],['star',30,92,12,13],['star',54,64,10,14],['star',12,44,12,23],['star',78,28,10,24],['star',40,24,9,25]];
 const DOODLEBG=`<div class="doodles" aria-hidden="true">${DOODLES.map(([k,x,y,s,i])=>`<svg class="dd ${k}" viewBox="0 0 64 64" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;--d:${11+(i*7)%9}s;--dl:${-(i*1.7)%9}s;--r:${i%2?-1:1}">${DOODLE[k]}</svg>`).join('')}</div>`;
-function render(){if(!$('#screen .doodles'))$('#screen').insertAdjacentHTML('afterbegin',DOODLEBG);renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
+function render(){if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('left');return}
+ if(!$('#screen .doodles'))$('#screen').insertAdjacentHTML('afterbegin',DOODLEBG);renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
  if(['setup','building','app','focus'].includes(st.stage)&&D.name&&D.adult!==true)h=ageScreen();
  else if(st.stage==='iosstart')h=iosStart();else if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
- else if(st.stage==='focus')h=focusScreen();else if(st.stage==='quiet')h=quiet();
+ else if(st.stage==='focus')h=focusScreen();else if(st.stage==='quiet')h=quiet();else if(st.stage==='quiz')h=quizScreen();else if(st.stage==='quizres')h=quizResults();
  else h={home,plan:planScreen,learn,me,donxy:donxyScreen}[st.tab]();
  const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
  if(showCi)$('#dq').placeholder=st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise',doc:'Document',img:'Image'}[st.dmode]+(st.dmode==='doc'?': what should I write?':st.dmode==='img'?': what should I draw?':': which topic?'):'Ask Donxy anything…';
@@ -3912,19 +4156,21 @@ document.addEventListener('click',e=>{
   box.querySelectorAll('.mcrow').forEach(r=>r.classList.toggle('sel',r.dataset.mcl===d.mcl));box.classList.add('focus');box.querySelectorAll('.mcl').forEach(p=>p.classList.toggle('hl',p.dataset.l===d.mcl));try{navigator.vibrate&&navigator.vibrate(6)}catch(e){};return}
  if(d.mrange){st.mRange=+d.mrange;const card=t.closest('.mdash');if(card){const tmp=document.createElement('div');tmp.innerHTML=masteryCard();const nc=tmp.querySelector('.mdash');const sx=card.querySelector('.mtabs').scrollLeft;nc.classList.add('noin');card.replaceWith(nc);nc.querySelector('.mtabs').scrollLeft=sx;countUp(nc)}return}
  if(d.mbar){const b=t.closest('.mbar');if(b.classList.contains('peek')){mDetail(d.mbar);return}document.querySelectorAll('.mbar.peek').forEach(x=>x.classList.remove('peek'));b.classList.add('peek');try{navigator.vibrate&&navigator.vibrate(6)}catch(e){};return}
- if(d.mquiz){closeSheet();st.dmode='quiz';go('donxy');setTimeout(()=>{const q=$('#dq');if(q){q.value='Quiz me on '+d.mquiz;q.focus()}},250);return}
+ if(d.mquiz){closeSheet();setTimeout(()=>qzPick(d.mquiz),250);return}
  if(d.msel){st.mSel=d.msel;const card=t.closest('.mchart');if(card){const x=card.querySelectorAll('.mcol');x.forEach(b=>b.classList.toggle('on',b.dataset.msel===d.msel));const tmp=document.createElement('div');tmp.innerHTML=masteryCard();card.querySelector('.mcsel').outerHTML=tmp.querySelector('.mcsel').outerHTML}return}
+ if(qzClick(d))return;
  if(d.mes){meSheet(d.mes);return}
  if(d.dxstyle){dxSetStyle(d.dxstyle,true);render();scrollChat();return}
  if(d.dxsset){const was=D.dxStyle;dxSetStyle(d.dxsset);if(st.meSheet==='dxs')meSheet('dxs');else closeSheet();render();if(was!==D.dxStyle)toast(`Donxy is now ${dxSty()[2]} ${dxSty()[1]}`);return}
  if(d.avset!==undefined){const i=+d.avset;D.avatar=i<0?null:{k:'e',v:i};save();render();return}
- if(d.dmode){st.dmode=st.dmode===d.dmode?null:d.dmode;render();return}
+ if(d.dmode){if(d.dmode==='quiz'){qzPick();return}st.dmode=st.dmode===d.dmode?null:d.dmode;render();return}
  if(d.ask){dxAsk(d.ask);return}
  if(d.pic!==undefined){showPic(+d.pic);return}
  if(d.rep!==undefined){const k=+d.rep,a=st.chat[k][1].replace(/<br>/g,'\n').replace(/<[^>]+>/g,''),q=(st.chat[k-1]||[])[1]||'';window.open('https://wa.me/233537436423?text='+encodeURIComponent('StudyFlow: report a Donxy answer (iPhone)\n\nQuestion: '+q.slice(0,300)+'\n\nAnswer: '+a.slice(0,600)+'\n\nWhat is wrong: '),'_blank','noopener');return}
  const a=d.act;if(!a)return;
  if(t.closest&&t.closest('.qadd')&&a!=='addtask')closeSheet();
  switch(a){
+  case 'nudgetog':D.nudges=D.nudges===false;save();if(st.meSheet==='rem')meSheet('rem');toast(D.nudges?'Encouraging messages on':'Encouraging messages off');break;
   case 'devphoto':devPhoto();break;
   case 'dxstyle':st.meSheet=null;sheet(dxStyleSheet());break;
   case 'slopen2':st.tab='home';st.sv={};st.stage='app';render();view.scrollTop=0;break;
