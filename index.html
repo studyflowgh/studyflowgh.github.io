@@ -1540,6 +1540,81 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .screen:not([data-style]) .next.next.glass{background:radial-gradient(120% 90% at 100% 100%,rgba(255,140,90,.30),transparent 45%),linear-gradient(155deg,#8A5CFF 0%,#6A3CF5 45%,#5326E0 100%)!important;border:0!important}
 .screen:not([data-style]) .next:after{display:none}
 .screen:not([data-style]) .next .mute{color:rgba(255,255,255,.88)}
+
+/* ---------- Home, simplified and interactive ---------- */
+.hhead{justify-content:space-between;align-items:flex-start;margin-top:2px}
+.hdate{font-size:13.5px;font-weight:600;color:var(--mute)}
+.screen:not([data-style]) h1.hi{font-size:31px;letter-spacing:-.9px;margin:2px 0 8px}
+h1.hi .wave{display:inline-block;font-size:.8em;transform-origin:70% 80%;animation:wave 2.2s 1s ease-in-out 2}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
+.lvpill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;background:rgba(106,60,245,.1);color:var(--violet);font-size:12.5px;font-weight:700}
+.screen:not([data-style]) .avr{width:48px;height:48px}.screen:not([data-style]) .avr .av{width:40px;height:40px;font-size:16px}
+.istrip{display:flex;align-items:center;gap:6px;margin-top:12px;background:rgba(255,255,255,.7);border-radius:16px;padding:4px 4px 4px 12px;border:1px solid rgba(255,255,255,.9)}
+.istrip button:first-child{flex:1;display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font-size:13.5px;text-align:left;padding:7px 0}
+.istrip b{flex:1;font-weight:700}.istrip em{font-style:normal;color:var(--mute);font-size:18px}
+.istrip .ix{border:0;background:none;color:var(--mute);width:34px;height:34px;border-radius:50%;font-size:13px}
+.screen.dk .istrip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}
+.screen:not([data-style]) .ask{padding:7px 7px 7px 10px;font-size:14.5px;border-radius:99px;margin-top:12px}
+.screen:not([data-style]) .ask .pill{padding:8px 18px;font-size:14px}
+/* up-next card */
+.screen:not([data-style]) .hero2{padding:18px 18px 18px 20px;border-radius:28px;margin-top:14px}
+.screen:not([data-style]) .hero2 .big{font-size:27px!important;line-height:1.1!important;letter-spacing:-.7px;margin:10px 0 6px!important;padding-right:0;overflow-wrap:break-word}
+.screen:not([data-style]) .hero2 .nchip{font-size:12.5px;padding:5px 11px;gap:7px}
+.hero2 .livedot{width:7px;height:7px;border-radius:50%;background:#FFB35E;box-shadow:0 0 0 0 rgba(255,179,94,.7);animation:live 1.8s infinite}
+@keyframes live{70%{box-shadow:0 0 0 7px rgba(255,179,94,0)}100%{box-shadow:0 0 0 0 rgba(255,179,94,0)}}
+.screen:not([data-style]) .hero2 .ntime{font-size:14px}
+.cd2{position:relative;flex:none;width:66px;height:66px;border:0;background:none;padding:0;color:#fff;transition:transform .2s}
+.cd2:active{transform:scale(.92)}
+.cd2 svg{transform:rotate(-90deg);width:100%;height:100%}
+.cd2 .arc{stroke-dashoffset:var(--c);animation:arcin 1.2s .25s cubic-bezier(.3,.8,.3,1) forwards}
+@keyframes arcin{to{stroke-dashoffset:calc(var(--c) * .28)}}
+.cd2 b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:18px;font-weight:800;line-height:1}
+.cd2 b small{font-size:10.5px;font-weight:700;opacity:.85;margin-top:2px}
+.screen:not([data-style]) .hero2 .pill{padding:11px 22px;font-size:15px;box-shadow:0 10px 20px -10px rgba(20,5,80,.7)!important}
+.hround{position:relative;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.18);font-size:19px;display:grid;place-items:center;transition:transform .2s,background .2s}
+.hround:active{transform:scale(.9);background:rgba(255,255,255,.3)}
+.hround .hplus{position:absolute;right:-2px;top:-2px;width:18px;height:18px;border-radius:50%;background:#FF9A3C;color:#fff;font:800 13px/18px system-ui;font-style:normal}
+.hround .hdot{position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#5FD3A8;border:2px solid #6A3CF5}
+/* shortcuts */
+.hqa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.hq{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;color:var(--ink)}
+.hq span{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;font-size:25px;background:#fff;box-shadow:0 12px 24px -16px rgba(70,40,170,.55);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.hq:active span{transform:scale(.86) rotate(-6deg)}
+.hq b{font-size:12.5px;font-weight:700}
+.screen.dk .hq span{background:#1D1638}
+/* today: swipeable cards */
+.hh2{display:flex;align-items:baseline;gap:8px}.hh2 small{font-size:12.5px;font-weight:600;color:var(--mute);flex:1}
+.tday{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tday::-webkit-scrollbar{display:none}
+.tc{flex:none;width:150px;scroll-snap-align:start;background:#fff;border-radius:22px;padding:13px 14px;box-shadow:0 14px 28px -20px rgba(70,40,170,.5);display:flex;flex-direction:column;gap:4px;transition:transform .2s,opacity .3s}
+.tc:active{transform:scale(.97)}
+.tc .tt{font-size:12.5px;font-weight:800;color:var(--violet)}
+.tc b{font-size:14.5px;line-height:1.25;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tc .tm2{font-size:12px;color:var(--mute)}
+.tc .tk{font-size:10.5px;font-weight:800;color:#B4541A;background:#FFE9D6;padding:3px 8px;border-radius:99px}
+.tc.sd{border-top:3px solid #8A5CFF}.tc.cl{border-top:3px solid #FF9A3C}
+.tc.past{opacity:.55}.tc.dn b{text-decoration:line-through;opacity:.6}
+.tick{width:26px;height:26px;border-radius:50%;border:2px solid #D4C8FA;background:#fff;color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center;transition:transform .2s,background .2s}
+.tc.dn .tick{background:linear-gradient(135deg,#7B4DFF,#5B2EE6);border-color:transparent}
+.tc.pop .tick{background:linear-gradient(135deg,#7B4DFF,#5B2EE6);border-color:transparent;animation:tickpop .38s cubic-bezier(.3,1.8,.5,1)}
+@keyframes tickpop{50%{transform:scale(1.35)}}
+.screen.dk .tc{background:#1D1638}.screen.dk .tick{background:#1D1638;border-color:#4A3D7A}
+/* everything you can tap gives a little press */
+.screen:not([data-style]) :is(.card,.ask,.istrip,.ritem,.gtile,.set button):active{transform:scale(.985);transition:transform .15s}
+.screen:not([data-style]) .pill:active{transform:scale(.95)}
+/* ---------- corner shapes: float, drift and lean toward your finger ---------- */
+.flowbg .fb1,.flowbg .fb2,.flowbg .fb3{will-change:transform}
+.flowbg .fb1{transform-origin:100% 0;transform:translate(calc(var(--px,0)*-14px),calc(var(--py,0)*-10px + var(--sy,0)*-.25px));animation:none}
+.flowbg .fb2{transform-origin:100% 0;transform:translate(calc(var(--px,0)*-22px),calc(var(--py,0)*-14px + var(--sy,0)*-.4px))}
+.flowbg .fb1{animation:fbfloat1 9s ease-in-out infinite alternate}
+.flowbg .fb2{animation:fbfloat2 7s ease-in-out infinite alternate}
+@keyframes fbfloat1{from{translate:0 0;scale:1}to{translate:-10px 8px;scale:1.04}}
+@keyframes fbfloat2{from{translate:0 0;rotate:0deg}to{translate:-6px 12px;rotate:-2deg}}
+.flowbg::after{content:'';position:absolute;right:18%;top:70px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#C8B6FF 40%,#7B55F0);opacity:.8;transform:translate(calc(var(--px,0)*-30px),calc(var(--py,0)*-20px + var(--sy,0)*-.5px));animation:fbfloat2 5s ease-in-out infinite alternate}
+.flowbg.tap .fb2{animation:fbfloat2 7s ease-in-out infinite alternate,fbtap .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fbtap{50%{scale:1.06}}
+.screen.dk .flowbg::after{opacity:.4}
+@media (prefers-reduced-motion:reduce){.flowbg *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1846,30 +1921,35 @@ function hiName(n){n=String(n).slice(0,18);const i=n.slice(1).search(/[aeiouAEIO
 const CLOCK=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
 const BARS=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>`;
 function home(){if(st.sv)return slidesScreen();
- const now=new Date(),d=dIdx(now),cls=classesOn(d),pl=planDay(d),nx=nextSession(),C=2*Math.PI*34;
- const free=freeSlots(d).reduce((a,[s,e])=>a+e-s,0),key=todayStr(),stk=streak();
- const items=[...cls.map(c=>[c.s,c.sub,'Class'+(c.room?' · '+c.room:'')]),...pl.map(x=>[hm(x.s),x.sub,'Study · '+x.m+' min'+(D.done[key+'|'+x.s]?' · done ✓':'')])].sort((a,b)=>a[0].localeCompare(b[0]));
- const v=VERSES[qtToday()];
- return `<div class="row in" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1 class="hi">Hi, ${hiName(D.name||'there')}</h1>
-  <div class="nudge"><svg class="lvst" viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>${stk?`${stk}-day streak · Level ${level()}`:`Level ${level()} · ${D.xp} XP`}</div></div>
+ // Home, kept simple: greeting, Ask, one up-next card, four shortcuts, and today as cards you can swipe and tick off.
+ const now=new Date(),d=dIdx(now),cls=classesOn(d),pl=planDay(d),nx=nextSession(),key=todayStr(),stk=streak(),nowM=now.getHours()*60+now.getMinutes();
+ const free=freeSlots(d).reduce((a,[s,e])=>a+e-s,0);
+ const items=[...cls.map(c=>({t:c.s,m:toM(c.s),sub:c.sub,k:'Class'+(c.room?' · '+c.room:''),cls:1})),...pl.map(x=>({t:hm(x.s),m:x.s,sub:x.sub,k:x.m+' min study',dk:key+'|'+x.s}))].sort((a,b)=>a.m-b.m);
+ const C=2*Math.PI*28;
+ const hero=nx?`<div class="next glass in hero2"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:12px"><div style="min-width:0">
+   <div class="nchip"><i class="livedot"></i><span class="nlive" data-at="${nx.s}" data-len="${nx.m}">${liveLabel(nx.s,nx.m)}</span></div>
+   <div class="big">${esc(nx.sub)}</div><div class="ntime">${CLOCK} ${hm(nx.s)} to ${hm(nx.s+nx.m)}</div></div>
+   <button class="cd2" data-focus="${esc(nx.sub)}|${nx.s}|${nx.m}" aria-label="Start focus"><svg viewBox="0 0 64 64"><defs><linearGradient id="cdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9A8"/><stop offset="1" stop-color="#FF8A2B"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="rgba(255,255,255,.22)" stroke-width="5" fill="none"/><circle class="arc" cx="32" cy="32" r="28" stroke="url(#cdg)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C}" style="--c:${C}"/></svg><b>${nx.m}<small>min</small></b></button></div>
+   <div class="row" style="gap:10px;margin-top:16px"><button class="pill" data-focus="${esc(nx.sub)}|${nx.s}|${nx.m}">${ic('play',16)} Start focus</button>
+   ${D.adult===true?(()=>{const r=readyDeck(nx.sub);return r?`<button class="hround" data-deck="${r.id}" aria-label="Your notes for this session">📑<i class="hdot"></i></button>`:`<button class="hround" data-act="slup" data-slfor="${esc(nx.sub)}" aria-label="Add slides for ${esc(nx.sub)}">📑<i class="hplus">+</i></button>`})():''}</div></div>`
+  :`<div class="next glass in hero2"><div class="nchip">${D.subs.length?'All done for today':'Let\'s get you set up'}</div><div class="big">${D.subs.length?'Nice work 🎉':'Add your courses'}</div><div class="ntime">${D.subs.length?'Fancy a short extra session?':'Pick your courses to get a study plan.'}</div>
+   <div class="row" style="margin-top:16px"><button class="pill" data-act="${D.subs.length?'quickfocus':'editsubs'}">${ic(D.subs.length?'play':'plus',16)} ${D.subs.length?'Quick focus':'Add courses'}</button></div></div>`;
+ const qa=[['quiz','🧠','Quiz me','data-hq="quiz"'],['cards','🗂️','Flashcards','data-hq="cards"'],['slides','📑','Slides',D.decks.length?'data-act="slopen"':'data-act="slup"'],['qt','🕊️','Quiet time','data-act="qtopen"']].filter(x=>x[0]!=='slides'||D.adult===true);
+ return `<div class="row in hhead"><div style="min-width:0"><div class="hdate">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1 class="hi">Hi, ${hiName(D.name||'there')} <span class="wave">👋</span></h1>
+  <span class="lvpill"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>${stk?`${stk}-day streak · Level ${level()}`:`Level ${level()} · ${D.xp} XP`}</span></div>
   <button class="avr" data-tab="me" aria-label="You"><span class="av">${esc((D.name||'S')[0].toUpperCase())}</span></button></div>
  ${installBanner()}
- <button class="ask glass in" data-tab="donxy"><span class="dxa" style="width:38px;height:38px">${DONXY()}</span>Ask Donxy anything…<span class="pill sm">Ask</span></button>${dxBanner('home')}
- ${nx?`<div class="next glass in"><div class="nchip">${BARS} Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="ntime">${CLOCK} ${hm(nx.s)} to ${hm(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
-  <div class="cd"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" stroke="rgba(255,255,255,.25)" stroke-width="6" fill="none"/><defs><linearGradient id="cdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9A8"/><stop offset="1" stop-color="#FF8A2B"/></linearGradient></defs><circle cx="39" cy="39" r="34" stroke="url(#cdg)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*.3}"/></svg><b>${nx.m}<small>min</small></b></div>
-  <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-focus="${esc(nx.sub)}|${nx.s}|${nx.m}">${ic('play',16)} Start focus</button></div></div>`
- :`<div class="next glass in"><div class="mute" style="font-weight:700">${D.subs.length?'All done for today':'Let\'s get you set up'}</div><div class="big" style="margin:8px 0 4px;font-size:30px">${D.subs.length?'Nice work':'Add subjects'}</div><div class="mute">${D.subs.length?'Fancy a short extra session? Pick any subject.':'Add your subjects in Me to get a study plan.'}</div>
-  <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-act="${D.subs.length?'quickfocus':'editsubs'}">${ic(D.subs.length?'play':'plus',16)} ${D.subs.length?'Quick focus':'Add subjects'}</button></div></div>`}
- ${slidesCard()}
- <div class="glass in sumc" style="margin-top:12px"><div><span class="mute" style="font-weight:700;font-size:12px">Today's classes</span><b>${cls.length}</b></div><div><span class="mute" style="font-weight:700;font-size:12px">Free study time</span><b>${Math.floor(free/60)}h ${free%60?pad(free%60)+'m':''}</b></div></div>
- <button class="qtc qtmini in" data-act="qtopen"><span class="k">Quiet time${D.qt.on?' · '+D.qt.time:''}<span class="pl">${D.qt.last===key?'Done today':D.qt.set?'Open':'Set it up'}</span></span><div class="vt">“${esc(v[1])}”</div><div class="rf" style="margin-top:6px;font-size:13px">${v[0]}</div></button>
- <h2>Today <button data-tab="plan">Plan →</button></h2>
- ${items.length?`<div class="tl2 in">${items.map(([t,s,k])=>`<div class="r"><span class="tm">${t}</span><span class="dt2"></span><button class="ev" data-tab="plan">${sico(s)}<div><b>${esc(s)}</b><span>${esc(k)}</span></div></button></div>`).join('')}</div>`
+ <button class="ask glass in" data-tab="donxy"><span class="dxa" style="width:34px;height:34px">${DONXY()}</span>Ask Donxy anything…<span class="pill sm">Ask</span></button>${dxBanner('home')}
+ ${hero}
+ <div class="hqa in">${qa.map(([k,e,l,a])=>`<button class="hq" ${a}><span>${e}</span><b>${l}</b></button>`).join('')}</div>
+ <h2 class="hh2">Today <small>${cls.length} ${cls.length===1?'class':'classes'} · ${Math.floor(free/60)}h${free%60?' '+pad(free%60)+'m':''} free</small><button data-tab="plan">Plan →</button></h2>
+ ${items.length?`<div class="tday in">${items.map(x=>{const dn=x.dk&&D.done[x.dk],past=x.m+(x.cls?60:30)<nowM;return `<div class="tc ${x.cls?'cl':'sd'} ${dn?'dn':''} ${past&&!dn?'past':''}"><div class="row" style="justify-content:space-between;align-items:center"><span class="tt">${x.t}</span>${x.dk?`<button class="tick" data-tick="${x.dk}" aria-label="${dn?'Mark not done':'Mark done'}">${dn?'✓':''}</button>`:`<span class="tk">Class</span>`}</div><b>${esc(x.sub)}</b><span class="tm2">${esc(x.k)}</span></div>`}).join('')}</div>`
   :`<div class="card in" style="padding:16px"><b>Nothing planned today</b><div class="mute" style="font-size:13px">${D.classes.length?'Rest, or start a quick focus session.':'Add your lecture timetable in Plan so StudyFlow can plan around it.'}</div></div>`}
- ${reminderCard()}
- ${dueSoon()}
- ${devCard()}`}
-function installBanner(){if(!IOS||STANDALONE)return '';return `<button class="card row in" style="width:100%;text-align:left;gap:12px;margin:12px 0 0;padding:12px 14px" data-act="install"><span class="tile" style="background:#EFEAFF;color:#5B3BDB">${ic('dl',20)}</span><div style="flex:1"><b style="font-size:14px">Add StudyFlow to your Home Screen</b><div class="mute" style="font-size:12px">It opens full screen, like an app. 3 quick taps.</div></div></button>`}
+ ${dueSoon()}`}
+// "Starts in 12 min" · "Now · 30 min left" · "Today at 16:30"
+function liveLabel(s,m){const n=new Date(),nm=n.getHours()*60+n.getMinutes();if(nm>=s&&nm<s+m)return `Now · ${s+m-nm} min left`;if(s-nm<=90&&s>nm)return `Starts in ${s-nm} min`;return `Up next · ${hm(s)}`}
+setInterval(()=>{document.querySelectorAll('.nlive').forEach(e=>e.textContent=liveLabel(+e.dataset.at,+e.dataset.len))},30000);
+function installBanner(){if(!IOS||STANDALONE||D.installHide)return '';return `<div class="istrip in"><button data-act="install"><span>📲</span><b>Add StudyFlow to your Home Screen</b><em>›</em></button><button class="ix" data-act="installhide" aria-label="Hide">✕</button></div>`}
 function reminderCard(){if(!IOS&&!/android/i.test(navigator.userAgent))return '';
  return `<div class="card in" style="margin-top:14px;padding:14px 16px"><div class="row" style="gap:12px"><span class="tile" style="background:#FFE4F1;color:#B02A5E">${ic('bell',20)}</span><div style="flex:1"><b style="font-size:14px">Get reminders</b><div class="mute" style="font-size:12px">Add your classes, study sessions and quiet time to your phone's Calendar, with alerts.</div></div></div><button class="pill soft full" style="margin-top:10px" data-act="ics">Add to Calendar</button></div>`}
 function dueSoon(){const t=D.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);if(!t.length)return '';
@@ -3240,7 +3320,15 @@ function renderDock(){const inApp=st.stage==='app';dock.classList.toggle('away',
  dock.querySelectorAll('[data-tab]:not(.fabw)').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));dxDock();
  const on=dock.querySelector('button.on'),ind=$('#dind');if(on){ind.style.opacity=1;requestAnimationFrame(()=>ind.style.transform=`translateX(${on.offsetLeft+(on.offsetWidth-48)/2}px)`)}else ind.style.opacity=0}
 const FLOWBG=`<div class="flowbg" aria-hidden="true"><svg class="fb1" viewBox="0 0 300 260" preserveAspectRatio="none"><defs><linearGradient id="fbg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B6FF"/><stop offset="1" stop-color="#9C7BFF"/></linearGradient></defs><path fill="url(#fbg1)" d="M120 0h180v230c-40-10-60-60-100-80S110 130 100 80 90 20 120 0z"/></svg><svg class="fb2" viewBox="0 0 200 260" preserveAspectRatio="none"><defs><linearGradient id="fbg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB35E"/><stop offset="1" stop-color="#F49BE6"/></linearGradient></defs><path fill="url(#fbg2)" d="M110 0h90v250c-30-20-40-60-60-100S70 60 110 0z"/></svg><i class="fb3"></i></div>`;
-function render(){if(!$('#screen .flowbg'))$('#screen').insertAdjacentHTML('afterbegin',FLOWBG);renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
+// The corner shapes drift on their own and lean gently toward your finger (and with scrolling), then glide back.
+function flowMove(){const f=$('#screen .flowbg');if(!f||flowMove.on)return;flowMove.on=1;const sc=$('#screen');let tx=0,ty=0,cx=0,cy=0,sy=0;
+ sc.addEventListener('pointermove',e=>{const r=sc.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2},{passive:true});
+ sc.addEventListener('pointerdown',e=>{const r=sc.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2;f.classList.remove('tap');void f.offsetWidth;f.classList.add('tap')},{passive:true});
+ sc.addEventListener('pointerup',()=>{setTimeout(()=>{tx=0;ty=0},600)},{passive:true});
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ (function loop(){cx+=(tx-cx)*.05;cy+=(ty-cy)*.05;const v=$('#view');sy+=(((v&&v.scrollTop)||0)-sy)*.12;
+  f.style.setProperty('--px',cx.toFixed(3));f.style.setProperty('--py',cy.toFixed(3));f.style.setProperty('--sy',Math.min(sy,300).toFixed(1));requestAnimationFrame(loop)})()}
+function render(){if(!$('#screen .flowbg')){$('#screen').insertAdjacentHTML('afterbegin',FLOWBG);flowMove()}renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
  if(['setup','building','app','focus'].includes(st.stage)&&D.name&&D.adult!==true)h=ageScreen();
  else if(st.stage==='iosstart')h=iosStart();else if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
@@ -3284,6 +3372,8 @@ document.addEventListener('click',e=>{
  if(d.lsub){openLessons(d.lsub,d.lq,d.ll);return}
  if(d.vplay!==undefined){const L=st.lv;playVideo((L.saved?D.savedVids:L.items)[+d.vplay]);return}
  if(d.vsave!==undefined){const L=st.lv,v=(L.saved?D.savedVids:L.items)[+d.vsave];toggleSaveVid(v);return}
+ if(d.hq){st.dmode=d.hq;go('donxy');setTimeout(()=>$('#dq')?.focus(),200);return}
+ if(d.tick){const k=d.tick;if(D.done[k])delete D.done[k];else{D.done[k]=true;D.xp+=5;t.closest('.tc')?.classList.add('pop')}save();setTimeout(render,D.done[k]?380:0);return}
  if(d.dmode){st.dmode=st.dmode===d.dmode?null:d.dmode;render();return}
  if(d.ask){dxAsk(d.ask);return}
  if(d.pic!==undefined){showPic(+d.pic);return}
@@ -3342,6 +3432,7 @@ document.addEventListener('click',e=>{
   case 'icsshare':navigator.share({files:[exportIcs.file],title:'StudyFlow reminders'}).catch(()=>{});break;
   case 'install':installSheet();break;
   case 'howto':howtoSheet();break;
+  case 'installhide':D.installHide=true;save();render();break;
   case 'iosgot':D.howtoSeen=true;save();st.iosDone=true;render();break;
   case 'iossafari':D.howtoSeen=true;save();st.iosDone=false;st.stage=D.name?'setup':(D.introSeen?'name':'intro');render();if(st.stage==='intro')setTimeout(autoOb,1500);break;
   case 'closesheet':closeSheet();break;
