@@ -1862,6 +1862,30 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .ftip2{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--mute);text-align:center;margin-top:6px;padding:0 10px}
 .screen.dk .fdur button,.screen.dk .fstats div{background:rgba(255,255,255,.07)}
 .fring{margin-top:clamp(18px,6vh,60px)}.ftip2{margin-top:clamp(6px,2vh,20px)}
+/* Donxy home v3: compact and friendly */
+.dxtop .dxstat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dxw{display:flex;align-items:flex-end;gap:10px;margin:14px 2px 18px;animation:dxsIn .5s both}
+.dxw-av{width:58px;height:58px;flex:none;border-radius:20px;background:var(--surf,#fff);display:grid;place-items:center;box-shadow:0 12px 26px -14px rgba(110,70,230,.6);animation:dxfloat 3.6s ease-in-out infinite}
+.dxw-av .dxm{width:78%;height:78%}
+@keyframes dxfloat{50%{transform:translateY(-5px)}}
+.dxw-b{position:relative;flex:1;min-width:0;background:var(--surf,#fff);border-radius:22px 22px 22px 6px;padding:13px 16px;box-shadow:0 12px 28px -18px rgba(70,40,170,.5);display:flex;flex-direction:column;gap:2px}
+.dxw-b b{font-size:14px;color:var(--mute);font-weight:700}
+.dxw-b span{font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.15;background:linear-gradient(100deg,#6D5BFF,#E64FB0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dxw-b small{font-size:12.5px;color:var(--mute);font-weight:600;margin-top:2px}
+.dxh-row{margin:0 0 16px}
+.dxh-row>small,.dxh-sug>small{display:block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mute);margin:0 4px 7px}
+.dxh-row>div,.dxh-sug>div{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px;scroll-snap-type:x proximity}
+.dxh-row>div::-webkit-scrollbar,.dxh-sug>div::-webkit-scrollbar{display:none}
+.dxh-row button{flex:none;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:var(--surf,#fff);font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 6px 14px -12px rgba(70,40,170,.5);scroll-snap-align:start}
+.dxh-row button span{font-size:15px}
+.dxh-row button:active,.dxh-acts button:active,.dxh-sug button:active{transform:scale(.94)}
+.dxh-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 18px}
+.dxh-acts button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;border-radius:20px;background:var(--surf,#fff);font-size:12.5px;font-weight:800;color:var(--ink);box-shadow:0 10px 22px -16px rgba(70,40,170,.55);transition:transform .15s}
+.dxh-acts button span{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,color-mix(in srgb,var(--c) 75%,#fff),var(--c));box-shadow:0 8px 16px -8px var(--c)}
+.dxh-sug{padding-bottom:96px}
+.dxh-sug button{flex:none;max-width:230px;text-align:left;padding:11px 14px;border-radius:18px 18px 18px 6px;background:rgba(106,75,227,.08);color:var(--ink);font-size:13px;font-weight:600;line-height:1.3;border:1px solid rgba(106,75,227,.14);scroll-snap-align:start}
+.screen.dk .dxw-b,.screen.dk .dxh-row button,.screen.dk .dxh-acts button{background:rgba(255,255,255,.07)}
+.dxh-row>div,.dxh-sug>div{scroll-padding-inline:20px}
 </style>
 </head>
 <body>
@@ -2786,20 +2810,19 @@ const DX_MODES=[['explain','Explain','explain'],['quiz','Quiz me','quiz'],['card
 function donxyScreen(){
   const off=DX.state==='offline';
   const head=`<div class="dxtop"><div class="dxav lg">${DONXY()}<i class="${off?'off':''}"></i></div>
-   <div style="flex:1;min-width:0"><div class="dxname">Donxy</div><div class="dxstat">${off?'Offline · I\'ll answer when you\'re back':(dxSty()?dxSty()[2]+' mode':'Your tutor &amp; companion')+' · online'}</div></div>
+   <div style="flex:1;min-width:0"><div class="dxname">Donxy</div><div class="dxstat">${off?'Offline · I\'ll answer when you\'re back':(dxSty()?dxSty()[1]+' '+dxSty()[2]:'Your AI tutor')+' · online'}</div></div>
    <button class="dxib dxstyb" data-act="dxstyle" aria-label="Donxy's personality: ${dxSty()?.[2]||'not set'}">${dxSty()?`<span class="e">${dxSty()[1]}</span>`:dxi('sum',19)}</button>
    <button class="dxib" data-act="chathist" aria-label="Conversation history">${dxi('history',19)}</button>
    <button class="dxib" data-act="chatnew" aria-label="New conversation">${dxi('edit',19)}</button></div>`;
   const modes=`<div class="dxmodes" role="toolbar" aria-label="Answer style">${DX_MODES.map(([k,l,ic])=>`<button class="dxmode ${st.dmode===k?'on':''}" data-dmode="${k}" aria-pressed="${st.dmode===k}">${dxi(ic,15)}${l}</button>`).join('')}</div>`;
   if(!st.chat.length){
     const cards=[['explain','Explain a topic','Clear, step by step','explain','#7C5CFF'],['maths','Solve a problem','Maths with every step','maths','#2FA7E0'],['doc','Write a document','CV, letter, essay, notes','doc','#E64FB0'],['img','Make a picture','Diagrams and images','image','#FF9B57']];
-    return head+`<div class="dxhero"><div class="dxhero-av">${DONXY()}</div>
-      <h1>${dxGreet()}, ${esc(D.name||'there')}!<br><span>what can I help with?</span></h1>
-      <p>Ask about ${esc(D.subs.slice(0,2).join(' or ')||'your courses')}, or just chat. I'm here for you.</p></div>
-     ${D.dxStyle?'':`<div class="dxmood dxstyle-pick"><small>How should I talk to you?</small><div>${DX_STYLES.map(([k,e,l])=>`<button data-dxstyle="${k}"><span>${e}</span>${{brief:'Brief',pro:'Formal'}[k]||l}</button>`).join('')}</div></div>`}
-     <div class="dxmood" ${D.dxStyle?'':'hidden'}><small>How are you feeling today?</small><div>${DX_MOODS.map(([e,l])=>`<button data-ask="${esc(DX_MOOD_SAY[l])}"><span>${e}</span>${l}</button>`).join('')}</div></div>
-     <div class="dxcards">${cards.map(([k,t,sub,ic,c])=>`<button class="dxcard" data-dxcard="${k}" style="--c:${c}"><span class="dxcard-ic">${dxi(ic,20)}</span><b>${t}</b><small>${sub}</small></button>`).join('')}</div>
-     <div class="dxtry"><small>Try asking</small>${['What should I study today?','Differentiate y = 3x^2 + 5x - 7','Write a CV for a student internship'].map(c=>`<button data-ask="${esc(c)}">${esc(c)}<span>›</span></button>`).join('')}</div>`}
+    const fn=esc((D.name||'there').split(' ')[0]);
+    return head+`<div class="dxw"><div class="dxw-av">${DONXY()}</div><div class="dxw-b"><b>${dxGreet()}, ${fn} 👋</b><span>What are we learning today?</span><small>Ask about ${esc(D.subs.slice(0,2).join(' or ')||'your courses')}, or just chat.</small></div></div>
+     ${D.dxStyle?`<div class="dxh-row"><small>Feeling</small><div>${DX_MOODS.map(([e,l])=>`<button data-ask="${esc(DX_MOOD_SAY[l])}"><span>${e}</span>${l}</button>`).join('')}</div></div>`
+      :`<div class="dxh-row dxstyle-pick"><small>How should I talk to you?</small><div>${DX_STYLES.map(([k,e,l])=>`<button data-dxstyle="${k}"><span>${e}</span>${{brief:'Brief',pro:'Formal'}[k]||l}</button>`).join('')}</div></div>`}
+     <div class="dxh-acts">${cards.map(([k,t,sub,ic,c])=>`<button data-dxcard="${k}" style="--c:${c}" aria-label="${t}: ${sub}"><span>${dxi(ic,21)}</span>${{explain:'Explain',maths:'Solve',doc:'Write',img:'Picture'}[k]}</button>`).join('')}</div>
+     <div class="dxh-sug"><small>Try asking</small><div>${['What should I study today?','Differentiate y = 3x^2 + 5x - 7','Write a CV for a student internship'].map(c=>`<button data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`}
   const msgs=st.chat.map((m,i)=>{const [w,t]=m;
     const att=m.att?(m.att.url?`<img class="att" src="${m.att.url}" alt="">`:`<div class="attf">📄 ${esc(m.att.name)}</div>`):'';
     if(w==='me')return `<div class="dxrow me"><div class="msg me">${att}${esc(t)}${m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':''}</div></div>`;
