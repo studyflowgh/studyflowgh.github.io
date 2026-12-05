@@ -1823,6 +1823,45 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .pfocus.pill{background:var(--surf,#fff)!important;color:var(--violet,#6A4BE3)!important;box-shadow:0 8px 18px -12px rgba(70,40,170,.55),inset 0 0 0 1px rgba(124,92,240,.18)!important}
 .screen .pill.sm.pfocus.pfocus.pfocus.pfocus{background:var(--surf,#fff)!important;color:#6A4BE3!important;box-shadow:0 8px 18px -12px rgba(70,40,170,.55),inset 0 0 0 1.5px rgba(106,75,227,.35)!important}
 .screen.dk .pill.sm.pfocus.pfocus.pfocus.pfocus{background:rgba(255,255,255,.1)!important;color:#CDBEFF!important}
+/* Focus v2: ring timer */
+.fz{background:radial-gradient(120% 70% at 50% 20%,rgba(142,107,255,.16),transparent 60%),var(--bg)}
+.fz.run{background:radial-gradient(120% 70% at 50% 22%,rgba(142,107,255,.26),rgba(230,79,176,.06) 45%,transparent 70%),var(--bg)}
+.fzin{display:flex;flex-direction:column;flex:1;min-height:0}
+.fzh{display:flex;align-items:center;justify-content:space-between}
+.fzh>div{text-align:center;display:flex;flex-direction:column}.fzh small{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--mute)}.fzh b{font-size:18px;color:var(--ink)}
+.fring{position:relative;display:block;width:min(280px,74vw);aspect-ratio:1;margin:18px auto 6px;border-radius:50%;background:none;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+.fring:active{transform:scale(.97)}
+.fring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.fhalo{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(142,107,255,.22),transparent 70%);opacity:.6;transition:opacity .4s}
+.fz.run .fhalo{opacity:1;animation:fbreath 4s ease-in-out infinite}
+@keyframes fbreath{0%,100%{transform:scale(.92)}50%{transform:scale(1.12)}}
+.ftk{stroke:rgba(120,110,160,.28);stroke-width:2;stroke-linecap:round;transition:stroke .4s}
+.ftk.on{stroke:#9B7BFF}
+.ftrack{fill:none;stroke:rgba(120,110,160,.14);stroke-width:12}
+.farc{fill:none;stroke:url(#fgr);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 4px 10px rgba(142,107,255,.45))}
+.fknob{fill:#fff;stroke:#8E6BFF;stroke-width:4;filter:drop-shadow(0 3px 8px rgba(110,70,230,.55));transition:cx 1s linear,cy 1s linear}
+.fz.fresh .fknob{opacity:0}
+.fmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.fmid strong{font-size:clamp(52px,16vw,66px);font-weight:800;letter-spacing:-2px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+.fmid em{font-style:normal;font-size:13px;font-weight:800;color:var(--violet,#6A4BE3);background:rgba(106,75,227,.1);padding:5px 12px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.fmid em i{width:7px;height:7px;border-radius:50%;background:#2BC48A;animation:fblink 1.4s ease-in-out infinite}
+@keyframes fblink{50%{opacity:.25}}
+.fz.paused .fmid em{color:#C27A12;background:rgba(232,162,58,.14)}
+.fz.paused #ftime{animation:fblink 1.6s ease-in-out infinite}
+.fdur{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+.fdur button{width:62px;padding:9px 0;border-radius:16px;background:var(--surf,#fff);color:var(--ink);font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;box-shadow:0 8px 18px -14px rgba(70,40,170,.6);transition:transform .2s,background .2s}
+.fdur button small{font-size:10.5px;font-weight:700;color:var(--mute)}
+.fdur button.on{background:linear-gradient(135deg,#8E6BFF,#C04FD0);color:#fff;transform:translateY(-2px)}.fdur button.on small{color:rgba(255,255,255,.85)}
+.fdur button:active{transform:scale(.94)}
+.fstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.fstats div{background:var(--surf,#fff);border-radius:16px;padding:10px 6px;text-align:center;box-shadow:0 8px 18px -14px rgba(70,40,170,.5)}
+.fstats small{display:block;font-size:11px;font-weight:700;color:var(--mute)}.fstats b{font-size:15px;color:var(--ink)}
+.fzc{margin:14px 0 6px!important}
+.fzc .cbtn.big{width:74px;height:74px;background:linear-gradient(135deg,#8E6BFF,#C04FD0);box-shadow:0 14px 28px -12px rgba(142,80,230,.8)}
+.fzc .cbtn:active{transform:scale(.92)}
+.ftip2{display:flex;gap:8px;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--mute);text-align:center;margin-top:6px;padding:0 10px}
+.screen.dk .fdur button,.screen.dk .fstats div{background:rgba(255,255,255,.07)}
+.fring{margin-top:clamp(18px,6vh,60px)}.ftip2{margin-top:clamp(6px,2vh,20px)}
 </style>
 </head>
 <body>
@@ -2215,17 +2254,31 @@ function taskSheet(){const opts=D.subs.map(s=>`<option>${esc(s)}</option>`).join
    FOCUS
    ===================================================================== */
 let ftimer=null;
-function focusScreen(){const f=st.focus,done=1-f.left/(f.m*60),C=2*Math.PI*118;
- return `<div class="focus"><div style="position:relative;display:flex;flex-direction:column;flex:1;min-height:0">
- <div class="row" style="justify-content:space-between"><button class="ibtn" data-act="fexit" aria-label="Back">${ic('back',18)}</button><b>${esc(f.sub)}</b><span style="width:34px"></span></div>
- <div class="bigorb"><div class="glow"></div>${ORB()}<svg viewBox="0 0 250 250"><circle cx="125" cy="125" r="118" stroke="rgba(17,17,20,.06)" stroke-width="5" fill="none"/><circle id="arc" cx="125" cy="125" r="118" stroke="var(--violet)" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-done)}" style="transition:stroke-dashoffset 1s linear"/></svg>
-  <div class="pct"><strong id="ftime">${Math.floor(f.left/60)}:${pad(f.left%60)}</strong><div>${ftimer?'focusing':'ready'}</div></div></div>
- <div class="ctrls"><button class="cbtn" data-act="freset" aria-label="Restart">${ic('reset',20)}</button><button class="cbtn big" data-act="fpause" aria-label="${ftimer?'Pause':'Start'}">${ic(ftimer?'pause':'play',26,2.4)}</button><button class="cbtn" data-act="fdone" aria-label="Finish">${ic('stop',20)}</button></div>
- <div class="glass ftip"><span style="font-size:22px">✦</span><div><b>Phone down, mind on ${esc(f.sub)}</b><div class="mute" style="font-size:13px">Keep StudyFlow open while you focus. When the timer ends, tell us how it went.</div></div></div>
+/* Focus: a clean ring timer. Tap the ring to start or pause; pick a length before starting. */
+const FR=108,FC=2*Math.PI*FR;
+const FTIPS=['Put your phone face down and keep StudyFlow open.','Have water nearby before you start.','Stuck? Write the question down and ask Donxy after.','Close other tabs. One thing at a time.','Explain it out loud as if teaching a friend.'];
+function fGeo(f){const done=Math.min(1,Math.max(0,1-f.left/(f.m*60))),a=done*2*Math.PI;return {done,x:130+FR*Math.cos(a),y:130+FR*Math.sin(a)}}
+function focusScreen(){const f=st.focus,g=fGeo(f),fresh=!ftimer&&f.left===f.m*60,state=ftimer?'Focusing':fresh?'Tap to start':'Paused';
+ if(f.tip==null)f.tip=Math.floor(Math.random()*FTIPS.length);
+ const today=Object.keys(D.done).filter(k=>k.startsWith(todayStr())).length*(D.sessLen||45);
+ const ticks=Array.from({length:60},(_,i)=>{const a=i/60*2*Math.PI,r1=124,r2=i%5?128:131;return `<line class="ftk${i/60<g.done?' on':''}" data-i="${i}" x1="${130+r1*Math.cos(a)}" y1="${130+r1*Math.sin(a)}" x2="${130+r2*Math.cos(a)}" y2="${130+r2*Math.sin(a)}"/>`}).join('');
+ return `<div class="focus fz ${ftimer?'run':fresh?'fresh':'paused'}"><div class="fzin">
+ <div class="fzh"><button class="ibtn" data-act="fexit" aria-label="Back">${ic('back',18)}</button><div><small>Focus session</small><b>${esc(f.sub)}</b></div><span style="width:34px"></span></div>
+ <button class="fring" data-act="fpause" aria-label="${ftimer?'Pause':'Start'} the timer"><span class="fhalo"></span>
+  <svg viewBox="0 0 260 260"><defs><linearGradient id="fgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8E6BFF"/><stop offset="1" stop-color="#E64FB0"/></linearGradient></defs>
+   <g class="ftks">${ticks}</g><circle cx="130" cy="130" r="${FR}" class="ftrack"/>
+   <circle id="arc" cx="130" cy="130" r="${FR}" class="farc" stroke-dasharray="${FC}" stroke-dashoffset="${FC*(1-g.done)}"/>
+   <circle id="fknob" cx="${g.x}" cy="${g.y}" r="9" class="fknob"/></svg>
+  <span class="fmid"><strong id="ftime">${Math.floor(f.left/60)}:${pad(f.left%60)}</strong><em>${ftimer?'<i></i>':''}${state}</em></span></button>
+ ${fresh?`<div class="fdur" role="group" aria-label="Session length">${[25,45,60,90].map(m=>`<button class="${f.m===m?'on':''}" data-fdur="${m}">${m}<small>min</small></button>`).join('')}</div>`:`<div class="fstats"><div><small>Ends at</small><b id="fend">${ftimer?t12(new Date(f.endsAt).getHours()*60+new Date(f.endsAt).getMinutes()):'Paused'}</b></div><div><small>Done</small><b id="fpct">${Math.round(g.done*100)}%</b></div><div><small>Today</small><b>${today} min</b></div></div>`}
+ <div class="ctrls fzc"><button class="cbtn" data-act="freset" aria-label="Restart">${ic('reset',20)}</button><button class="cbtn big" data-act="fpause" aria-label="${ftimer?'Pause':'Start'}">${ic(ftimer?'pause':'play',28,2.4)}</button><button class="cbtn" data-act="fdone" aria-label="Finish">${ic('stop',20)}</button></div>
+ <div class="ftip2"><span>💡</span>${FTIPS[f.tip]}</div>
  <div style="margin-top:auto"><button class="pill full" data-act="fdone">Finish session</button></div></div></div>`}
 function startFocus(sub,s,m){st.focus={sub,s,m,left:m*60,started:Date.now(),endsAt:null};st.stage='focus';render()}
 function ftick(){const f=st.focus;if(!f||!f.endsAt)return;f.left=Math.max(0,Math.round((f.endsAt-Date.now())/1000));
- const t=$('#ftime');if(t){t.textContent=Math.floor(f.left/60)+':'+pad(f.left%60);const C=2*Math.PI*118;$('#arc').style.strokeDashoffset=C*(f.left/(f.m*60))}
+ const t=$('#ftime');if(t){t.textContent=Math.floor(f.left/60)+':'+pad(f.left%60);const g=fGeo(f);$('#arc').style.strokeDashoffset=FC*(1-g.done);
+  const k=$('#fknob');if(k){k.setAttribute('cx',g.x);k.setAttribute('cy',g.y)}const p=$('#fpct');if(p)p.textContent=Math.round(g.done*100)+'%';
+  document.querySelectorAll('.ftk').forEach(l=>l.classList.toggle('on',+l.dataset.i/60<g.done))}
  if(f.left<=0){clearInterval(ftimer);ftimer=null;try{navigator.vibrate?.(300)}catch(e){}rateSheet()}}
 function rateSheet(){sheet(`<b style="font-size:20px">How did ${esc(st.focus.sub)} go?</b><p class="mute" style="font-size:13px;margin:4px 0 14px">StudyFlow uses this to plan more time for what you find hard.</p>
  <div class="row" style="gap:8px">${[['hard','Hard','#FFE1E1'],['okay','Okay','#FFF0B8'],['easy','Easy','#DDF8EA']].map(([k,l,c])=>`<button class="card" style="flex:1;padding:16px 8px;text-align:center;background:${c}!important;color:#251D3A" data-rate="${k}"><b>${l}</b></button>`).join('')}</div>`)}
@@ -3716,6 +3769,7 @@ document.addEventListener('click',e=>{
  if(d.len){D.sessLen=+d.len;replan();save();document.querySelectorAll('[data-len]').forEach(b=>b.classList.toggle('on',+b.dataset.len===D.sessLen));return}
  if(d.qts){if(d.qts==='off')D.qt.on=false;else{D.qt.on=true;D.qt.set=true;D.qt.time=d.qts}save();render();return}
  if(d.focus){const [s,a,m]=d.focus.split('|');closeSheet();startFocus(s,+a,+m);return}
+ if(d.fdur&&st.focus){st.focus.m=+d.fdur;st.focus.left=st.focus.m*60;try{navigator.vibrate?.(8)}catch(e){}render();return}
  if(d.memdel!=null){D.memory.splice(+d.memdel,1);save();render();return}
  if(d.rate){finishFocus(d.rate);return}
  if(d.day){st.day=+d.day;render();return}
