@@ -1789,7 +1789,7 @@ function home(){if(st.sv)return slidesScreen();
   :`<div class="card in" style="padding:16px"><b>Nothing planned today</b><div class="mute" style="font-size:13px">${D.classes.length?'Rest, or start a quick focus session.':'Add your lecture timetable in Plan so StudyFlow can plan around it.'}</div></div>`}
  ${reminderCard()}
  ${dueSoon()}
- ${devCard()}`}
+`}
 function installBanner(){if(!IOS||STANDALONE)return '';return `<button class="card row in" style="width:100%;text-align:left;gap:12px;margin:12px 0 0;padding:12px 14px" data-act="install"><span class="tile" style="background:#EFEAFF;color:#5B3BDB">${ic('dl',20)}</span><div style="flex:1"><b style="font-size:14px">Add StudyFlow to your Home Screen</b><div class="mute" style="font-size:12px">It opens full screen, like an app. 3 quick taps.</div></div></button>`}
 function reminderCard(){if(!IOS&&!/android/i.test(navigator.userAgent))return '';
  return `<div class="card in" style="margin-top:14px;padding:14px 16px"><div class="row" style="gap:12px"><span class="tile" style="background:#FFE4F1;color:#B02A5E">${ic('bell',20)}</span><div style="flex:1"><b style="font-size:14px">Get reminders</b><div class="mute" style="font-size:12px">Add your classes, study sessions and quiet time to your phone's Calendar, with alerts.</div></div></div><button class="pill soft full" style="margin-top:10px" data-act="ics">Add to Calendar</button></div>`}
