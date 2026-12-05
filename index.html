@@ -2815,7 +2815,14 @@ function mHover(box,x){const pts=JSON.parse(box.dataset.pts),r=box.querySelector
  if(mHover.i!==i&&navigator.vibrate)try{navigator.vibrate(5)}catch(e){};mHover.i=i;const tip=box.querySelector('.mtip');tip.innerHTML=`<small>${pts[i].d}</small><span><i style="background:var(--c)"></i>${box.dataset.cmp?(box.dataset.n==='7'?'This week':'Now'):(box.dataset.sub||'Overall')}<b>${pts[i].v}%</b></span>${pts[i].o!=null?`<span><i style="background:${box.dataset.cmp?'#9A92B8':'#5BC8F5'}"></i>${box.dataset.cmp?(box.dataset.n==='7'?'Last week':'Before'):'Overall'}<b>${pts[i].o}%</b></span>`:''}`;
  const left=X/W*r.width;tip.style.left=Math.max(4,Math.min(r.width-tip.offsetWidth-4,left-tip.offsetWidth/2))+'px'}
 document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.mline');if(b)mHover(b,e.clientX)},{passive:true});
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.mline');if(b)mHover(b,e.clientX)},{passive:true});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.mline');clearTimeout(mHide.t);
+ document.querySelectorAll('.mline.hov').forEach(x=>{if(x!==b)x.classList.remove('hov')});if(b)mHover(b,e.clientX)},{passive:true});
+/* The day bubble goes away by itself: right away for a mouse, shortly after lifting a finger, and when scrolling. */
+function mHide(wait){clearTimeout(mHide.t);mHide.t=setTimeout(()=>{document.querySelectorAll('.mline.hov').forEach(x=>x.classList.remove('hov'));mHover.i=-1},wait)}
+document.addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('.mline'))mHide(e.pointerType==='mouse'?2500:1400)},{passive:true});
+document.addEventListener('pointercancel',()=>mHide(0),{passive:true});
+document.addEventListener('pointerout',e=>{const b=e.target.closest&&e.target.closest('.mline');if(b&&e.pointerType==='mouse'&&!b.contains(e.relatedTarget))mHide(0)},{passive:true});
+document.addEventListener('scroll',()=>{if(document.querySelector('.mline.hov'))mHide(0)},{passive:true,capture:true});
 // Full details for one course.
 function countUp(root){(root||document).querySelectorAll('[data-count]').forEach(el=>{const to=+el.dataset.count,t0=performance.now(),d=700;el.removeAttribute('data-count');
  const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+'%';if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
