@@ -1656,6 +1656,68 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .mcleg i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--violet);margin-right:6px}
 .screen.dk .mcsel{background:rgba(255,255,255,.05)}.screen.dk .mcol.on{background:rgba(255,255,255,.06)}
 @media (prefers-reduced-motion:reduce){.mstack i:after{animation:none;transform:none;opacity:1}}
+
+/* ---------- Mastery dashboard ---------- */
+.mdash{padding:14px 0 14px;overflow:hidden}
+.mtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.mtabs::-webkit-scrollbar{display:none}
+.mtab{flex:none;min-width:128px;max-width:170px;scroll-snap-align:start;text-align:left;border:0;background:var(--surf,#fff);border-radius:14px;padding:10px 12px 11px;box-shadow:inset 0 0 0 1px var(--line);position:relative;transition:transform .2s,box-shadow .2s}
+.mtab:active{transform:scale(.97)}
+.mtab.on{box-shadow:inset 0 0 0 1px transparent,0 10px 22px -14px rgba(70,40,170,.5)}
+.mtab.on:after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--c)}
+.mtn{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtn i{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 30%,transparent);background:var(--c)}
+.mtv{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:5px}
+.mtv b{font-size:19px;font-weight:800;letter-spacing:-.5px;color:var(--ink)}
+.mtv span{font-size:10.5px;font-weight:800}.mtv .up{color:#16A37B}.mtv .dn{color:#E5484D}.mtv .eq{color:var(--mute)}
+.mline{position:relative;margin:10px 14px 0;touch-action:pan-y}
+.mline svg{display:block;width:100%;height:140px;overflow:visible}
+.mgrid{stroke:var(--line);stroke-width:1}
+.mstroke{filter:drop-shadow(0 6px 8px color-mix(in srgb,var(--c) 35%,transparent));stroke-dasharray:900;stroke-dashoffset:900;animation:mdraw 1.2s .1s ease forwards}
+.mstroke2{animation:mfade .8s .6s both}.marea{animation:mfade .8s .4s both}
+@keyframes mdraw{to{stroke-dashoffset:0}}@keyframes mfade{from{opacity:0}}
+.mguide{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.mdot1{fill:#fff;stroke:var(--c);stroke-width:3;opacity:0}.mdot2{fill:#fff;stroke:#5BC8F5;stroke-width:2.5;opacity:0}
+.mline.hov .mguide,.mline.hov .mdot1,.mline.hov .mdot2,.mline.hov .mtip{opacity:1}
+.mtip{position:absolute;top:-6px;left:0;min-width:120px;padding:8px 10px;border-radius:12px;background:var(--surf,#fff);box-shadow:0 12px 26px -12px rgba(40,20,90,.45),0 0 0 1px var(--line);font-size:11.5px;opacity:0;pointer-events:none;transition:opacity .15s,left .12s}
+.mtip small{display:block;color:var(--mute);font-weight:600;margin-bottom:4px}
+.mtip span{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}.mtip span b{margin-left:auto;padding-left:10px}
+.mtip i{width:7px;height:7px;border-radius:50%}
+.mdays{display:flex;justify-content:space-between;padding:0 6px;margin-top:2px;font-size:10.5px;color:var(--mute);font-weight:600}
+.mkey{display:flex;gap:14px;justify-content:flex-end;margin-top:6px;font-size:11px;color:var(--mute);font-weight:700}
+.mkey span{display:flex;align-items:center;gap:5px}.mkey i{width:10px;height:3px;border-radius:2px}.mkey i.dash{background:repeating-linear-gradient(90deg,#5BC8F5 0 3px,transparent 3px 5px)}
+.mlow{display:grid;grid-template-columns:1fr 112px;gap:12px;margin:16px 14px 0;padding-top:14px;border-top:1px solid var(--line)}
+.mlh{display:block;font-size:12px;color:var(--mute);margin-bottom:8px}
+.mbw{display:flex;align-items:flex-end;gap:5px;height:92px;overflow-x:auto;scrollbar-width:none}.mbw::-webkit-scrollbar{display:none}
+.mbar{flex:1 0 18px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border:0;background:none;padding:0}
+.mbar i{width:12px;height:var(--h);max-height:72px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#fff),color-mix(in srgb,var(--c) 25%,#fff));transform-origin:bottom;animation:mgrow .7s .3s cubic-bezier(.3,1.3,.5,1) both;transition:background .2s}
+.mbar.on i,.mbar:active i{background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 70%,#fff))}
+@keyframes mgrow{from{transform:scaleY(0)}}
+.mbar em{font-style:normal;font-size:9px;font-weight:800;color:var(--mute)}
+.mdonut{display:flex;flex-direction:column;align-items:center;gap:8px}
+.mdonut svg{width:76px;height:76px}.dnarc{animation:mfade .8s .4s both}
+.mlg{display:flex;flex-direction:column;gap:4px;width:100%}
+.mlg span{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mute);font-weight:600}.mlg b{margin-left:auto;color:var(--ink)}
+.mlg i{width:7px;height:7px;border-radius:50%}
+.mdetb{display:block;margin:14px 14px 0;width:calc(100% - 28px);border:0;border-radius:14px;padding:11px;background:rgba(124,92,240,.08);color:var(--violet);font-weight:800;font-size:13.5px}
+.mdetb:active{transform:scale(.98)}
+/* details sheet */
+.mdet .mdtop{display:flex;align-items:center;gap:14px}
+.mdring{position:relative;width:84px;height:84px;flex:none}.mdring svg{width:100%;height:100%}
+.mdring b{position:absolute;inset:0;display:grid;place-content:center;font-size:22px;font-weight:800}.mdring b small{font-size:12px}
+.mdarc{stroke-dashoffset:var(--c2);animation:mdarc 1s .15s cubic-bezier(.3,.8,.3,1) forwards}@keyframes mdarc{to{stroke-dashoffset:var(--o)}}
+.mdlv{display:inline-block;font-size:11px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);padding:3px 9px;border-radius:99px}
+.mdn2{display:block;font-size:19px;line-height:1.2;margin-top:6px}
+.mdtr{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:4px}
+.mdet .mline{margin:16px 0 0}
+.mdgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.mdgrid div{padding:10px;border-radius:14px;background:rgba(124,92,240,.06)}
+.mdgrid small{display:block;font-size:10.5px;color:var(--mute);font-weight:700}.mdgrid b{display:block;font-size:15px;margin-top:3px}
+.mdtip{font-size:12.5px;color:var(--mute);margin:12px 0 0;line-height:1.45}
+.screen.dk .mtab{background:rgba(255,255,255,.04)}.screen.dk .mtip{background:#241C40}.screen.dk .mdgrid div{background:rgba(255,255,255,.05)}
+@media (prefers-reduced-motion:reduce){.mstroke,.mbar i,.mdarc{animation:none;stroke-dashoffset:0}.mdarc{stroke-dashoffset:var(--o)}}
+.mlow .mbars{display:block!important;min-width:0}
+.mdring b{display:flex!important;align-items:center;justify-content:center;gap:1px}.mdring b small{margin-top:5px}
 </style>
 </head>
 <body>
@@ -1735,6 +1797,15 @@ const col=s=>PAL[Math.max(0,D.subs.indexOf(s))%PAL.length];
 const abbr=s=>s.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'S';
 const sico=s=>`<span class="sico" style="background:${col(s)[0]};color:${col(s)[1]};font-size:12px;font-weight:800">${esc(abbr(s))}</span>`;
 const mast=s=>D.mastery[s]??0;
+// Progress history: a daily snapshot of every course's mastery (kept 120 days) and running stats per course.
+function mSnap(){const k=todayStr();D.mhist=D.mhist||{};D.mhist[k]=Object.fromEntries(D.subs.map(n=>[n,mast(n)]));const ks=Object.keys(D.mhist).sort();while(ks.length>120)delete D.mhist[ks.shift()]}
+function mLog(sub,add){D.mstat=D.mstat||{};const m=D.mstat[sub]=D.mstat[sub]||{ses:0,min:0,qT:0,qR:0,last:0};for(const k in add)m[k]=(m[k]||0)+add[k];m.last=Date.now();mSnap()}
+// Mastery of a course on each of the last n days (carrying the last known value forward).
+function mSeries(sub,n=7){const h=D.mhist||{},ks=Object.keys(h).sort(),out=[];let last=null;
+ for(let i=n-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=todayStr(d);const prev=ks.filter(x=>x<=k).pop();
+  let v=prev?(sub?h[prev][sub]:avgOf(h[prev])):null;if(i===0)v=sub?mast(sub):Math.round(D.subs.reduce((a,x)=>a+mast(x),0)/Math.max(1,D.subs.length));
+  if(v==null)v=last??0;last=v;out.push({d,v})}return out}
+const avgOf=o=>{const v=Object.values(o||{});return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0};
 // Mastery starts at 0% and builds up. Older copies started at 50%, so those scores move down once.
 function mastFix(){if(D.mv!==2){for(const k in D.mastery)D.mastery[k]=Math.max(0,D.mastery[k]-50);D.mv=2;save()}}
 mastFix();
@@ -1742,7 +1813,7 @@ mastFix();
 const RES_LINE=/^\s*\**\s*RESULT\s*:\s*(right|wrong)\s*\|?\s*(.*?)\**\s*$/i;
 function quizMastery(r,course){const c=(course||'').trim().toLowerCase();
   const sub=D.subs.find(x=>x.toLowerCase()===c)||D.subs.find(x=>c&&(x.toLowerCase().includes(c)||c.includes(x.toLowerCase())));
-  if(!sub)return;const up=/right/i.test(r);D.mastery[sub]=Math.max(0,Math.min(100,mast(sub)+(up?5:-2)));save();
+  if(!sub)return;const up=/right/i.test(r);D.mastery[sub]=Math.max(0,Math.min(100,mast(sub)+(up?5:-2)));mLog(sub,{qT:1,qR:up?1:0});save();
   notify(up?'Correct · '+sub+' mastery up':'Keep going','Your '+sub+' mastery is now '+D.mastery[sub]+'%.')}
 
 /* =====================================================================
@@ -2051,7 +2122,7 @@ function ftick(){const f=st.focus;if(!f||!f.endsAt)return;f.left=Math.max(0,Math
 function rateSheet(){sheet(`<b style="font-size:20px">How did ${esc(st.focus.sub)} go?</b><p class="mute" style="font-size:13px;margin:4px 0 14px">StudyFlow uses this to plan more time for what you find hard.</p>
  <div class="row" style="gap:8px">${[['hard','Hard','#FFE1E1'],['okay','Okay','#FFF0B8'],['easy','Easy','#DDF8EA']].map(([k,l,c])=>`<button class="card" style="flex:1;padding:16px 8px;text-align:center;background:${c}!important;color:#251D3A" data-rate="${k}"><b>${l}</b></button>`).join('')}</div>`)}
 function finishFocus(rate){const f=st.focus;const ch={hard:2,okay:4,easy:6}[rate]||2;D.mastery[f.sub]=Math.max(0,Math.min(100,mast(f.sub)+ch));
- const mins=Math.round((f.m*60-f.left)/60),xp=Math.max(10,Math.round(mins*1.5));D.xp+=xp;markStudied();
+ const mins=Math.round((f.m*60-f.left)/60),xp=Math.max(10,Math.round(mins*1.5));mLog(f.sub,{ses:1,min:mins});D.xp+=xp;markStudied();
  if(f.s!=null&&f.s>=0)D.done[todayStr()+'|'+f.s]=true;save();clearInterval(ftimer);ftimer=null;closeSheet();st.focus=null;st.stage='app';st.tab='home';render();confetti();notify('Session done · +'+xp+' XP',streak()+'-day streak. Keep it up!')}
 
 /* =====================================================================
@@ -2568,18 +2639,55 @@ function dxClick(d){
 // Mastery, kept simple: one overall ring, then a grid of small rings (one per course). Tap a course to study it in Learn.
 function mInit(n){const w=String(n).replace(/[()]/g,'').split(/[\s/&-]+/).filter(x=>x&&!/^(and|of|to|the|in|for|with)$/i.test(x));return (w.length>1?w.slice(0,3).map(x=>x[0]):[w[0]?.slice(0,3)||'?']).join('').toUpperCase()}
 function mRing(p,sz,stroke,c,track){const r=(sz-stroke)/2,C=2*Math.PI*r;return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" style="transform:rotate(-90deg)"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/><circle class="marc" cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C}" style="--c:${C};--o:${C*(1-p/100)}"/></svg>`}
-function masteryCard(){if(!D.subs.length)return '';
- // Mastery as a compact dot chart: one column of 10 dots per course (each dot = 10%), strongest first.
- // Tap a column to see the course and jump into it.
- const list=D.subs.map(n=>({n,p:mast(n)})).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)),avg=Math.round(list.reduce((a,x)=>a+x.p,0)/list.length),started=list.filter(x=>x.p>0).length;
- const sel=list.find(x=>x.n===st.mSel)||list[0];
- const say=avg===0?'Finish focus sessions and quizzes to light up your dots':avg<30?'Good start, keep going':avg<60?'You\'re getting there':'Strong work';
- return `<h2>Mastery</h2><div class="card in mchart">
-  <div class="mch"><div><b class="mcp">${avg}<small>%</small></b><span>Overall · ${say}</span></div><span class="mcc">${started}/${list.length}<small>started</small></span></div>
-  <div class="mcsel"><i style="background:${col(sel.n)[1]}"></i><b>${esc(sel.n)}</b><span>${sel.p}%</span><button data-mlearn="${esc(sel.n)}">Study ›</button></div>
-  <div class="mcols">${list.map((x,ci)=>{const c=col(x.n)[1];return `<button class="mcol${x.n===sel.n?' on':''}" data-msel="${esc(x.n)}" aria-label="${esc(x.n)}, ${x.p}%">
-   <span class="mstack">${Array.from({length:10},(_,i)=>{const f=Math.max(0,Math.min(1,x.p/10-i));return `<i style="--f:${f};--c:${c};--k:${ci*2+i}"></i>`}).join('')}</span><em>${esc(mInit(x.n))}</em></button>`}).join('')}</div>
-  <div class="mcleg"><span><i></i>Each dot = 10%</span><span>Tap a course</span></div></div>`}
+function masteryCard(){if(!D.subs.length)return '';mSnap();
+ // Mastery dashboard: course cards (tap to switch), a 7-day trend line with the overall average, bars for every course
+ // and a started / not-started donut. Tap "Details" (or any bar) for the course's full breakdown.
+ const list=D.subs.map(n=>{const s7=mSeries(n,7);return {n,p:mast(n),dl:s7[6].v-s7[0].v,c:col(n)[1]}}).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n));
+ const avg=Math.round(list.reduce((a,x)=>a+x.p,0)/list.length),started=list.filter(x=>x.p>0).length,sel=list.find(x=>x.n===st.mSel)||list[0];
+ const dl=v=>v>0?`<span class="up">▲ ${v}%</span>`:v<0?`<span class="dn">▼ ${-v}%</span>`:`<span class="eq">● 0%</span>`;
+ return `<h2>Mastery</h2><div class="card in mdash">
+  <div class="mtabs">${[{n:'__all',p:avg,dl:mSeries(null,7)[6].v-mSeries(null,7)[0].v,c:'#7C5CF0'},...list].map(x=>{const on=(x.n==='__all'&&st.mSel==='__all')||(x.n===sel.n&&st.mSel!=='__all');return `<button class="mtab${on?' on':''}" data-mtab="${esc(x.n)}" style="--c:${x.c}"><span class="mtn"><i></i>${x.n==='__all'?'Overall':esc(x.n)}</span><span class="mtv"><b>${x.p}%</b>${dl(x.dl)}</span></button>`}).join('')}</div>
+  ${mLine(st.mSel==='__all'?null:sel.n)}
+  <div class="mlow"><div class="mbars"><b class="mlh">All courses</b><div class="mbw">${list.map(x=>`<button class="mbar${x.n===sel.n&&st.mSel!=='__all'?' on':''}" data-mdet="${esc(x.n)}" style="--c:${x.c};--h:${Math.max(4,x.p)}%" aria-label="${esc(x.n)} ${x.p}%"><i></i><em>${esc(mInit(x.n))}</em></button>`).join('')}</div></div>
+   <div class="mdonut"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="url(#dng)" stroke-width="6" stroke-dasharray="${started/list.length*100} 100" stroke-linecap="round" transform="rotate(-90 21 21)" class="dnarc"/><defs><linearGradient id="dng" x1="0" x2="1"><stop offset="0" stop-color="#5BC8F5"/><stop offset="1" stop-color="#6A3CF5"/></linearGradient></defs></svg>
+    <div class="mlg"><span><i style="background:#6A3CF5"></i>Started<b>${started}</b></span><span><i style="background:var(--line)"></i>Not yet<b>${list.length-started}</b></span></div></div></div>
+  ${st.mSel!=='__all'?`<button class="mdetb" data-mdet="${esc(sel.n)}">See ${esc(sel.n)} details ›</button>`:''}</div>`}
+// Smooth 7-day line (selected course, plus the overall average as a faint line), with a touch tooltip.
+function mLine(sub){const a=mSeries(sub,7),b=sub?mSeries(null,7):null,W=320,H=130,P=14,max=Math.max(20,...a.map(x=>x.v),...(b||[]).map(x=>x.v));const top=Math.min(100,Math.ceil(max/10)*10+10);
+ const pt=(v,i)=>[P+i*(W-2*P)/6,H-12-(v/top)*(H-30)];
+ const path=s=>{const p=s.map((x,i)=>pt(x.v,i));let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}return d};
+ const c=sub?col(sub)[1]:'#6A3CF5',la=path(a),lb=b?path(b):'';
+ const data=JSON.stringify(a.map((x,i)=>({d:x.d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),v:x.v,o:b?b[i].v:null})));
+ return `<div class="mline" data-pts='${esc(data)}' data-sub="${esc(sub?mInit(sub):'')}" style="--c:${c}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+  <defs><linearGradient id="mla" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+  ${[0,1,2].map(i=>`<line x1="${P}" x2="${W-P}" y1="${18+i*(H-30)/2}" y2="${18+i*(H-30)/2}" class="mgrid"/>`).join('')}
+  <path d="${la} L${W-P},${H-12} L${P},${H-12} Z" fill="url(#mla)" class="marea"/>
+  ${lb?`<path d="${lb}" fill="none" stroke="#5BC8F5" stroke-width="2" stroke-dasharray="4 4" opacity=".8" class="mstroke2"/>`:''}
+  <path d="${la}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" class="mstroke"/>
+  <line class="mguide" x1="0" x2="0" y1="8" y2="${H-12}"/><circle class="mdot1" r="5" cx="-20" cy="0"/>${b?'<circle class="mdot2" r="4" cx="-20" cy="0"/>':''}</svg>
+  <div class="mtip"></div><div class="mdays">${a.map(x=>`<span>${x.d.toLocaleDateString('en-GB',{weekday:'short'})}</span>`).join('')}</div>
+  ${b?`<div class="mkey"><span><i style="background:${c}"></i>${esc(mInit(sub))}</span><span><i class="dash"></i>Overall</span></div>`:''}</div>`}
+function mHover(box,x){const pts=JSON.parse(box.dataset.pts),r=box.querySelector('svg').getBoundingClientRect(),W=320,H=130,P=14;
+ const i=Math.max(0,Math.min(6,Math.round(((x-r.left)/r.width*W-P)/((W-2*P)/6)))),max=Math.max(20,...pts.map(p=>p.v),...pts.map(p=>p.o||0)),top=Math.min(100,Math.ceil(max/10)*10+10);
+ const X=P+i*(W-2*P)/6,Y=v=>H-12-(v/top)*(H-30),sv=box.querySelector('svg');
+ sv.querySelector('.mguide').setAttribute('x1',X);sv.querySelector('.mguide').setAttribute('x2',X);box.classList.add('hov');
+ const d1=sv.querySelector('.mdot1');d1.setAttribute('cx',X);d1.setAttribute('cy',Y(pts[i].v));const d2=sv.querySelector('.mdot2');if(d2){d2.setAttribute('cx',X);d2.setAttribute('cy',Y(pts[i].o))}
+ const tip=box.querySelector('.mtip');tip.innerHTML=`<small>${pts[i].d}</small><span><i style="background:var(--c)"></i>${box.dataset.sub||'Overall'}<b>${pts[i].v}%</b></span>${pts[i].o!=null?`<span><i style="background:#5BC8F5"></i>Overall<b>${pts[i].o}%</b></span>`:''}`;
+ const left=X/W*r.width;tip.style.left=Math.max(4,Math.min(r.width-tip.offsetWidth-4,left-tip.offsetWidth/2))+'px'}
+document.addEventListener('pointermove',e=>{const b=e.target.closest&&e.target.closest('.mline');if(b)mHover(b,e.clientX)},{passive:true});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.mline');if(b)mHover(b,e.clientX)},{passive:true});
+// Full details for one course.
+function mDetail(n){const p=mast(n),c=col(n),s7=mSeries(n,7),s30=mSeries(n,30),m=(D.mstat||{})[n]||{ses:0,min:0,qT:0,qR:0,last:0},d7=s7[6].v-s7[0].v,d30=s30[29].v-s30[0].v;
+ const lvl=p>=80?'Mastered':p>=60?'Strong':p>=30?'Growing':p>0?'Getting started':'Not started';
+ const C=2*Math.PI*34,last=m.last?new Date(m.last).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'Not yet';
+ sheet(`<div class="mdet" style="--c:${c[1]}"><div class="mdtop"><div class="mdring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="${c[0]}" stroke-width="8"/><circle cx="40" cy="40" r="34" fill="none" stroke="${c[1]}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" style="--c2:${C};--o:${C*(1-p/100)}" class="mdarc" transform="rotate(-90 40 40)"/></svg><b>${p}<small>%</small></b></div>
+  <div><span class="mdlv">${lvl}</span><b class="mdn2">${esc(n)}</b><span class="mdtr">${d7>0?'▲ '+d7+'% this week':d7<0?'▼ '+(-d7)+'% this week':'No change this week'} · ${d30>=0?'+':''}${d30}% in 30 days</span></div></div>
+  ${mLine(n)}
+  <div class="mdgrid">${[['Focus sessions',m.ses],['Minutes studied',m.min],['Quiz accuracy',m.qT?Math.round(m.qR/m.qT*100)+'%':'–'],['Quiz answers',m.qT?m.qR+'/'+m.qT:'0'],['Last studied',last],['Next level',p>=80?'You are there':(p<30?30:p<60?60:80)-p+'% to go']].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+  <p class="mdtip">${p<30?'Start with the basics: a short focus session and a Donxy quiz each day will move this fastest.':p<60?'Keep a steady rhythm: mix focus sessions with quizzes on the topics you miss.':'Great work. Use past questions and quizzes to keep it sharp.'}</p>
+  <div class="row" style="gap:8px;margin-top:12px"><button class="pill" style="flex:1" data-focus="${esc(n)}|-1|${D.sessLen||45}">${ic('play',16)} Study now</button><button class="pill soft" style="flex:1" data-mquiz="${esc(n)}">Quiz me</button></div>
+  <button class="lnk" style="display:block;margin:12px auto 0" data-mlearn="${esc(n)}">Open lessons in Learn ›</button></div>`)}
+
 // Profile picture: a built-in avatar, a photo from the gallery (cropped to a square on the phone), or the first letter of the name.
 const AVATARS=[['🦁','#FFE6B8','#FFB35E'],['🐼','#EDEBFF','#B9AEF5'],['🦊','#FFE1CF','#FF9A62'],['🐯','#FFF0C2','#FFC24D'],['🐨','#E6EEF7','#A9BCD3'],['🦉','#EFE3D6','#C9A27F'],['🐬','#D9F1FF','#7CC8F2'],['🐢','#DDF6E5','#7FD39B'],
  ['🌸','#FFE3EE','#FF9CC2'],['🌻','#FFF4C9','#FFD34D'],['⚽','#E3F7EA','#6FCF97'],['🏀','#FFE7D6','#FF9B5E'],['🎧','#E9E4FF','#9B87F5'],['🎨','#FFE6F3','#F28CC8'],['📚','#E5EEFF','#8AA8F5'],['🚀','#E7E1FF','#8A6CF5'],
@@ -3444,7 +3552,7 @@ document.addEventListener('click',e=>{
  if(d.delclass){D.classes=D.classes.filter(c=>c.id!=d.delclass);replan();save();render();return}
  if(d.len){D.sessLen=+d.len;replan();save();document.querySelectorAll('[data-len]').forEach(b=>b.classList.toggle('on',+b.dataset.len===D.sessLen));return}
  if(d.qts){if(d.qts==='off')D.qt.on=false;else{D.qt.on=true;D.qt.set=true;D.qt.time=d.qts}save();render();return}
- if(d.focus){const [s,a,m]=d.focus.split('|');startFocus(s,+a,+m);return}
+ if(d.focus){const [s,a,m]=d.focus.split('|');closeSheet();startFocus(s,+a,+m);return}
  if(d.memdel!=null){D.memory.splice(+d.memdel,1);save();render();return}
  if(d.rate){finishFocus(d.rate);return}
  if(d.day){st.day=+d.day;render();return}
@@ -3461,7 +3569,10 @@ document.addEventListener('click',e=>{
  if(d.vsave!==undefined){const L=st.lv,v=(L.saved?D.savedVids:L.items)[+d.vsave];toggleSaveVid(v);return}
  if(d.hq){st.dmode=d.hq;go('donxy');setTimeout(()=>$('#dq')?.focus(),200);return}
  if(d.tick){const k=d.tick;if(D.done[k])delete D.done[k];else{D.done[k]=true;D.xp+=5;t.closest('.tc')?.classList.add('pop')}save();setTimeout(render,D.done[k]?380:0);return}
- if(d.mlearn){st.lf=d.mlearn;go('learn');return}
+ if(d.mlearn){closeSheet();st.lf=d.mlearn;go('learn');return}
+ if(d.mtab){st.mSel=d.mtab;const card=t.closest('.mdash');if(card){const tmp=document.createElement('div');tmp.innerHTML=masteryCard();const nc=tmp.querySelector('.mdash');const sx=card.querySelector('.mtabs').scrollLeft;card.replaceWith(nc);nc.querySelector('.mtabs').scrollLeft=sx}return}
+ if(d.mdet){mDetail(d.mdet);return}
+ if(d.mquiz){closeSheet();st.dmode='quiz';go('donxy');setTimeout(()=>{const q=$('#dq');if(q){q.value='Quiz me on '+d.mquiz;q.focus()}},250);return}
  if(d.msel){st.mSel=d.msel;const card=t.closest('.mchart');if(card){const x=card.querySelectorAll('.mcol');x.forEach(b=>b.classList.toggle('on',b.dataset.msel===d.msel));const tmp=document.createElement('div');tmp.innerHTML=masteryCard();card.querySelector('.mcsel').outerHTML=tmp.querySelector('.mcsel').outerHTML}return}
  if(d.mes){meSheet(d.mes);return}
  if(d.avset!==undefined){const i=+d.avset;D.avatar=i<0?null:{k:'e',v:i};save();render();return}
