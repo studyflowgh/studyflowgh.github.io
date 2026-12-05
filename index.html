@@ -1591,6 +1591,36 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .dock .fabw .lbl2{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);margin:0;font-size:10.5px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
 .screen:not([data-style]) .dock .fabw .lbl2{background:linear-gradient(90deg,#6A3CF5,#C04FD8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .screen.dk:not([data-style]) .dock .fabw .lbl2{background:linear-gradient(90deg,#B9A6FF,#F49BE6);-webkit-background-clip:text;background-clip:text}
+
+/* Dotted mastery */
+.mdot{padding:18px 16px 12px}
+.mdhead{display:flex;justify-content:space-between;align-items:flex-end}
+.mdpct{display:block;font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--ink)}.mdpct small{font-size:16px;margin-left:2px}
+.mdlbl{display:block;font-size:12.5px;font-weight:700;color:var(--mute);margin-top:4px}
+.mdcount{font-size:12px;font-weight:700;color:var(--violet);background:rgba(124,92,240,.1);padding:4px 10px;border-radius:99px}
+.mdbar{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;margin-top:12px}
+.mdbar i,.mdd i{position:relative;display:block;aspect-ratio:1;border-radius:50%;background:var(--line);overflow:hidden}
+.mdbar i:after,.mdd i:after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--c);clip-path:inset(0 calc((1 - var(--f)) * 100%) 0 0);transform:scale(.2);opacity:0;animation:dotin .35s calc(var(--k) * 30ms + .15s) cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes dotin{to{transform:scale(1);opacity:1}}
+.mdsay{font-size:12.5px;color:var(--mute);margin:10px 0 4px;line-height:1.45}
+.mdrows{margin-top:6px;border-top:1px solid var(--line)}
+.mdrow{display:grid;grid-template-columns:1fr auto 40px;align-items:center;gap:10px;width:100%;border:0;background:none;padding:10px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-align:left}
+.mdrow:last-child{border-bottom:0}
+.mdrow:active{background:rgba(124,92,240,.05);border-radius:12px}
+.mdn{min-width:0;display:flex;align-items:center;gap:6px}
+.mdn b{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mdn em{flex:none;font-style:normal;font-size:10px;font-weight:800;color:#B4541A;background:#FFE9D6;padding:2px 7px;border-radius:99px}
+.mdd{display:grid;grid-template-columns:repeat(10,9px);gap:4px}
+.mdp{font-size:13px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.mdfoot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--mute);font-weight:600}
+.mdfoot .lg{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--violet);margin-right:6px;vertical-align:0}
+.screen.dk .mdn em{background:rgba(255,154,98,.15);color:#FFB27E}
+@media (prefers-reduced-motion:reduce){.mdbar i:after,.mdd i:after{animation:none;transform:none;opacity:1}}
+.mdrow{grid-template-columns:1fr 42px;row-gap:7px;padding:11px 2px}
+.mdrow .mdn{grid-column:1/-1}
+.mdrow .mdn b{white-space:normal;overflow:visible}
+.mdd{grid-template-columns:repeat(10,1fr);gap:6px;max-width:250px}
+.mdd i{max-width:14px}
 </style>
 </head>
 <body>
@@ -2503,14 +2533,16 @@ function dxClick(d){
 function mInit(n){const w=String(n).replace(/[()]/g,'').split(/[\s/&-]+/).filter(x=>x&&!/^(and|of|to|the|in|for|with)$/i.test(x));return (w.length>1?w.slice(0,3).map(x=>x[0]):[w[0]?.slice(0,2)||'?']).join('').toUpperCase()}
 function mRing(p,sz,stroke,c,track){const r=(sz-stroke)/2,C=2*Math.PI*r;return `<svg viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" style="transform:rotate(-90deg)"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/><circle class="marc" cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${C}" style="--c:${C};--o:${C*(1-p/100)}"/></svg>`}
 function masteryCard(){if(!D.subs.length)return '';
- const list=D.subs.map(n=>({n,p:mast(n)})),avg=Math.round(list.reduce((a,x)=>a+x.p,0)/list.length),started=list.filter(x=>x.p>0).length;
- const low=[...list].sort((a,b)=>a.p-b.p)[0],top=[...list].sort((a,b)=>b.p-a.p)[0];
- const say=avg===0?'Every course starts at 0%. Finish focus sessions and Donxy quizzes to fill your rings.':avg<30?'Good start. Keep filling those rings.':avg<60?'You\'re getting there. Keep it up.':'Strong work. You\'re mastering this.';
- const shown=st.mAll?list:list.slice(0,8);
- return `<h2>Mastery</h2><div class="card in mcard"><div class="mtop">${mRing(avg,92,9,'url(#mg)','var(--line)').replace('<svg ','<svg class="mbig" ').replace('<circle','<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9B7BFF"/><stop offset="1" stop-color="#6A3CF5"/></linearGradient></defs><circle')}<b class="mpct">${avg}<small>%</small></b>
-  <div class="mtx"><b>Overall mastery</b><span>${started} of ${list.length} courses started</span><p>${say}</p>${started&&low.n!==top.n?`<div class="mtags"><span>⭐ ${esc(mInit(top.n))} ${top.p}%</span><span>🎯 Next: ${esc(low.n.length>22?mInit(low.n):low.n)}</span></div>`:''}</div></div>
-  <div class="mgrid">${shown.map(x=>{const c=col(x.n);return `<button class="mcell" data-mlearn="${esc(x.n)}" aria-label="${esc(x.n)}, ${x.p}% mastery"><span class="mr">${mRing(x.p,58,6,c[1],c[0])}<i style="color:${c[1]}">${esc(mInit(x.n))}</i></span><b>${x.p}%</b><small>${esc(x.n)}</small></button>`}).join('')}</div>
-  ${list.length>8?`<button class="lnk mmore" data-act="mall">${st.mAll?'Show less':'Show all '+list.length+' courses'}</button>`:''}</div>`}
+ // Dotted mastery: one line per course, 10 dots (each = 10%), filled in the course colour. Strongest first; tap to study it.
+ const list=D.subs.map(n=>({n,p:mast(n)})).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)),avg=Math.round(list.reduce((a,x)=>a+x.p,0)/list.length),started=list.filter(x=>x.p>0).length;
+ const low=[...list].sort((a,b)=>a.p-b.p)[0];
+ const dots=(p,c,n=10,k=0)=>Array.from({length:n},(_,i)=>{const f=Math.max(0,Math.min(1,p/(100/n)-i));return `<i style="--f:${f};--c:${c};--k:${k+i}"></i>`}).join('');
+ const say=avg===0?'Every course starts at 0%. Finish focus sessions and Donxy quizzes to light up your dots.':avg<30?'Good start. Keep lighting up those dots.':avg<60?'You\'re getting there. Keep it up.':'Strong work. You\'re mastering this.';
+ const shown=st.mAll?list:list.slice(0,6);
+ return `<h2>Mastery</h2><div class="card in mdot"><div class="mdhead"><div><b class="mdpct">${avg}<small>%</small></b><span class="mdlbl">Overall mastery</span></div><span class="mdcount">${started}/${list.length} started</span></div>
+  <div class="mdbar">${dots(avg,'var(--violet)',20)}</div><p class="mdsay">${say}</p>
+  <div class="mdrows">${shown.map((x,r)=>{const c=col(x.n)[1];return `<button class="mdrow" data-mlearn="${esc(x.n)}" aria-label="${esc(x.n)}, ${x.p}% mastery"><span class="mdn"><b>${esc(x.n)}</b>${started&&x.n===low.n&&low.p<list[0].p?'<em>Next</em>':''}</span><span class="mdd">${dots(x.p,c,10,r*2)}</span><span class="mdp">${x.p}%</span></button>`}).join('')}</div>
+  <div class="mdfoot"><span><i class="lg"></i>Each dot = 10%</span>${list.length>6?`<button class="lnk" data-act="mall">${st.mAll?'Show less':'Show all '+list.length}</button>`:''}</div></div>`}
 // Profile picture: a built-in avatar, a photo from the gallery (cropped to a square on the phone), or the first letter of the name.
 const AVATARS=[['🦁','#FFE6B8','#FFB35E'],['🐼','#EDEBFF','#B9AEF5'],['🦊','#FFE1CF','#FF9A62'],['🐯','#FFF0C2','#FFC24D'],['🐨','#E6EEF7','#A9BCD3'],['🦉','#EFE3D6','#C9A27F'],['🐬','#D9F1FF','#7CC8F2'],['🐢','#DDF6E5','#7FD39B'],
  ['🌸','#FFE3EE','#FF9CC2'],['🌻','#FFF4C9','#FFD34D'],['⚽','#E3F7EA','#6FCF97'],['🏀','#FFE7D6','#FF9B5E'],['🎧','#E9E4FF','#9B87F5'],['🎨','#FFE6F3','#F28CC8'],['📚','#E5EEFF','#8AA8F5'],['🚀','#E7E1FF','#8A6CF5'],
