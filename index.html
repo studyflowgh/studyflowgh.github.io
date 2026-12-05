@@ -4253,7 +4253,7 @@ function qzAnswer(i){const z=D.qz;if(!z||z.done||z.ans[z.cur]!=null)return;z.ans
   z.streak=ok?(z.streak||0)+1:0;z.best=Math.max(z.best||0,z.streak);save();try{navigator.vibrate?.(ok?12:[30,40,30])}catch(e){}
   render();if(ok&&z.streak>=3&&z.streak%3===0)confetti();
   // Wrong: no explanation now (it waits for the results); move on by itself.
-  if(!ok){const at=z.cur;setTimeout(()=>{if(D.qz===z&&!z.done&&z.cur===at)qzNext()},1100)}}
+  {const at=z.cur;setTimeout(()=>{if(D.qz===z&&!z.done&&z.cur===at)qzNext()},1100)}}
 function qzNext(){const z=D.qz;if(!z)return;if(z.cur<z.qs.length-1){z.cur++;save();render();view.scrollTop=0}else qzFinish('done')}
 
 /* Ends the quiz: why = 'done' | 'time' | 'quit' | 'left'. Mastery and XP follow the score. */
@@ -4278,8 +4278,7 @@ function quizScreen(){
    <div class="qzstat"><span>Question <b>${z.cur+1}</b> of ${z.qs.length}</span><span class="qzst">${z.streak>=2?`🔥 ${z.streak} in a row`:`✅ ${right} correct`}</span></div>
    <div class="qzq" key="${z.cur}"><p>${esc(q.q)}</p></div>
    <div class="qzo">${q.o.map((o,i)=>{const cls=done?(ok?(i===q.a?'ok':'dim'):(i===a?'no':'dim')):'';return `<button class="${cls}" data-qza="${i}" ${done?'disabled':''}><span>${QZ_L[i]}</span><em>${esc(o)}</em>${done&&ok&&i===q.a?'<b>✓</b>':done&&!ok&&i===a?'<b>✕</b>':''}</button>`}).join('')}</div>
-   ${done&&ok?`<div class="qzex ok"><b>${['Correct! 🎉','Nice one! ✨','Spot on! 💪','You got it! 🙌'][z.cur%4]}</b>${q.e?`<p>${esc(q.e)}</p>`:''}</div>
-    <button class="pill full qznext" data-act="qznext">${z.cur<z.qs.length-1?'Next question →':'See my results'}</button>`:done?`<div class="qzex no qzmove"><b>Not this time. Moving on…</b><p>You'll see the right answer and why at the end.</p></div>`:`<p class="qzhint">Pick an answer. You'll see the right one and why.</p>`}
+   ${done&&ok?`<div class="qzex ok qzmove"><b>${['Correct! 🎉','Nice one! ✨','Spot on! 💪','You got it! 🙌'][z.cur%4]} Moving on…</b><p>Every answer is explained at the end.</p></div>`:done?`<div class="qzex no qzmove"><b>Not this time. Moving on…</b><p>You'll see the right answer and why at the end.</p></div>`:`<p class="qzhint">Pick an answer. Every answer is explained at the end.</p>`}
   </div>`}
 
 function quizResults(){const z=D.qzLast;if(!z){st.stage='app';return home()}
