@@ -1,5 +1,5 @@
 // StudyFlow offline support: keeps the app working without internet.
-const CACHE = 'studyflow-v42';
+const CACHE = 'studyflow-v43';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
