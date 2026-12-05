@@ -2170,6 +2170,16 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .ob2-haze{position:absolute;left:-10%;top:28%;width:80%;height:40%;border-radius:50%;background:radial-gradient(closest-side,rgba(155,130,245,.22),transparent);filter:blur(10px);animation:obhaze 12s ease-in-out infinite alternate}
 .ob2-haze:after{content:"";position:absolute;left:90%;top:-60%;width:70%;height:90%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,140,.2),transparent)}
 @keyframes obhaze{to{transform:translate(18%,-8%) scale(1.1)}}
+/* intro doodles */
+.obdd{position:absolute;inset:0;pointer-events:none}
+.obdd .od{position:absolute;fill:none;stroke:#8C6CF5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.5;animation:odfloat var(--d) var(--dl) ease-in-out infinite alternate}
+.obdd .od .fill{fill:#FFB23E;stroke:none}
+.obdd .od.star{opacity:.8;animation:odtw calc(var(--d)*.5) var(--dl) ease-in-out infinite alternate}
+.obdd.fresh .od:not(.star) *{stroke-dasharray:260;stroke-dashoffset:260;animation:oddraw 1.6s var(--w) ease-out forwards}
+.obdd.fresh .od.star{animation:obpop .6s var(--w) cubic-bezier(.2,1.6,.4,1) both,odtw calc(var(--d)*.5) 1s ease-in-out infinite alternate}
+@keyframes oddraw{to{stroke-dashoffset:0}}
+@keyframes odfloat{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(calc(var(--r)*10px),-16px) rotate(calc(var(--r)*8deg))}100%{transform:translate(calc(var(--r)*-8px),10px) rotate(calc(var(--r)*-6deg))}}
+@keyframes odtw{0%{transform:scale(.7) rotate(0);opacity:.35}100%{transform:scale(1.15) rotate(40deg);opacity:.95}}
 </style>
 </head>
 <body>
@@ -2392,7 +2402,7 @@ function autoOb(){clearTimeout(autoOb.h);if(st.stage==='intro'&&st.ob<OB.length-
  document.addEventListener('touchend',e=>{if(st.stage!=='intro'||x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){if(dx<0&&st.ob<OB.length-1){st.ob++;st.obDir='fr'}else if(dx>0&&st.ob>0){st.ob--;st.obDir='fl'}else return;render();autoOb()}},{passive:true})})();
 function intro(){const i=st.ob,[t,p,pic]=OB[i],C=2*Math.PI*25,last=i===OB.length-1;setTimeout(obLive,0);
- return `<div class="ob2"><div class="ob2-bg">${DOODLEBG}<i class="ob2-haze"></i>
+ return `<div class="ob2"><div class="ob2-bg">${obDoodles()}<i class="ob2-haze"></i>
   <svg class="ob2-w w1" viewBox="0 0 400 400" preserveAspectRatio="none"><defs><linearGradient id="obw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2EE6"/><stop offset="1" stop-color="#A98BFF"/></linearGradient></defs><path fill="url(#obw1)" d="M0 0h400c-40 60-120 70-190 110S90 230 0 330z"/></svg>
   <svg class="ob2-w w2" viewBox="0 0 200 400" preserveAspectRatio="none"><defs><linearGradient id="obw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#E77BEA"/></linearGradient></defs><path fill="url(#obw2)" d="M200 0v400c-70-30-110-90-100-170S170 60 200 0z"/></svg>
   <i class="ob2-ball a"></i><svg class="ob2-star" style="left:78%;top:30%;width:14px;height:14px;animation-delay:0.3s" viewBox="0 0 24 24"><path fill="#FFB23E" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg><svg class="ob2-star" style="left:12%;top:74%;width:10px;height:10px;animation-delay:1.2s" viewBox="0 0 24 24"><path fill="#9B82F5" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg></div>
@@ -4339,6 +4349,9 @@ const DOODLE={
  star:'<path class="fill" d="M32 4c2 14 12 24 26 28-14 2-24 12-26 26-2-14-12-24-26-26 14-4 24-14 26-28z"/>'};
 const DOODLES=[['cap',6,5,50,0],['book',74,14,46,1],['bulb',84,36,32,2],['pencil',4,28,36,3],['atom',72,58,42,4],['calc',8,52,32,5],['flask',42,78,30,6],['globe',84,78,34,7],['ruler',36,40,40,8],['clock',48,10,26,9],['cap',58,30,34,15],['book',18,72,36,16],['bulb',26,16,26,17],['pencil',64,90,30,18],['atom',4,90,30,19],['globe',52,52,26,20],['flask',88,4,26,21],['calc',90,50,24,22],['star',62,6,16,10],['star',20,22,11,11],['star',88,62,13,12],['star',30,92,12,13],['star',54,64,10,14],['star',12,44,12,23],['star',78,28,10,24],['star',40,24,9,25]];
 const DOODLEBG=`<div class="doodles" aria-hidden="true">${DOODLES.map(([k,x,y,s,i])=>`<svg class="dd ${k}" viewBox="0 0 64 64" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;--d:${11+(i*7)%9}s;--dl:${-(i*1.7)%9}s;--r:${i%2?-1:1}">${DOODLE[k]}</svg>`).join('')}</div>`;
+// Intro: bigger, clearer doodles (like the splash) that draw themselves in, then float.
+const OBDOOD=[['cap',8,9,40],['book',78,16,36],['atom',82,45,32],['pencil',5,40,30],['bulb',87,63,28],['globe',6,62,30],['flask',72,79,28],['calc',13,82,28],['clock',44,4,26],['ruler',34,77,30],['star',62,10,16],['star',22,26,12],['star',90,32,13],['star',10,74,11],['star',56,73,12]];
+function obDoodles(){const fresh=!st.obDrawn;st.obDrawn=1;return `<div class="obdd ${fresh?'fresh':''}" aria-hidden="true">${OBDOOD.map(([k,x,y,z],i)=>`<svg class="od ${k}" viewBox="0 0 64 64" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;--d:${7+(i*5)%6}s;--dl:${-(i*1.3)%6}s;--r:${i%2?-1:1};--w:${.2+i*.12}s">${DOODLE[k]}</svg>`).join('')}</div>`}
 function render(){if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('left');return}
  if(!$('#screen .doodles'))$('#screen').insertAdjacentHTML('afterbegin',DOODLEBG);renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
