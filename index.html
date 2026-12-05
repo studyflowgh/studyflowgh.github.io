@@ -1457,6 +1457,90 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .v4 .s4sub{margin-top:14px;font:400 14.5px/1.55 Manrope,system-ui;color:#7A7299}
 .v4 .s4by{display:none}
 .screen.dk .v4 .s4wm .st b{color:#F1EDFF}.screen.dk .v4 .s4tg{color:#CFC8EA}
+
+/* Opening: softer, shorter bottom wave, nothing on top of it */
+.v4 .b3{height:13%;opacity:.92;filter:drop-shadow(0 -6px 24px rgba(229,139,240,.18))}
+/* Skip on the iPhone setup video */
+.ios1{position:relative}
+.ios1skip{position:absolute;right:0;top:4px;border:0;background:rgba(255,255,255,.85);color:var(--ink);font:700 13.5px Manrope,system-ui;padding:8px 16px;border-radius:99px;box-shadow:0 6px 16px -10px rgba(70,40,170,.5)}
+.screen.dk .ios1skip{background:rgba(255,255,255,.1);color:#F1EDFF}
+
+/* =====================================================================
+   FLOW LOOK (default style): the foundation for every screen.
+   Lavender canvas with flowing violet/orange corner shapes, deep-indigo headings with an orange accent,
+   bright white rounded cards, a rich violet hero card, and a white floating dock with a raised Donxy.
+   ===================================================================== */
+.screen:not([data-style]){--bg:#F4F0FF;--ink:#1E1450;--mute:#6F6893;--line:#E8E1FA;--violet:#6A3CF5;--surf:#fff}
+.screen:not([data-style]){background:linear-gradient(180deg,#F6F2FF 0%,#F2EDFF 55%,#F7F1FF 100%)}
+.flowbg{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.screen.onb .flowbg,.screen[data-style] .flowbg{display:none}
+.flowbg .fb1{position:absolute;right:0;top:0;width:62%;height:240px;opacity:.55;filter:blur(1px)}
+.flowbg .fb2{position:absolute;right:0;top:0;width:30%;height:250px;opacity:.75}
+.flowbg .fb3{position:absolute;left:-80px;bottom:120px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,140,.35),transparent 70%)}
+#view{position:relative;z-index:1}
+.screen:not([data-style]) h1{color:var(--ink);font-weight:800;letter-spacing:-1px}
+.screen:not([data-style]) h1.hi{font-size:40px;line-height:1.05;letter-spacing:-1.4px;margin-top:2px}
+.screen:not([data-style]) h1.hi em,.screen:not([data-style]) h1 em{font-style:normal;color:#F07A1E}
+.screen:not([data-style]) .nudge{font-size:15px;font-weight:600;color:var(--mute);gap:6px;margin-top:6px}
+.screen:not([data-style]) .nudge .lvst{color:var(--violet)}
+.screen:not([data-style]) .avr .av{width:44px;height:44px;font-size:17px;background:linear-gradient(145deg,#A7F0D2,#5FD3A8);color:#0E3B2E;box-shadow:0 0 0 4px #fff,0 10px 20px -8px rgba(30,120,90,.45)}
+.screen:not([data-style]) .avr{width:56px;height:56px}.screen:not([data-style]) .avr svg{display:none}
+/* cards */
+.screen:not([data-style]) :is(.card,.glass,.ask,.bt,.gtile,.ritem,.opt,.acct,.set,.notif,.feat):not(.next){background:#fff;border:1px solid rgba(255,255,255,.95);border-radius:26px;box-shadow:0 18px 40px -28px rgba(70,40,170,.45),0 2px 6px -3px rgba(70,40,170,.08)}
+.screen:not([data-style]) .ask{padding:9px 9px 9px 12px;font-size:15px;color:var(--mute);margin-top:14px}
+.screen:not([data-style]) .ask .pill{padding:10px 20px;font-size:15px;border-radius:99px;background:linear-gradient(135deg,#7B4DFF,#5B2EE6);color:#fff;box-shadow:0 8px 18px -8px rgba(91,46,230,.7)}
+.screen:not([data-style]) .tile{border-radius:16px}
+/* buttons */
+.screen:not([data-style]) .pill:not(.soft):not(.light){background:linear-gradient(135deg,#7B4DFF,#5B2EE6);color:#fff;box-shadow:0 10px 22px -10px rgba(91,46,230,.75)}
+.screen:not([data-style]) .pill.soft{background:#F1ECFF;color:var(--violet);box-shadow:none}
+.screen:not([data-style]) .chip{background:#fff;border:1px solid #EAE3FB;color:var(--ink)}
+.screen:not([data-style]) .chip.on{background:linear-gradient(135deg,#7B4DFF,#5B2EE6);color:#fff;border-color:transparent}
+/* hero card */
+.screen:not([data-style]) .next{background:radial-gradient(120% 90% at 100% 100%,rgba(255,140,90,.28),transparent 45%),linear-gradient(155deg,#8A5CFF 0%,#6A3CF5 45%,#5326E0 100%);border-radius:30px;padding:20px;box-shadow:0 26px 50px -24px rgba(83,38,224,.75),inset 0 1px 0 rgba(255,255,255,.25)}
+.screen:not([data-style]) .next:before{content:'';position:absolute;right:-60px;bottom:-70px;width:280px;height:200px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+.screen:not([data-style]) .next .nchip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:700}
+.screen:not([data-style]) .next .big{font-size:42px;line-height:1.02;letter-spacing:-1.4px;margin:12px 0 8px!important}
+.screen:not([data-style]) .next .ntime{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,.92);font-size:15px;font-weight:600}
+.screen:not([data-style]) .next .cd{width:86px;height:86px;right:18px;top:18px}
+.screen:not([data-style]) .next .cd circle:first-child{stroke:rgba(255,255,255,.22)}
+.screen:not([data-style]) .next .cd circle:last-child{stroke:url(#cdg)}
+.screen:not([data-style]) .next .cd b{font-size:22px}.screen:not([data-style]) .next .cd b small{font-size:12px}
+.screen:not([data-style]) .next .unotes{margin-top:16px;border:1.5px dashed rgba(255,255,255,.55);background:rgba(255,255,255,.1);border-radius:20px;padding:14px;gap:14px;color:#fff}
+.screen:not([data-style]) .next .unotes b{font-size:15px}.screen:not([data-style]) .next .unotes small{opacity:.85}
+.next .untile{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.18)}
+.screen:not([data-style]) .next .pill{background:#fff!important;color:#5B2EE6!important;font-size:16px;padding:13px 26px;box-shadow:0 6px 0 rgba(255,150,110,.55),0 14px 24px -12px rgba(30,10,90,.6)!important}
+.screen:not([data-style]) .next .pill svg{color:#5B2EE6}
+/* page headers on Plan, Learn, Me */
+.screen:not([data-style]) .pg>h1:first-child,.screen:not([data-style]) .pg h1{font-size:34px}
+/* dock: white floating bar, active tab underlined, raised Donxy */
+.screen:not([data-style]) .dock{height:74px;border-radius:30px;background:#fff;box-shadow:0 20px 40px -18px rgba(70,40,170,.45),0 2px 8px rgba(70,40,170,.06);color:#8C84AD}
+.screen:not([data-style]) .dock button{height:74px;color:#8C84AD}
+.screen:not([data-style]) .dock button.on{color:var(--violet)}
+.screen:not([data-style]) .dock button .lbl{opacity:1;font-size:12.5px;font-weight:700;bottom:12px}
+.screen:not([data-style]) .dock button.on .lbl{font-weight:800}
+.screen:not([data-style]) .dind{top:auto;bottom:7px;height:3px;width:40px!important;border-radius:3px;background:var(--violet);box-shadow:none}
+.screen:not([data-style]) .fabw{margin-top:-34px}
+.screen:not([data-style]) .fab{width:74px;height:74px;background:#fff;border-radius:50%;box-shadow:0 14px 28px -12px rgba(70,40,170,.5)}
+.screen:not([data-style]) .fab .ring{display:none}
+.screen:not([data-style]) .fab .forb{inset:8px;box-shadow:none}
+.screen:not([data-style]) .fabw .lbl2{color:var(--violet);font-size:13px;font-weight:800;margin-top:3px}
+/* Plan, Learn, Me details */
+.screen:not([data-style]) .seg,.screen:not([data-style]) .tabs2{background:#fff;border-radius:99px;box-shadow:0 10px 24px -18px rgba(70,40,170,.45)}
+.screen:not([data-style]) .dates button.on{background:linear-gradient(160deg,#8A5CFF,#5B2EE6);color:#fff;box-shadow:0 12px 22px -10px rgba(91,46,230,.7)}
+.screen:not([data-style]) .feat,.screen:not([data-style]) .rec{border-radius:30px}
+.screen:not([data-style]) .set button{color:var(--ink)}
+.screen:not([data-style]) .set button .v{color:var(--mute)}
+/* dark: same shapes, dimmed */
+.screen.dk:not([data-style]){--bg:#130D28;--ink:#F3EEFF;--mute:#A79FCB;--line:#2A2148;--surf:#1D1638;background:linear-gradient(180deg,#160F2E,#120C26)}
+.screen.dk .flowbg .fb1{opacity:.22}.screen.dk .flowbg .fb2{opacity:.3}.screen.dk .flowbg .fb3{opacity:.4}
+.screen.dk:not([data-style]) :is(.card,.glass,.ask,.bt,.gtile,.ritem,.opt,.acct,.set,.notif,.feat):not(.next){background:#1D1638;border-color:rgba(255,255,255,.06);box-shadow:0 18px 40px -28px rgba(0,0,0,.8)}
+.screen.dk:not([data-style]) .dock,.screen.dk:not([data-style]) .fab{background:#1D1638}
+.screen.dk:not([data-style]) .chip{background:#1D1638;border-color:#2A2148}
+.screen.dk:not([data-style]) .pill.soft{background:#2A2148;color:#CDBEFF}
+.screen.dk:not([data-style]) .avr .av{box-shadow:0 0 0 4px #1D1638}
+.screen:not([data-style]) .next.next.glass{background:radial-gradient(120% 90% at 100% 100%,rgba(255,140,90,.30),transparent 45%),linear-gradient(155deg,#8A5CFF 0%,#6A3CF5 45%,#5326E0 100%)!important;border:0!important}
+.screen:not([data-style]) .next:after{display:none}
+.screen:not([data-style]) .next .mute{color:rgba(255,255,255,.88)}
 </style>
 </head>
 <body>
@@ -1616,7 +1700,7 @@ function splash(){const el=$('#splash');el.className='splash v4';
  el.innerHTML=`<div class="s4bg"></div>
  <svg class="s4blob b1" viewBox="0 0 400 400" preserveAspectRatio="none"><defs><linearGradient id="s4g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2EE6"/><stop offset="1" stop-color="#A98BFF"/></linearGradient></defs><path fill="url(#s4g1)" d="M0 0h400c-40 60-120 70-190 110S90 230 0 330z"/></svg>
  <svg class="s4blob b2" viewBox="0 0 200 400" preserveAspectRatio="none"><defs><linearGradient id="s4g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#E77BEA"/></linearGradient></defs><path fill="url(#s4g2)" d="M200 0v400c-70-30-110-90-100-170S170 60 200 0z"/></svg>
- <svg class="s4blob b3" viewBox="0 0 400 220" preserveAspectRatio="none"><defs><linearGradient id="s4g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB46A"/><stop offset=".45" stop-color="#E58BF0"/><stop offset="1" stop-color="#5B2EE6"/></linearGradient></defs><path fill="url(#s4g3)" d="M0 70c80-10 140 60 230 60S360 70 400 20v200H0z"/><path fill="#fff" opacity=".55" d="M0 110c90 0 150 60 240 55s130-60 160-90v10c-30 35-80 95-165 98S80 120 0 122z"/></svg>
+ <svg class="s4blob b3" viewBox="0 0 400 220" preserveAspectRatio="none"><defs><linearGradient id="s4g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB46A"/><stop offset=".45" stop-color="#E58BF0"/><stop offset="1" stop-color="#5B2EE6"/></linearGradient></defs><path fill="url(#s4g3)" d="M0 70c80-10 140 60 230 60S360 70 400 20v200H0z"/></svg>
  <i class="s4ball a"></i><i class="s4ball b"></i>
  <svg class="s4doo cap" viewBox="0 0 64 48" fill="none" stroke="#8C6CF5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 16 32 4l30 12-30 12z"/><path d="M14 21v12c0 4 8 8 18 8s18-4 18-8V21"/><path d="M58 18v14"/><path d="M55 32h6l-3 7z"/></svg>
  <svg class="s4doo book" viewBox="0 0 64 44" fill="none" stroke="#8C6CF5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M32 8C24 2 12 2 4 5v34c8-3 20-3 28 3 8-6 20-6 28-3V5c-8-3-20-3-28 3z"/><path d="M32 8v34M10 13c5-1 11-1 16 1M10 20c5-1 11-1 16 1M10 27c5-1 11-1 16 1M38 14c5-2 11-2 16-1M38 21c5-2 11-2 16-1M38 28c5-2 11-2 16-1"/></svg>
@@ -1627,7 +1711,7 @@ function splash(){const el=$('#splash');el.className='splash v4';
   <div class="s4wm"><span class="st">${[...'Study'].map((c,i)=>`<b style="animation-delay:${1.05+i*.05}s">${c}</b>`).join('')}</span><span class="fl">${[...'Flow'].map((c,i)=>`<b style="animation-delay:${1.3+i*.05}s">${c}</b>`).join('')}</span></div>
   <div class="s4tg">Plan it<em></em>Learn it<em></em>Own it</div>
   <p class="s4sub">Your smart study companion<br>for greater learning and success.</p></div>
- <div class="s4foot"><div class="s4dots"><i></i><i></i><i></i></div></div>`;
+ `;
  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),950)},3900)}
 
 /* ---------- 5-step intro (same as the app and prototype) ---------- */
@@ -1758,18 +1842,22 @@ function building(){return `<div style="text-align:center;padding-top:22vh"><div
 /* =====================================================================
    HOME
    ===================================================================== */
+// "Donxy" → "D<o>nxy": one orange letter (the first vowel after the first letter), like the StudyFlow wordmark.
+function hiName(n){n=String(n).slice(0,18);const i=n.slice(1).search(/[aeiouAEIOU]/)+1;return i>0?esc(n.slice(0,i))+'<em>'+esc(n[i])+'</em>'+esc(n.slice(i+1)):esc(n)}
+const CLOCK=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+const BARS=`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>`;
 function home(){if(st.sv)return slidesScreen();
  const now=new Date(),d=dIdx(now),cls=classesOn(d),pl=planDay(d),nx=nextSession(),C=2*Math.PI*34;
  const free=freeSlots(d).reduce((a,[s,e])=>a+e-s,0),key=todayStr(),stk=streak();
  const items=[...cls.map(c=>[c.s,c.sub,'Class'+(c.room?' · '+c.room:'')]),...pl.map(x=>[hm(x.s),x.sub,'Study · '+x.m+' min'+(D.done[key+'|'+x.s]?' · done ✓':'')])].sort((a,b)=>a[0].localeCompare(b[0]));
  const v=VERSES[qtToday()];
- return `<div class="row in" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1>Hi, ${esc(D.name||'there')}</h1>
-  <div class="nudge">${stk?`${stk}-day streak · Level ${level()}`:`Level ${level()} · ${D.xp} XP`}</div></div>
+ return `<div class="row in" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1 class="hi">Hi, ${hiName(D.name||'there')}</h1>
+  <div class="nudge"><svg class="lvst" viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>${stk?`${stk}-day streak · Level ${level()}`:`Level ${level()} · ${D.xp} XP`}</div></div>
   <button class="avr" data-tab="me" aria-label="You"><span class="av">${esc((D.name||'S')[0].toUpperCase())}</span></button></div>
  ${installBanner()}
  <button class="ask glass in" data-tab="donxy"><span class="dxa" style="width:38px;height:38px">${DONXY()}</span>Ask Donxy anything…<span class="pill sm">Ask</span></button>${dxBanner('home')}
- ${nx?`<div class="next glass in"><div class="mute" style="font-weight:700">Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="mute">${hm(nx.s)} to ${hm(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
-  <div class="cd"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" stroke="rgba(255,255,255,.25)" stroke-width="6" fill="none"/><circle cx="39" cy="39" r="34" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*.3}"/></svg><b>${nx.m}<small>min</small></b></div>
+ ${nx?`<div class="next glass in"><div class="nchip">${BARS} Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="ntime">${CLOCK} ${hm(nx.s)} to ${hm(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
+  <div class="cd"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" stroke="rgba(255,255,255,.25)" stroke-width="6" fill="none"/><defs><linearGradient id="cdg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD9A8"/><stop offset="1" stop-color="#FF8A2B"/></linearGradient></defs><circle cx="39" cy="39" r="34" stroke="url(#cdg)" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*.3}"/></svg><b>${nx.m}<small>min</small></b></div>
   <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-focus="${esc(nx.sub)}|${nx.s}|${nx.m}">${ic('play',16)} Start focus</button></div></div>`
  :`<div class="next glass in"><div class="mute" style="font-weight:700">${D.subs.length?'All done for today':'Let\'s get you set up'}</div><div class="big" style="margin:8px 0 4px;font-size:30px">${D.subs.length?'Nice work':'Add subjects'}</div><div class="mute">${D.subs.length?'Fancy a short extra session? Pick any subject.':'Add your subjects in Me to get a study plan.'}</div>
   <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-act="${D.subs.length?'quickfocus':'editsubs'}">${ic(D.subs.length?'play':'plus',16)} ${D.subs.length?'Quick focus':'Add subjects'}</button></div></div>`}
@@ -2355,7 +2443,7 @@ function dxClick(d){
    ME
    ===================================================================== */
 function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
- return `<div class="row in" style="gap:14px;margin-top:6px"><span class="av" style="width:64px;height:64px;font-size:24px">${esc((D.name||'S')[0].toUpperCase())}</span><div><h1 style="margin:0">${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700">Level ${level()} · ${D.xp} XP · ${stk}-day streak</div></div></div>
+ return `<div class="row in" style="gap:14px;margin-top:6px"><span class="av" style="width:64px;height:64px;font-size:24px">${esc((D.name||'S')[0].toUpperCase())}</span><div><h1 class="hi" style="margin:0;font-size:34px">${hiName(D.name||'You')}</h1><div class="mute" style="font-weight:700">Level ${level()} · ${D.xp} XP · ${stk}-day streak</div></div></div>
  <div class="stat3 in" style="margin-top:14px">${[['Study streak',stk+' days'],['Sessions done',Object.keys(D.done).length],['Tasks done',D.tasks.filter(t=>t.done).length]].map(([l,v])=>`<div class="card"><span class="mute" style="font-size:12px;font-weight:700">${l}</span><b>${v}</b></div>`).join('')}</div>
  ${D.subs.length?`<h2>Mastery by subject</h2><div class="card in" style="padding:6px 16px">${D.subs.map(s=>`<div class="ms"><div class="row" style="justify-content:space-between"><b style="font-size:14px">${esc(s)}</b><b style="font-size:14px">${mast(s)}%</b></div><div class="bar"><i style="width:${mast(s)}%;background:${col(s)[1]}"></i></div></div>`).join('')}<p class="mute" style="font-size:12px;margin:10px 0 8px">Every course starts at 0%. Mastery grows as you finish focus sessions and answer Donxy quizzes on it.</p></div>`:''}
  <h2>Your study</h2>
@@ -2387,12 +2475,12 @@ function iosStart(){
  if(st.iosDone)return `<div class="ios1 in" style="text-align:center;padding-top:60px"><img src="apple-touch-icon.png" alt="" style="width:92px;height:92px;border-radius:22px;box-shadow:0 20px 40px -18px rgba(70,40,170,.6)">
   <h1 style="margin-top:22px">Now open StudyFlow from your Home Screen</h1><p class="mute">Find the new StudyFlow icon and tap it. Set up there, and you can close this Safari tab.</p>
   <button class="lnk" style="margin-top:22px" data-act="iossafari">Set up in Safari instead</button></div>`;
- return `<div class="ios1 in"><div class="k">iPhone setup · 2 minutes</div><h1>Watch this first</h1>
+ return `<div class="ios1 in"><button class="ios1skip" data-act="iossafari">Skip</button><div class="k">iPhone setup · 2 minutes</div><h1>Watch this first</h1>
  <p class="mute">See how to add StudyFlow to your Home Screen, set it up, and turn on reminders and alarms.</p>${HOWTO_VID}
  ${[['1','Tap the Share button','The square with an arrow in Safari. On iOS 26, tap ••• first.'],['2','Tap “Add to Home Screen”, then “Add”','Scroll down the list if you need to.'],['3','Open StudyFlow from the new icon','Set up there. Your plan, chats and reminders live in that app.']].map(([n,h,b])=>`<div class="row" style="gap:12px;align-items:flex-start;margin-top:12px"><span class="av" style="width:30px;height:30px;font-size:13px;flex:none">${n}</span><div><b style="font-size:15px">${h}</b><div class="mute" style="font-size:13px">${b}</div></div></div>`).join('')}
  <div class="pnote" style="margin-top:14px">Set up from the Home Screen icon, not here in Safari. iPhone keeps the two apart, so anything set up in Safari won't move across.</div>
  <button class="pill full" style="margin-top:16px" data-act="iosgot">I've added it to my Home Screen</button>
- <button class="pill soft full" style="margin-top:8px" data-act="iossafari">Continue in Safari for now</button></div>`}
+ <button class="pill soft full" style="margin-top:8px" data-act="iossafari">Skip the video and set up</button></div>`}
 function howtoSheet(){sheet(`<b style="font-size:20px">How to set up StudyFlow</b><p class="mute" style="font-size:13px;margin:4px 0 12px">Add it to your Home Screen, set it up, and turn on reminders and alarms.</p>${HOWTO_VID}<button class="pill full" style="margin-top:12px" data-act="closesheet">Done</button>`)}
 document.addEventListener('ended',e=>{if(e.target.closest&&e.target.closest('.hvid')){D.howtoSeen=true;save()}},true);
 function installSheet(){sheet(`<b style="font-size:20px">Add StudyFlow to your Home Screen</b><p class="mute" style="font-size:13px;margin:4px 0 14px">Then it opens full screen, like an app, and works offline.</p>${HOWTO_VID}<div style="height:14px"></div>
@@ -2550,9 +2638,9 @@ function slidesCard(){if(D.adult!==true)return '';const n=D.decks.length,r=D.dec
   return `<div class="slidesc in"><div class="row" style="gap:12px"><span class="slic">📑</span><div style="flex:1;min-width:0"><b style="font-size:16px">Course slides</b>
   <div class="mute" style="font-size:12.5px">${n?`${r} of ${n} ready${mk?' · Donxy is writing notes…':''}`:'Upload your lecture slides. Donxy turns them into clear notes for each study session.'}</div></div></div>
   <div class="row" style="gap:8px;margin-top:12px"><button class="pill" style="flex:1;justify-content:center" data-act="slup">${ic('plus',16)} Upload slides</button>${n?`<button class="pill soft" data-act="slopen">My notes</button>`:''}</div></div>`}
-function upNextNotes(course){const r=readyDeck(course);if(r)return `<button class="unotes" data-deck="${r.id}"><span>📑</span><span style="flex:1;text-align:left"><b>Your notes for this session</b><small>From ${esc(r.name)}</small></span><span>›</span></button>`;
+function upNextNotes(course){const r=readyDeck(course);if(r)return `<button class="unotes" data-deck="${r.id}"><span class="untile"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#fff" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path fill="#E4DBFF" d="M14 2l5 5h-4a1 1 0 0 1-1-1z"/><path stroke="#7C5CF0" stroke-width="1.8" stroke-linecap="round" d="M8 12h8M8 15.5h8M8 19h5"/></svg></span><span style="flex:1;text-align:left"><b>Your notes for this session</b><small>From ${esc(r.name)}</small></span><span>›</span></button>`;
   const m=makingDeck(course);if(m)return `<div class="unotes"><span>⏳</span><span style="flex:1"><b>Donxy is preparing your notes…</b><small>From ${esc(m.name)}</small></span></div>`;
-  return `<button class="unotes ghost" data-act="slup" data-slfor="${esc(course)}"><span>📑</span><span style="flex:1;text-align:left"><b>Add slides for ${esc(course)}</b><small>Donxy will explain them for this session</small></span><span>+</span></button>`}
+  return `<button class="unotes ghost" data-act="slup" data-slfor="${esc(course)}"><span class="untile"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#fff" d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path fill="#E4DBFF" d="M14 2l5 5h-4a1 1 0 0 1-1-1z"/><path stroke="#7C5CF0" stroke-width="1.8" stroke-linecap="round" d="M8 12h8M8 15.5h8M8 19h5"/></svg></span><span style="flex:1;text-align:left"><b>Add slides for ${esc(course)}</b><small>Donxy will explain them for this session</small></span><span>+</span></button>`}
 
 /* Slides screen and notes reader */
 function slidesScreen(){const sv=st.sv;
@@ -3152,7 +3240,8 @@ function renderDock(){const inApp=st.stage==='app';dock.classList.toggle('away',
  if(!dock.firstChild)dock.innerHTML='<span class="dind" id="dind"></span>'+TABS.map(([k,l,i])=>k==='donxy'?`<button class="fabw" data-tab="donxy" aria-label="Ask Donxy, your AI tutor"><span class="fab"><svg class="ring" viewBox="0 0 66 66"><defs><linearGradient id="fabg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BFF"/><stop offset="1" stop-color="#FF4FA0"/></linearGradient></defs><circle cx="33" cy="33" r="31" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none"/><circle id="fabarc" cx="33" cy="33" r="31" stroke="var(--violet)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${2*Math.PI*31}" stroke-dashoffset="${2*Math.PI*31*.4}"/></svg><span class="forb dx">${DONXY()}</span></span><span class="lbl2">Donxy</span></button>`:`<button data-tab="${k}">${ic(i,24)}<span class="lbl">${l}</span></button>`).join('');
  dock.querySelectorAll('[data-tab]:not(.fabw)').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));dxDock();
  const on=dock.querySelector('button.on'),ind=$('#dind');if(on){ind.style.opacity=1;requestAnimationFrame(()=>ind.style.transform=`translateX(${on.offsetLeft+(on.offsetWidth-48)/2}px)`)}else ind.style.opacity=0}
-function render(){renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
+const FLOWBG=`<div class="flowbg" aria-hidden="true"><svg class="fb1" viewBox="0 0 300 260" preserveAspectRatio="none"><defs><linearGradient id="fbg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9B6FF"/><stop offset="1" stop-color="#9C7BFF"/></linearGradient></defs><path fill="url(#fbg1)" d="M120 0h180v230c-40-10-60-60-100-80S110 130 100 80 90 20 120 0z"/></svg><svg class="fb2" viewBox="0 0 200 260" preserveAspectRatio="none"><defs><linearGradient id="fbg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB35E"/><stop offset="1" stop-color="#F49BE6"/></linearGradient></defs><path fill="url(#fbg2)" d="M110 0h90v250c-30-20-40-60-60-100S70 60 110 0z"/></svg><i class="fb3"></i></div>`;
+function render(){if(!$('#screen .flowbg'))$('#screen').insertAdjacentHTML('afterbegin',FLOWBG);renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
  if(['setup','building','app','focus'].includes(st.stage)&&D.name&&D.adult!==true)h=ageScreen();
  else if(st.stage==='iosstart')h=iosStart();else if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
