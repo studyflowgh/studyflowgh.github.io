@@ -2180,6 +2180,17 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 @keyframes oddraw{to{stroke-dashoffset:0}}
 @keyframes odfloat{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(calc(var(--r)*10px),-16px) rotate(calc(var(--r)*8deg))}100%{transform:translate(calc(var(--r)*-8px),10px) rotate(calc(var(--r)*-6deg))}}
 @keyframes odtw{0%{transform:scale(.7) rotate(0);opacity:.35}100%{transform:scale(1.15) rotate(40deg);opacity:.95}}
+/* written quiz */
+.qzw{margin-top:14px;display:flex;flex-direction:column;gap:10px;animation:dxsIn .35s both}
+.qzw input{width:100%;padding:16px 18px;border-radius:18px;border:2px solid rgba(106,75,227,.25);background:var(--surf,#fff);color:var(--ink);font:600 17px var(--font,inherit);outline:none}
+.qzw input:focus{border-color:#8E6BFF;box-shadow:0 0 0 4px rgba(142,107,255,.15)}
+.qzw.sent input{border-color:#B9A6FF;background:#F4F0FF}
+.qzw-b{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.qzseg i.ans{background:#9B7BFF}
+.qzr-it.part{border-left:4px solid #F2A93B}
+.qzr-a.pt{background:#FFF3E0;color:#8A4A10}.qzr-a.pt span{background:#F2A93B}
+.qzp-type{margin-bottom:4px}
+.screen.dk .qzw input{background:rgba(255,255,255,.07)}
 </style>
 </head>
 <body>
@@ -4161,11 +4172,30 @@ document.addEventListener('click',e=>{const img=e.target.closest&&e.target.close
 /* =====================================================================
    QUIZ ME: timed multiple-choice quizzes written by Donxy.
    - At least 15 fresh questions per quiz (never repeats recent ones for that course).
-   - Answer, then see the right answer and why. Timer: 1 minute per question; when it runs out the quiz ends.
+   - Multiple choice (1 minute each) or written short answers (2 minutes each, marked flexibly, re-checked by Donxy online).
+   - Every answer is explained at the end. When the timer runs out the quiz ends.
    - No chatting during a quiz. Leaving the app ends the quiz: on return the student sees results and the answers.
    ===================================================================== */
-if(!D.qzHist)D.qzHist={};if(!Array.isArray(D.qzLog))D.qzLog=[];if(!D.qzBank)D.qzBank={};
-const QZ_SEC=60; // seconds per question
+if(!D.qzHist)D.qzHist={};if(!Array.isArray(D.qzLog))D.qzLog=[];if(!D.qzBank)D.qzBank={};if(!D.qzBankW)D.qzBankW={};
+const QZ_SEC=60; // seconds per multiple-choice question
+const QZW_SEC=120; // written questions get twice as long, since students type
+const qzW=()=>(st.qzType||D.qzType)==='w';
+const qzBankOf=w=>w?D.qzBankW:D.qzBank;
+/* Written answers: a flexible marker. Accepts other wordings, small spelling slips, numbers within 2%,
+   and answers that hold the key words. Online, Donxy re-checks anything not fully right at the end. */
+const qzNorm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9.%²³√π+\-/ ]+/g,' ').replace(/\b(a|an|the|is|are|it|of)\b/g,' ').replace(/\s+/g,' ').trim();
+function qzLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let pr=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const cu=[i];for(let j=1;j<=n;j++)cu[j]=Math.min(pr[j]+1,cu[j-1]+1,pr[j-1]+(a[i-1]===b[j-1]?0:1));pr=cu}return pr[n]}
+const qzNear=(a,b)=>a&&b&&(a===b||qzLev(a,b)<=Math.max(1,Math.floor(Math.max(a.length,b.length)*0.2)));
+const qzNum=s=>{const m=String(s).replace(/,/g,'').match(/-?\d+(\.\d+)?/g);return m?m.map(Number):[]};
+function qzMarkLocal(q,ans){const A=qzNorm(ans);if(!A)return {s:0};const acc=[q.a,...(q.alt||[])].map(qzNorm).filter(Boolean);
+  for(const c of acc){if(qzNear(A,c))return {s:1};if(c.length>=3&&(` ${A} `).includes(` ${c} `)&&A.split(' ').length<=c.split(' ').length+4)return {s:1};
+    const na=qzNum(A),nc=qzNum(c);if(nc.length===1&&na.length&&na.some(x=>Math.abs(x-nc[0])<=Math.max(1e-9,Math.abs(nc[0])*0.02))&&c.replace(/[-\d.\s]/g,'').length<=6)return {s:1}}
+  const keys=(q.k||[]).filter(Boolean);if(keys.length){const words=A.split(' ');let hit=0;
+    keys.forEach(k=>{const alts=String(k).split('|').map(qzNorm).filter(Boolean);if(alts.some(t=>(` ${A} `).includes(` ${t} `)||(!t.includes(' ')&&words.some(w=>w.length>3&&qzNear(w,t)))))hit++});
+    if(hit===keys.length)return {s:1};if(hit*2>=keys.length)return {s:.5}}
+  return {s:0}}
+const qzCred=(z,i)=>z.type==='w'?((z.mark&&z.mark[i]&&z.mark[i].s)||0):(z.ans[i]===z.qs[i].a?1:0);
+const qzSec=z=>z.sec||QZ_SEC;
 const QZ_L=['A','B','C','D'];
 const qzKey=q=>String(q||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,90);
 function qzPick(sub){
@@ -4173,31 +4203,34 @@ function qzPick(sub){
   st.qzSub=sub&&D.subs.includes(sub)?sub:(st.qzSub&&D.subs.includes(st.qzSub)?st.qzSub:(D.subs.slice().sort((a,b)=>mast(a)-mast(b))[0]));if(!st.qzN)st.qzN=15;
   sheet(qzPickHtml())}
 function qzPickHtml(){const n=st.qzN||15,past=D.qzLog.filter(x=>x.sub===st.qzSub);const best=past.length?Math.max(...past.map(x=>Math.round(x.score/x.total*100))):null;
-  return `<div class="qzp"><div class="qzp-h"><span class="qzp-ic">🧠</span><div><b>Quiz me</b><small>${n} multiple-choice questions · ${n} minutes</small></div></div>
+  const w=qzW(),mins=n*(w?QZW_SEC:QZ_SEC)/60,bc=qzBankCount(w);
+  return `<div class="qzp"><div class="qzp-h"><span class="qzp-ic">🧠</span><div><b>Quiz me</b><small>${n} ${w?'written':'multiple-choice'} questions · ${mins} minutes</small></div></div>
+  <small class="qzp-l">How do you want to answer?</small><div class="qzp-src qzp-type"><button class="${!w?'on':''}" data-qztype="mcq"><b>🔘 Multiple choice</b><small>Tap A, B, C or D · 1 min each</small></button><button class="${w?'on':''}" data-qztype="w"><b>✍️ Written</b><small>Type short answers · 2 min each</small></button></div>
   <small class="qzp-l">Course</small><div class="qzp-c">${D.subs.map(s=>`<button class="${s===st.qzSub?'on':''}" data-qzsub="${esc(s)}">${esc(s)}<i>${mast(s)}%</i></button>`).join('')}</div>
   <small class="qzp-l">Topic <em>(optional)</em></small><input id="qztopic" class="qzp-in" placeholder="e.g. Linked lists, or leave blank for the whole course" maxlength="80" value="${esc(st.qzTopic||'')}">
   <small class="qzp-l">Length</small><div class="qzp-n">${[15,20,30].map(k=>`<button class="${k===n?'on':''}" data-qzn="${k}"><b>${k}</b><small>questions</small></button>`).join('')}</div>
-  <small class="qzp-l">Questions</small><div class="qzp-src"><button class="${!st.qzOff&&navigator.onLine?'on':''}" data-qzoff="0" ${navigator.onLine?'':'disabled'}><b>✨ Fresh from Donxy</b><small>${navigator.onLine?'New questions every time':'Needs internet'}</small></button><button class="${st.qzOff||!navigator.onLine?'on':''}" data-qzoff="1"><b>📦 Offline set</b><small>${qzBankCount()?qzBankCount()+' questions ready':'Getting ready…'}</small></button></div>
-  <div class="qzp-rules"><span>⏱ ${n} min timer</span><span>✅ Answers explained</span><span>🔒 No chatting during the quiz</span></div>
+  <small class="qzp-l">Questions</small><div class="qzp-src"><button class="${!st.qzOff&&navigator.onLine?'on':''}" data-qzoff="0" ${navigator.onLine?'':'disabled'}><b>✨ Fresh from Donxy</b><small>${navigator.onLine?'New questions every time':'Needs internet'}</small></button><button class="${st.qzOff||!navigator.onLine?'on':''}" data-qzoff="1"><b>📦 Offline set</b><small>${bc?bc+' questions ready':'Getting ready…'}</small></button></div>
+  <div class="qzp-rules"><span>⏱ ${mins} min timer</span><span>✅ ${w?'Marked fairly, explained at the end':'Answers explained'}</span><span>🔒 No chatting during the quiz</span></div>
   ${best!=null&&st.qzSub?`<div class="qzp-best">Your best in ${esc(st.qzSub)}: <b>${best}%</b> · ${past.length} quiz${past.length>1?'zes':''} taken</div>`:''}
   <button class="pill full qzp-go" data-act="qzstart">Start quiz</button>
   <p class="qzp-note">Leaving StudyFlow during the quiz ends it, and you'll see your results.</p></div>`}
 
 async function qzStart(){if(!st.qzSub){toast('Choose a course first');return}const sub=st.qzSub,n=st.qzN||15,topic=(($('#qztopic')||{}).value||'').trim().slice(0,80);st.qzTopic=topic;
-  const off=st.qzOff||!navigator.onLine;
-  if(off){const all=Object.entries(D.qzBank).flatMap(([c,l])=>l.map(q=>({...q,c})));const pool=all.filter(q=>q.c===sub);const src=pool.length>=n?pool:all;
+  const off=st.qzOff||!navigator.onLine,w=qzW();D.qzType=w?'w':'mcq';
+  if(off){const all=Object.entries(qzBankOf(w)).flatMap(([c,l])=>l.map(q=>({...q,c})));const pool=all.filter(q=>q.c===sub);const src=pool.length>=n?pool:all;
     if(src.length<5){notify('Offline quiz not ready yet','Connect to the internet once so Donxy can prepare your offline questions.');return}
     const used=new Set(D.qzBankUsed||[]);const fresh=src.filter(q=>!used.has(qzKey(q.q))),pick=(fresh.length>=n?fresh:src).sort(()=>Math.random()-.5).slice(0,n);
     D.qzBankUsed=[...(D.qzBankUsed||[]),...pick.map(q=>qzKey(q.q))].slice(-300);
+    if(w){closeSheet();qzBegin(sub,'',pick.map(({c,...q})=>q),true,false,'w');return}
     closeSheet();qzBegin(sub,'',pick.map(q=>{const idx=[0,1,2,3].sort(()=>Math.random()-.5);return {q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a),e:q.e,w:q.w?idx.map(i=>q.w[i]):null}}),true);return}
-  closeSheet();st.qzGen={sub,topic,n,at:Date.now()};st.stage='quiz';render();
-  let qs=null,err=null;try{qs=await qzMake(sub,topic,n)}catch(e){err=e}
+  closeSheet();st.qzGen={sub,topic,n,w,at:Date.now()};st.stage='quiz';render();
+  let qs=null,err=null;try{qs=await (w?qzMakeW(sub,topic,n):qzMake(sub,topic,n))}catch(e){err=e}
   if(st.stage!=='quiz'||!st.qzGen)return; // cancelled while writing
   st.qzGen=null;
   if(!qs||qs.length<Math.min(12,n)){st.stage='app';render();notify('Couldn\'t make the quiz',err&&/429|quota|busy/i.test(String(err.message||err))?'Donxy is very busy. Try again in a minute.':'Please try again.');return}
   const h=D.qzHist[sub]=(D.qzHist[sub]||[]).concat(qs.map(q=>qzKey(q.q)));if(h.length>240)D.qzHist[sub]=h.slice(-240);
-  qzBegin(sub,topic,qs)}
-function qzBegin(sub,topic,qs,offline,retry){const now=Date.now();D.qz={sub,topic,qs,ans:qs.map(()=>null),cur:0,startedAt:now,endsAt:now+qs.length*QZ_SEC*1000,streak:0,best:0,offline:!!offline,retry:!!retry};
+  qzBegin(sub,topic,qs,false,false,w?'w':'mcq')}
+function qzBegin(sub,topic,qs,offline,retry,type){const now=Date.now(),w=type==='w',sec=w?QZW_SEC:QZ_SEC;D.qz={sub,topic,qs,type:w?'w':'mcq',sec,ans:qs.map(()=>null),mark:qs.map(()=>null),cur:0,startedAt:now,endsAt:now+qs.length*sec*1000,streak:0,best:0,offline:!!offline,retry:!!retry};
   save();st.qzLive=true;st.stage='quiz';qzTimer();render();view.scrollTop=0}
 /* Offline set: after setup (and whenever courses change), Donxy prepares at least 100 questions across the student's courses,
    with a reason for every option, kept on the phone for quizzes without internet. */
@@ -4206,8 +4239,11 @@ async function qzBankFill(){if(qzBankBusy||!navigator.onLine||!D.subs.length||D.
   try{const per=Math.max(25,Math.ceil(110/D.subs.length));
     for(const c of D.subs){if((D.qzBank[c]||[]).length>=per)continue;
       try{const qs=await qzMake(c,'',Math.min(30,per-(D.qzBank[c]||[]).length),true);D.qzBank[c]=(D.qzBank[c]||[]).concat(qs).slice(-80);save()}catch(e){if(/429|quota|busy/i.test(String(e&&e.message)))break}}
-    Object.keys(D.qzBank).forEach(c=>{if(!D.subs.includes(c))delete D.qzBank[c]});save()}finally{qzBankBusy=false}}
-const qzBankCount=()=>Object.values(D.qzBank).reduce((a,l)=>a+l.length,0);
+    // Written set too: short-answer questions with a flexible marking scheme.
+    for(const c of D.subs){if((D.qzBankW[c]||[]).length>=per)continue;
+      try{const qs=await qzMakeW(c,'',Math.min(25,per-(D.qzBankW[c]||[]).length),true);D.qzBankW[c]=(D.qzBankW[c]||[]).concat(qs).slice(-80);save()}catch(e){if(/429|quota|busy/i.test(String(e&&e.message)))break}}
+    [D.qzBank,D.qzBankW].forEach(B=>Object.keys(B).forEach(c=>{if(!D.subs.includes(c))delete B[c]}));save()}finally{qzBankBusy=false}}
+const qzBankCount=w=>Object.values(qzBankOf(!!w)).reduce((a,l)=>a+l.length,0);
 setTimeout(()=>{if(st.stage==='app')qzBankFill()},25000);addEventListener('online',()=>setTimeout(qzBankFill,8000));
 
 async function qzMake(sub,topic,n,bank){await dxSdk();
@@ -4242,11 +4278,54 @@ Random seed: ${Math.random().toString(36).slice(2,8)}`;
     catch(e){last=e;if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message)))DX_COOL[mdl]=Date.now()+60000;else if(!DX.noThink&&/thinking/i.test(String(e&&e.message)))DX.noThink=true}}
   throw last||new Error('no model')}
 
+// Written quiz: short-answer questions, each with a model answer, other accepted answers and key words.
+async function qzMakeW(sub,topic,n,bank){await dxSdk();
+  const avoid=bank?(D.qzBankW[sub]||[]).map(q=>qzKey(q.q)).slice(-80):(D.qzHist[sub]||[]).slice(-60);
+  const prompt=`Write a university-level SHORT-ANSWER quiz for a student in Ghana. The student types each answer.
+Course: ${sub}${topic?`\nTopic: ${topic}`:'\nCover a wide spread of this course\'s main topics.'}
+Number of questions: exactly ${n+2} (some may be dropped). About a third easy, a third medium, a third hard. Every question about a different idea.
+Rules:
+- Each answer must be SHORT: a word, a term, a number (with unit if needed) or a phrase of at most 6 words. Never ask for lists, essays or explanations.
+- Ask clearly so there is one right idea, e.g. "What is…", "Name the…", "Calculate…", "Which law…". Questions under 35 words. Plain text; maths in Unicode (x², √, π), no LaTeX.
+- "answer": the model answer. "alt": up to 6 other answers that also deserve full marks (synonyms, abbreviations, other forms, equivalent numbers or units).
+- "keys": 1 to 3 essential key words that a correct answer must contain; give alternatives in one key with "|" (e.g. "mitochondria|mitochondrion").
+- "explain": 1 or 2 short sentences explaining the answer.
+- Facts must be correct and current. If unsure about a fact, don't use it.
+${avoid.length?`- Do NOT repeat or closely rephrase any of these questions:\n${avoid.map(x=>'  * '+x).join('\n')}`:''}
+Reply with JSON only: {"questions":[{"q":"question","answer":"","alt":[""],"keys":[""],"explain":""}]}
+Random seed: ${Math.random().toString(36).slice(2,8)}`;
+  let last=null;
+  for(const mdl of DX_MODELS){if(DX_COOL[mdl]>Date.now())continue;
+    try{const gc={temperature:0.9,maxOutputTokens:10000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
+      const md=DX.sdk.getGenerativeModel(DX.ai,{model:mdl,generationConfig:gc},{timeout:70000});
+      const j=JSON.parse((await md.generateContent(prompt)).response.text().replace(/^```(json)?|```$/g,'').trim());const seen=new Set(avoid),out=[];
+      for(const x of (j.questions||j||[])){const q=String(x.q||x.question||'').trim(),a=String(x.answer||'').trim();if(!q||!a||a.split(/\s+/).length>8)continue;
+        const k=qzKey(q);if(seen.has(k))continue;seen.add(k);
+        out.push({t:'w',q,a,alt:(Array.isArray(x.alt)?x.alt:[]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,6),k:(Array.isArray(x.keys)?x.keys:[]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,3),e:String(x.explain||'').trim()})}
+      if(out.length>=Math.min(10,n))return out.slice(0,n);last=new Error('too few questions')}
+    catch(e){last=e;if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message)))DX_COOL[mdl]=Date.now()+60000;else if(!DX.noThink&&/thinking/i.test(String(e&&e.message)))DX.noThink=true}}
+  throw last||new Error('no model')}
+// At the end of a written quiz, Donxy fairly re-marks answers the quick marker didn't give full marks, with a short comment.
+async function qzMarkAI(z){const todo=z.qs.map((q,i)=>({q,i,a:z.ans[i]})).filter(x=>x.a&&String(x.a).trim()&&(!z.mark[x.i]||z.mark[x.i].s<1));
+  if(!todo.length||!navigator.onLine)return;
+  try{await dxSdk();const prompt=`You are a fair, flexible university examiner marking short typed answers.
+Give full marks (1) when the answer means the same as the model answer, even with different wording, synonyms, abbreviations, an equivalent number or unit, or small spelling mistakes.
+Give half marks (0.5) when it is partly right or incomplete. Give 0 when it is wrong or off-topic.
+For each item add "fb": one short, kind sentence telling the student what was right or missing.
+Items:\n${todo.map(x=>JSON.stringify({i:x.i,question:x.q.q,model:x.q.a,also_accept:x.q.alt||[],student:String(x.a).slice(0,200)})).join('\n')}
+Reply with JSON only: {"marks":[{"i":0,"score":1,"fb":""}]}`;
+    for(const mdl of DX_MODELS){if(DX_COOL[mdl]>Date.now())continue;
+      try{const gc={temperature:0.1,maxOutputTokens:4000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
+        const md=DX.sdk.getGenerativeModel(DX.ai,{model:mdl,generationConfig:gc},{timeout:30000});
+        const j=JSON.parse((await md.generateContent(prompt)).response.text().replace(/^```(json)?|```$/g,'').trim());
+        (j.marks||[]).forEach(m=>{const i=+m.i,sc=+m.score;if(!(i>=0&&i<z.qs.length)||!z.ans[i])return;z.mark[i]={s:sc>=.75?1:sc>=.25?.5:0,fb:String(m.fb||'').trim().slice(0,240),ai:1}});return}
+      catch(e){if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message)))DX_COOL[mdl]=Date.now()+60000}}}catch(e){}}
+
 let qzT=null;
 function qzTimer(){clearInterval(qzT);qzT=setInterval(()=>{const z=D.qz;if(!z||z.done){clearInterval(qzT);return}
   const left=Math.max(0,Math.round((z.endsAt-Date.now())/1000)),el=$('#qzt');
   if(el){el.textContent=Math.floor(left/60)+':'+pad(left%60);el.parentElement.classList.toggle('low',left<=60)}
-  const bar=$('#qztb');if(bar)bar.style.transform=`scaleX(${left/(z.qs.length*QZ_SEC)})`;
+  const bar=$('#qztb');if(bar)bar.style.transform=`scaleX(${left/(z.qs.length*qzSec(z))})`;
   if(left<=0)qzFinish('time')},1000)}
 
 function qzAnswer(i){const z=D.qz;if(!z||z.done||z.ans[z.cur]!=null)return;z.ans[z.cur]=i;const ok=i===z.qs[z.cur].a;
@@ -4254,48 +4333,64 @@ function qzAnswer(i){const z=D.qz;if(!z||z.done||z.ans[z.cur]!=null)return;z.ans
   render();if(ok&&z.streak>=3&&z.streak%3===0)confetti();
   // Wrong: no explanation now (it waits for the results); move on by itself.
   {const at=z.cur;setTimeout(()=>{if(D.qz===z&&!z.done&&z.cur===at)qzNext()},1100)}}
+// Written: save the typed answer (marked quietly), then move on. Results and explanations come at the end.
+function qzAnswerW(skip){const z=D.qz;if(!z||z.done||z.ans[z.cur]!=null)return;const el=$('#qzw'),v=skip?'':String((el&&el.value)||'').trim().slice(0,200);
+  if(!skip&&!v){toast('Type your answer, or tap Skip');el&&el.focus();return}
+  z.ans[z.cur]=v||'';z.mark[z.cur]=v?qzMarkLocal(z.qs[z.cur],v):{s:0};save();render();
+  const at=z.cur;setTimeout(()=>{if(D.qz===z&&!z.done&&z.cur===at)qzNext()},700)}
 function qzNext(){const z=D.qz;if(!z)return;if(z.cur<z.qs.length-1){z.cur++;save();render();view.scrollTop=0}else qzFinish('done')}
 
 /* Ends the quiz: why = 'done' | 'time' | 'quit' | 'left'. Mastery and XP follow the score. */
 function qzFinish(why){const z=D.qz;if(!z||z.done)return;clearInterval(qzT);z.done=true;z.why=why;z.endedAt=Math.min(Date.now(),z.endsAt);
-  const right=z.ans.filter((a,i)=>a===z.qs[i].a).length,answered=z.ans.filter(a=>a!=null).length,wrong=answered-right;
-  const sub=D.subs.find(s=>s===z.sub);if(sub){D.mastery[sub]=Math.max(0,Math.min(100,mast(sub)+Math.max(-15,Math.min(25,right*2-wrong))));mLog(sub,{qT:answered,qR:right})}
-  D.xp=(D.xp||0)+right*5;D.qzLog.push({sub:z.sub,score:right,total:z.qs.length,at:Date.now(),secs:Math.round((z.endedAt-z.startedAt)/1000)});if(D.qzLog.length>200)D.qzLog=D.qzLog.slice(-200);
+  if(z.type==='w'){D.qzLast=z;D.qz=null;st.qzLive=false;st.qzMarking=true;save();st.stage='quizres';render();
+    Promise.race([qzMarkAI(z),new Promise(r=>setTimeout(r,35000))]).finally(()=>{st.qzMarking=false;qzSettle(z)});return}
+  qzSettle(z)}
+function qzSettle(z){
+  const right=z.qs.reduce((a,_,i)=>a+qzCred(z,i),0),answered=z.ans.filter(a=>a!=null&&a!=='').length,wrong=answered-right;
+  const sub=D.subs.find(s=>s===z.sub);if(sub){D.mastery[sub]=Math.max(0,Math.min(100,Math.round(mast(sub)+Math.max(-15,Math.min(25,right*2-wrong)))));mLog(sub,{qT:answered,qR:right})}
+  D.xp=(D.xp||0)+Math.round(right*5);D.qzLog.push({sub:z.sub,type:z.type||'mcq',score:right,total:z.qs.length,at:Date.now(),secs:Math.round((z.endedAt-z.startedAt)/1000)});if(D.qzLog.length>200)D.qzLog=D.qzLog.slice(-200);
   D.qzLast=z;D.qz=null;st.qzLive=false;st.qzRev='miss';save();st.stage='quizres';render();view.scrollTop=0;
   if(right/z.qs.length>=0.8)setTimeout(confetti,400)}
 
 function quizScreen(){
   if(st.qzGen){const g=st.qzGen;return `<div class="qz qzgen"><button class="ibtn qzx" data-act="qzcancel" aria-label="Cancel">${ic('back',18)}</button>
-    <div class="qzgen-m"><div class="qzgen-orb">${DONXY()}</div><b>Donxy is writing ${g.n} fresh questions</b><small>${esc(g.sub)}${g.topic?' · '+esc(g.topic):''}</small>
+    <div class="qzgen-m"><div class="qzgen-orb">${DONXY()}</div><b>Donxy is writing ${g.n} fresh ${g.w?'written ':''}questions</b><small>${esc(g.sub)}${g.topic?' · '+esc(g.topic):''}</small>
     <div class="qzgen-dots"><i></i><i></i><i></i></div>
-    <div class="qzgen-tips"><span>⏱ You'll have ${g.n} minutes</span><span>💡 Every answer is explained</span><span>🔥 Get 3 in a row for a streak</span></div></div></div>`}
+    <div class="qzgen-tips"><span>⏱ You'll have ${g.n*(g.w?2:1)} minutes</span>${g.w?'<span>✍️ Short answers: a word, a number or a phrase</span>':''}<span>💡 Every answer is explained</span><span>🔥 Get 3 in a row for a streak</span></div></div></div>`}
   const z=D.qz;if(!z){st.stage='app';return home()}
-  const q=z.qs[z.cur],a=z.ans[z.cur],done=a!=null,ok=a===q.a,left=Math.max(0,Math.round((z.endsAt-Date.now())/1000)),right=z.ans.filter((x,i)=>x===z.qs[i].a).length;
+  const q=z.qs[z.cur],a=z.ans[z.cur],done=a!=null,ok=a===q.a,left=Math.max(0,Math.round((z.endsAt-Date.now())/1000)),right=z.ans.filter((x,i)=>x===z.qs[i].a).length,W=z.type==='w',tot=z.qs.length*qzSec(z);
   return `<div class="qz"><div class="qzh"><button class="ibtn" data-act="qzquit" aria-label="End quiz">✕</button>
-    <div class="qzh-m"><small>${esc(z.sub)}</small><div class="qzseg">${z.qs.map((x,i)=>`<i class="${z.ans[i]==null?(i===z.cur?'cur':''):z.ans[i]===x.a?'ok':'no'}"></i>`).join('')}</div></div>
+    <div class="qzh-m"><small>${esc(z.sub)}</small><div class="qzseg">${z.qs.map((x,i)=>`<i class="${z.ans[i]==null?(i===z.cur?'cur':''):W?'ans':z.ans[i]===x.a?'ok':'no'}"></i>`).join('')}</div></div>
     <div class="qzt ${left<=60?'low':''}"><span>⏱</span><b id="qzt">${Math.floor(left/60)}:${pad(left%60)}</b></div></div>
-   <div class="qztbar"><i id="qztb" style="transform:scaleX(${left/(z.qs.length*QZ_SEC)})"></i></div>
-   <div class="qzstat"><span>Question <b>${z.cur+1}</b> of ${z.qs.length}</span><span class="qzst">${z.streak>=2?`🔥 ${z.streak} in a row`:`✅ ${right} correct`}</span></div>
+   <div class="qztbar"><i id="qztb" style="transform:scaleX(${left/tot})"></i></div>
+   <div class="qzstat"><span>Question <b>${z.cur+1}</b> of ${z.qs.length}</span><span class="qzst">${W?`✍️ ${z.ans.filter(x=>x!=null).length} answered`:z.streak>=2?`🔥 ${z.streak} in a row`:`✅ ${right} correct`}</span></div>
    <div class="qzq" key="${z.cur}"><p>${esc(q.q)}</p></div>
-   <div class="qzo">${q.o.map((o,i)=>{const cls=done?(ok?(i===q.a?'ok':'dim'):(i===a?'no':'dim')):'';return `<button class="${cls}" data-qza="${i}" ${done?'disabled':''}><span>${QZ_L[i]}</span><em>${esc(o)}</em>${done&&ok&&i===q.a?'<b>✓</b>':done&&!ok&&i===a?'<b>✕</b>':''}</button>`}).join('')}</div>
-   ${done&&ok?`<div class="qzex ok qzmove"><b>${['Correct! 🎉','Nice one! ✨','Spot on! 💪','You got it! 🙌'][z.cur%4]} Moving on…</b><p>Every answer is explained at the end.</p></div>`:done?`<div class="qzex no qzmove"><b>Not this time. Moving on…</b><p>You'll see the right answer and why at the end.</p></div>`:`<p class="qzhint">Pick an answer. Every answer is explained at the end.</p>`}
+   ${W?`<div class="qzw ${done?'sent':''}"><input id="qzw" ${done?'disabled':''} value="${done?esc(a):''}" placeholder="Type a short answer" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"><div class="qzw-b"><button class="pill soft" data-act="qzwskip" ${done?'disabled':''}>Skip</button><button class="pill" data-act="qzwsend" ${done?'disabled':''}>Submit →</button></div></div>
+   ${done?`<div class="qzex qzmove" style="background:#EFEAFF;color:#4B33C9"><b>${a?'Answer saved ✓ Moving on…':'Skipped. Moving on…'}</b><p>Donxy marks every answer fairly and explains them at the end.</p></div>`:`<p class="qzhint">A word, a number or a short phrase is enough. Small spelling slips are fine.</p>`}`:`<div class="qzo">${q.o.map((o,i)=>{const cls=done?(ok?(i===q.a?'ok':'dim'):(i===a?'no':'dim')):'';return `<button class="${cls}" data-qza="${i}" ${done?'disabled':''}><span>${QZ_L[i]}</span><em>${esc(o)}</em>${done&&ok&&i===q.a?'<b>✓</b>':done&&!ok&&i===a?'<b>✕</b>':''}</button>`}).join('')}</div>
+   ${done&&ok?`<div class="qzex ok qzmove"><b>${['Correct! 🎉','Nice one! ✨','Spot on! 💪','You got it! 🙌'][z.cur%4]} Moving on…</b><p>Every answer is explained at the end.</p></div>`:done?`<div class="qzex no qzmove"><b>Not this time. Moving on…</b><p>You'll see the right answer and why at the end.</p></div>`:`<p class="qzhint">Pick an answer. Every answer is explained at the end.</p>`}`}
   </div>`}
 
 function quizResults(){const z=D.qzLast;if(!z){st.stage='app';return home()}
-  const n=z.qs.length,right=z.ans.filter((a,i)=>a===z.qs[i].a).length,skip=z.ans.filter(a=>a==null).length,wrong=n-right-skip,pct=Math.round(right/n*100),secs=Math.round((z.endedAt-z.startedAt)/1000);
+  if(st.qzMarking)return `<div class="qz qzgen"><div class="qzgen-m"><div class="qzgen-orb">${DONXY()}</div><b>Donxy is marking your answers</b><small>Fairly: other wordings and small spelling slips count</small><div class="qzgen-dots"><i></i><i></i><i></i></div></div></div>`;
+  const W=z.type==='w',n=z.qs.length,cr=i=>qzCred(z,i),blank=i=>z.ans[i]==null||z.ans[i]==='',skip=z.qs.filter((_,i)=>blank(i)).length,part=W?z.qs.filter((_,i)=>!blank(i)&&cr(i)===.5).length:0,right=z.qs.filter((_,i)=>cr(i)===1).length,wrong=n-right-skip-part,score=z.qs.reduce((a,_,i)=>a+cr(i),0),pct=Math.round(score/n*100),secs=Math.round((z.endedAt-z.startedAt)/1000);
   const [title,emoji]=pct>=90?['Outstanding','🏆']:pct>=75?['Great work','🌟']:pct>=60?['Good effort','💪']:pct>=40?['Keep going','📚']:['Let\'s review','🧠'];
   const C=2*Math.PI*52,why={time:'Time ran out, so the quiz ended.',left:'You left StudyFlow, so the quiz ended automatically.',quit:'You ended the quiz early.',done:''}[z.why||'done'];
-  const list=z.qs.map((q,i)=>({q,i,a:z.ans[i]})).filter(x=>st.qzRev==='all'||x.a!==x.q.a);
-  return `<div class="qzr"><div class="qzr-top"><div class="qzr-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="p" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><span><b data-count="${pct}">${pct}%</b><small>${right} of ${n}</small></span></div>
+  const list=z.qs.map((q,i)=>({q,i,a:z.ans[i]})).filter(x=>st.qzRev==='all'||cr(x.i)<1);
+  return `<div class="qzr"><div class="qzr-top"><div class="qzr-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="t"/><circle cx="60" cy="60" r="52" class="p" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><span><b data-count="${pct}">${pct}%</b><small>${W?(Math.round(score*2)/2)+' of '+n:right+' of '+n}</small></span></div>
    <h1>${emoji} ${title}</h1>${z.retry?'<div class="qzr-why" style="background:#EFEAFF;color:#5B3FD1">Second try</div>':''}<p>${esc(z.sub)}${z.topic?' · '+esc(z.topic):''}</p>${why?`<div class="qzr-why">${why}</div>`:''}</div>
-   <div class="qzr-st"><div><b class="g">${right}</b><small>Correct</small></div><div><b class="r">${wrong}</b><small>Wrong</small></div><div><b>${skip}</b><small>Not answered</small></div><div><b>${Math.floor(secs/60)}:${pad(secs%60)}</b><small>Time</small></div></div>
-   <div class="qzr-xp">+${right*5} XP · Best streak ${z.best||0} 🔥 · ${esc(z.sub)} mastery now ${mast(z.sub)}%</div>
-   <div class="qzr-tabs"><button class="${st.qzRev!=='all'?'on':''}" data-qzrev="miss">To review (${wrong+skip})</button><button class="${st.qzRev==='all'?'on':''}" data-qzrev="all">All questions</button></div>
-   <div class="qzr-list">${list.length?list.map(({q,i,a})=>`<div class="qzr-it ${a==null?'skip':a===q.a?'ok':'no'}"><small>Question ${i+1} · ${a==null?'Not answered':a===q.a?'Correct':'Wrong'}</small><p>${esc(q.q)}</p>
+   <div class="qzr-st" ${W?'style="grid-template-columns:repeat(5,1fr)"':''}><div><b class="g">${right}</b><small>Correct</small></div>${W?`<div><b style="color:#C27A12">${part}</b><small>Partly</small></div>`:''}<div><b class="r">${wrong}</b><small>Wrong</small></div><div><b>${skip}</b><small>${W?'Skipped':'Not answered'}</small></div><div><b>${Math.floor(secs/60)}:${pad(secs%60)}</b><small>Time</small></div></div>
+   <div class="qzr-xp">+${Math.round(score*5)} XP · Best streak ${z.best||0} 🔥 · ${esc(z.sub)} mastery now ${mast(z.sub)}%</div>
+   <div class="qzr-tabs"><button class="${st.qzRev!=='all'?'on':''}" data-qzrev="miss">To review (${wrong+skip+part})</button><button class="${st.qzRev==='all'?'on':''}" data-qzrev="all">All questions</button></div>
+   <div class="qzr-list">${list.length?list.map(({q,i,a})=>W?qzRevW(z,q,i,a):`<div class="qzr-it ${a==null?'skip':a===q.a?'ok':'no'}"><small>Question ${i+1} · ${a==null?'Not answered':a===q.a?'Correct':'Wrong'}</small><p>${esc(q.q)}</p>
      ${a!=null&&a!==q.a?`<div class="qzr-a no"><span>${QZ_L[a]}</span>Your answer: ${esc(q.o[a])}</div>${q.w&&q.w[a]?`<div class="qzr-w">✕ ${esc(q.w[a])}</div>`:''}`:''}<div class="qzr-a ok"><span>${QZ_L[q.a]}</span>${a===q.a?'Your answer: ':'Correct: '}${esc(q.o[q.a])}</div>${q.e?`<div class="qzr-e">💡 ${esc(q.e)}</div>`:''}</div>`).join(''):`<div class="qzr-none">🎉 Nothing to review. You got every question right!</div>`}</div>
-   <div class="qzr-b">${wrong+skip>0&&!z.retry?`<button class="pill full qzretry" data-act="qzretry">🔁 Try this quiz again <small>one more chance</small></button>`:''}<button class="pill full ${wrong+skip>0&&!z.retry?'soft':''}" data-act="qzagain">New quiz on ${esc(z.sub)}</button><button class="pill full soft" data-act="qzdone">Done</button></div></div>`}
+   <div class="qzr-b">${wrong+skip+part>0&&!z.retry?`<button class="pill full qzretry" data-act="qzretry">🔁 Try this quiz again <small>one more chance</small></button>`:''}<button class="pill full ${wrong+skip+part>0&&!z.retry?'soft':''}" data-act="qzagain">New quiz on ${esc(z.sub)}</button><button class="pill full soft" data-act="qzdone">Done</button></div></div>`}
 
+function qzRevW(z,q,i,a){const m=z.mark&&z.mark[i]||{s:0},s=a?m.s:null,lab=s==null?'Not answered':s===1?'Correct':s===.5?'Partly right':'Wrong';
+  return `<div class="qzr-it ${s==null?'skip':s===1?'ok':s===.5?'part':'no'}"><small>Question ${i+1} · ${lab}</small><p>${esc(q.q)}</p>
+   ${a?`<div class="qzr-a ${s===1?'ok':s===.5?'pt':'no'}"><span>✍️</span>Your answer: ${esc(a)}</div>`:''}${s!==1?`<div class="qzr-a ok"><span>✓</span>Model answer: ${esc(q.a)}${q.alt&&q.alt.length?` <i style="opacity:.75;font-style:normal">(also: ${esc(q.alt.slice(0,3).join(', '))})</i>`:''}</div>`:''}
+   ${m.fb?`<div class="qzr-w" style="color:#4B33C9">🗣️ ${esc(m.fb)}</div>`:''}${q.e?`<div class="qzr-e">💡 ${esc(q.e)}</div>`:''}</div>`}
 function qzClick(d){
+  if(d.qztype){st.qzType=d.qztype;D.qzType=d.qztype;save();st.qzTopic=($('#qztopic')||{}).value||'';$('#sheetBody').innerHTML='<div class="grab"></div>'+qzPickHtml();return true}
   if(d.qzsub){st.qzSub=d.qzsub;st.qzTopic=($('#qztopic')||{}).value||'';$('#sheetBody').innerHTML='<div class="grab"></div>'+qzPickHtml();return true}
   if(d.qzoff!=null){st.qzOff=d.qzoff==='1';st.qzTopic=($('#qztopic')||{}).value||'';$('#sheetBody').innerHTML='<div class="grab"></div>'+qzPickHtml();return true}
   if(d.qzn){st.qzN=+d.qzn;st.qzTopic=($('#qztopic')||{}).value||'';$('#sheetBody').innerHTML='<div class="grab"></div>'+qzPickHtml();return true}
@@ -4305,16 +4400,20 @@ function qzClick(d){
     case 'qzpick':qzPick();return true;
     case 'qzstart':qzStart();return true;
     case 'qznext':qzNext();return true;
+    case 'qzwsend':qzAnswerW(false);return true;
+    case 'qzwskip':qzAnswerW(true);return true;
     case 'qzcancel':st.qzGen=null;st.stage='app';render();return true;
     case 'qzquit':sheet(`<b class="shtt">End the quiz now?</b><p class="mute" style="font-size:14px;margin:0 0 14px">Questions you haven't answered count as not answered. You'll see your results and the right answers.</p>
       <div class="row" style="gap:8px"><button class="pill full soft" data-act="qzstay">Keep going</button><button class="pill full" data-act="qzend">End quiz</button></div>`);return true;
     case 'qzstay':closeSheet();return true;
     case 'qzend':closeSheet();qzFinish('quit');return true;
     case 'qzagain':qzPick(D.qzLast&&D.qzLast.sub);return true;
-    case 'qzretry':{const z=D.qzLast;if(!z||z.retry)return true;qzBegin(z.sub,z.topic,z.qs.map(q=>{const idx=[0,1,2,3].sort(()=>Math.random()-.5);return {...q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a),w:q.w?idx.map(i=>q.w[i]):null}}).sort(()=>Math.random()-.5),z.offline,true);return true}
+    case 'qzretry':{const z=D.qzLast;if(!z||z.retry)return true;if(z.type==='w'){qzBegin(z.sub,z.topic,z.qs.slice().sort(()=>Math.random()-.5),z.offline,true,'w');return true}qzBegin(z.sub,z.topic,z.qs.map(q=>{const idx=[0,1,2,3].sort(()=>Math.random()-.5);return {...q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a),w:q.w?idx.map(i=>q.w[i]):null}}).sort(()=>Math.random()-.5),z.offline,true);return true}
     case 'qzdone':st.stage='app';render();return true}
   return false}
 
+// Enter submits a written answer.
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='qzw'){e.preventDefault();qzAnswerW(false)}});
 // Leaving the app during a quiz ends it; coming back shows the results.
 document.addEventListener('visibilitychange',()=>{const z=D.qz;if(!z||z.done)return;
   if(document.hidden){z.left=Date.now();save()}else if(z.left)qzFinish('left')});
@@ -4323,7 +4422,7 @@ addEventListener('pagehide',()=>{const z=D.qz;if(z&&!z.done){z.left=Date.now();s
 // Welcome back: after a day away, a friendly nudge when StudyFlow opens.
 setTimeout(()=>{if(st.stage==='app'&&D.nudges!==false&&D.lastSeen&&Date.now()-D.lastSeen>18*36e5){const [t,b]=nudgeText(new Date().getHours()>=15,Math.floor(Date.now()/864e5));notify(t,b)}D.lastSeen=Date.now();save()},6500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){D.lastSeen=Date.now();save()}});
-if(location.search.includes('dbg=1'))window.qzBankFill=qzBankFill;
+if(location.search.includes('dbg=1')){window.qzBankFill=qzBankFill;window.qzMarkLocal=qzMarkLocal;window.qzBegin=qzBegin}
 
 /* =====================================================================
    RENDER + DOCK
