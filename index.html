@@ -2143,6 +2143,29 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .ob2-stage .wl{color:rgba(255,255,255,.9)!important}
 .ob2-text .mk{white-space:nowrap}
 .ob2-ball.a{top:6%!important;right:24%!important}
+
+/* Intro v7 motion */
+.ob2-stage{transform-style:preserve-3d;animation:obtilt 7s ease-in-out infinite alternate}
+@keyframes obtilt{0%{transform:perspective(900px) rotateX(3deg) rotateY(-4deg) translateY(0)}100%{transform:perspective(900px) rotateX(-2deg) rotateY(4deg) translateY(-8px)}}
+.ob2-stage:after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-70%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.3),transparent);animation:obsweep 1.4s .9s ease-out both;pointer-events:none}
+@keyframes obsweep{to{left:130%}}
+.obp{position:absolute!important;bottom:-10px!important;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 10px rgba(255,255,255,.9);animation:obrise 5s linear infinite;pointer-events:none}
+.obp.p1{left:14%!important;animation-delay:.2s}.obp.p2{left:38%!important;width:4px;height:4px;animation-delay:1.8s}.obp.p3{left:66%!important;animation-delay:3.1s}.obp.p4{left:86%!important;width:4px;height:4px;animation-delay:.9s}
+@keyframes obrise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-360px);opacity:0}}
+.ob2 .ring-bell{animation:obbell 2.4s .8s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes obbell{0%,60%,100%{transform:rotate(0)}64%{transform:rotate(16deg)}70%{transform:rotate(-14deg)}76%{transform:rotate(10deg)}82%{transform:rotate(-6deg)}}
+.obtype{display:flex;gap:4px;padding:12px 14px!important;opacity:0;animation:obtypein 1s both}.obtype i{width:6px;height:6px;border-radius:50%;background:#9A8FC8;animation:obdot 1s infinite}.obtype i:nth-child(2){animation-delay:.15s}.obtype i:nth-child(3){animation-delay:.3s}
+@keyframes obtypein{0%{opacity:0;transform:scale(.6)}20%,80%{opacity:1;transform:none}100%{opacity:0;height:0;padding:0!important;margin:-7px 0!important}}
+@keyframes obdot{50%{transform:translateY(-4px);opacity:.5}}
+.ob2-stage .obchip{animation:popin .5s cubic-bezier(.2,1.5,.4,1) forwards,obbob 3s 2s ease-in-out infinite alternate}
+@keyframes obbob{to{transform:translateY(-4px)}}
+.ob2-next:not(.go):after,.ob2-next.go:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(123,85,240,.45);animation:obpulse 2.2s 1s ease-out infinite;pointer-events:none}
+@keyframes obpulse{to{box-shadow:0 0 0 16px rgba(123,85,240,0)}}
+.ob2-next.go{background-size:200% 100%!important;animation:obgrad 3s ease-in-out infinite alternate}
+@keyframes obgrad{to{background-position:100% 0}}
+.ob2-text .mk{background-size:200% 100%}
+.ob2-w.w1 path{animation:obhue 8s ease-in-out infinite alternate}@keyframes obhue{to{filter:hue-rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){.ob2 *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
@@ -2348,25 +2371,29 @@ const OB0=[
 const OB=[
  ['Your week, <span class="mk" style="--mc:#B9A2FF;--md:.3s">sorted</span>.','Drop in your timetable once. StudyFlow finds the perfect time to study, every day.',()=>`<div class="pop obnote" style="animation-delay:.2s"><span class="ring-bell" style="background:linear-gradient(135deg,#8E6BFF,#E58BF0)">📚</span><div><b>Physics · 4:00 PM</b><small>Fits your free time</small></div></div><div class="pop obchip" style="animation-delay:1.1s">✨ Week planned in seconds</div>`],
  ['Focus like <span class="mk" style="--mc:#FFB45C;--md:.3s">never before</span>','One tap starts a calm timer. Then a quick quiz shows what you really know.',()=>`<div class="pop obring" style="animation-delay:.15s"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="t"/><circle cx="60" cy="60" r="50" class="p"/></svg><b>24:59</b><small>Focusing</small></div><div class="pop obchip" style="animation-delay:1.2s">🧠 Quiz me · 15 questions</div>`],
- ['Meet <span class="mk" style="--mc:#FF8FC8;--md:.3s">Donxy</span>, your study genius','Stuck at 2 AM? Donxy explains it step by step, any time you need it.',()=>`<div class="msg me pop" style="animation-delay:.3s">How do I find the gradient of a line?</div><div class="msg ai pop" style="animation-delay:1.3s">Rise over run! Pick two points:<br><b>m = (y₂ − y₁) ÷ (x₂ − x₁)</b></div>`],
+ ['Meet <span class="mk" style="--mc:#FF8FC8;--md:.3s">Donxy</span>, your study genius','Stuck at 2 AM? Donxy explains it step by step, any time you need it.',()=>`<div class="msg me pop" style="animation-delay:.3s">How do I find the gradient of a line?</div><div class="msg ai obtype" style="animation-delay:.9s"><i></i><i></i><i></i></div><div class="msg ai pop" style="animation-delay:1.9s">Rise over run! Pick two points:<br><b>m = (y₂ − y₁) ÷ (x₂ − x₁)</b></div>`],
  ['32 slides. <span class="mk" style="--mc:#7FE0C4;--md:.3s">One page.</span>','Upload your lecture slides and get every key point in one clean summary.',()=>`<div class="pop obpdf" style="animation-delay:.2s"><i>PDF</i><span><b>Week 5 · Linked lists</b><small>32 slides</small></span></div><div class="pop obchip" style="animation-delay:1.2s">📑 Summary ready</div>`],
  ['Never <span class="mk" style="--mc:#FF9A62;--md:.3s">miss</span> a class again','Your phone rings before every class and study session. You will always be on time.',()=>`<div class="pop obnote" style="animation-delay:.2s"><span class="ring-bell">⏰</span><div><b>Data Structures in 10 min</b><small>LT 2 · 8:00 AM</small></div></div>`],
  ['Start every day <span class="mk" style="--mc:#FFC98A;--md:.3s">calm</span>','A daily verse from the Bible or the Qur\'an, waiting in your morning reminder.',()=>`<div class="pop obverse" style="animation-delay:.2s"><small>TODAY'S VERSE</small><b>“Surely with difficulty is ease.”</b><span>Ash-Sharh 94:5</span></div>`],
  ['Your best semester <span class="mk" style="--mc:#B9A2FF;--md:.3s">starts now</span>','Streaks, mastery and progress you can see. Ready to meet StudyFlow?',()=>`<div class="pop obstreak" style="animation-delay:.2s"><b>7</b><span>day streak 🔥</span></div><div class="pop obchip" style="animation-delay:1.1s">📈 Mastery +12% this week</div>`],
 ];
 const OB_MS=7000;
+// Little live touches: the focus timer ticks, Donxy "types", the streak counts up.
+function obLive(){clearInterval(obLive.h);const v=document.querySelector('.ob2-stage');if(!v)return;
+ const tm=v.querySelector('.obring b');if(tm){let s=24*60+59;obLive.h=setInterval(()=>{if(!document.body.contains(tm))return clearInterval(obLive.h);s--;tm.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000)}
+ const sk=v.querySelector('.obstreak b');if(sk){let n=0;sk.textContent='0';const h=setInterval(()=>{n++;sk.textContent=n;if(n>=7)clearInterval(h)},140)}}
 function autoOb(){clearTimeout(autoOb.h);if(st.stage==='intro'&&st.ob<OB.length-1&&!st.obPause)autoOb.h=setTimeout(()=>{if(st.stage==='intro'&&!st.obPause){st.ob++;st.obDir='fr';render();autoOb()}},OB_MS)}
 // Swipe through the intro; touching it pauses the auto-play.
 (()=>{let x0=null,y0=0;document.addEventListener('touchstart',e=>{if(st.stage!=='intro')return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
  document.addEventListener('touchend',e=>{if(st.stage!=='intro'||x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){if(dx<0&&st.ob<OB.length-1){st.ob++;st.obDir='fr'}else if(dx>0&&st.ob>0){st.ob--;st.obDir='fl'}else return;render();autoOb()}},{passive:true})})();
-function intro(){const i=st.ob,[t,p,pic]=OB[i],C=2*Math.PI*25,last=i===OB.length-1;
+function intro(){const i=st.ob,[t,p,pic]=OB[i],C=2*Math.PI*25,last=i===OB.length-1;setTimeout(obLive,0);
  return `<div class="ob2"><div class="ob2-bg">
   <svg class="ob2-w w1" viewBox="0 0 400 400" preserveAspectRatio="none"><defs><linearGradient id="obw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2EE6"/><stop offset="1" stop-color="#A98BFF"/></linearGradient></defs><path fill="url(#obw1)" d="M0 0h400c-40 60-120 70-190 110S90 230 0 330z"/></svg>
   <svg class="ob2-w w2" viewBox="0 0 200 400" preserveAspectRatio="none"><defs><linearGradient id="obw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#E77BEA"/></linearGradient></defs><path fill="url(#obw2)" d="M200 0v400c-70-30-110-90-100-170S170 60 200 0z"/></svg>
   <i class="ob2-ball a"></i><svg class="ob2-star" style="left:78%;top:30%;width:14px;height:14px;animation-delay:0.3s" viewBox="0 0 24 24"><path fill="#FFB23E" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg><svg class="ob2-star" style="left:12%;top:74%;width:10px;height:10px;animation-delay:1.2s" viewBox="0 0 24 24"><path fill="#9B82F5" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg></div>
   <div class="ob2-hd"><span class="ob2-logo">${LOGO}</span><button class="ob2-skip" data-act="skip">Skip</button></div>
-  <div class="ob2-frame ${st.obDir}" data-act="obnext"><i class="ob2-glow"></i><div class="ob2-stage s${i}">${pic()}</div></div>
+  <div class="ob2-frame ${st.obDir}" data-act="obnext"><i class="ob2-glow"></i><div class="ob2-stage s${i}"><i class="obp p1"></i><i class="obp p2"></i><i class="obp p3"></i><i class="obp p4"></i>${pic()}</div></div>
   <div class="ob2-text"><h1 key="${i}">${t}</h1><p key="${i}">${p}</p></div>
   <div class="ob2-nav"><div class="ob2-dots">${OB.map((_,j)=>`<i class="${j===i?'on':''}" data-obgo="${j}"></i>`).join('')}</div>
    <button class="ob2-next ${last?'go':''}" data-act="obnext" aria-label="${last?'Get started':'Next'}">${last?'<span>Let\'s go ✨</span>':`<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" class="t"/><circle cx="28" cy="28" r="25" class="p" style="stroke-dasharray:${C};animation-duration:${OB_MS}ms"/></svg><b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></b>`}</button></div></div>`}
