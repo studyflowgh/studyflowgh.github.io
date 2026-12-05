@@ -2166,6 +2166,10 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .ob2-text .mk{background-size:200% 100%}
 .ob2-w.w1 path{animation:obhue 8s ease-in-out infinite alternate}@keyframes obhue{to{filter:hue-rotate(25deg)}}
 @media (prefers-reduced-motion:reduce){.ob2 *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+.ob2 .doodles{opacity:.85}
+.ob2-haze{position:absolute;left:-10%;top:28%;width:80%;height:40%;border-radius:50%;background:radial-gradient(closest-side,rgba(155,130,245,.22),transparent);filter:blur(10px);animation:obhaze 12s ease-in-out infinite alternate}
+.ob2-haze:after{content:"";position:absolute;left:90%;top:-60%;width:70%;height:90%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,140,.2),transparent)}
+@keyframes obhaze{to{transform:translate(18%,-8%) scale(1.1)}}
 </style>
 </head>
 <body>
@@ -2388,7 +2392,7 @@ function autoOb(){clearTimeout(autoOb.h);if(st.stage==='intro'&&st.ob<OB.length-
  document.addEventListener('touchend',e=>{if(st.stage!=='intro'||x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){if(dx<0&&st.ob<OB.length-1){st.ob++;st.obDir='fr'}else if(dx>0&&st.ob>0){st.ob--;st.obDir='fl'}else return;render();autoOb()}},{passive:true})})();
 function intro(){const i=st.ob,[t,p,pic]=OB[i],C=2*Math.PI*25,last=i===OB.length-1;setTimeout(obLive,0);
- return `<div class="ob2"><div class="ob2-bg">
+ return `<div class="ob2"><div class="ob2-bg">${DOODLEBG}<i class="ob2-haze"></i>
   <svg class="ob2-w w1" viewBox="0 0 400 400" preserveAspectRatio="none"><defs><linearGradient id="obw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2EE6"/><stop offset="1" stop-color="#A98BFF"/></linearGradient></defs><path fill="url(#obw1)" d="M0 0h400c-40 60-120 70-190 110S90 230 0 330z"/></svg>
   <svg class="ob2-w w2" viewBox="0 0 200 400" preserveAspectRatio="none"><defs><linearGradient id="obw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#E77BEA"/></linearGradient></defs><path fill="url(#obw2)" d="M200 0v400c-70-30-110-90-100-170S170 60 200 0z"/></svg>
   <i class="ob2-ball a"></i><svg class="ob2-star" style="left:78%;top:30%;width:14px;height:14px;animation-delay:0.3s" viewBox="0 0 24 24"><path fill="#FFB23E" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg><svg class="ob2-star" style="left:12%;top:74%;width:10px;height:10px;animation-delay:1.2s" viewBox="0 0 24 24"><path fill="#9B82F5" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg></div>
