@@ -1542,6 +1542,19 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .nowtag{font-style:normal;background:linear-gradient(135deg,#8E6BFF,#5B2EE6);color:#fff;padding:2px 8px;border-radius:99px;font-size:10.5px}
 .tl .blk.past{opacity:.5!important;filter:saturate(.6)}
 @media (prefers-reduced-motion:reduce){.tl .blk,.nowline:before,.nowline span,.blk.cur,.blk.cur:after,.blk.cur:before{animation:none!important}}
+
+/* Home greeting: date, a quieter greeting line, then the name as the headline */
+.hdate{font-size:13.5px;font-weight:600;color:var(--mute);letter-spacing:.1px}
+.hgreet{font-size:19px;font-weight:600;color:var(--mute);letter-spacing:-.2px;margin-top:6px;line-height:1.2}
+h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;font-weight:800}
+.hact{display:flex;align-items:center;gap:10px;align-self:flex-start;margin-top:4px}
+.hplus{width:44px;height:44px;border-radius:15px;border:0;display:grid;place-items:center;background:var(--surf,#fff);color:var(--violet);box-shadow:0 10px 22px -14px rgba(70,40,170,.6),inset 0 0 0 1px rgba(124,92,240,.14);transition:transform .2s}
+.hplus:active{transform:scale(.9) rotate(90deg)}
+.screen.dk .hplus{background:rgba(255,255,255,.08);color:#CDBEFF}
+.qadd button{display:flex;align-items:center;gap:12px}
+.qadd .mi{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:18px}
+.qadd .ml{flex:1;text-align:left;display:flex;flex-direction:column}.qadd .ml small{font-size:12px;color:var(--mute);font-weight:500}
+.qadd .v{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -1843,14 +1856,24 @@ function building(){return `<div style="text-align:center;padding-top:22vh"><div
 /* =====================================================================
    HOME
    ===================================================================== */
+// "Good morning" until 12, "Good afternoon" until 17, then "Good evening".
+const greetWord=d=>{const h=d.getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+// The + beside the profile picture: the things students add most, in one place.
+function quickAdd(){sheet(`<b class="shtt">Add</b><div class="set qadd">${[
+ ['addtask','📝','#FFEBDD','Task or deadline','Homework, a test or an exam'],
+ ['addcls2','🗓️','#E3F0FF','Class','Add a lecture to your timetable'],
+ ...(D.adult===true?[['slup','📑','#E4F7EE','Course slides','Donxy turns them into notes']]:[]),
+ ['quickfocus','⏱️','#EFEAFF','Focus session','Start studying now'],
+ ['askdx','✨','#FFE6F0','Ask Donxy','A question, a quiz or flashcards']
+].map(([a,e,bg,t,d])=>`<button data-act="${a}"><span class="mi" style="background:${bg}">${e}</span><span class="ml"><b>${t}</b><small>${d}</small></span><span class="v">›</span></button>`).join('')}</div>`)}
 function home(){if(st.sv)return slidesScreen();
  const now=new Date(),d=dIdx(now),cls=classesOn(d),pl=planDay(d),nx=nextSession(),C=2*Math.PI*34;
  const free=freeSlots(d).reduce((a,[s,e])=>a+e-s,0),key=todayStr(),stk=streak();
  const items=[...cls.map(c=>[c.s,c.sub,'Class'+(c.room?' · '+c.room:'')]),...pl.map(x=>[hm(x.s),x.sub,'Study · '+x.m+' min'+(D.done[key+'|'+x.s]?' · done ✓':'')])].sort((a,b)=>a[0].localeCompare(b[0]));
  const v=VERSES[qtToday()];
- return `<div class="row in" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1>Hi, ${esc(D.name||'there')}</h1>
+ return `<div class="row in" style="justify-content:space-between;margin-top:4px"><div><div class="hdate">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><div class="hgreet">${greetWord(now)},</div><h1 class="hname">${esc(D.name||'there')}</h1>
   <div class="nudge">${stk?`${stk}-day streak · Level ${level()}`:`Level ${level()} · ${D.xp} XP`}</div></div>
-  <button class="avr" data-tab="me" aria-label="You">${avHtml()}</button></div>
+  <div class="hact"><button class="hplus" data-act="quickadd" aria-label="Add something">${ic('plus',20)}</button><button class="avr" data-tab="me" aria-label="You">${avHtml()}</button></div></div>
  ${installBanner()}
  <button class="ask glass in" data-tab="donxy"><span class="dxa" style="width:38px;height:38px">${DONXY()}</span>Ask Donxy anything…<span class="pill sm">Ask</span></button>${dxBanner('home')}
  ${nx?`<div class="next glass in"><div class="mute" style="font-weight:700">Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="mute">${hm(nx.s)} to ${hm(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
@@ -3326,6 +3349,7 @@ document.addEventListener('click',e=>{
  if(d.pic!==undefined){showPic(+d.pic);return}
  if(d.rep!==undefined){const k=+d.rep,a=st.chat[k][1].replace(/<br>/g,'\n').replace(/<[^>]+>/g,''),q=(st.chat[k-1]||[])[1]||'';window.open('https://wa.me/233537436423?text='+encodeURIComponent('StudyFlow: report a Donxy answer (iPhone)\n\nQuestion: '+q.slice(0,300)+'\n\nAnswer: '+a.slice(0,600)+'\n\nWhat is wrong: '),'_blank','noopener');return}
  const a=d.act;if(!a)return;
+ if(t.closest&&t.closest('.qadd')&&a!=='addtask')closeSheet();
  switch(a){
   case 'slopen2':st.tab='home';st.sv={};st.stage='app';render();view.scrollTop=0;break;
   case 'lvback':st.lv=null;render();break;
@@ -3368,6 +3392,8 @@ document.addEventListener('click',e=>{
   case 'addcls':st.addcls=true;st.ptab='time';render();view.scrollTop=0;break;
   case 'addcls2':st.tab='plan';st.addcls=true;st.stage='app';render();view.scrollTop=0;break;
   case 'closeadd':st.addcls=false;render();break;
+  case 'quickadd':quickAdd();break;
+  case 'askdx':closeSheet();go('donxy');setTimeout(()=>$('#dq')?.focus(),250);break;
   case 'addtask':taskSheet();break;
   case 'savetask':{const tt=$('#tt').value.trim();if(!tt){$('#tt').focus();return}D.tasks.push({id:Date.now(),title:tt,sub:$('#tsub')?.value||'',due:$('#tdue').value||todayStr(),done:false});save();closeSheet();render();notify('Task added',tt);break}
   case 'totasks':st.tab='plan';st.ptab='tasks';render();break;
