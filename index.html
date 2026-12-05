@@ -1387,6 +1387,65 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .hvid{margin-top:14px;border-radius:22px;overflow:hidden;background:#0d0a1c;box-shadow:0 24px 50px -24px rgba(70,40,170,.6);aspect-ratio:9/16;max-height:62vh;margin-left:auto;margin-right:auto}
 .hvid video{width:100%;height:100%;display:block;object-fit:contain;background:#0d0a1c}
 .sheet .hvid{max-height:58vh}
+
+/* ================= Opening v4: flowing shapes, floating sphere, doodles, glass-framed logo ================= */
+.splash.v4{background:#F5F1FF;overflow:hidden;display:block}
+.v4 .s4bg{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 40%,#FFFFFF 0%,#F4EFFF 55%,#EFE7FF 100%)}
+.v4 .s4blob{position:absolute!important;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(91,46,230,.18))}
+.v4 .b1{left:0;top:0;width:62%;height:30%;transform-origin:0 0;animation:s4inTL 1.1s cubic-bezier(.2,.9,.25,1) both,s4sway 9s 1.1s ease-in-out infinite alternate}
+.v4 .b2{right:0;top:8%;width:20%;height:32%;transform-origin:100% 50%;animation:s4inR 1.1s .1s cubic-bezier(.2,.9,.25,1) both,s4sway 11s 1.2s ease-in-out infinite alternate-reverse}
+.v4 .b3{left:0;bottom:0;width:100%;height:21%;transform-origin:50% 100%;animation:s4inB 1.2s .15s cubic-bezier(.2,.9,.25,1) both,s4wave 8s 1.3s ease-in-out infinite alternate}
+@keyframes s4inTL{from{transform:translate(-30%,-30%) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes s4inR{from{transform:translateX(60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes s4inB{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
+@keyframes s4sway{to{transform:scale(1.04) rotate(.6deg)}}
+@keyframes s4wave{to{transform:scaleY(1.08) translateX(-1.5%)}}
+.v4 .s4ball{position:absolute!important;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFFFFF 0%,#C8B6FF 22%,#7B55F0 62%,#4B22C8 100%);box-shadow:0 18px 30px -12px rgba(75,34,200,.55)}
+.v4 .s4ball.a{width:62px;height:62px;right:9%;top:9.5%;animation:s4pop .8s .5s cubic-bezier(.2,1.6,.4,1) both,s4float 4.5s 1.3s ease-in-out infinite alternate}
+.v4 .s4ball.b{width:58px;height:58px;left:-26px;top:37%;opacity:.85;animation:s4pop .8s .7s cubic-bezier(.2,1.6,.4,1) both,s4float 5.5s 1.5s ease-in-out infinite alternate-reverse}
+@keyframes s4pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes s4float{to{transform:translateY(-10px)}}
+.v4 .s4doo{position:absolute!important;opacity:.5}
+.v4 .s4doo path{stroke-dasharray:240;stroke-dashoffset:240;animation:s4draw 1.6s .6s ease-out forwards}
+.v4 .s4doo.cap{width:70px;left:15%;top:15%;transform:rotate(-8deg)}
+.v4 .s4doo.book{width:62px;right:9%;top:25%;transform:rotate(10deg)}
+@keyframes s4draw{to{stroke-dashoffset:0}}
+.v4 .s4star{position:absolute!important;opacity:0;animation:s4tw 2.4s ease-in-out infinite}
+@keyframes s4tw{0%{opacity:0;transform:scale(.4) rotate(0)}30%{opacity:1;transform:scale(1) rotate(20deg)}70%{opacity:1;transform:scale(.9) rotate(30deg)}100%{opacity:.25;transform:scale(.6) rotate(45deg)}}
+.v4 .s4stage{position:absolute!important;left:0;right:0;top:30%;display:flex;flex-direction:column;align-items:center;text-align:center}
+.v4 .s4mark{position:relative!important;width:120px;height:120px;animation:s4land .9s .2s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes s4land{from{transform:translateY(30px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+.v4 .s4glass{position:absolute!important;border-radius:38px;background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.2));border:1px solid rgba(255,255,255,.9);box-shadow:0 20px 40px -22px rgba(91,46,230,.45);backdrop-filter:blur(8px)}
+.v4 .g1{inset:-14px;animation:s4ring .9s .45s ease-out both}
+.v4 .g2{inset:-28px;border-radius:46px;opacity:.6;animation:s4ring .9s .6s ease-out both}
+.v4 .g2{background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,214,170,.18))}
+@keyframes s4ring{from{transform:scale(.7);opacity:0}}
+.v4 .s4tile{position:absolute!important;inset:0;display:grid;place-items:center}
+.v4 .s4tile .logo{width:120px;height:120px}
+.v4 .s4tile .logo .sq{border-radius:34px;background:linear-gradient(150deg,#6B3CF5,#4A1FC9 60%,#3A16A8);box-shadow:0 22px 40px -14px rgba(74,31,201,.65),inset 0 2px 0 rgba(255,255,255,.25)}
+.v4 .s4orbit{position:absolute!important;inset:-22px;width:164px;height:164px}
+.v4 .s4orbit path{stroke-dasharray:260;stroke-dashoffset:260;animation:s4draw .9s 1s cubic-bezier(.4,0,.2,1) forwards}
+.v4 .s4wm{margin-top:52px;font:800 50px/1 Manrope,system-ui;letter-spacing:-2px;display:flex}
+.v4 .s4wm b{display:inline-block;font-weight:800;opacity:0;transform:translateY(18px);animation:s4up .55s cubic-bezier(.2,1.2,.4,1) forwards}
+.v4 .s4wm .st b{color:#20106E}
+.v4 .s4wm .fl b{background:linear-gradient(180deg,#FFA23A,#FF6B0A);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes s4up{to{opacity:1;transform:none}}
+.v4 .s4tg{display:flex;align-items:center;gap:12px;margin-top:16px;font:800 12.5px Manrope,system-ui;letter-spacing:3.4px;text-transform:uppercase;color:#20106E;opacity:0;animation:s4up .6s 1.75s ease-out forwards;transform:translateY(10px)}
+.v4 .s4tg em{width:6px;height:6px;border-radius:50%;background:#FF7A1A}
+.v4 .s4sub{margin-top:18px;font:500 15px/1.5 Manrope,system-ui;color:#6B6290;opacity:0;animation:s4up .6s 2.05s ease-out forwards;transform:translateY(10px)}
+.v4 .s4foot{position:absolute!important;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 34px);display:flex;flex-direction:column;align-items:center;gap:12px;z-index:2;opacity:0;animation:s4up .6s 2.3s ease-out forwards}
+.v4 .s4dots{display:flex;gap:9px}.v4 .s4dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.7)}
+.v4 .s4dots i:first-child{background:#fff;animation:s4dot 1.4s 2.4s ease-in-out infinite}
+@keyframes s4dot{50%{transform:scale(1.35)}}
+.v4 .s4by{font:700 10.5px Manrope,system-ui;letter-spacing:2.2px;text-transform:uppercase;color:rgba(255,255,255,.92)}
+.splash.v4.out{opacity:0;transform:scale(1.04)}
+.splash.v4.out .s4mark{transform:scale(1.5);opacity:0;transition:transform .8s cubic-bezier(.6,0,.4,1),opacity .6s .2s}
+.screen.dk .splash.v4{background:#120C26}
+.screen.dk .v4 .s4bg{background:radial-gradient(120% 70% at 50% 40%,#231A47 0%,#160F2F 60%,#110A24 100%)}
+.screen.dk .v4 .s4wm .st b,.screen.dk .v4 .s4tg{color:#F3EEFF}
+.screen.dk .v4 .s4sub{color:#B7AEDA}
+.screen.dk .v4 .s4glass{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.18)}
+@media (prefers-reduced-motion:reduce){.v4 *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style>
 </head>
 <body>
@@ -1539,18 +1598,26 @@ darkMQ.addEventListener?.('change',()=>{applyLook()});
 /* =====================================================================
    SPLASH (luxury intro, same as the Android app)
    ===================================================================== */
-function splash(){const el=$('#splash');el.className='splash v3';
- // The opening: StudyFlow's light lavender with violet, pink and coral. A glowing colour halo turns behind a clay logo,
- // a gradient ring traces the tile, particles burst as it lands, the name shimmers in, and the logo zooms into the app.
- el.innerHTML=`<div class="s3bg"><i></i><i></i><i></i></div><div class="s3grid"></div><div class="s3noise"></div>
- <i class="s3orb o1"></i><i class="s3orb o2"></i><i class="s3orb o3"></i>
- <div class="s3stage"><div class="s3mark"><i class="s3halo"></i><i class="s3ring"></i>
-   <div class="s3burst">${Array.from({length:14},(_,k)=>`<i style="--a:${k*360/14}deg;--d:${(k%3)*40}ms;--c:${['#7C5CF0','#E8459E','#FF9152'][k%3]}"></i>`).join('')}</div>
-   <div class="s3tile">${LOGO}<i class="s3shine"></i></div></div>
-  <div class="s3wm">${[...'StudyFlow'].map((c,i)=>`<span style="animation-delay:${.95+i*.05}s">${c}</span>`).join('')}</div>
-  <div class="s3tg"><span>Plan it</span><em></em><span>Learn it</span><em></em><span>Own it</span></div></div>
- <div class="s3foot"><div class="s3bar"><i></i></div><div class="s3by">Developed by Donxy</div></div>`;
- setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),950)},3700)}
+function splash(){const el=$('#splash');el.className='splash v4';
+ // The opening: soft violet and orange shapes flow in from the corners, a sphere floats, faint study doodles draw themselves,
+ // the logo lands in a glass frame with an orange orbit, then "Study Flow" and the motto rise in. About 3.7 s, then into the app.
+ const star=(x,y,s,c,d)=>`<svg class="s4star" style="left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-delay:${d}s" viewBox="0 0 24 24"><path fill="${c}" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg>`;
+ el.innerHTML=`<div class="s4bg"></div>
+ <svg class="s4blob b1" viewBox="0 0 400 400" preserveAspectRatio="none"><defs><linearGradient id="s4g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2EE6"/><stop offset="1" stop-color="#A98BFF"/></linearGradient></defs><path fill="url(#s4g1)" d="M0 0h400c-40 60-120 70-190 110S90 230 0 330z"/></svg>
+ <svg class="s4blob b2" viewBox="0 0 200 400" preserveAspectRatio="none"><defs><linearGradient id="s4g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#E77BEA"/></linearGradient></defs><path fill="url(#s4g2)" d="M200 0v400c-70-30-110-90-100-170S170 60 200 0z"/></svg>
+ <svg class="s4blob b3" viewBox="0 0 400 220" preserveAspectRatio="none"><defs><linearGradient id="s4g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFB46A"/><stop offset=".45" stop-color="#E58BF0"/><stop offset="1" stop-color="#5B2EE6"/></linearGradient></defs><path fill="url(#s4g3)" d="M0 70c80-10 140 60 230 60S360 70 400 20v200H0z"/><path fill="#fff" opacity=".55" d="M0 110c90 0 150 60 240 55s130-60 160-90v10c-30 35-80 95-165 98S80 120 0 122z"/></svg>
+ <i class="s4ball a"></i><i class="s4ball b"></i>
+ <svg class="s4doo cap" viewBox="0 0 64 48" fill="none" stroke="#8C6CF5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 16 32 4l30 12-30 12z"/><path d="M14 21v12c0 4 8 8 18 8s18-4 18-8V21"/><path d="M58 18v14"/><path d="M55 32h6l-3 7z"/></svg>
+ <svg class="s4doo book" viewBox="0 0 64 44" fill="none" stroke="#8C6CF5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M32 8C24 2 12 2 4 5v34c8-3 20-3 28 3 8-6 20-6 28-3V5c-8-3-20-3-28 3z"/><path d="M32 8v34M10 13c5-1 11-1 16 1M10 20c5-1 11-1 16 1M10 27c5-1 11-1 16 1M38 14c5-2 11-2 16-1M38 21c5-2 11-2 16-1M38 28c5-2 11-2 16-1"/></svg>
+ ${star(68,17,22,'#FFB23E',.9)}${star(12,25,14,'#FFB23E',1.2)}${star(78,39,18,'#9B82F5',1.4)}${star(22,55,10,'#C9B8FF',1.6)}
+ <div class="s4stage"><div class="s4mark"><i class="s4glass g2"></i><i class="s4glass g1"></i>
+   <div class="s4tile">${LOGO}</div>
+   <svg class="s4orbit" viewBox="0 0 200 200"><defs><linearGradient id="s4o" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B98BFF" stop-opacity=".2"/><stop offset=".55" stop-color="#FF8A2B"/><stop offset="1" stop-color="#FFB23E"/></linearGradient></defs><path d="M30 150C60 175 140 160 175 95" fill="none" stroke="url(#s4o)" stroke-width="7" stroke-linecap="round"/></svg></div>
+  <div class="s4wm"><span class="st">${[...'Study'].map((c,i)=>`<b style="animation-delay:${1.05+i*.05}s">${c}</b>`).join('')}</span><span class="fl">${[...'Flow'].map((c,i)=>`<b style="animation-delay:${1.3+i*.05}s">${c}</b>`).join('')}</span></div>
+  <div class="s4tg"><span>Plan it</span><em></em><span>Learn it</span><em></em><span>Own it</span></div>
+  <p class="s4sub">Your smart study companion<br>for greater learning and success.</p></div>
+ <div class="s4foot"><div class="s4dots"><i></i><i></i><i></i></div><div class="s4by">Developed by Donxy</div></div>`;
+ setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),950)},3900)}
 
 /* ---------- 5-step intro (same as the app and prototype) ---------- */
 const SUB={Maths:['#DCD2FF','#5B3FD1'],Physics:['#CFE6FF','#1D63B8'],English:['#FFDFC6','#B4541A'],Biology:['#C8F4E1','#15805A'],History:['#FFD3E5','#B02A5E']};
