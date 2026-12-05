@@ -1521,19 +1521,27 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .avgrid button.on{outline:3px solid var(--violet);outline-offset:2px}
 .avgrid .avinit{background:linear-gradient(135deg,#A7F0D2,#5FD3A8);color:#0E3B2E;font-weight:800;font-size:22px}
 
-/* Plan: the current-time line sits behind the cards, with the time in the left column */
-.tl .blk{z-index:2}
-.nowline{left:44px!important;right:0;height:0!important;background:none!important;border-top:1.5px dashed rgba(124,92,240,.45);z-index:1!important;pointer-events:none}
-.nowline:before{display:none}
-.nowline span{position:absolute;left:-46px;top:-11px;padding:3px 7px;border-radius:99px;background:var(--violet);color:#fff;font-size:11px;font-weight:800;line-height:16px;box-shadow:0 4px 10px -4px rgba(91,46,230,.6)}
-.nowline span:after{content:'';position:absolute;right:-5px;top:50%;margin-top:-3.5px;width:7px;height:7px;border-radius:50%;background:var(--violet)}
-/* the session happening now: soft progress fill from the top, outline and a "Now" tag */
-.blk.cur{box-shadow:0 0 0 2px var(--violet),0 10px 22px -12px rgba(91,46,230,.55);overflow:hidden}
-.blk.cur:before{content:'';position:absolute;left:0;right:0;top:0;height:var(--p);background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.35));pointer-events:none}
+/* Plan timeline, modern: gradient time line with a gliding light, pulsing time pill,
+   rotating glow border and live progress bar on the session happening now, cards that slide in. */
+.tl .blk{z-index:2;animation:blkin .55s calc(var(--i,0)*60ms) cubic-bezier(.2,.9,.3,1.15) both}
+@keyframes blkin{from{opacity:0;transform:translateX(24px) scale(.97)}}
+.nowline{left:44px!important;right:0;height:2px!important;background:linear-gradient(90deg,var(--violet),rgba(124,92,240,.35) 40%,rgba(124,92,240,0))!important;z-index:1!important;pointer-events:none;border:0;overflow:visible}
+.nowline:before{display:block!important;content:'';position:absolute;top:-1px;left:0;width:70px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);filter:blur(1px);animation:glide 3.2s ease-in-out infinite}
+@keyframes glide{0%{transform:translateX(-80px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(330px);opacity:0}}
+.nowline span{position:absolute;left:-46px;top:-11px;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#8E6BFF,#5B2EE6);color:#fff;font-size:11px;font-weight:800;line-height:16px;animation:pillpulse 2.4s ease-out infinite}
+@keyframes pillpulse{0%{box-shadow:0 0 0 0 rgba(124,92,240,.55),0 4px 10px -4px rgba(91,46,230,.6)}70%{box-shadow:0 0 0 9px rgba(124,92,240,0),0 4px 10px -4px rgba(91,46,230,.6)}100%{box-shadow:0 0 0 0 rgba(124,92,240,0),0 4px 10px -4px rgba(91,46,230,.6)}}
+.nowline span:after{display:none}
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.blk.cur{overflow:hidden;box-shadow:0 12px 26px -12px rgba(91,46,230,.6)!important;animation:blkin .55s calc(var(--i,0)*60ms) cubic-bezier(.2,.9,.3,1.15) both,curlift 3s 1s ease-in-out infinite alternate}
+@keyframes curlift{to{transform:translateY(-1.5px)}}
+.blk.cur:after{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;background:conic-gradient(from var(--ang),#7C5CF0,#C59BFF,#FF9A62,#7C5CF0 60%,#7C5CF0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinb 4s linear infinite;pointer-events:none}
+@keyframes spinb{to{--ang:360deg}}
+.blk.cur:before{content:'';position:absolute;left:12px;right:auto;bottom:5px;top:auto;height:3px;width:calc((100% - 24px) * var(--p) / 100);max-width:calc(100% - 24px);border-radius:3px;background:linear-gradient(90deg,#7C5CF0,#FF9A62);background-size:200% 100%;animation:barshine 2s linear infinite;pointer-events:none}
+@keyframes barshine{to{background-position:-200% 0}}
 .blk.cur>*{position:relative}
-.nowtag{font-style:normal;background:var(--violet);color:#fff;padding:2px 8px;border-radius:99px;font-size:10.5px}
+.nowtag{font-style:normal;background:linear-gradient(135deg,#8E6BFF,#5B2EE6);color:#fff;padding:2px 8px;border-radius:99px;font-size:10.5px}
 .tl .blk.past{opacity:.5!important;filter:saturate(.6)}
-.screen.dk .blk.cur:before{background:rgba(0,0,0,.18)}
+@media (prefers-reduced-motion:reduce){.tl .blk,.nowline:before,.nowline span,.blk.cur,.blk.cur:after,.blk.cur:before{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1884,8 +1892,8 @@ function planScreen(){
  <div class="dates">${DAYS.map((x,i)=>{const dt=new Date(key);dt.setDate(dt.getDate()+(i-d));return `<button data-day="${i}" class="${d===i?'on':''}">${x[0]}<b>${dt.getDate()}</b>${planDay(i).length||classesOn(i).length?'<span class="dt"></span>':''}</button>`}).join('')}</div>
  ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${pad(h+6)}:00</div>`).join('')}
   ${today&&nowM>=start&&nowM<=end?`<div class="nowline" style="top:${(nowM-start)*px+8}px"><span>${hm(nowM)}</span></div>`:''}
-  ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(40,b.m*px-4),sm=h<50?' sm':'',c=col(b.sub),dn=D.done[todayStrOf(d)+'|'+b.s],cur=today&&nowM>=b.s&&nowM<b.s+b.m,past=today&&nowM>=b.s+b.m,st2=(cur?' cur':'')+(past?' past':''),pr=cur?Math.round((nowM-b.s)/b.m*100):0;return b.k==='cls'?`<div class="blk cls${sm}${st2}" style="top:${top}px;height:${h}px;--p:${pr}%"><div><b>${esc(b.sub)}</b><span>Class · ${hm(b.s)}${b.room?' · '+esc(b.room):''}</span></div></div>`
-   :`<button class="blk${sm}${st2}" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${c[0]};color:${c[1]};--p:${pr}%"><div><b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>Study · ${hm(b.s)}</span></div><span style="font-size:11px;font-weight:800">${cur?`<em class="nowtag">${b.s+b.m-nowM} min left</em>`:b.m+' min'}</span></button>`}).join('')}</div>`
+  ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(40,b.m*px-4),sm=h<50?' sm':'',c=col(b.sub),dn=D.done[todayStrOf(d)+'|'+b.s],cur=today&&nowM>=b.s&&nowM<b.s+b.m,past=today&&nowM>=b.s+b.m,st2=(cur?' cur':'')+(past?' past':''),pr=cur?Math.round((nowM-b.s)/b.m*100):0;return b.k==='cls'?`<div class="blk cls${sm}${st2}" style="top:${top}px;height:${h}px;--p:${pr};--i:${n}"><div><b>${esc(b.sub)}</b><span>Class · ${hm(b.s)}${b.room?' · '+esc(b.room):''}</span></div></div>`
+   :`<button class="blk${sm}${st2}" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${c[0]};color:${c[1]};--p:${pr};--i:${n}"><div><b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>Study · ${hm(b.s)}</span></div><span style="font-size:11px;font-weight:800">${cur?`<em class="nowtag">${b.s+b.m-nowM} min left</em>`:b.m+' min'}</span></button>`}).join('')}</div>`
   :`<div class="card in" style="padding:16px;margin-top:10px"><b>Free day</b><div class="mute" style="font-size:13px">${D.subs.length?'No classes or study planned. Check your study hours in Me.':'Add subjects in Me to get study sessions.'}</div></div>`}`}`}
 setInterval(()=>{if(st.stage==='app'&&st.tab==='plan'&&!st.addcls&&!$('#sheet')?.classList.contains('show')&&!document.hidden){const y=view.scrollTop;render();view.scrollTop=y}},60000);
 function dateOf(d){const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()+(d-dIdx(t)));return t}
