@@ -1485,6 +1485,26 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 @keyframes marc{to{stroke-dashoffset:var(--o)}}
 .mmore{display:block;margin:14px auto 2px}
 @media (prefers-reduced-motion:reduce){.marc{animation:none;stroke-dashoffset:var(--o)}}
+
+/* Me, simplified */
+.meprof{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px 16px;margin-top:6px}
+.meprof .av{width:72px;height:72px;font-size:28px;margin-bottom:10px}
+.meprof h1{margin:0;font-size:26px}
+.mestats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.mestats div{display:flex;flex-direction:column;gap:2px}.mestats div+div{border-left:1px solid var(--line)}
+.mestats b{font-size:17px;font-weight:800}.mestats span{font-size:11.5px;color:var(--mute);font-weight:600}
+.meset button{display:flex;align-items:center;gap:12px}
+.meset .mi{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:17px}
+.screen.dk .meset .mi{background:rgba(255,255,255,.08)!important}
+.meset .ml{flex:1;text-align:left}
+.meset .v{color:var(--mute);font-weight:600}
+.meout{display:block;margin:22px auto 0;border:0;background:none;color:#D9455B;font-weight:700;font-size:14px;padding:8px 14px}
+.shtt{display:block;font-size:20px;margin-bottom:12px}
+.shh{display:block;font-size:13px;color:var(--mute);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.8px}
+#sheetBody .styles{margin-top:0}
+.styles .sw{height:64px;border-radius:16px;position:relative;overflow:hidden;display:block}
+.styles .sw i{position:absolute;left:10px;right:10px;bottom:10px;height:22px;border-radius:10px}
+.styles .sw b{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%}
 </style>
 </head>
 <body>
@@ -1626,7 +1646,7 @@ function markStudied(){const t=todayStr();if(!D.days.includes(t)){D.days.push(t)
    ===================================================================== */
 function notify(t,b){const n=$('#notif');if(!n)return;$('#nt').textContent=t;$('#nb').textContent=b||'';n.classList.add('show');clearTimeout(notify.h);notify.h=setTimeout(()=>$('#notif').classList.remove('show'),3600)}
 function sheet(html){$('#sheetBody').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('show')}
-function closeSheet(){$('#sheet').classList.remove('show')}
+function closeSheet(){$('#sheet').classList.remove('show');st.meSheet=null}
 function confetti(){const c=$('#confetti');c.innerHTML=Array.from({length:50},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#C9B8FF','#FFD3B8','#B8F0DC','#BFE3FF','#6A4BE3'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2700)}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function applyLook(){const sc=$('#screen');if(D.mode==='clay')delete sc.dataset.style;else sc.dataset.style=D.mode;
@@ -2395,27 +2415,29 @@ function masteryCard(){if(!D.subs.length)return '';
   <div class="mgrid">${shown.map(x=>{const c=col(x.n);return `<button class="mcell" data-mlearn="${esc(x.n)}" aria-label="${esc(x.n)}, ${x.p}% mastery"><span class="mr">${mRing(x.p,58,6,c[1],c[0])}<i style="color:${c[1]}">${esc(mInit(x.n))}</i></span><b>${x.p}%</b><small>${esc(x.n)}</small></button>`}).join('')}</div>
   ${list.length>8?`<button class="lnk mmore" data-act="mall">${st.mAll?'Show less':'Show all '+list.length+' courses'}</button>`:''}</div>`}
 function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
- return `<div class="row in" style="gap:14px;margin-top:6px"><span class="av" style="width:64px;height:64px;font-size:24px">${esc((D.name||'S')[0].toUpperCase())}</span><div><h1 style="margin:0">${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700">Level ${level()} · ${D.xp} XP · ${stk}-day streak</div></div></div>
- <div class="stat3 in" style="margin-top:14px">${[['Study streak',stk+' days'],['Sessions done',Object.keys(D.done).length],['Tasks done',D.tasks.filter(t=>t.done).length]].map(([l,v])=>`<div class="card"><span class="mute" style="font-size:12px;font-weight:700">${l}</span><b>${v}</b></div>`).join('')}</div>
+ return `<div class="card in meprof"><span class="av">${esc((D.name||'S')[0].toUpperCase())}</span><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div>
+  <div class="mestats">${[['🔥',stk,'day streak'],['⏱️',Object.keys(D.done).length,'sessions'],['✅',D.tasks.filter(t=>t.done).length,'tasks done']].map(([e,v,l])=>`<div><b>${e} ${v}</b><span>${l}</span></div>`).join('')}</div></div>
  ${masteryCard()}
- <h2>Your study</h2>
- <div class="set in"><button data-act="editsubs">Subjects<span class="v">${D.subs.length}</span></button><button data-act="addcls2">School timetable<span class="v">${D.classes.length} classes</span></button><button data-act="hours">Study hours<span class="v">${hm(D.hours.wd[0])}–${hm(D.hours.wd[1])}</span></button><button data-act="qtopen">Quiet time<span class="v">${D.qt.on?D.qt.time:'Off'}</span></button><button data-act="slopen2">Course slides<span class="v">${D.decks.length}</span></button>${IOS||!navigator.userAgent.includes('Android')?'<button data-act="howto">Watch the setup video<span class="v">▶</span></button>':''}<button data-act="tour">Replay the app tour<span class="v">›</span></button></div>
- <h2>Reminders</h2><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time. Add them again if your plan changes.</div><button class="pill full" style="margin-top:10px" data-act="ics">⏰ Add alarm reminders to Calendar</button>
-   <div class="mute" style="font-size:12px;margin-top:10px"><b>Make them loud like an alarm:</b> on iPhone, open Settings › Sounds &amp; Haptics › Calendar Alerts and pick a loud tone (for example Radar). Calendar alerts stay quiet when the iPhone is on silent; only the Clock app's alarms ring then, so set a Clock alarm for anything you must not miss.</div></div>
- <h2>Your style</h2><div class="styles">${STYLES.map(([k,n,d,bg,card,dot])=>`<button class="card ${D.mode===k?'on':''}" data-mode="${k}"><div class="sw" style="${bg}"><i style="${card}"></i><b style="${dot}"></b></div><b>${n}</b><span class="mute" style="font-size:12px">${d}</span></button>`).join('')}</div>
- <h2>Appearance</h2><div class="chips">${[[1,'Light'],[2,'Dark'],[0,'Follow phone']].map(([i,l])=>`<button class="chip ${D.dm===i?'on':''}" data-dm="${i}">${l}</button>`).join('')}</div>
- <div class="set in" style="margin-top:10px"><button data-act="ambtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Moving background<small class="mute" style="font-size:12px;font-weight:600">Soft colours that follow your finger</small></span><span class="tog ${D.calm?'':'on'}"></span></button></div>
- <h2>Donxy's memory</h2><div class="card in" style="padding:14px 16px">
+ <h2>Your study</h2><div class="set in meset"><button data-act="editsubs"><span class="mi" style="background:#EFEAFF">📚</span><span class="ml">Subjects</span><span class="v">${D.subs.length} ›</span></button><button data-act="addcls2"><span class="mi" style="background:#E3F0FF">🗓️</span><span class="ml">School timetable</span><span class="v">${D.classes.length} classes ›</span></button><button data-act="hours"><span class="mi" style="background:#FFEBDD">⏰</span><span class="ml">Study hours</span><span class="v">${hm(D.hours.wd[0])}–${hm(D.hours.wd[1])} ›</span></button><button data-act="qtopen"><span class="mi" style="background:#FFE6F0">🕊️</span><span class="ml">Quiet time</span><span class="v">${D.qt.on?D.qt.time:'Off'} ›</span></button><button data-act="slopen2"><span class="mi" style="background:#E4F7EE">📑</span><span class="ml">Course slides</span><span class="v">${D.decks.length} ›</span></button></div>
+ <h2>Settings</h2><div class="set in meset"><button data-mes="rem"><span class="mi" style="background:#FFE6F0">🔔</span><span class="ml">Reminders and alarms</span><span class="v">›</span></button><button data-mes="look"><span class="mi" style="background:#EFEAFF">🎨</span><span class="ml">Appearance</span><span class="v">${STYLES.find(x=>x[0]===D.mode)?.[1]||''} ›</span></button><button data-mes="mem"><span class="mi" style="background:#E3F0FF">🧠</span><span class="ml">Donxy's memory</span><span class="v">${D.memOn?D.memory.length+' saved':'Off'} ›</span></button><button data-mes="data"><span class="mi" style="background:#E4F7EE">🔒</span><span class="ml">Your data and privacy</span><span class="v">›</span></button></div>
+ <h2>Help</h2><div class="set in meset">${IOS||!navigator.userAgent.includes('Android')?`<button data-act="howto"><span class="mi" style="background:#FFEBDD">▶️</span><span class="ml">Watch the setup video</span><span class="v">›</span></button>`:''}<button data-act="tour"><span class="mi" style="background:#EFEAFF">🧭</span><span class="ml">Replay the app tour</span><span class="v">›</span></button><button data-mes="dev"><span class="mi" style="background:#E4F7EE">💬</span><span class="ml">Contact the developer</span><span class="v">›</span></button></div>
+ <button class="meout" data-act="reset">Start over</button>
+ <p class="mute" style="text-align:center;font-size:11px;margin-top:14px">StudyFlow for iPhone (web version) · Developed by Donxy</p>`}
+const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time. Add them again if your plan changes.</div><button class="pill full" style="margin-top:10px" data-act="ics">⏰ Add alarm reminders to Calendar</button>
+   <div class="mute" style="font-size:12px;margin-top:10px"><b>Make them loud like an alarm:</b> on iPhone, open Settings › Sounds &amp; Haptics › Calendar Alerts and pick a loud tone (for example Radar). Calendar alerts stay quiet when the iPhone is on silent; only the Clock app's alarms ring then, so set a Clock alarm for anything you must not miss.</div></div>`,
+ look:()=>`<b class="shtt">Appearance</b><b class="shh">Style</b><div class="styles">${STYLES.map(([k,n,d,bg,card,dot])=>`<button class="card ${D.mode===k?'on':''}" data-mode="${k}"><div class="sw" style="${bg}"><i style="${card}"></i><b style="${dot}"></b></div><b>${n}</b><span class="mute" style="font-size:12px">${d}</span></button>`).join('')}</div>
+<b class="shh">Light or dark</b><div class="chips">${[[1,'Light'],[2,'Dark'],[0,'Follow phone']].map(([i,l])=>`<button class="chip ${D.dm===i?'on':''}" data-dm="${i}">${l}</button>`).join('')}</div>
+ <div class="set in" style="margin-top:10px"><button data-act="ambtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Moving background<small class="mute" style="font-size:12px;font-weight:600">Soft colours that follow your finger</small></span><span class="tog ${D.calm?'':'on'}"></span></button></div>`,
+ mem:()=>`<b class="shtt">Donxy's memory</b><div class="card in" style="padding:14px 16px">
    <div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:14px">Let Donxy remember things</b><div class="mute" style="font-size:12px">Things you tell Donxy (exams, goals, interests) so chats feel personal. Kept only on this phone.</div></div>
    <button class="memsw${D.memOn?' on':''}" data-act="memtoggle" aria-label="Let Donxy remember things"><i></i></button></div>
    ${D.memory.length?`<div class="memlist">${D.memory.map((m,k)=>`<div class="mem"><span>${esc(m.t)}</span><button data-memdel="${k}" aria-label="Forget this">✕</button></div>`).join('')}</div>
-   <button class="pill sm ghost" data-act="memclear" style="margin-top:10px">Forget everything</button>`:`<div class="mute" style="font-size:12.5px;margin-top:10px">Nothing yet. Chat with Donxy and it will remember the important things you share.</div>`}</div>
- <h2>Your data</h2><div class="set in"><button data-act="backup">Save a backup file<span class="v">${ic('dl',16)}</span></button><button data-act="restore">Restore from a backup<span class="v">${ic('reset',16)}</span></button>${IOS&&!STANDALONE?`<button data-act="install">Add to Home Screen<span class="v">${ic('plus',16)}</span></button>`:''}</div>
+   <button class="pill sm ghost" data-act="memclear" style="margin-top:10px">Forget everything</button>`:`<div class="mute" style="font-size:12.5px;margin-top:10px">Nothing yet. Chat with Donxy and it will remember the important things you share.</div>`}</div>`,
+ data:()=>`<b class="shtt">Your data and privacy</b><div class="set in"><button data-act="backup">Save a backup file<span class="v">${ic('dl',16)}</span></button><button data-act="restore">Restore from a backup<span class="v">${ic('reset',16)}</span></button>${IOS&&!STANDALONE?`<button data-act="install">Add to Home Screen<span class="v">${ic('plus',16)}</span></button>`:''}</div>
  <p class="mute" style="font-size:12px;margin:8px 4px 0">Your plan, chats and Donxy's memory are saved on this phone only. Questions to Donxy go to Google's Gemini to be answered. Save a backup now and then, especially before changing phones.</p>
- <div class="set in" style="margin-top:10px"><a href="privacy.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:inherit;text-decoration:none;font-weight:700">Privacy policy<span class="v">›</span></a></div>
- ${devCard()}
- <button class="pill soft full" style="margin-top:14px" data-act="reset">Start over</button>
- <p class="mute" style="text-align:center;font-size:11px;margin-top:14px">StudyFlow for iPhone (web version) · Developed by Donxy</p>`}
+ <div class="set in" style="margin-top:10px"><a href="privacy.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:inherit;text-decoration:none;font-weight:700">Privacy policy<span class="v">›</span></a></div>`,
+ dev:()=>devCard()};
+function meSheet(k){st.meSheet=k;sheet(MESHEET[k]())}
 function hoursSheet(){sheet(`<b style="font-size:18px">Study hours</b>
  <label class="fld" style="margin-top:12px">${ic('clock',20)}<span style="flex:1"><small>Weekdays</small><span class="row" style="gap:8px"><input type="time" id="wd0" value="${hm(D.hours.wd[0])}"> to <input type="time" id="wd1" value="${hm(D.hours.wd[1])}"></span></span></label>
  <label class="fld">${ic('clock',20)}<span style="flex:1"><small>Weekends</small><span class="row" style="gap:8px"><input type="time" id="we0" value="${hm(D.hours.we[0])}"> to <input type="time" id="we1" value="${hm(D.hours.we[1])}"></span></span></label>
@@ -3200,7 +3222,8 @@ function render(){renderDock();const inApp=st.stage==='app';$('#screen').classLi
  else h={home,plan:planScreen,learn,me,donxy:donxyScreen}[st.tab]();
  const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
  if(showCi)$('#dq').placeholder=st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise',doc:'Document',img:'Image'}[st.dmode]+(st.dmode==='doc'?': what should I write?':st.dmode==='img'?': what should I draw?':': which topic?'):'Ask Donxy anything…';
- view.innerHTML=st.stage==='focus'?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'')}
+ view.innerHTML=st.stage==='focus'?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'');
+ if(st.meSheet&&MESHEET[st.meSheet]&&$('#sheet').classList.contains('show'))$('#sheetBody').innerHTML='<div class="grab"></div>'+MESHEET[st.meSheet]()}
 function go(t,...r){if(t!=='donxy'&&st.pf)pfSet(null);return go0(t,...r)}
 function go0(tab){st.sv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
 
@@ -3239,6 +3262,7 @@ document.addEventListener('click',e=>{
  if(d.hq){st.dmode=d.hq;go('donxy');setTimeout(()=>$('#dq')?.focus(),200);return}
  if(d.tick){const k=d.tick;if(D.done[k])delete D.done[k];else{D.done[k]=true;D.xp+=5;t.closest('.tc')?.classList.add('pop')}save();setTimeout(render,D.done[k]?380:0);return}
  if(d.mlearn){st.lf=d.mlearn;go('learn');return}
+ if(d.mes){meSheet(d.mes);return}
  if(d.dmode){st.dmode=st.dmode===d.dmode?null:d.dmode;render();return}
  if(d.ask){dxAsk(d.ask);return}
  if(d.pic!==undefined){showPic(+d.pic);return}
