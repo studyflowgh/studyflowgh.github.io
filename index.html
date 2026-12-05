@@ -1886,6 +1886,12 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .dxh-sug button{flex:none;max-width:230px;text-align:left;padding:11px 14px;border-radius:18px 18px 18px 6px;background:rgba(106,75,227,.08);color:var(--ink);font-size:13px;font-weight:600;line-height:1.3;border:1px solid rgba(106,75,227,.14);scroll-snap-align:start}
 .screen.dk .dxw-b,.screen.dk .dxh-row button,.screen.dk .dxh-acts button{background:rgba(255,255,255,.07)}
 .dxh-row>div,.dxh-sug>div{scroll-padding-inline:20px}
+.dxh-acts{margin-bottom:96px}
+.gsrc{margin-top:10px;padding-top:9px;border-top:1px solid var(--line,rgba(0,0,0,.08))}
+.gsrc small{display:block;font-size:11.5px;font-weight:800;color:#1F9E6E;margin-bottom:6px}
+.gsrc>div{display:flex;flex-wrap:wrap;gap:6px}
+.gsrc a{font-size:12px;font-weight:700;color:var(--violet,#6A4BE3);background:rgba(106,75,227,.08);padding:4px 10px;border-radius:99px;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gsug{display:block;width:100%;height:64px;border:0;margin-top:8px;border-radius:14px;overflow:hidden}
 </style>
 </head>
 <body>
@@ -2439,6 +2445,8 @@ const FB_CFG={apiKey:"AIzaSyA-ZEQu9004vEhvnQtm2jkhm5WVPcWIYpk",authDomain:"study
 const FB_V='12.6.0';
 // Fastest first: Flash-Lite answers in a few seconds. 3.8 Flash is the stronger back-up.
 // All free. Each model has its own free allowance, so when one is busy the next answers straight away.
+/* Questions about things that change (who holds a post now, news, prices, results, dates): Donxy checks Google Search first. */
+const DX_FRESH=/\b(current(ly)?|now|today|tonight|yesterday|tomorrow|latest|recent(ly)?|news|this (year|month|week)|who('?s| is| are| was| won)|president|vice president|prime minister|minister|mp for|governor|ceo|chairman|head of|chief|king|queen|asantehene|pope|won|winner|champions?|election|vote|budget|price|cost|rate|exchange|cedis?|dollar|inflation|score|match|fixture|league|weather|holiday|deadline|admission|cut[- ]?off|released?|launch|20(2[5-9]|3\d))\b/i;
 const DX_MODELS=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3.8-flash'];
 const DX_COOL={};
 const RECAPTCHA_KEY=''; // reCAPTCHA Enterprise site key for App Check; empty = App Check off
@@ -2504,6 +2512,7 @@ function dxStyleSheet(){const cur=D.dxStyle;return `<b class="shtt">Donxy's pers
 const DX_PROMPT=()=>`You are Donxy, the AI assistant, study tutor and friendly companion inside the StudyFlow app. You talk to Ama, a university student in Ghana (18 or older).
 Their courses: Biology, Calculus, Microeconomics. Teach at university level and use Ghanaian examples when they help.
 It is ${dxNow()}.${dxMemText()}${dxStyleText()}
+Current facts: what you remember from training can be out of date. Ghana's President is John Dramani Mahama (sworn in on 7 January 2025) and the Vice President is Professor Jane Naana Opoku-Agyemang. For anything else that may have changed (who holds a post, news, prices, results, dates), use Google Search results when you have them; if you don't, say what you last knew and suggest checking a reliable source. Never present old information as current.
 
 Privacy (follow StudyFlow\'s privacy policy, studyflowgh.github.io/privacy.html, and never go beyond it):
 - Never ask for personal or sensitive information: passwords, PINs, card, account or ID numbers, home address, phone numbers, location,
@@ -2609,7 +2618,12 @@ const DX_MOOD_SAY={Great:'I\'m feeling great today!',Okay:'I\'m feeling okay tod
 const DX_CARE=/(kill myself|suicide|self[- ]?harm|hurt myself|want to die|abuse|abused|end my life)/i;
 const DX_CARE_REPLY='I\'m really glad you told me. You deserve help and support. Please talk to someone you trust right now: a friend, family member, lecturer or your university counselling service. If you are in danger, call 112 in Ghana. You are not alone.';
 const DX_MODE={explain:'Explain this directly and clearly. Start with what it is, then how it works, in short steps: ',quiz:'Give me a 3-question multiple-choice quiz (A to D) on this, one question at a time, and wait for my answer: ',cards:'Make 6 short flashcards on this, each as **Front:** ... / **Back:** ... : ',sum:'Summarise this in 5 short bullet points a student can revise from: ',doc:'Write this as a complete, well-organised document with a title and headings: ',img:'Create an image of this: '};
+const DX_FRESH_NOTE=`\n\nThis question may be about something that changes over time. Use Google Search to check the latest facts before answering, trust the search results over what you remember, and say "as of" with the date when it helps. Don't add a PICTURE line for this answer.`;
 const PIC='PICTURE:';
+/* "PICTURE: topic" can come with stars, on the end of a sentence or in any case: put it on its own clean line so it is never shown as text. */
+const picNorm=t=>String(t||'').replace(/[ \t]*[*_]*\s*PICTURE\s*:\s*[*_]*\s*([^\n]*?)[*_]*\s*$/gm,'\nPICTURE: $1').replace(/\n{3,}/g,'\n\n');
+const isPic=l=>/^PICTURE\s*:/.test(String(l).trim());
+const picOf=l=>String(l).trim().replace(/^PICTURE\s*:\s*/i,'');
 // What a photo or file asks for when the student sends it without words (the chat still shows the short version).
 const FILE_SAY_IMG='Help me understand this.',FILE_SAY_DOC='Help me understand this document.';
 const FILE_ASK='Read this carefully from start to finish. Explain what it is about, and if it contains questions or exercises, solve every single one of them in order, step by step, with full working and an Answer line for each.';
@@ -2627,8 +2641,8 @@ function dxFriendly(e){const m=String(e&&e.message||e).toLowerCase();
 const dxCode=e=>{const m=String(e&&e.message||e),c=(m.match(/\b[45]\d\d\b/)||[''])[0],md=DX_MODELS.find(x=>m.includes(x))||'';
   return [c,md,m.split('\n')[0].replace(/https?:\/\/\S+/g,'').replace(/^\[?FirebaseError\]?:?\s*/i,'').slice(0,90)].filter(Boolean).join(' · ')};
 const worthErr=e=>/quota|429|resource_exhausted|max_tokens|500|internal|abort|timeout|timed out|not found|404|no longer available|unsupported|overloaded|503|unavailable/i.test(String(e&&e.message||e));
-function tidyAnswer(t){const pic=t.split('\n').reverse().find(l=>l.trim().startsWith(PIC));
-  let b=t.split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n').trim().replace(/^(sure|okay|ok|of course|absolutely|certainly|great question|good question|alright)\b[!,.:]*\s*/i,'');
+function tidyAnswer(t){t=picNorm(t);const pic=t.split('\n').reverse().find(isPic);
+  let b=t.split('\n').filter(l=>!isPic(l)).join('\n').trim().replace(/^(sure|okay|ok|of course|absolutely|certainly|great question|good question|alright)\b[!,.:]*\s*/i,'');
   // A document starts at its title: drop "Here is your CV:" style lead-ins. Remove repeated lines and extra blank lines.
   b=b.replace(/^(here(?:'s| is| are)[^\n]{0,80}:?)\s*\n+(?=#\s)/i,'');
   b=b.split('\n').filter((l,k,a)=>!(k&&l.trim().length>25&&l.trim()===a[k-1].trim())).join('\n').replace(/\n{3,}/g,'\n\n');
@@ -2703,13 +2717,13 @@ async function dxAnswer(msg){
     if(DX_COOL[DX_MODELS[k]]>Date.now()){if(DX_MODELS.some(x=>!(DX_COOL[x]>Date.now())))continue;
       const wait=Math.min(...DX_MODELS.map(x=>DX_COOL[x]))-Date.now();err=new Error('429 all busy, retry in '+Math.ceil(wait/1000)+'s');break}
     err=null;
-    try{const gc={temperature:hard?0.2:0.4,maxOutputTokens:msg.file||hard?16384:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k],hard)};const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT(),generationConfig:gc},{timeout:msg.file||hard?60000:DX_TIMEOUT});
+    try{const gc={temperature:hard?0.2:0.4,maxOutputTokens:msg.file||hard?16384:8192};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(DX_MODELS[k],hard)};const fresh=DX_FRESH.test(msg[1]||'')&&!msg.file&&!DX.noSearch&&st.dmode!=='img';const m=DX.sdk.getGenerativeModel(DX.ai,{model:DX_MODELS[k],systemInstruction:DX_PROMPT()+(fresh?DX_FRESH_NOTE:''),generationConfig:gc,...(fresh?{tools:[{googleSearch:{}}]}:{})},{timeout:msg.file||hard?60000:DX_TIMEOUT});
       const chat=m.startChat({history:hist});let res,more=0,it,first;
       // Don't sit through a slow or stuck model: if the first words haven't started within a few seconds, ask the next model.
       const ft=DX_MODELS.slice(k+1).some(x=>!(DX_COOL[x]>Date.now()))?DX_FIRST*(msg.file||hard?2:1):(msg.file||hard?60000:DX_TIMEOUT); // the last model gets its full time
       first=await Promise.race([(async()=>{res=await chat.sendMessageStream(parts);it=res.stream[Symbol.asyncIterator]();return it.next()})(),
         new Promise((_,no)=>setTimeout(()=>no(new Error('slow start, timed out')),ft))]);
-      const show=c=>{acc+=c.text();st.chat[i][1]=acc.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)&&!MEM_LINE.test(l)&&!STY_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()};
+      const show=c=>{acc+=c.text();st.chat[i][1]=picNorm(acc).split('\n').filter(l=>!isPic(l)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)&&!RES_LINE.test(l)&&!MEM_LINE.test(l)&&!STY_LINE.test(l)).join('\n');const el=[...document.querySelectorAll('.msgs .msg.ai')].pop();if(el)el.innerHTML=fmt(st.chat[i][1]);scrollChat()};
       if(i<0){st.typing=false;st.chat.push(['ai','']);i=st.chat.length-1;render()}
       while(true){
       if(first){if(!first.done)show(first.value);first=null}
@@ -2721,8 +2735,13 @@ async function dxAnswer(msg){
       break}
       // Nothing came back: ask the next model instead of showing an empty answer.
       if(!acc.trim()){err=new Error('empty answer');continue}
+      // Answers checked on Google Search show their sources and Google's search suggestions (required by Google).
+      if(fresh)try{const gm=(await res.response)?.candidates?.[0]?.groundingMetadata;if(gm){
+        st.chat[i].gsrc=(gm.groundingChunks||[]).map(c=>c.web).filter(w=>w&&w.uri).slice(0,4).map(w=>({u:w.uri,t:w.title||w.domain||'Source'}));
+        st.chat[i].gsug=gm.searchEntryPoint?.renderedContent||''}}catch(e){}
       DX.mi=k;break}
     catch(e){err=e;if(acc)break;
+      if(!DX.noSearch&&DX_FRESH.test(msg[1]||'')&&/tool|search|ground|invalid_argument|\b400\b/i.test(String(e&&e.message))){DX.noSearch=true;k--;continue}
       if(!DX.noThink&&/thinking/i.test(String(e&&e.message))){DX.noThink=true;k--;continue}
       // Free allowance used up for this model: rest it for a minute and ask the next model now.
       if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message))){const w=+(String(e.message).match(/retry in ([0-9.]+)s/i)||[])[1];
@@ -2779,10 +2798,10 @@ async function findPic(q,exact){const topic=exact?q.trim().slice(0,60):picTopic(
   return PICS[topic]=f?{src:f.src,title:f.title,url:f.page,site:f.site,lic:f.lic}:null}
 async function showPic(i,exact){const m=st.chat[i];if(!m)return;const box=document.querySelector(`[data-picbox="${i}"]`);if(box)box.innerHTML='<span class="mute" style="font-size:12px">Finding a picture…</span>';
   const p=(exact&&await findPic(exact,true))||await findPic(m.q||'');m.pic=p||'none';const y=view.scrollTop;render();view.scrollTop=y}
-const picHtml=(m,i)=>{if(m.sys||!m.q||!m[1]||m[1].length<40)return '';const pl=m[1].split('\n').find(l=>l.trim().startsWith(PIC));
+const picHtml=(m,i)=>{if(m.sys||!m.q||!m[1]||m[1].length<40)return '';const pl=picNorm(m[1]).split('\n').find(isPic);
   if(m.pic&&m.pic!=='none')return `<a class="apic" href="${esc(m.pic.url||'#')}" target="_blank" rel="noopener"><img src="${esc(m.pic.src)}" alt="${esc(m.pic.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.apic').remove()"><small>${esc(m.pic.title)} · picture from ${esc(m.pic.site||'Wikipedia')}${m.pic.lic?' · '+esc(m.pic.lic):''}</small></a>`;
   if(m.pic==='none')return pl?'':'<small class="mute" style="display:block;margin-top:8px">No picture found for this one.</small>';
-  if(pl){setTimeout(()=>showPic(i,pl.split(PIC)[1]),0);return `<div data-picbox="${i}"></div>`}
+  if(pl){setTimeout(()=>showPic(i,picOf(pl)),0);return `<div data-picbox="${i}"></div>`}
   return picWorth(m.q)?`<div data-picbox="${i}"><button class="picbtn" data-pic="${i}">🖼  Show picture</button></div>`:''};
 function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast glass';$('#screen').appendChild(el)}el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
 function toggleSaveVid(v){if(!v)return;const k=D.savedVids.findIndex(x=>x.id===v.id);if(k>=0)D.savedVids.splice(k,1);else D.savedVids.unshift({id:v.id,title:v.title,ch:v.ch,th:v.th});save();toast(k>=0?'Removed from saved':'Saved for later');const y=view.scrollTop;render();view.scrollTop=y}
@@ -2807,6 +2826,9 @@ const DXI={ // small stroke icons for the Donxy screen
 };
 const dxi=(k,sz=18)=>`<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DXI[k]}</svg>`;
 const DX_MODES=[['explain','Explain','explain'],['quiz','Quiz me','quiz'],['cards','Flashcards','cards'],['sum','Summarise','sum'],['doc','Document','doc'],['img','Image','image']];
+/* Sources and Google Search suggestions under an answer that was checked on Google. */
+function gsHtml(m){if(!m.gsrc&&!m.gsug)return '';const src=(m.gsrc||[]).map(s=>{let h='';try{h=new URL(s.u).hostname}catch(e){}return `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(/vertexaisearch|grounding-api/.test(h)?s.t:h.replace(/^www\./,'')||s.t)}</a>`}).join('');
+ return `<div class="gsrc">${src?`<small>✓ Checked on Google</small><div>${src}</div>`:''}${m.gsug?`<iframe class="gsug" sandbox="allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" srcdoc="${esc('<base target="_blank"><style>body{margin:0;background:transparent}</style>'+m.gsug)}" title="Google Search suggestions"></iframe>`:''}</div>`}
 function donxyScreen(){
   const off=DX.state==='offline';
   const head=`<div class="dxtop"><div class="dxav lg">${DONXY()}<i class="${off?'off':''}"></i></div>
@@ -2821,24 +2843,23 @@ function donxyScreen(){
     return head+`<div class="dxw"><div class="dxw-av">${DONXY()}</div><div class="dxw-b"><b>${dxGreet()}, ${fn} 👋</b><span>What are we learning today?</span><small>Ask about ${esc(D.subs.slice(0,2).join(' or ')||'your courses')}, or just chat.</small></div></div>
      ${D.dxStyle?`<div class="dxh-row"><small>Feeling</small><div>${DX_MOODS.map(([e,l])=>`<button data-ask="${esc(DX_MOOD_SAY[l])}"><span>${e}</span>${l}</button>`).join('')}</div></div>`
       :`<div class="dxh-row dxstyle-pick"><small>How should I talk to you?</small><div>${DX_STYLES.map(([k,e,l])=>`<button data-dxstyle="${k}"><span>${e}</span>${{brief:'Brief',pro:'Formal'}[k]||l}</button>`).join('')}</div></div>`}
-     <div class="dxh-acts">${cards.map(([k,t,sub,ic,c])=>`<button data-dxcard="${k}" style="--c:${c}" aria-label="${t}: ${sub}"><span>${dxi(ic,21)}</span>${{explain:'Explain',maths:'Solve',doc:'Write',img:'Picture'}[k]}</button>`).join('')}</div>
-     <div class="dxh-sug"><small>Try asking</small><div>${['What should I study today?','Differentiate y = 3x^2 + 5x - 7','Write a CV for a student internship'].map(c=>`<button data-ask="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>`}
+     <div class="dxh-acts">${cards.map(([k,t,sub,ic,c])=>`<button data-dxcard="${k}" style="--c:${c}" aria-label="${t}: ${sub}"><span>${dxi(ic,21)}</span>${{explain:'Explain',maths:'Solve',doc:'Write',img:'Picture'}[k]}</button>`).join('')}</div>`}
   const msgs=st.chat.map((m,i)=>{const [w,t]=m;
     const att=m.att?(m.att.url?`<img class="att" src="${m.att.url}" alt="">`:`<div class="attf">📄 ${esc(m.att.name)}</div>`):'';
     if(w==='me')return `<div class="dxrow me"><div class="msg me">${att}${esc(t)}${m.pending?'<br><small style="opacity:.8">(saved, sends when you\'re online)</small>':''}</div></div>`;
     const isImg=m.imgBusy||m.imgUrl||m.svg||m.imgKey||m.found;
-    const body=m.sys?esc(t).replace(/\n/g,'<br>'):(isImg?imgHtml(m,i)+(m.body&&!m.imgBusy?`<div class="abody">${fmt(m.body)}</div>`:t&&!m.imgBusy?`<div class="ap" style="margin-top:6px;font-size:13px;opacity:.8">${esc(t)}</div>`:''):fmt(t.split('\n').filter(l=>!l.trim().startsWith(PIC)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n')));
+    const body=m.sys?esc(t).replace(/\n/g,'<br>'):(isImg?imgHtml(m,i)+(m.body&&!m.imgBusy?`<div class="abody">${fmt(m.body)}</div>`:t&&!m.imgBusy?`<div class="ap" style="margin-top:6px;font-size:13px;opacity:.8">${esc(t)}</div>`:''):fmt(picNorm(t).split('\n').filter(l=>!isPic(l)&&!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n')));
     const acts=t&&!m.sys&&!isImg?`<div class="dxacts">
       <button data-copy="${i}" aria-label="Copy answer">${dxi('copy',15)}</button>
       <button data-speak="${i}" aria-label="${DX.speaking===i?'Stop reading':'Read aloud'}" class="${DX.speaking===i?'on':''}">${dxi(DX.speaking===i?'stop':'speak',15)}</button>
       ${looksLikeDoc(t)?`<button class="wide" data-docx="${i}">${dxi('doc',15)}Word</button><button class="wide" data-pdf="${i}">${dxi('doc',15)}PDF</button>`:''}
       <button data-rep="${i}" aria-label="Report this answer">${dxi('flag',15)}</button></div>`:'';
-    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg?picHtml(m,i):''}</div>${acts}</div></div>`}).join('');
+    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg&&!m.gsrc?picHtml(m,i):''}${gsHtml(m)}</div>${acts}</div></div>`}).join('');
   return head+modes+`<div class="msgs">${msgs}${st.typing?`<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="msg ai typing"><i></i><i></i><i></i><span>Donxy is thinking</span></div></div>`:''}</div>`;
 }
 function dxClick(d){
   if(d.dxcard){const k=d.dxcard;st.dmode=k==='maths'?null:k;render();const q=$('#dq');if(q){if(k==='maths')q.value='Solve: ';q.focus()}return true}
-  if(d.copy!=null){const m=st.chat[+d.copy];if(m)navigator.clipboard?.writeText(m[1].split('\n').filter(l=>!l.trim().startsWith(PIC)).join('\n')).then(()=>toast('Copied'),()=>toast('Couldn\'t copy'));return true}
+  if(d.copy!=null){const m=st.chat[+d.copy];if(m)navigator.clipboard?.writeText(picNorm(m[1]).split('\n').filter(l=>!isPic(l)).join('\n')).then(()=>toast('Copied'),()=>toast('Couldn\'t copy'));return true}
   if(d.speak!=null){const i=+d.speak,m=st.chat[i];if(!m||!window.speechSynthesis)return true;
     if(DX.speaking===i){speechSynthesis.cancel();DX.speaking=null;render();return true}
     speechSynthesis.cancel();const txt=mkText(mathify(texify(m[1]),false)).replace(/[#*`_]/g,'').replace(/^\s*[-•]\s+/gm,'').replace(new RegExp('^\\s*'+PIC+'.*$','gm'),'');
@@ -3284,7 +3305,7 @@ function ttClick(d){
 if(!Array.isArray(D.chats))D.chats=[];
 const CHAT_MAX=40,CHAT_MSGS=80;
 function chatStore(){
-  const msgs=st.chat.filter(m=>!m.pending||m[0]==='me').slice(-CHAT_MSGS).map(m=>{const o={w:m[0],t:m[1]};if(m.sys)o.sys=1;if(m.q)o.q=m.q;if(m.att)o.att={name:m.att.name||'Photo'};if(m.pic&&m.pic!=='none')o.pic=m.pic;if(m.svg)o.svg=m.svg;if(m.imgKey)o.imgKey=m.imgKey;if(m.imgDesc)o.imgDesc=m.imgDesc;if(m.imgBy)o.imgBy=m.imgBy;if(m.imgLine)o.imgLine=m.imgLine;if(m.body)o.body=m.body;if(m.found)o.found=m.found,o.fk=m.fk||0;return o});
+  const msgs=st.chat.filter(m=>!m.pending||m[0]==='me').slice(-CHAT_MSGS).map(m=>{const o={w:m[0],t:m[1]};if(m.sys)o.sys=1;if(m.q)o.q=m.q;if(m.att)o.att={name:m.att.name||'Photo'};if(m.pic&&m.pic!=='none')o.pic=m.pic;if(m.svg)o.svg=m.svg;if(m.imgKey)o.imgKey=m.imgKey;if(m.imgDesc)o.imgDesc=m.imgDesc;if(m.imgBy)o.imgBy=m.imgBy;if(m.imgLine)o.imgLine=m.imgLine;if(m.body)o.body=m.body;if(m.gsrc)o.gsrc=m.gsrc;if(m.gsug)o.gsug=m.gsug;if(m.found)o.found=m.found,o.fk=m.fk||0;return o});
   if(!msgs.some(m=>m.w==='me'))return;
   if(!st.chatId)st.chatId='c'+Date.now().toString(36);
   const first=msgs.find(m=>m.w==='me').t.replace(/^(Explain this directly[^:]*|Give me a 3-question[^:]*|Make 6 short flashcards[^:]*|Summarise this[^:]*|Write this as a complete[^:]*):\s*/i,'');
@@ -3292,7 +3313,7 @@ function chatStore(){
   D.chats=[entry,...D.chats.filter(c=>c.id!==st.chatId)].slice(0,CHAT_MAX);save()}
 function chatNew(){if(st.typing)return;chatStore();st.chat=[];st.chatId=null;st.dmode=null;closeSheet();render();view.scrollTop=0}
 function chatOpen(id){const c=D.chats.find(x=>x.id===id);if(!c||st.typing)return;chatStore();
-  st.chat=c.msgs.map(m=>{const a=[m.w,m.t];if(m.sys)a.sys=1;if(m.q)a.q=m.q;if(m.att)a.att={name:m.att.name};if(m.pic)a.pic=m.pic;if(m.svg)a.svg=m.svg;if(m.imgKey)a.imgKey=m.imgKey;if(m.imgDesc)a.imgDesc=m.imgDesc;if(m.imgBy)a.imgBy=m.imgBy;if(m.imgLine)a.imgLine=m.imgLine;if(m.body)a.body=m.body;if(m.found)a.found=m.found,a.fk=m.fk||0;return a});
+  st.chat=c.msgs.map(m=>{const a=[m.w,m.t];if(m.sys)a.sys=1;if(m.q)a.q=m.q;if(m.att)a.att={name:m.att.name};if(m.pic)a.pic=m.pic;if(m.svg)a.svg=m.svg;if(m.imgKey)a.imgKey=m.imgKey;if(m.imgDesc)a.imgDesc=m.imgDesc;if(m.imgBy)a.imgBy=m.imgBy;if(m.imgLine)a.imgLine=m.imgLine;if(m.body)a.body=m.body;if(m.gsrc)a.gsrc=m.gsrc;if(m.gsug)a.gsug=m.gsug;if(m.found)a.found=m.found,a.fk=m.fk||0;return a});
   st.chatId=c.id;closeSheet();render();scrollChat()}
 const chatWhen=t=>{const d=new Date(t),n=new Date();const days=Math.floor((new Date(n.toDateString())-new Date(d.toDateString()))/864e5);
   return days===0?'Today, '+t12(d.getHours()*60+d.getMinutes()):days===1?'Yesterday':days<7?DAYL[(d.getDay()+6)%7]:d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
