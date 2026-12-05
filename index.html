@@ -1505,6 +1505,21 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .styles .sw{width:100%;align-self:stretch;flex:none;height:64px;border-radius:16px;position:relative;overflow:hidden;display:block}
 .styles .sw i{position:absolute;left:10px;right:10px;bottom:10px;height:22px;border-radius:10px}
 .styles .sw b{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%}
+
+/* Profile picture */
+.av.avx{overflow:hidden;padding:0;background:#EDE8FF}
+.av.avx img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.av.avx em{font-style:normal;font-size:1.25em;line-height:1}
+.avedit{position:relative;border:0;background:none;padding:0;margin-bottom:10px}
+.avedit .av{margin-bottom:0!important}
+.avedit i{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--violet);color:#fff;font-style:normal;font-size:13px;display:grid;place-items:center;border:3px solid var(--surf,#fff)}
+.avprev{display:flex;justify-content:center;margin:4px 0 16px}.avprev .av{width:96px;height:96px;font-size:36px}
+.avpickbtn{display:flex;justify-content:center;cursor:pointer}
+.avgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.avgrid button{aspect-ratio:1;border-radius:50%;border:0;font-size:26px;display:grid;place-items:center;transition:transform .2s;box-shadow:0 6px 14px -10px rgba(70,40,170,.5)}
+.avgrid button:active{transform:scale(.88)}
+.avgrid button.on{outline:3px solid var(--violet);outline-offset:2px}
+.avgrid .avinit{background:linear-gradient(135deg,#A7F0D2,#5FD3A8);color:#0E3B2E;font-weight:800;font-size:22px}
 </style>
 </head>
 <body>
@@ -1813,7 +1828,7 @@ function home(){if(st.sv)return slidesScreen();
  const v=VERSES[qtToday()];
  return `<div class="row in" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1>Hi, ${esc(D.name||'there')}</h1>
   <div class="nudge">${stk?`${stk}-day streak · Level ${level()}`:`Level ${level()} · ${D.xp} XP`}</div></div>
-  <button class="avr" data-tab="me" aria-label="You"><span class="av">${esc((D.name||'S')[0].toUpperCase())}</span></button></div>
+  <button class="avr" data-tab="me" aria-label="You">${avHtml()}</button></div>
  ${installBanner()}
  <button class="ask glass in" data-tab="donxy"><span class="dxa" style="width:38px;height:38px">${DONXY()}</span>Ask Donxy anything…<span class="pill sm">Ask</span></button>${dxBanner('home')}
  ${nx?`<div class="next glass in"><div class="mute" style="font-weight:700">Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="mute">${hm(nx.s)} to ${hm(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
@@ -2414,8 +2429,26 @@ function masteryCard(){if(!D.subs.length)return '';
   <div class="mtx"><b>Overall mastery</b><span>${started} of ${list.length} courses started</span><p>${say}</p>${started&&low.n!==top.n?`<div class="mtags"><span>⭐ ${esc(mInit(top.n))} ${top.p}%</span><span>🎯 Next: ${esc(low.n.length>22?mInit(low.n):low.n)}</span></div>`:''}</div></div>
   <div class="mgrid">${shown.map(x=>{const c=col(x.n);return `<button class="mcell" data-mlearn="${esc(x.n)}" aria-label="${esc(x.n)}, ${x.p}% mastery"><span class="mr">${mRing(x.p,58,6,c[1],c[0])}<i style="color:${c[1]}">${esc(mInit(x.n))}</i></span><b>${x.p}%</b><small>${esc(x.n)}</small></button>`}).join('')}</div>
   ${list.length>8?`<button class="lnk mmore" data-act="mall">${st.mAll?'Show less':'Show all '+list.length+' courses'}</button>`:''}</div>`}
+// Profile picture: a built-in avatar, a photo from the gallery (cropped to a square on the phone), or the first letter of the name.
+const AVATARS=[['🦁','#FFE6B8','#FFB35E'],['🐼','#EDEBFF','#B9AEF5'],['🦊','#FFE1CF','#FF9A62'],['🐯','#FFF0C2','#FFC24D'],['🐨','#E6EEF7','#A9BCD3'],['🦉','#EFE3D6','#C9A27F'],['🐬','#D9F1FF','#7CC8F2'],['🐢','#DDF6E5','#7FD39B'],
+ ['🌸','#FFE3EE','#FF9CC2'],['🌻','#FFF4C9','#FFD34D'],['⚽','#E3F7EA','#6FCF97'],['🏀','#FFE7D6','#FF9B5E'],['🎧','#E9E4FF','#9B87F5'],['🎨','#FFE6F3','#F28CC8'],['📚','#E5EEFF','#8AA8F5'],['🚀','#E7E1FF','#8A6CF5'],
+ ['🧠','#FFE4EC','#F59AB5'],['💡','#FFF5CC','#FFD84D'],['🎓','#E4E8F5','#8C9BC7'],['⭐','#FFF1D1','#FFC14D']];
+function avHtml(){const a=D.avatar,init=esc((D.name||'S')[0].toUpperCase());
+ if(a&&a.k==='p'&&a.v)return `<span class="av avx"><img src="${a.v}" alt=""></span>`;
+ if(a&&a.k==='e'&&AVATARS[a.v]){const[e,c1,c2]=AVATARS[a.v];return `<span class="av avx" style="background:radial-gradient(circle at 30% 25%,${c1},${c2})"><em>${e}</em></span>`}
+ return `<span class="av">${init}</span>`}
+function avSheet(){const a=D.avatar||{};
+ return `<b class="shtt">Your picture</b><div class="avprev">${avHtml()}</div>
+ <label class="pill full avpickbtn">📷 Choose from gallery<input type="file" id="avfile" accept="image/*" hidden></label>
+ <b class="shh">Or pick an avatar</b><div class="avgrid">${AVATARS.map(([e,c1,c2],i)=>`<button class="${a.k==='e'&&a.v===i?'on':''}" data-avset="${i}" style="background:radial-gradient(circle at 30% 25%,${c1},${c2})" aria-label="Avatar ${i+1}">${e}</button>`).join('')}
+ <button class="avinit ${!a.k?'on':''}" data-avset="-1" aria-label="Use my initial">${esc((D.name||'S')[0].toUpperCase())}</button></div>
+ <p class="mute" style="font-size:12px;margin-top:12px">Your picture stays on this phone (and in your backup file). It isn't uploaded anywhere.</p>`}
+function avPhoto(f){if(!f||!/^image\//.test(f.type)){toast('Please choose a photo.');return}
+ const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const n=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;
+  c.getContext('2d').drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,256,256);URL.revokeObjectURL(url);
+  D.avatar={k:'p',v:c.toDataURL('image/jpeg',.85)};save();render();toast('Picture updated')};im.onerror=()=>{URL.revokeObjectURL(url);toast("That photo couldn't be opened. Try another.")};im.src=url}
 function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
- return `<div class="card in meprof"><span class="av">${esc((D.name||'S')[0].toUpperCase())}</span><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div>
+ return `<div class="card in meprof"><button class="avedit" data-mes="av" aria-label="Change your picture">${avHtml()}<i>✎</i></button><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div>
   <div class="mestats">${[['🔥',stk,'day streak'],['⏱️',Object.keys(D.done).length,'sessions'],['✅',D.tasks.filter(t=>t.done).length,'tasks done']].map(([e,v,l])=>`<div><b>${e} ${v}</b><span>${l}</span></div>`).join('')}</div></div>
  ${masteryCard()}
  <h2>Your study</h2><div class="set in meset"><button data-act="editsubs"><span class="mi" style="background:#EFEAFF">📚</span><span class="ml">Subjects</span><span class="v">${D.subs.length} ›</span></button><button data-act="addcls2"><span class="mi" style="background:#E3F0FF">🗓️</span><span class="ml">School timetable</span><span class="v">${D.classes.length} classes ›</span></button><button data-act="hours"><span class="mi" style="background:#FFEBDD">⏰</span><span class="ml">Study hours</span><span class="v">${hm(D.hours.wd[0])}–${hm(D.hours.wd[1])} ›</span></button><button data-act="qtopen"><span class="mi" style="background:#FFE6F0">🕊️</span><span class="ml">Quiet time</span><span class="v">${D.qt.on?D.qt.time:'Off'} ›</span></button><button data-act="slopen2"><span class="mi" style="background:#E4F7EE">📑</span><span class="ml">Course slides</span><span class="v">${D.decks.length} ›</span></button></div>
@@ -2436,7 +2469,7 @@ const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card
  data:()=>`<b class="shtt">Your data and privacy</b><div class="set in"><button data-act="backup">Save a backup file<span class="v">${ic('dl',16)}</span></button><button data-act="restore">Restore from a backup<span class="v">${ic('reset',16)}</span></button>${IOS&&!STANDALONE?`<button data-act="install">Add to Home Screen<span class="v">${ic('plus',16)}</span></button>`:''}</div>
  <p class="mute" style="font-size:12px;margin:8px 4px 0">Your plan, chats and Donxy's memory are saved on this phone only. Questions to Donxy go to Google's Gemini to be answered. Save a backup now and then, especially before changing phones.</p>
  <div class="set in" style="margin-top:10px"><a href="privacy.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:inherit;text-decoration:none;font-weight:700">Privacy policy<span class="v">›</span></a></div>`,
- dev:()=>devCard()};
+ dev:()=>devCard(),av:()=>avSheet()};
 function meSheet(k){st.meSheet=k;sheet(MESHEET[k]())}
 function hoursSheet(){sheet(`<b style="font-size:18px">Study hours</b>
  <label class="fld" style="margin-top:12px">${ic('clock',20)}<span style="flex:1"><small>Weekdays</small><span class="row" style="gap:8px"><input type="time" id="wd0" value="${hm(D.hours.wd[0])}"> to <input type="time" id="wd1" value="${hm(D.hours.wd[1])}"></span></span></label>
@@ -3231,6 +3264,7 @@ function go0(tab){st.sv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechS
    EVENTS
    ===================================================================== */
 function addSub(n){n=n.trim().replace(/\s+/g,' ');if(n.length<2)return;replan();if(!D.subs.some(x=>x.toLowerCase()===n.toLowerCase()))D.subs.push(n);save()}
+document.addEventListener('change',e=>{if(e.target.id==='avfile'){avPhoto(e.target.files[0]);e.target.value=''}});
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,[data-act],[data-tab],[data-ptab],[data-scat]');if(!t)return;const d=t.dataset;
  if(e.target===$('#sheet')){closeSheet();return}
@@ -3263,6 +3297,7 @@ document.addEventListener('click',e=>{
  if(d.tick){const k=d.tick;if(D.done[k])delete D.done[k];else{D.done[k]=true;D.xp+=5;t.closest('.tc')?.classList.add('pop')}save();setTimeout(render,D.done[k]?380:0);return}
  if(d.mlearn){st.lf=d.mlearn;go('learn');return}
  if(d.mes){meSheet(d.mes);return}
+ if(d.avset!==undefined){const i=+d.avset;D.avatar=i<0?null:{k:'e',v:i};save();render();return}
  if(d.dmode){st.dmode=st.dmode===d.dmode?null:d.dmode;render();return}
  if(d.ask){dxAsk(d.ask);return}
  if(d.pic!==undefined){showPic(+d.pic);return}
