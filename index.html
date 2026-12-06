@@ -2270,6 +2270,27 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .sdm-p i{display:block;height:6px;border-radius:6px;opacity:.75}.sdm-p em{position:absolute;top:6px;right:8px;font-style:normal;font-size:16px}
 .sdm b{font-size:13.5px}.sdm small{font-size:11px;color:var(--mute);font-weight:600;line-height:1.25}
 .screen.dk .sdm button{background:rgba(255,255,255,.06)}
+/* ===== Setup pages: floating doodles + intro-style motion ===== */
+.sfx{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sfx .od{position:absolute;fill:none;stroke:#8C6CF5;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.38;animation:odfloat var(--d) var(--dl) ease-in-out infinite alternate}
+.sfx .od .fill{fill:#FFB23E;stroke:none}.sfx .od.star{opacity:.75;animation:odtw calc(var(--d)*.5) var(--dl) ease-in-out infinite alternate}
+.sfx-w{position:absolute;left:0;top:0;width:42%;height:12%;background:linear-gradient(135deg,#5B2EE6,#A98BFF);border-radius:0 0 100% 0/0 0 100% 0;opacity:.14;animation:obsway 9s ease-in-out infinite alternate;transform-origin:0 0}
+.sfx-b{position:absolute;right:10%;top:7%;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0%,#C8B6FF 22%,#7B55F0 62%,#4B22C8 100%);opacity:.6;animation:obfloat 4.5s ease-in-out infinite alternate}
+.screen.dk .sfx .od{stroke:#B9A6FF;opacity:.22}
+.sfxc{position:relative;z-index:1}
+.sfxc.go>*{animation:obup .6s cubic-bezier(.2,1,.3,1) both}
+.sfxc.go>*:nth-child(2){animation-delay:.06s}.sfxc.go>*:nth-child(3){animation-delay:.12s}.sfxc.go>*:nth-child(4){animation-delay:.18s}.sfxc.go>*:nth-child(5){animation-delay:.24s}.sfxc.go>*:nth-child(6){animation-delay:.3s}.sfxc.go>*:nth-child(7){animation-delay:.36s}.sfxc.go>*:nth-child(n+8){animation-delay:.42s}
+.sfxc.go .sdm button,.sfxc.go .styles>button{animation:obpop2 .55s cubic-bezier(.2,1.4,.4,1) both}
+.sfxc.go .sdm button:nth-child(2),.sfxc.go .styles>button:nth-child(2){animation-delay:.1s}.sfxc.go .sdm button:nth-child(3),.sfxc.go .styles>button:nth-child(3){animation-delay:.2s}.sfxc.go .styles>button:nth-child(4){animation-delay:.3s}.sfxc.go .styles>button:nth-child(5){animation-delay:.4s}
+@keyframes obpop2{from{opacity:0;transform:scale(.88) translateY(14px)}}
+/* chosen card: a soft glow that breathes */
+.sdm button.on,.sfxc .styles>button.on{animation:none;box-shadow:0 0 0 0 rgba(124,92,240,.4),0 14px 26px -18px rgba(91,46,230,.7)}
+.sfxc .sdm button.on::after,.sfxc .styles>button.on::after{content:"✓";position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#8E6BFF,#6A51E3);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;animation:pop2 .4s cubic-bezier(.2,1.6,.4,1) both}
+.sdm button,.sfxc .styles>button{position:relative}
+.sfxc .sdm button:active,.sfxc .styles>button:active{transform:scale(.96)}
+@keyframes pop2{from{transform:scale(0)}}
+.sfxc .sdm-p{transition:transform .35s cubic-bezier(.2,1,.3,1)}.sfxc .sdm button.on .sdm-p{transform:perspective(500px) rotateX(6deg) translateY(-2px)}
+.screen:has(.sfx) .doodles{display:none}
 </style>
 </head>
 <body>
@@ -4825,6 +4846,8 @@ function render(){if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('l
  else h={home,plan:planScreen,learn,me,donxy:donxyScreen}[st.tab]();
  const ci=$('#chatin'),showCi=inApp&&st.tab==='donxy'&&!st.play;ci.hidden=!showCi;$('#screen').classList.toggle('chat',showCi);
  if(showCi)$('#dq').placeholder=st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise',doc:'Document',img:'Image'}[st.dmode]+(st.dmode==='doc'?': what should I write?':st.dmode==='img'?': what should I draw?':': which topic?'):'Ask Donxy anything…';
+ // Setup pages: the intro's floating doodles behind, and each page's parts glide in like the intro.
+ if(st.stage==='setup'){const k=st.sstep+'|'+(st.prog||'')+(st.progPick?1:0);h=`<div class="sfx" aria-hidden="true">${OBDOOD.map(([n,x,y,z],i)=>`<svg class="od ${n}" viewBox="0 0 64 64" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;--d:${7+(i*5)%6}s;--dl:${-(i*1.3)%6}s;--r:${i%2?-1:1}">${DOODLE[n]}</svg>`).join('')}<i class="sfx-w"></i><i class="sfx-b"></i></div><div class="sfxc ${setup.k!==k?'go':''}">${h}</div>`;setup.k=k}
  view.innerHTML=(st.stage==='focus'||st.stage==='intro')?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'');
  if(st.meSheet&&MESHEET[st.meSheet]&&$('#sheet').classList.contains('show'))$('#sheetBody').innerHTML='<div class="grab"></div>'+MESHEET[st.meSheet]();countUp(view)}
 function go(t,...r){if(t!=='donxy'&&st.pf)pfSet(null);return go0(t,...r)}
