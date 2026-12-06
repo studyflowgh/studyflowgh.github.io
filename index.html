@@ -2384,6 +2384,21 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nring{display:none}
 .nlevel{gap:2.5px}.nlevel i{width:3.5px}
 .nstage{padding-top:36px;overflow:visible}.norb{margin:6px 0}
+/* dark listening stage with the particle sphere and Donxy's face */
+.nstage.dark{background:radial-gradient(120% 90% at 50% 35%,#16154A 0%,#0B0A26 60%,#07061A 100%)!important;color:#E9E6FF;box-shadow:0 26px 50px -26px rgba(20,10,80,.9)!important;padding:18px 16px 22px}
+.nstage.dark .ntime{color:#fff}.nstage.dark small{color:#A9A3D6!important}
+.nsph{position:relative;width:min(300px,82vw);aspect-ratio:1;display:grid;place-items:center}
+.nsph canvas{position:absolute;inset:-10%;width:120%;height:120%}
+.nface{position:relative;z-index:2;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 0 30px rgba(120,130,255,.45),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .15s}
+.nface:active{transform:scale(.94)}
+.nfx{width:52px;height:52px;display:block}.nfx svg{width:100%;height:100%}
+.nface em{position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#FF6B8A,#E0457B);box-shadow:0 4px 10px rgba(224,69,123,.6)}
+.nstage:not(.live) .nface em{background:linear-gradient(135deg,#8E6BFF,#6A51E3);font-size:13px}
+.nstage.live:not(.paused) .nface{animation:nfacepulse 2.2s ease-in-out infinite}
+@keyframes nfacepulse{50%{box-shadow:0 0 46px rgba(140,150,255,.7),inset 0 1px 0 rgba(255,255,255,.4)}}
+.nstage.dark .nlevel i{background:linear-gradient(#6FE7FF,#8E6BFF 60%,#E58BF0)}
+.nsph canvas{filter:drop-shadow(0 0 3px rgba(120,140,255,.75)) drop-shadow(0 0 10px rgba(110,90,255,.35))}
+.nstage.dark *{text-shadow:none!important}
 </style>
 </head>
 <body>
@@ -4747,9 +4762,9 @@ function nChips(){const kind=NREC.kind;return `<div class="chips nkind">${Object
 function notesRecorder(){const on=!!NREC.rec,sec=nElapsed();
   return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="${on?'nrecstop':'nrecback'}" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">${on?'Recording…':'Record a lesson'}</b><div class="mute" style="font-size:12px">${on?esc(NREC.kind==='church'?(NREC.course||'Church service'):NREC.course||NK[NREC.kind][1]):'Choose what you\'re recording'}</div></div></div>
   ${on?'':`<h2>What is it?</h2>${nChips()}`}
-  <div class="nstage in ${on?'live':''} ${NREC.paused?'paused':''}">
-   <div class="norb" id="norb"><i class="ob1"></i><i class="ob2"></i><i class="ob3"></i><i class="ohalo"></i>${Array.from({length:8},(_,i)=>`<i class="odot" style="--a:${i*45}deg;--d:${3+i%3}s"></i>`).join('')}
-    <button class="nbig" data-act="${on?(NREC.paused?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(NREC.paused?'Resume':'Pause'):'Start recording'}">${on?(NREC.paused?'▶':'❚❚'):'🎙️'}</button></div>
+  <div class="nstage dark in ${on?'live':''} ${NREC.paused?'paused':''}">
+   <div class="nsph" id="norb"><canvas id="nsph" aria-hidden="true"></canvas>
+    <button class="nface" data-act="${on?(NREC.paused?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(NREC.paused?'Resume':'Pause'):'Start recording'}"><span class="nfx">${DONXY()}</span><em>${on?(NREC.paused?'▶':'❚❚'):'●'}</em></button></div>
    <b class="ntime" id="ntime">${on?nClock(sec):'Tap to start'}</b>
    <div class="nlevel" id="nlevel">${Array.from({length:28},()=>'<i></i>').join('')}</div>
    <small class="mute">${on?(NREC.paused?'Paused':IOS?'On iPhone, keep StudyFlow open with the screen on (the screen stays awake for you). Locking the phone pauses the recording.':'Keep StudyFlow open. For screen-off recording, use the StudyFlow Android app.'):'Put the phone near the speaker, face up. Quiet voices are boosted automatically.'}</small>
@@ -4903,6 +4918,34 @@ function notesClick(d){
     case 'ndel':{const x=D.notes.find(n=>n.id===st.nv.id);if(x&&confirm('Delete this note'+(x.parts.length?' and its recording':'')+'?')){x.parts.forEach(slDel);D.notes=D.notes.filter(n=>n!==x);save();st.nv={};render()}return true}}
   return false}
 if(location.search.includes('dbg=1'))Object.assign(window,{notesMake,nSplit,NREC});
+
+/* The listening sphere: thousands of glowing points on a turning globe, with ribbons of light that flow
+   across it and swell with the voice (like a living, breathing orb). Drawn on a canvas, about 60 frames a second. */
+const NSPH={pts:null,t:0,raf:0};
+function nSphereInit(){const N=2600,g=Math.PI*(3-Math.sqrt(5)),p=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=g*i;p.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.random()])}NSPH.pts=p}
+function nSphereLoop(){NSPH.raf=requestAnimationFrame(nSphereLoop);const c=document.getElementById('nsph');if(!c)return;
+  if(!NSPH.pts)nSphereInit();const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W)return;
+  if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const live=!!NREC.rec&&!NREC.paused,lv=live?(NREC.lv||0):0;NSPH.t+=live?.016+lv*.03:.006;const t=NSPH.t;
+  const R=Math.min(W,H)*.34*(1+lv*.12);
+  // soft rim glow behind the points
+  {const gr=x.createRadialGradient(W/2,H/2,R*.6,W/2,H/2,R*1.25);gr.addColorStop(0,'rgba(60,70,220,0)');gr.addColorStop(.7,`rgba(90,100,255,${.10+lv*.15})`);gr.addColorStop(1,'rgba(60,70,220,0)');x.fillStyle=gr;x.fillRect(0,0,W,H)}
+  const cx=W/2,cy=H/2,ry=t*.35,rx=.35+Math.sin(t*.2)*.15,cr=Math.cos(ry),sr=Math.sin(ry),cxr=Math.cos(rx),sxr=Math.sin(rx);
+  x.globalCompositeOperation='lighter';
+  for(const [px,py,pz,k] of NSPH.pts){
+    // ribbons: bands of light that drift and twist over the globe
+    const lat=Math.asin(py),lon=Math.atan2(pz,px);
+    const band=Math.sin(lat*3.2+Math.sin(lon*2+t*.9)*1.4+t*.7),band2=Math.sin(lon*3-lat*2.2-t*.6+Math.cos(lat*4+t)*0.8);
+    const rib=Math.max(0,band)**10+Math.max(0,band2)**12;
+    const wob=1+.035*Math.sin(lat*6+t*2+k*3)+rib*(.05+lv*.22)+lv*.06*Math.sin(k*40+t*8);
+    let X=px*wob,Y=py*wob,Z=pz*wob;const X1=X*cr+Z*sr,Z1=-X*sr+Z*cr,Y1=Y*cxr-Z1*sxr,Z2=Y*sxr+Z1*cxr;
+    const f=2.6/(2.6+Z2),sx=cx+X1*R*f,sy=cy+Y1*R*f,depth=(1-Z2)/2;
+    const a=(.05+depth*.28+rib*.85)*(live?1:.8),sz=(.45+depth*.85+rib*1.3)*f;
+    x.fillStyle=rib>.25?(band2>band?`rgba(229,139,240,${a})`:`rgba(111,231,255,${a})`):`rgba(${110+depth*40|0},${120+depth*40|0},255,${a})`;
+    if(rib>.25){x.beginPath();x.arc(sx,sy,sz*.55,0,6.283);x.fill()}else x.fillRect(sx-sz/2,sy-sz/2,sz,sz)}
+  x.globalCompositeOperation='source-over'}
+if(!NSPH.raf)nSphereLoop();
 
 const CAL0={
  "version": "2026-12-05",
