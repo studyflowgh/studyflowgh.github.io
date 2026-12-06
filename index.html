@@ -2572,6 +2572,23 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nsecs button span{font-size:18px}
 .chips.wrapc{flex-wrap:wrap;overflow:visible}
 .nwpage .nwtitle,.nwpage .ntext2,.screen.dk .nwpage .nwtitle,.screen.dk .nwpage .ntext2{background:transparent!important;border:0!important;box-shadow:none!important}
+/* ---- Smart reminders ---- */
+.rtold{text-align:center}.rbell{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;font-size:28px;background:linear-gradient(140deg,#FFE29A,#FFB0C8);box-shadow:0 10px 24px -10px rgba(255,140,120,.8);animation:rshake 1.2s ease-in-out 2}
+.rtold>b{display:block;font-size:18px;margin-top:10px}
+.rmlist{display:flex;flex-direction:column;gap:8px;margin-top:14px;text-align:left}
+.rmitem{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(106,75,227,.07)}
+.rmitem>span{font-size:20px}.rmitem b{display:block;font-size:14px}.rmitem small{font-size:12px;color:var(--mute);font-weight:600}
+.ralert{text-align:center;padding-top:4px}
+.rring{position:relative;width:84px;height:84px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:linear-gradient(140deg,#FF8FA6,#B467F0);box-shadow:0 14px 30px -10px rgba(220,80,160,.8);animation:rshake .9s ease-in-out 3}
+.rring::before,.rring::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,120,170,.5);animation:rpulse 1.6s ease-out infinite}.rring::after{animation-delay:.8s}
+.ralert small{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#C23C78}
+.ralert>b{display:block;font-size:20px;line-height:1.25;margin:6px 0 4px}.ralert p{font-size:13.5px;margin:0}
+.rlink{border:0;background:none;color:#6A4BE3;font-weight:800;font-family:inherit;font-size:13px;margin-top:10px}
+@keyframes rshake{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+@keyframes rpulse{from{transform:scale(.9);opacity:1}to{transform:scale(1.35);opacity:0}}
+.remrow{width:100%;padding:12px 14px;margin-bottom:8px;gap:12px;border:0;font-family:inherit;color:var(--ink)}
+.remrow .tile{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#FFF1D6}
+.remrow b{display:block;font-size:14px}.remrow small{font-size:12px;color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
@@ -2994,8 +3011,9 @@ function home(){if(st.nv)return notesScreen();if(st.sv)return slidesScreen();
 function installBanner(){if(!IOS||STANDALONE)return '';return `<button class="card row in" style="width:100%;text-align:left;gap:12px;margin:12px 0 0;padding:12px 14px" data-act="install"><span class="tile" style="background:#EFEAFF;color:#5B3BDB">${ic('dl',20)}</span><div style="flex:1"><b style="font-size:14px">Add StudyFlow to your Home Screen</b><div class="mute" style="font-size:12px">It opens full screen, like an app. 3 quick taps.</div></div></button>`}
 function reminderCard(){if(!IOS&&!/android/i.test(navigator.userAgent))return '';
  return `<div class="card in" style="margin-top:14px;padding:14px 16px"><div class="row" style="gap:12px"><span class="tile" style="background:#FFE4F1;color:#B02A5E">${ic('bell',20)}</span><div style="flex:1"><b style="font-size:14px">Get reminders</b><div class="mute" style="font-size:12px">Add your classes, study sessions and quiet time to your phone's Calendar, with alerts.</div></div></div><button class="pill soft full" style="margin-top:10px" data-act="ics">Add to Calendar</button></div>`}
-function dueSoon(){const t=D.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);if(!t.length)return '';
- return `<h2>Due soon <button data-act="totasks">All tasks →</button></h2>`+t.map(taskRow).join('')}
+function dueSoon(){const t=D.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);
+ const ev=(D.rems||[]).filter(r=>!r.done&&!r.tid&&r.date>=todayStr()&&daysLeft(r.date)<=7).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);if(!t.length&&!ev.length)return '';
+ return `<h2>Due soon <button data-act="totasks">All tasks →</button></h2>`+t.map(taskRow).join('')+ev.map(r=>`<button class="card row in remrow" data-act="remnote" data-nid="${r.nid}"><span class="tile">${RK[r.kind][0]}</span><div style="flex:1;text-align:left"><b>${esc(r.title)}</b><small>${rWhen(r)}</small></div></button>`).join('')}
 function daysLeft(due){const a=new Date(todayStr()+'T00:00'),b=new Date(due+'T00:00');return Math.round((b-a)/864e5)}
 function taskRow(x){const n=daysLeft(x.due);return `<div class="card row in" style="padding:12px 14px;margin-bottom:8px;gap:12px"><button class="ibtn" data-taskdone="${x.id}" aria-label="Mark done" style="${x.done?'background:var(--violet);color:#fff':''}">${x.done?'✓':''}</button><div style="flex:1"><b style="font-size:14px;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.title)}</b><div class="mute" style="font-size:12px">${esc(x.sub||'')}${x.sub?' · ':''}due ${new Date(x.due+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div></div>${x.done?'':`<span class="left" style="font-size:12px;font-weight:800">${n<0?'Late':n===0?'Today':n+' day'+(n>1?'s':'')}</span>`}</div>`}
 /* The developer's profile card: shown in the chat when a student asks who made StudyFlow. Contact is by link only. */
@@ -3869,8 +3887,10 @@ function ics(){
  // Holidays and special days for the next 3 months, with the greeting at 7:00 AM.
  {const t0=todayStr(),t1=todayStr(new Date(Date.now()+92*864e5));calItems().filter(x=>x.date>=t0&&x.date<=t1).forEach(x=>{const ds=x.date.replace(/-/g,'');
   L.push('BEGIN:VEVENT','UID:h'+ds+x.name.replace(/[^A-Za-z]/g,'').slice(0,12)+'@studyflow','DTSTAMP:'+stamp,'DTSTART:'+ds+'T070000','DTEND:'+ds+'T071000','SUMMARY:'+(x.emoji+' '+x.name).replace(/[,;]/g,' '),'DESCRIPTION:'+x.msg.replace(/[,;]/g,' '),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x.msg.replace(/[,;]/g,' '),'TRIGGER:PT0S','END:VALARM','END:VEVENT')})}
+ // Reminders Donxy found in notes (deadlines, tests, events, things to bring...).
+ L.push(...rIcsEvents(D.rems||[],stamp));
  L.push('END:VCALENDAR');return L.join('\r\n')}
-async function exportIcs(){const n=D.classes.length+[0,1,2,3,4,5,6].reduce((a,d)=>a+planDay(d).length,0)+(D.qt.on&&qtOn()?21:0)+(D.nudges!==false?42:0);
+async function exportIcs(){const n=(D.rems||[]).filter(r=>!r.done&&r.date>=todayStr()).length+D.classes.length+[0,1,2,3,4,5,6].reduce((a,d)=>a+planDay(d).length,0)+(D.qt.on&&qtOn()?21:0)+(D.nudges!==false?42:0);
  if(!n){notify('Nothing to add yet','Add classes or subjects first.');return}
  const blob=new Blob([ics()],{type:'text/calendar'}),file=new File([blob],'StudyFlow.ics',{type:'text/calendar'});
  sheet(`<b style="font-size:18px">Add ${n} reminders to Calendar</b><p class="mute" style="font-size:13px;margin:4px 0 12px">Your iPhone shows the events. Tap <b>Add All</b>, choose a calendar, and you're done. If you change your plan later, add them again (delete the old StudyFlow events first).</p>
@@ -4054,7 +4074,7 @@ function slFileView(d){const u=SL.url&&SL.url.id===d.id?SL.url.u:null;
    <div class="row" style="gap:8px;margin-top:10px"><a class="pill full" style="text-decoration:none;justify-content:center" href="${u}" target="_blank" rel="noopener" download="${esc(d.name)}">Open full screen</a><button class="pill full soft" data-act="slfshare">Share file</button></div>`}
 function slidesClick(d,t){
   if(d.sldlas){const x=D.decks.find(x=>x.id===st.sv.deck);if(!x)return true;closeSheet();const md=`# ${x.course}: summary\n\n*From ${x.name}, written by Donxy in StudyFlow*\n\n`+x.notes,q=x.course+' summary';
-    toast(d.sldlas==='pdf'?'Making your PDF…':'Making your Word file…');(d.sldlas==='pdf'?savePdf:saveDocx)(md,q);return true}
+    toast(d.sldlas==='pdf'?'Making your PDF…':'Making your Word file…');(d.sldlas==='pdf'?savePdf:saveDocx)(md,q,safeName(x.course+' - Summary - '+x.name.replace(/\.[a-z0-9]+$/i,'')+' - '+fileDate(x.at||x.id)).slice(0,90));return true}
   if(d.slview){st.sv=Object.assign({},st.sv,{view:d.slview});render();return true}
   if(ttClick(d)||chatClick(d))return true;
   if(d.slcourse){SL.course=d.slcourse;document.querySelectorAll('[data-slcourse]').forEach(b=>b.classList.toggle('on',b===t));const x=$('#slcx');if(x)x.value='';return true}
@@ -4317,10 +4337,13 @@ function mdToDocx(md){
     {name:'_rels/.rels',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},
     {name:'word/_rels/document.xml.rels',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>')},
     {name:'word/document.xml',data:enc.encode(doc)},{name:'word/styles.xml',data:enc.encode(styles)}])}
+// Dates in file names, e.g. "6 Dec 2026", so students can tell their files apart at a glance.
+const fileDate=(t)=>new Date(t||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const safeName=s=>String(s).replace(/[\\/:*?"<>|#]+/g,'').replace(/\s+/g,' ').trim();
 const docTitle=(md,q)=>{const h=(md.split('\n').find(l=>/^\s*#\s+/.test(l))||'').replace(/^\s*#\s+/,'').replace(/\*/g,'').trim();
   return (h||(q||'Donxy answer').replace(/^[^:]{0,80}:\s*/,'')).replace(/[\\/:*?"<>|]+/g,'').slice(0,60).trim()||'Donxy document'};
-async function saveDocx(md,q){
-  const name=docTitle(md,q)+'.docx';
+async function saveDocx(md,q,fname){
+  const name=(fname||docTitle(md,q)+' - '+fileDate())+'.docx';
   const file=new File([mdToDocx(md)],name,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
@@ -4347,9 +4370,9 @@ async function mdToPdf(md){
     else put(line,11,false)}
   const n=pdf.getNumberOfPages();for(let k=1;k<=n;k++){pdf.setPage(k);pdf.setFont('helvetica','normal');pdf.setFontSize(8.5);pdf.setTextColor(120,115,140);pdf.text('Made with Donxy in StudyFlow',M,H-28);pdf.text(k+' / '+n,W-M,H-28,{align:'right'})}
   return pdf.output('blob')}
-async function savePdf(md,q){
+async function savePdf(md,q,fname){
   let blob;try{blob=await mdToPdf(md)}catch(e){toast('Couldn\'t make the PDF. Check your connection and try again.');return}
-  const name=docTitle(md,q)+'.pdf',file=new File([blob],name,{type:'application/pdf'});
+  const name=(fname||docTitle(md,q)+' - '+fileDate())+'.pdf',file=new File([blob],name,{type:'application/pdf'});
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('Saved '+name)}
 
@@ -5057,6 +5080,10 @@ const NTOOLS=[
  ['def','<path d="M4 19l4.5-12h1L14 19M6 15h6M16 11h4M16 15h4M16 19h4"/>','Term','A word and its meaning'],
  ['due','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>','Deadline','An assignment with a due date'],
 ];
+// File name: "Database Systems - Normalisation - 6 Dec 2026" (course, topic, date), easy to find later.
+function nFileName(x){const parts=[x.kind==='church'?(x.course||'Church service'):nTitle(x)];if(x.topic&&x.topic.toLowerCase()!==parts[0].toLowerCase())parts.push(x.topic);parts.push(fileDate(x.at));return safeName(parts.join(' - ')).slice(0,90)}
+// The document starts with the title, then the course, day and time.
+function nDocMd(x){const body=x.md.replace(/^#\s+.*\n+(\*[^\n]*\*\n+)?/,'');return `# ${x.topic||nTitle(x)}\n*${x.topic?nTitle(x)+' · ':''}${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}*\n\n`+nPrep(body)}
 const nPrep=md=>md.replace(/^(\s*)- \[ \] /gm,'$1- ☐ ').replace(/^(\s*)- \[x\] /gim,'$1- ☑ ');
 function nDraft(){if(st.nv.edit)return;const t=$('#ntext'),tp=$('#ntopic');D.ndraft={md:t?t.value:(D.ndraft?.md||''),topic:tp?tp.value:(D.ndraft?.topic||''),at:Date.now()};save();
   const s=$('#nsaved');if(s)s.textContent='Saved '+t12(new Date().getHours()*60+new Date().getMinutes())}
@@ -5151,7 +5178,7 @@ async function notesMake(){if(nBusy||!navigator.onLine)return;const x=D.notes.fi
       const merged=await nAsk([{text:all.map((p,i)=>`--- PART ${i+1} ---\n${p.md}`).join('\n\n')}],`You join notes written from parts of one ${x.kind==='church'?'church service':'lecture'} into ONE clean set of notes with the same Markdown headings. Keep ALL the detail: every explanation, example, definition, assignment, deadline, announcement and exam hint. Only remove exact repeats where parts overlap; never shorten or summarise. Keep the order of the lesson. Reply with the notes only.`);
       out={md:merged.replace(/```tasks[\s\S]*?```/,'').trim(),tasks:all.flatMap(p=>p.tasks).filter((t,i,a)=>a.findIndex(y=>y.title.toLowerCase()===t.title.toLowerCase())===i)}}
     x.md=`# ${nTitle(x)}\n*${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}*\n\n`+out.md.replace(/^#\s+.*\n+/,'');x.tasks=out.tasks;x.status='ready';delete x.pieces;save();nRefresh();
-    notify('📝 Your notes are ready',nTitle(x)+(x.tasks.length?` · ${x.tasks.length} assignment${x.tasks.length>1?'s':''} found`:''))}
+    notify('📝 Your notes are ready',nTitle(x)+(x.tasks.length?` · ${x.tasks.length} assignment${x.tasks.length>1?'s':''} found`:''));setTimeout(()=>rScan(x),1500)}
   catch(e){x.status='failed';x.error=(e&&e.message&&!/^\[/.test(e.message)?e.message:dxFriendly(e));save();nRefresh()}
   finally{nBusy=false;setTimeout(notesMake,1500)}}
 function nRefresh(){if(st.nv&&!st.nv.rec&&!st.nv.write){const y=view.scrollTop;render();view.scrollTop=y}}
@@ -5172,7 +5199,7 @@ function notesClick(d){
   if(d.ntab){st.nv.tab=d.ntab;render();return true}
   if(d.ntask!=null){const x=D.notes.find(n=>n.id===st.nv.id),t=x&&(x.tasks||[]).filter(t=>!t.added)[+d.ntask];if(!t)return true;
     D.tasks.push({id:Date.now(),title:t.title,sub:x.kind==='church'?'':x.course,due:t.due||todayStr(),done:false});t.added=true;save();toast('Added to your tasks');render();return true}
-  if(d.ndlas){const x=D.notes.find(n=>n.id===st.nv.id);if(!x)return true;closeSheet();toast(d.ndlas==='pdf'?'Making your PDF…':'Making your Word file…');(d.ndlas==='pdf'?savePdf:saveDocx)(x.md,nTitle(x)+' notes');return true}
+  if(d.ndlas){const x=D.notes.find(n=>n.id===st.nv.id);if(!x)return true;closeSheet();toast(d.ndlas==='pdf'?'Making your PDF…':'Making your Word file…');(d.ndlas==='pdf'?savePdf:saveDocx)(nDocMd(x),nTitle(x)+' notes',nFileName(x));return true}
   switch(d.act){
     case 'nbanx':D.nbanX=d.nbk||'new';save();render();return true;
     case 'notesopen':D.notesSeen=true;save();st.nv={};st.tab='home';st.stage='app';closeSheet();render();view.scrollTop=0;return true;
@@ -5188,9 +5215,9 @@ function notesClick(d){
     case 'nreccancel':if(confirm('Discard this recording?'))nStop(false);return true;
     case 'nsave':{const t=nCurMd().trim(),topic=($('#ntopic')?.value||'').trim();if(!t){toast('Type something first');return true}
       const md=(topic&&!t.startsWith('# ')?'# '+topic+'\n\n':'')+t;
-      if(st.nv.edit){const x=D.notes.find(n=>n.id===st.nv.edit);if(x){x.md=t;x.topic=topic;if(x.typed)x.tasks=nTyped(t).map(o=>({...o,added:(x.tasks||[]).some(y=>y.title===o.title&&y.added)}));save();st.nv={id:x.id};toast('Saved');render()}return true}
+      if(st.nv.edit){const x=D.notes.find(n=>n.id===st.nv.edit);if(x){x.md=t;x.topic=topic;if(x.typed)x.tasks=nTyped(t).map(o=>({...o,added:(x.tasks||[]).some(y=>y.title===o.title&&y.added)}));save();st.nv={id:x.id};toast('Saved');render();rScan(x)}return true}
       if((NREC.kind==='class'||NREC.kind==='study')&&!NREC.course){nDraft();nCtxSheet();toast('Choose the course first');return true}
-      const x={id:Date.now(),kind:NREC.kind,course:NREC.course,topic,at:Date.now(),parts:[],status:'ready',typed:true,md:t,tasks:nTyped(t)};D.notes.push(x);D.ndraft=null;save();st.nv={id:x.id};toast('Note saved');render();return true}
+      const x={id:Date.now(),kind:NREC.kind,course:NREC.course,topic,at:Date.now(),parts:[],status:'ready',typed:true,md:t,tasks:nTyped(t)};D.notes.push(x);D.ndraft=null;save();st.nv={id:x.id};toast('Note saved');render();rScan(x);return true}
     case 'ntidy':nTidy();return true;
     case 'nwctx':nDraft();nCtxSheet();return true;
     case 'nwsecs':nSecSheet();return true;
@@ -5260,6 +5287,111 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.id!=='ntext'||e.ke
   const m=line.match(/^(\s*)(- \[ \] |- 📅 |- |\* |(\d+)\. |> )/);if(!m)return;e.preventDefault();
   if(line.trim()===m[2].trim()){t.setRangeText('',ls,a,'end');nDraft();return}
   const next=m[3]?`${m[1]}${+m[3]+1}. `:m[2]==='- 📅 '?m[1]+'- ':m[2]==='> '?'':m[1]+m[2];t.setRangeText('\n'+next,a,t.selectionEnd,'end');nCount()});
+
+/* ===================== Smart reminders from notes =====================
+   When a note is saved (typed) or made (from a recording), Donxy reads it and finds anything that needs a reminder:
+   deadlines, assignments, tests, quizzes, exams, presentations, meetings, events and programmes, things to bring or
+   prepare, readings due before a date, and venue or time changes. Nobody is asked: reminders are set automatically.
+   - Works offline: a quick on-phone reader finds dated items straight away; Donxy (online) adds anything it missed.
+   - Everything is stored on the phone, so reminders keep working with no internet.
+   - Deadlines, tests and exams also go into Tasks (Plan and "Due soon" on Home).
+   - Reminders show as a full alert inside the app, and can be added to the phone's Calendar so they ring even when
+     StudyFlow is closed (iPhone web apps cannot ring on their own). */
+const RK={deadline:['📝','Deadline'],exam:['🎓','Exam'],test:['🧪','Test'],event:['📣','Event'],meeting:['👥','Meeting'],bring:['🎒','Bring'],reading:['📖','Read before'],other:['⏰','Reminder']};
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],WDAY=['sun','mon','tue','wed','thu','fri','sat'];
+const rIso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+// "13 Dec", "Dec 13th", "13/12", "2026-12-13", "Friday", "next Monday", "tomorrow", "today", "tonight"
+function rDate(s,base){base=base||new Date();base=new Date(base.getFullYear(),base.getMonth(),base.getDate());s=s.toLowerCase();let m;
+  if((m=s.match(/\b(20\d\d)-(\d\d)-(\d\d)\b/)))return m[0];
+  const fix=d=>{if(d<base&&(base-d)>20*864e5)d.setFullYear(d.getFullYear()+1);return rIso(d)};
+  if((m=s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s*(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/)))return fix(new Date(base.getFullYear(),MON.indexOf(m[2]),+m[1]));
+  if((m=s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/)))return fix(new Date(base.getFullYear(),MON.indexOf(m[1]),+m[2]));
+  if((m=s.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/))&&+m[2]<=12)return fix(new Date(m[3]?(+m[3]<100?2000+ +m[3]:+m[3]):base.getFullYear(),+m[2]-1,+m[1]));
+  if(/\btomorrow\b/.test(s))return rIso(new Date(base.getTime()+864e5));
+  if(/\b(today|tonight|this evening)\b/.test(s))return rIso(base);
+  if((m=s.match(/\b(next\s+)?(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/))){let k=(WDAY.indexOf(m[2])-base.getDay()+7)%7;if(k===0)k=7;if(m[1]&&k<7)k+=7;return rIso(new Date(base.getTime()+k*864e5))}
+  if(/\bnext week\b/.test(s))return rIso(new Date(base.getTime()+7*864e5));
+  return ''}
+function rTime(s){const m=s.toLowerCase().match(/\b(\d{1,2})(?::|\.)?(\d{2})?\s*(am|pm)\b|\b([01]?\d|2[0-3]):([0-5]\d)\b/);if(!m)return '';
+  if(m[3]){let h=+m[1]%12;if(m[3]==='pm')h+=12;return pad(h)+':'+(m[2]||'00')}return pad(+m[4])+':'+m[5]}
+function rKind(s){s=s.toLowerCase();return /\bexam|mid-?sem|final paper\b/.test(s)?'exam':/\b(test|quiz|ia\b|interim)/.test(s)?'test':/\b(assignment|homework|project|submit|submission|due|deadline|essay|report|lab report|presentation)\b/.test(s)?'deadline'
+  :/\b(meeting|rehearsal|practice|fellowship|prayer meeting|bible study|choir)\b/.test(s)?'meeting':/\b(bring|come with|carry)\b/.test(s)?'bring':/\b(read|reading|chapter)\b/.test(s)?'reading'
+  :/\b(event|programme|program|service|crusade|conference|seminar|workshop|venue|moved to|changed to|outing|retreat|harvest|anniversary)\b/.test(s)?'event':''}
+// Takes the date and time words off the end: "Group meeting tomorrow at 4pm" → "Group meeting".
+function rClean(t){t=t.replace(/\s*\((?:due|by|on|before)[^)]*\)\s*$/i,'');const tail=/\s+(?:(?:is|are|will be|due|by|on|before|until|this|next|at|from|in|the)\s+)*(?:\d{1,2}(?:[:.]\d\d)?\s*(?:am|pm)|\d{1,2}:\d\d|(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today|tonight|this evening|next week|\d{1,2}(?:st|nd|rd|th)?(?:\s+of)?\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?|\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)\s*[,.;:]?$/i;
+  for(let i=0;i<4&&tail.test(t);i++)t=t.replace(tail,'');return t.trim().replace(/[,:;.\-–]+$/,'')}
+// The on-phone reader: any line with something to remember and a date.
+function rLocal(md,at){const out=[];const base=new Date(at||Date.now());
+  md.split('\n').forEach(l=>{const raw=l.replace(/[*_#>`]/g,'').replace(/^\s*(-\s*(\[ \]\s*)?|\d+\.\s*)/,'').replace(/^📅\s*/,'').trim();if(raw.length<4)return;
+    const kind=rKind(raw)||(/📅/.test(l)?'deadline':/^\s*- \[ \]/.test(l)?'other':'');if(!kind)return;
+    const date=rDate(raw,base);if(!date)return;
+    const title=rClean(raw)||raw;
+    out.push({title:title.slice(0,90),date,time:rTime(raw),kind})});
+  return out}
+async function rDonxy(x){const today=todayStr(),written=todayStr(new Date(x.at));
+  const t=await nAsk([{text:(x.topic?'# '+x.topic+'\n':'')+x.md}],`You read a university student's notes${x.kind==='church'?' from a church service':''} (course or title: "${nTitle(x)}"), written on ${written}. Today is ${today}.
+List EVERYTHING the student should be reminded about later: assignments and deadlines, tests, quizzes, exams, presentations, meetings, rehearsals, events and programmes, things to bring or prepare, reading to do before a date, and venue or time changes.
+Only include items with a date or day that can be worked out (turn "next Friday", "tomorrow", "in two weeks" into real dates from the date written). Skip past dates.
+Reply with JSON only: [{"title":"short action, e.g. Submit the 3NF library schema","date":"YYYY-MM-DD","time":"HH:MM or empty","kind":"deadline|exam|test|event|meeting|bring|reading|other"}]. Reply [] if there is nothing.`);
+  const j=t.replace(/^```(?:json)?\s*|```\s*$/g,'').trim();const a=JSON.parse(j.slice(j.indexOf('['),j.lastIndexOf(']')+1)||'[]');
+  return (Array.isArray(a)?a:[]).filter(o=>o&&o.title&&/^\d{4}-\d\d-\d\d$/.test(o.date||'')).map(o=>({title:String(o.title).slice(0,90),date:o.date,time:/^\d\d:\d\d$/.test(o.time||'')?o.time:'',kind:RK[o.kind]?o.kind:'other'}))}
+const rSame=(a,b)=>a.date===b.date&&(a.title.toLowerCase().slice(0,18)===b.title.toLowerCase().slice(0,18)||a.title.toLowerCase().includes(b.title.toLowerCase().slice(0,12))||b.title.toLowerCase().includes(a.title.toLowerCase().slice(0,12)));
+// Saves what was found: deadlines, tests and exams become tasks; everything becomes a reminder.
+function rApply(x,found){D.rems=D.rems||[];const today=todayStr();let added=0;
+  found.filter(o=>o.date>=today).forEach(o=>{
+    if(D.rems.some(r=>r.nid===x.id&&rSame(r,o)))return;
+    const r={id:Date.now()+Math.floor(Math.random()*1e5),nid:x.id,title:o.title,date:o.date,time:o.time||'',kind:o.kind,sub:x.kind==='church'?'':x.course,done:false,fired:{}};
+    if(['deadline','exam','test'].includes(o.kind)&&!D.tasks.some(t=>t.due===o.date&&rSame({title:t.title,date:t.due},o))){const tid=Date.now()+Math.floor(Math.random()*1e5);D.tasks.push({id:tid,title:o.title,sub:r.sub,due:o.date,done:false,type:o.kind==='deadline'?'assignment':o.kind,nid:x.id});r.tid=tid}
+    D.rems.push(r);added++});
+  (x.tasks||[]).forEach(t=>{if(D.tasks.some(y=>y.nid===x.id&&rSame({title:y.title,date:y.due},{title:t.title,date:t.due||y.due})))t.added=true});
+  x.remScanned=x.md.length;save();return added}
+async function rScan(x,quiet){if(!x||!x.md)return;const before=(D.rems||[]).length;
+  rApply(x,rLocal(x.md,x.at));
+  if(navigator.onLine){try{rApply(x,await rDonxy(x))}catch(e){}}
+  const n=(D.rems||[]).length-before;
+  if(n>0&&!quiet){render();rTold(x,n)}}
+function rTold(x,n){const list=D.rems.filter(r=>r.nid===x.id&&!r.done).sort((a,b)=>a.date.localeCompare(b.date));
+  sheet(`<div class="rtold"><span class="rbell">⏰</span><b>Donxy set ${n} reminder${n>1?'s':''} from your note</b>
+   <div class="rmlist">${list.map(r=>`<div class="rmitem"><span>${RK[r.kind][0]}</span><div><b>${esc(r.title)}</b><small>${rWhen(r)}</small></div></div>`).join('')}</div>
+   <p class="mute" style="font-size:12.5px;margin:10px 0 12px">They're saved on your phone and work without internet. ${IOS?'Add them to Calendar too, so they ring even when StudyFlow is closed.':''}</p>
+   ${IOS||!/android/i.test(navigator.userAgent)?`<button class="pill full" data-act="remics" data-nid="${x.id}">📅 Add to Calendar (rings offline)</button>`:''}<button class="pill soft full" style="margin-top:8px" data-act="closesheet">Got it</button></div>`)}
+function rWhen(r){const d=new Date(r.date+'T12:00'),n=daysLeft(r.date);return `${n===0?'Today':n===1?'Tomorrow':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}${r.time?' · '+t12(toM(r.time)):''}${n>1?` · in ${n} days`:''}`}
+// When each reminder should go off (date, minute of day, how urgent).
+function rStages(r){const at=(k,m)=>({d:todayStr(new Date(new Date(r.date+'T12:00').getTime()-k*864e5)),m}),tm=r.time?toM(r.time):null;
+  const s={deadline:[[2,1080],[1,1080],[0,420]],exam:[[7,1080],[3,1080],[1,1080],[0,390]],test:[[3,1080],[1,1080],[0,390]],meeting:[[1,1110],[0,tm!=null?Math.max(0,tm-60):420]],
+    event:[[1,1110],[0,tm!=null?Math.max(0,tm-90):420]],bring:[[1,1170],[0,390]],reading:[[2,1110],[1,1110]],other:[[1,1110],[0,tm!=null?Math.max(0,tm-60):420]]}[r.kind]||[[1,1110],[0,420]];
+  return s.map(([k,m],i)=>({...at(k,m),k,key:'s'+i,last:i===s.length-1}))}
+function rLine(r,k){const w=k===0?(r.time?'today at '+t12(toM(r.time)):'today'):k===1?'tomorrow':`in ${k} days`;
+  return {deadline:[`📝 Due ${w}: ${r.title}`,k===0?'Finish and submit it today.':k===1?'Due tomorrow. Give it one last push tonight.':'Start now so you finish without stress.'],
+    exam:[`🎓 Exam ${w}: ${r.title}`,k===0?'You\'ve prepared for this. Stay calm and do your best!':'Revise a little every day. Quiz me can help.'],
+    test:[`🧪 Test ${w}: ${r.title}`,k===0?'Good luck! Read every question carefully.':'A quick revision session will make a big difference.'],
+    meeting:[`👥 ${r.title}`,`Coming up ${w}.`],event:[`📣 ${r.title}`,`Happening ${w}.`],bring:[`🎒 Remember to bring: ${r.title}`,k===0?'Pack it before you leave.':'Put it by your bag tonight.'],
+    reading:[`📖 Read before ${w==='today'?'today':w}: ${r.title}`,'Reading ahead makes the class much easier.'],other:[`⏰ ${r.title}`,`Coming up ${w}.`]}[r.kind]||[`⏰ ${r.title}`,`Coming up ${w}.`]}
+// In-app check: a full alert (not just a small toast) when a reminder is due, once per stage.
+function rCheck(){if(st.stage!=='app'||!D.rems||!D.rems.length)return;const now=new Date(),ds=todayStr(),m=now.getHours()*60+now.getMinutes();
+  for(const r of D.rems){if(r.done||r.date<ds)continue;if(r.tid&&D.tasks.find(t=>t.id===r.tid)?.done){r.done=true;continue}
+    const due=rStages(r).filter(s=>!r.fired[s.key]&&(s.d<ds||(s.d===ds&&m>=s.m)));if(!due.length)continue;
+    due.forEach(s=>r.fired[s.key]=1);save();const s=due[due.length-1],[t,b]=rLine(r,daysLeft(r.date));rAlert(r,t,b);return}}
+function rAlert(r,t,b){notify(t,b);try{navigator.vibrate?.([200,100,200])}catch(e){}
+  sheet(`<div class="ralert"><div class="rring"><span>${RK[r.kind][0]}</span></div><small>${RK[r.kind][1]} · ${rWhen(r)}</small><b>${esc(t.replace(/^\S+\s/,''))}</b><p class="mute">${esc(b)}</p>
+   <div class="row" style="gap:8px;margin-top:14px">${r.tid?`<button class="pill soft" style="flex:1" data-act="remdone" data-rid="${r.id}">✓ Done</button>`:''}<button class="pill" style="flex:2" data-act="closesheet">OK, got it</button></div>
+   ${r.nid&&D.notes.find(n=>n.id===r.nid)?`<button class="rlink" data-act="remnote" data-nid="${r.nid}">Open the note</button>`:''}</div>`)}
+setInterval(rCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(rCheck,1200)});setTimeout(rCheck,4000);
+// Calendar events with alarms, for reminders (used by the full calendar export and by "Add to Calendar" after a scan).
+function rIcsEvents(list,stamp){const L=[];list.filter(r=>!r.done&&r.date>=todayStr()).forEach(r=>{const ds=r.date.replace(/-/g,''),tm=r.time?toM(r.time):420,st0=ds+'T'+pad(Math.floor(tm/60))+pad(tm%60)+'00',en=ds+'T'+pad(Math.floor((tm+30)/60)%24)+pad((tm+30)%60)+'00';
+  const [t,b]=rLine(r,0),cl=s=>s.replace(/[,;\n]/g,' ');L.push('BEGIN:VEVENT','UID:r'+r.id+'@studyflow','DTSTAMP:'+stamp,'DTSTART:'+st0,'DTEND:'+en,'SUMMARY:'+cl(RK[r.kind][0]+' '+r.title),'DESCRIPTION:'+cl(b+' (from your StudyFlow notes)'));
+  rStages(r).forEach(s=>{const mins=Math.round((new Date(r.date+'T'+pad(Math.floor(tm/60))+':'+pad(tm%60))-new Date(s.d+'T'+pad(Math.floor(s.m/60))+':'+pad(s.m%60)))/60000);
+    const tr=mins<=0?'PT0S':'-PT'+mins+'M';L.push('BEGIN:VALARM','ACTION:AUDIO','TRIGGER:'+tr,'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+cl(rLine(r,daysLeft(r.date)-0)[0]),'TRIGGER:'+tr,'END:VALARM')});
+  L.push('END:VEVENT')});return L}
+function remIcs(nid){const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),list=(D.rems||[]).filter(r=>!nid||r.nid===nid);
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StudyFlow//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...rIcsEvents(list,stamp),'END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([txt],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='StudyFlow reminders.ics';document.body.appendChild(a);a.click();a.remove()}
+function remClick(d){switch(d.act){
+  case 'remics':remIcs(+d.nid||0);closeSheet();toast('Tap Add All in Calendar');return true;
+  case 'remdone':{const r=D.rems.find(x=>x.id===+d.rid);if(r){r.done=true;const t=D.tasks.find(x=>x.id===r.tid);if(t)t.done=true;save()}closeSheet();render();toast('Nice work! Marked as done');return true}
+  case 'remnote':closeSheet();st.nv={id:+d.nid};st.tab='home';render();return true}
+  return false}
+if(location.search.includes('dbg=1'))Object.assign(window,{rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd});
 
 const CAL0={
  "version": "2026-12-05",
@@ -5561,7 +5693,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.datase
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,[data-act],[data-tab],[data-ptab],[data-scat]');if(!t)return;const d=t.dataset;
  if(e.target===$('#sheet')){closeSheet();return}
- if(tourClick(d)||notesClick(d)||slidesClick(d,t)||dxClick(d))return;
+ if(tourClick(d)||notesClick(d)||remClick(d)||slidesClick(d,t)||dxClick(d))return;
  if(d.tab){go(d.tab);return}
  if(d.sub){const n=d.sub;D.subs.includes(n)?D.subs=D.subs.filter(x=>x!==n):D.subs.push(n);replan();save();render();return}
  if(d.addall){const l=d.addall==='jhs'?CAT.jhs:d.addall==='core'?SHSCORE:PROG[st.prog]||[];l.forEach(addSub);render();notify('Courses added','Tap any to remove it');return}
