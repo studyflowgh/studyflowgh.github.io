@@ -2399,6 +2399,52 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nstage.dark .nlevel i{background:linear-gradient(#6FE7FF,#8E6BFF 60%,#E58BF0)}
 .nsph canvas{filter:drop-shadow(0 0 3px rgba(120,140,255,.75)) drop-shadow(0 0 10px rgba(110,90,255,.35))}
 .nstage.dark *{text-shadow:none!important}
+/* ---- Listening stage, premium finish ---- */
+.nstage.dark{position:relative;overflow:hidden;isolation:isolate;gap:6px;padding:16px 16px 20px!important;border-radius:32px;
+  background:radial-gradient(120% 80% at 50% 38%,#17164D 0%,#0C0B2A 55%,#05041A 100%)!important;
+  box-shadow:0 30px 60px -30px rgba(18,8,90,.95),inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.05)!important}
+.nstage.dark>*{position:relative;z-index:1}
+.nau{position:absolute!important;z-index:0!important;border-radius:50%;filter:blur(46px);opacity:.55;pointer-events:none}
+.nau.a1{width:62%;height:42%;left:-14%;top:-8%;background:#3B4BFF;animation:nau1 14s ease-in-out infinite alternate}
+.nau.a2{width:58%;height:40%;right:-16%;bottom:-6%;background:#B04BE6;opacity:.38;animation:nau2 17s ease-in-out infinite alternate}
+@keyframes nau1{to{transform:translate(22%,18%) scale(1.15)}}@keyframes nau2{to{transform:translate(-20%,-16%) scale(1.1)}}
+.ngrain{position:absolute!important;inset:0;z-index:0!important;opacity:.07;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ntop{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:46px}
+.nst{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 10px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#F4F2FF;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.nst i{width:7px;height:7px;border-radius:50%;background:#FF5C7A;box-shadow:0 0 0 0 rgba(255,92,122,.7);animation:nrecdot 1.6s ease-out infinite}
+.nstage.paused .nst i{background:#FFC857;animation:none;box-shadow:0 0 8px rgba(255,200,87,.7)}
+.nst.idle i{background:#6FE7FF;animation:none;box-shadow:0 0 8px rgba(111,231,255,.8)}
+@keyframes nrecdot{0%{box-shadow:0 0 0 0 rgba(255,92,122,.7)}70%{box-shadow:0 0 0 8px rgba(255,92,122,0)}100%{box-shadow:0 0 0 0 rgba(255,92,122,0)}}
+.nwho{font-size:13px;font-weight:700;color:#CFCBF5;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nsph{width:min(310px,84vw)!important;margin:-6px 0 -10px}
+.nsph canvas{inset:-14%!important;width:128%!important;height:128%!important;filter:drop-shadow(0 0 2px rgba(140,150,255,.8)) drop-shadow(0 0 12px rgba(110,90,255,.35))!important}
+.nface{width:84px!important;height:84px!important;border:0!important;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.28),rgba(255,255,255,.06) 55%,rgba(255,255,255,.02))!important;
+  -webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 10px 30px -6px rgba(40,20,160,.8),0 0 calc(24px + var(--lv,0)*60px) rgba(130,140,255,calc(.35 + var(--lv,0)*.5))!important;
+  transform:scale(calc(1 + var(--lv,0)*.08));transition:transform .15s ease-out!important;animation:none!important}
+.nface:active{transform:scale(.93)!important}
+.nface .nfx{width:56%;height:56%;display:grid;place-items:center;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.nface .nfx svg{width:100%;height:100%}
+.nring2{position:absolute;inset:-5px;border-radius:50%;padding:1.5px;background:conic-gradient(from 0deg,rgba(111,231,255,0),#6FE7FF,#A28BFF,#EC8CE8,rgba(236,140,232,0) 75%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:nspin 3.2s linear infinite;opacity:.9}
+.nstage:not(.live) .nring2{animation-duration:7s;opacity:.55}.nstage.paused .nring2{animation-play-state:paused;opacity:.35}
+@keyframes nspin{to{transform:rotate(1turn)}}
+.nface em{display:none}
+.ntime{font-size:44px!important;font-weight:300!important;letter-spacing:.02em!important;color:#fff!important;font-variant-numeric:tabular-nums;line-height:1;
+  background:linear-gradient(180deg,#fff 30%,#B9B4F2);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.nstage:not(.live) .ntime{opacity:.45}
+.nhint{font-size:12px;color:#A39DD3!important;max-width:280px;line-height:1.45;margin-top:2px}
+.nlevel{display:none!important}
+.nctl{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin-top:14px}
+.nctl button{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;color:#E9E6FF;font:inherit;cursor:pointer}
+.nctl span{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s,background .2s}
+.nctl .mid span{width:64px;height:64px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.22)}
+.nctl .go span{background:linear-gradient(140deg,#7E8BFF,#B467F0);border:0;box-shadow:0 10px 24px -8px rgba(160,100,255,.9)}
+.nctl button:active span{transform:scale(.92)}
+.nctl em{font-style:normal;font-size:11.5px;font-weight:700;color:#BDB8E8;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){.nau,.nring2,.nst i{animation:none!important}}
 </style>
 </head>
 <body>
@@ -4759,17 +4805,20 @@ function nChips(){const kind=NREC.kind;return `<div class="chips nkind">${Object
   ${kind==='church'?`<label class="fld" style="margin-top:8px"><span style="flex:1"><small>Title (optional)</small><input id="ntitle" value="${esc(NREC.course)}" placeholder="Sunday service" style="width:100%;border:0;background:none;font:600 15px inherit;color:var(--ink);outline:none"></span></label>`
    :`<div class="chips ncourse">${[...D.subs,...(kind==='other'?['General']:[])].map(s=>`<button class="chip ${NREC.course===s?'on':''}" data-ncourse="${esc(s)}">${esc(short(s))}</button>`).join('')}</div>`}`}
 
-function notesRecorder(){const on=!!NREC.rec,sec=nElapsed();
-  return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="${on?'nrecstop':'nrecback'}" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">${on?'Recording…':'Record a lesson'}</b><div class="mute" style="font-size:12px">${on?esc(NREC.kind==='church'?(NREC.course||'Church service'):NREC.course||NK[NREC.kind][1]):'Choose what you\'re recording'}</div></div></div>
-  ${on?'':`<h2>What is it?</h2>${nChips()}`}
-  <div class="nstage dark in ${on?'live':''} ${NREC.paused?'paused':''}">
+function notesRecorder(){const on=!!NREC.rec,sec=nElapsed(),ps=NREC.paused;
+  const who=on?esc(NREC.kind==='church'?(NREC.course||'Church service'):NREC.course||NK[NREC.kind][1]):'';
+  return `${on?'':`<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="nrecback" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">Record a lesson</b><div class="mute" style="font-size:12px">Choose what it is, then tap Donxy</div></div></div><h2>What is it?</h2>${nChips()}`}
+  <div class="nstage dark in ${on?'live':''} ${ps?'paused':''}">
+   <i class="nau a1"></i><i class="nau a2"></i><i class="ngrain"></i>
+   <div class="ntop">${on?`<span class="nst"><i></i>${ps?'Paused':'Listening'}</span><span class="nwho">${who}</span>`:`<span class="nst idle"><i></i>Ready</span><span class="nwho">Donxy will listen and write your notes</span>`}</div>
    <div class="nsph" id="norb"><canvas id="nsph" aria-hidden="true"></canvas>
-    <button class="nface" data-act="${on?(NREC.paused?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(NREC.paused?'Resume':'Pause'):'Start recording'}"><span class="nfx">${DONXY()}</span><em>${on?(NREC.paused?'▶':'❚❚'):'●'}</em></button></div>
-   <b class="ntime" id="ntime">${on?nClock(sec):'Tap to start'}</b>
-   <div class="nlevel" id="nlevel">${Array.from({length:28},()=>'<i></i>').join('')}</div>
-   <small class="mute">${on?(NREC.paused?'Paused':IOS?'On iPhone, keep StudyFlow open with the screen on (the screen stays awake for you). Locking the phone pauses the recording.':'Keep StudyFlow open. For screen-off recording, use the StudyFlow Android app.'):'Put the phone near the speaker, face up. Quiet voices are boosted automatically.'}</small>
-  </div>
-  ${on?`<div class="row" style="gap:8px;margin-top:14px"><button class="pill soft" style="flex:1" data-act="nreccancel">Discard</button><button class="pill" style="flex:2" data-act="nrecstop">✨ Stop and make notes</button></div>`:''}`}
+    <button class="nface" data-act="${on?(ps?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(ps?'Resume':'Pause'):'Start recording'}"><span class="nring2"></span><span class="nfx">${DONXY()}</span></button></div>
+   <b class="ntime" id="ntime">${on?nClock(sec):'00:00'}</b>
+   <small class="nhint">${on?(ps?'Tap Donxy to carry on':IOS?'Keep StudyFlow open with the screen on. Locking the phone pauses the recording.':'Keep StudyFlow open. For screen-off recording, use the StudyFlow Android app.'):'Tap Donxy to start · put the phone near the speaker, face up'}</small>
+   ${on?`<div class="nctl"><button data-act="nreccancel" aria-label="Discard"><span>${ic('close',18)}</span><em>Discard</em></button>
+     <button class="mid" data-act="${ps?'nrecresume':'nrecpause'}" aria-label="${ps?'Resume':'Pause'}"><span>${ps?'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/></svg>'}</span><em>${ps?'Resume':'Pause'}</em></button>
+     <button class="go" data-act="nrecstop" aria-label="Stop and make notes"><span><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><em>Make notes</em></button></div>`:''}
+  </div>`}
 const nElapsed=()=>NREC.rec?Math.round((NREC.acc+(NREC.paused?0:Date.now()-NREC.t0))/1000):0;
 const nClock=s=>`${Math.floor(s/3600)?Math.floor(s/3600)+':':''}${String(Math.floor(s%3600/60)).padStart(Math.floor(s/3600)?2:1,'0')}:${String(s%60).padStart(2,'0')}`;
 function nMime(){for(const m of ['audio/mp4','audio/ogg;codecs=opus','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
@@ -4921,30 +4970,51 @@ if(location.search.includes('dbg=1'))Object.assign(window,{notesMake,nSplit,NREC
 
 /* The listening sphere: thousands of glowing points on a turning globe, with ribbons of light that flow
    across it and swell with the voice (like a living, breathing orb). Drawn on a canvas, about 60 frames a second. */
-const NSPH={pts:null,t:0,raf:0};
-function nSphereInit(){const N=2600,g=Math.PI*(3-Math.sqrt(5)),p=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=g*i;p.push([Math.cos(a)*r,y,Math.sin(a)*r,Math.random()])}NSPH.pts=p}
-function nSphereLoop(){NSPH.raf=requestAnimationFrame(nSphereLoop);const c=document.getElementById('nsph');if(!c)return;
+const NSPH={pts:null,t:0,raf:0,lv:0,live:0,sparks:[],last:0};
+function nSphereInit(){const N=2300,g=Math.PI*(3-Math.sqrt(5)),p=[];
+  for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=g*i,px=Math.cos(a)*r,pz=Math.sin(a)*r;p.push([px,y,pz,Math.random(),Math.asin(y),Math.atan2(pz,px)])}NSPH.pts=p}
+// Colour along the ribbons: aqua → periwinkle → orchid, blended smoothly.
+const NPAL=[[111,231,255],[132,150,255],[178,128,255],[236,140,232]];
+function nPal(u){u=((u%1)+1)%1*(NPAL.length-1);const i=Math.floor(u),f=u-i,a=NPAL[i],b=NPAL[Math.min(i+1,NPAL.length-1)];return [a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0]}
+function nSphereLoop(now){NSPH.raf=requestAnimationFrame(nSphereLoop);const c=document.getElementById('nsph');if(!c)return;
   if(!NSPH.pts)nSphereInit();const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W)return;
   if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const dt=Math.min(.05,((now||0)-(NSPH.last||now||0))/1000)||.016;NSPH.last=now;
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
-  const live=!!NREC.rec&&!NREC.paused,lv=live?(NREC.lv||0):0;NSPH.t+=live?.016+lv*.03:.006;const t=NSPH.t;
-  const R=Math.min(W,H)*.34*(1+lv*.12);
-  // soft rim glow behind the points
-  {const gr=x.createRadialGradient(W/2,H/2,R*.6,W/2,H/2,R*1.25);gr.addColorStop(0,'rgba(60,70,220,0)');gr.addColorStop(.7,`rgba(90,100,255,${.10+lv*.15})`);gr.addColorStop(1,'rgba(60,70,220,0)');x.fillStyle=gr;x.fillRect(0,0,W,H)}
-  const cx=W/2,cy=H/2,ry=t*.35,rx=.35+Math.sin(t*.2)*.15,cr=Math.cos(ry),sr=Math.sin(ry),cxr=Math.cos(rx),sxr=Math.sin(rx);
+  // Eased voice level (quick to rise, slow to fall) and an eased "live" amount, so nothing ever jumps.
+  const live=!!NREC.rec&&!NREC.paused,tl=live?Math.min(1,(NREC.lv||0)*1.25):0;
+  NSPH.lv+=(tl-NSPH.lv)*(tl>NSPH.lv?.28:.06);NSPH.live+=((live?1:0)-NSPH.live)*.05;const lv=NSPH.lv,L=NSPH.live;
+  NSPH.t+=dt*(.35+L*.5+lv*.55);const t=NSPH.t,cx=W/2,cy=H/2;
+  const breathe=1+Math.sin(t*1.3)*.012*(1-L)+lv*.055,R=Math.min(W,H)*.30*breathe;
+  // 1. halo
+  let g=x.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.7);g.addColorStop(0,`rgba(120,110,255,${.10+lv*.12})`);g.addColorStop(.55,`rgba(80,70,220,${.07+lv*.10})`);g.addColorStop(1,'rgba(40,30,160,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  // 2. orbit ring with a travelling comet (behind half drawn first, dimmer)
+  const oa=t*.55,tilt=.32,orx=R*1.42,ory=R*1.42*tilt,rot=-.38;
+  const orbit=(a)=>{const ex=Math.cos(a)*orx,ey=Math.sin(a)*ory;return [cx+ex*Math.cos(rot)-ey*Math.sin(rot),cy+ex*Math.sin(rot)+ey*Math.cos(rot),Math.sin(a)]};
+  x.lineWidth=.8;x.strokeStyle=`rgba(170,175,255,${.10+L*.08})`;x.beginPath();for(let k=0;k<=64;k++){const [ox,oy]=orbit(Math.PI+k/64*Math.PI);k?x.lineTo(ox,oy):x.moveTo(ox,oy)}x.stroke();
   x.globalCompositeOperation='lighter';
-  for(const [px,py,pz,k] of NSPH.pts){
-    // ribbons: bands of light that drift and twist over the globe
-    const lat=Math.asin(py),lon=Math.atan2(pz,px);
-    const band=Math.sin(lat*3.2+Math.sin(lon*2+t*.9)*1.4+t*.7),band2=Math.sin(lon*3-lat*2.2-t*.6+Math.cos(lat*4+t)*0.8);
-    const rib=Math.max(0,band)**10+Math.max(0,band2)**12;
-    const wob=1+.035*Math.sin(lat*6+t*2+k*3)+rib*(.05+lv*.22)+lv*.06*Math.sin(k*40+t*8);
-    let X=px*wob,Y=py*wob,Z=pz*wob;const X1=X*cr+Z*sr,Z1=-X*sr+Z*cr,Y1=Y*cxr-Z1*sxr,Z2=Y*sxr+Z1*cxr;
-    const f=2.6/(2.6+Z2),sx=cx+X1*R*f,sy=cy+Y1*R*f,depth=(1-Z2)/2;
-    const a=(.05+depth*.28+rib*.85)*(live?1:.8),sz=(.45+depth*.85+rib*1.3)*f;
-    x.fillStyle=rib>.25?(band2>band?`rgba(229,139,240,${a})`:`rgba(111,231,255,${a})`):`rgba(${110+depth*40|0},${120+depth*40|0},255,${a})`;
-    if(rib>.25){x.beginPath();x.arc(sx,sy,sz*.55,0,6.283);x.fill()}else x.fillRect(sx-sz/2,sy-sz/2,sz,sz)}
-  x.globalCompositeOperation='source-over'}
+  // 3. particles
+  const ry=t*.32,rx=.38+Math.sin(t*.17)*.12,cr=Math.cos(ry),sr=Math.sin(ry),cxr=Math.cos(rx),sxr=Math.sin(rx);
+  for(const [px,py,pz,k,lat,lon] of NSPH.pts){
+    const b1=Math.sin(lat*3.1+Math.sin(lon*2+t*.8)*1.35+t*.6),b2=Math.sin(lon*3-lat*2.1-t*.5+Math.cos(lat*4+t*.9)*.8);
+    const rib=Math.pow(Math.max(0,b1),9)+Math.pow(Math.max(0,b2),11);
+    const wob=1+.022*Math.sin(lat*6+t*1.6+k*3)+rib*(.04+lv*.09)+lv*.018*Math.sin(k*40+t*5);
+    const X=px*wob,Y=py*wob,Z=pz*wob,X1=X*cr+Z*sr,Z1=-X*sr+Z*cr,Y1=Y*cxr-Z1*sxr,Z2=Y*sxr+Z1*cxr;
+    const f=2.8/(2.8+Z2),sx=cx+X1*R*f,sy=cy+Y1*R*f,depth=(1-Z2)/2;
+    if(rib>.18){const [r0,g0,b0]=nPal((lon/6.283)+t*.04+(b2>b1?.45:0)),a=Math.min(1,(.18+rib*.9)*(.35+depth*.75)),sz=(.55+depth*.9+rib*1.1)*f;
+      x.fillStyle=`rgba(${r0},${g0},${b0},${a})`;x.beginPath();x.arc(sx,sy,sz*.6,0,6.283);x.fill()}
+    else{const a=(.04+depth*.26)*(.75+L*.25),sz=(.5+depth*.8)*f;x.fillStyle=`rgba(${125+depth*50|0},${135+depth*45|0},255,${a})`;x.fillRect(sx-sz/2,sy-sz/2,sz,sz)}}
+  // 4. sparks: little motes that lift off the surface while someone is speaking
+  if(live&&Math.random()<lv*.5){const a=Math.random()*6.283,s=R*(1+Math.random()*.05);NSPH.sparks.push({x:cx+Math.cos(a)*s,y:cy+Math.sin(a)*s,vx:Math.cos(a)*(8+lv*14),vy:Math.sin(a)*(8+lv*14)-3,l:1,c:nPal(Math.random())})}
+  NSPH.sparks=NSPH.sparks.filter(p=>(p.l-=dt*1.1)>0);for(const p of NSPH.sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;x.fillStyle=`rgba(${p.c[0]},${p.c[1]},${p.c[2]},${p.l*.7})`;x.beginPath();x.arc(p.x,p.y,.7+p.l*.8,0,6.283);x.fill()}
+  // 5. voice ring: a fine, glowing line that ripples with the voice
+  if(L>.02){for(const [w,ph,al] of [[1.4,0,.9],[1,2.1,.45]]){x.lineWidth=w;const gr=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);gr.addColorStop(0,`rgba(111,231,255,${al*L})`);gr.addColorStop(.5,`rgba(160,140,255,${al*L})`);gr.addColorStop(1,`rgba(236,140,232,${al*L})`);x.strokeStyle=gr;x.beginPath();
+    for(let k=0;k<=180;k++){const a=k/180*6.283,amp=R*(.006+lv*.045)*(Math.sin(a*5+t*2.4+ph)*.55+Math.sin(a*9-t*3.1+ph)*.3+Math.sin(a*14+t*4.2)*.15),rr=R*1.2+amp;const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.stroke()}}
+  // 6. front half of the orbit and its comet
+  x.lineWidth=.9;x.strokeStyle=`rgba(190,195,255,${.16+L*.12})`;x.beginPath();for(let k=0;k<=64;k++){const [ox,oy]=orbit(k/64*Math.PI);k?x.lineTo(ox,oy):x.moveTo(ox,oy)}x.stroke();
+  for(let k=0;k<26;k++){const [ox,oy,z]=orbit(oa-k*.035),al=(1-k/26)*(z>0?1:.35)*(.55+L*.45);x.fillStyle=`rgba(${k<3?255:200},${k<3?255:215},255,${al})`;x.beginPath();x.arc(ox,oy,(k<1?2.2:1.6)*(1-k/30),0,6.283);x.fill()}
+  x.globalCompositeOperation='source-over';
+  const o=document.getElementById('norb');if(o)o.style.setProperty('--lv',lv.toFixed(3))}
 if(!NSPH.raf)nSphereLoop();
 
 const CAL0={
