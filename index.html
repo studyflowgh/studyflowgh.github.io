@@ -2331,6 +2331,37 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 
 .pband{position:absolute;left:46px;right:0;border-radius:12px;background:repeating-linear-gradient(135deg,rgba(31,158,110,.10) 0 8px,rgba(31,158,110,.04) 8px 16px);border:1px dashed rgba(31,158,110,.4);display:flex;align-items:center;padding:0 10px;pointer-events:none}
 .pband span{font-size:10.5px;font-weight:800;color:#1F7A55}
+/* ===== Notes ===== */
+.nhero{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px}
+.nrecb{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:16px;border-radius:24px;color:#fff;text-align:left;background:linear-gradient(140deg,#6A44EE,#9B6BF5 55%,#E58BF0);box-shadow:0 18px 34px -20px rgba(91,46,230,.85)}
+.nrecb .nmic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-size:20px;margin-bottom:8px;animation:nbreathe 2.4s ease-in-out infinite}
+@keyframes nbreathe{50%{box-shadow:0 0 0 10px rgba(255,255,255,.12)}}
+.nrecb b{font-size:16px}.nrecb small{font-size:12px;opacity:.9;font-weight:600}
+.nwrb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:24px;background:var(--surf,#fff);color:var(--ink);box-shadow:0 14px 28px -22px rgba(60,20,160,.5)}.nwrb span{font-size:24px}.nwrb b{font-size:13px}
+.nlist{margin-top:12px;border-radius:22px;background:var(--surf,#fff);overflow:hidden;box-shadow:0 16px 30px -26px rgba(60,20,160,.55)}
+.ncard{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;text-align:left;color:var(--ink)}.ncard+.ncard{border-top:1px solid rgba(106,75,227,.08)}
+.ncard .nk{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:rgba(106,75,227,.08);font-size:19px;flex:none}
+.ncard .nt{flex:1;min-width:0;display:flex;flex-direction:column}.ncard b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ncard small{font-size:12px;color:var(--mute);font-weight:600}
+.ncard em{font-style:normal;font-size:11.5px;font-weight:800;margin-top:2px;color:#7C5CF0}.ncard em.failed,.ncard em.empty{color:#D6334E}.ncard em.waiting,.ncard em.making{color:#C27A12}
+.ncard i{color:#B4A6E6;font-style:normal;font-size:18px}
+.nkind,.ncourse{flex-wrap:wrap}.ncourse{margin-top:8px}.ncourse .chip{font-size:12.5px;padding:7px 12px}
+.nstage{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:22px;padding:26px 16px;border-radius:30px;background:var(--surf,#fff);text-align:center;box-shadow:0 18px 36px -26px rgba(60,20,160,.6)}
+.nring{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.nring i{position:absolute;inset:18px;border-radius:50%;border:2px solid rgba(124,92,240,.25);opacity:0}
+.nstage.live .nring i{animation:nwave 2.4s ease-out infinite}.nstage.live .nring i:nth-child(2){animation-delay:.8s}.nstage.live .nring i:nth-child(3){animation-delay:1.6s}.nstage.paused .nring i{animation:none}
+@keyframes nwave{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+.nbig{position:relative;width:96px;height:96px;border-radius:50%;font-size:34px;color:#fff;background:linear-gradient(140deg,#8E6BFF,#6A51E3 55%,#C45BD8);box-shadow:0 18px 30px -12px rgba(91,46,230,.8);transition:transform .15s}
+.nstage.live .nbig{background:linear-gradient(140deg,#FF6B8A,#E0457B);box-shadow:0 18px 30px -12px rgba(224,69,123,.8);font-size:26px}.nstage.paused .nbig{background:linear-gradient(140deg,#8E6BFF,#6A51E3)}
+.nbig:active{transform:scale(.94)}
+.ntime{font-size:30px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.nlevel{display:flex;align-items:center;gap:3px;height:34px}.nlevel i{width:4px;height:100%;border-radius:4px;background:linear-gradient(#E58BF0,#7C5CF0);transform:scaleY(.15);transition:transform .12s}
+.nstage small{max-width:290px;line-height:1.4}
+.ntext{width:100%;min-height:46vh;margin-top:12px;padding:14px 16px;border-radius:20px;border:1.5px solid rgba(106,75,227,.18);background:var(--surf,#fff);color:var(--ink);font:500 15px/1.55 inherit;resize:vertical;outline:none}
+.ntasks{margin-top:12px;padding:14px;border-radius:20px;background:linear-gradient(120deg,#FFF1E3,#FCE6F4);color:#7A3E12}.ntasks>b{font-size:14px}
+.ntask{display:flex;align-items:center;gap:10px;margin-top:10px}.ntask span{flex:1;font-size:13.5px;font-weight:700;display:flex;flex-direction:column}.ntask small{font-size:11.5px;font-weight:600;opacity:.8}
+.nmaking{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.screen.dk .nwrb,.screen.dk .nlist,.screen.dk .nstage,.screen.dk .ntext{background:rgba(255,255,255,.06);box-shadow:none}.screen.dk .ncard+.ncard{border-color:rgba(255,255,255,.07)}
+.nrecb,.nrecb *{text-shadow:none!important}
 </style>
 </head>
 <body>
@@ -2718,13 +2749,14 @@ const greetWord=d=>{const h=d.getHours();return h<12?'Good morning':h<17?'Good a
 // The + beside the profile picture: the things students add most, in one place.
 function quickAdd(){sheet(`<b class="shtt">Add</b><div class="set qadd">${[
  ['qzpick','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/></svg>','','Quiz me','15 timed questions on a course'],
+ ...(D.adult===true?[['nrec2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>','#FFE4EC','Record a lesson','Donxy writes the key notes for you']]:[]),
  ['addtask','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg>','','Task or deadline','Homework, a test or an exam'],
  ['addcls2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg>','','Class','Add a lecture to your timetable'],
  ...(D.adult===true?[['slup','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg>','','Course slides','Donxy turns them into notes']]:[]),
  ['quickfocus','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M10 2.5h4M12 2.5V6"/></svg>','','Focus session','Start studying now'],
  ['askdx','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>','','Ask Donxy','A question, a quiz or flashcards']
 ].map(([a,e,bg,t,d])=>`<button data-act="${a}"><span class="mi">${e}</span><span class="ml"><b>${t}</b><small>${d}</small></span><span class="v"><span class="chev">›</span></span></button>`).join('')}</div>`)}
-function home(){if(st.sv)return slidesScreen();
+function home(){if(st.nv)return notesScreen();if(st.sv)return slidesScreen();
  const now=new Date(),d=dIdx(now),cls=classesOn(d),pl=planDay(d),nx=nextSession(),C=2*Math.PI*34;
  const free=freeSlots(d).reduce((a,[s,e])=>a+e-s,0),key=todayStr(),stk=streak();
  const items=[...cls.map(c=>[toM(c.s),c.sub,'Class'+(c.room?' · '+c.room:'')]),...pl.map(x=>[x.s,x.sub,'Study · '+x.m+' min'+(D.done[key+'|'+x.s]?' · done ✓':'')])].sort((a,b)=>a[0]-b[0]).map(x=>[t12(x[0]),x[1],x[2]]);
@@ -2901,7 +2933,7 @@ function learn(){
   const TYPES=[['start','Start here','introduction lesson'],['core','Core lesson','full lesson'],['ex','Examples','worked examples'],['past','Past questions','past questions solved']];
   const GR=['linear-gradient(140deg,#6A44EE,#9B6BF5 55%,#E58BF0)','linear-gradient(140deg,#7B55F0,#C77BEA 55%,#FFB07A)','linear-gradient(140deg,#5B2EE6,#7B55F0 50%,#4FA3FF)'];
   const up=subs.slice(0,3),open=st.lxOpen!=null?st.lxOpen:w;
-  const links=[D.adult===true&&D.decks.length?`<button data-act="slopen2">📑 My slides</button>`:'',D.savedVids.length?`<button data-act="lvsaved">♥ Saved · ${D.savedVids.length}</button>`:'',w?`<button data-mquiz="${esc(w)}">🧠 Quiz me</button>`:''].filter(Boolean);
+  const links=[D.adult===true?`<button data-act="notesopen">🎙️ Notes</button>`:'',D.adult===true&&D.decks.length?`<button data-act="slopen2">📑 My slides</button>`:'',D.savedVids.length?`<button data-act="lvsaved">♥ Saved · ${D.savedVids.length}</button>`:'',w?`<button data-mquiz="${esc(w)}">🧠 Quiz me</button>`:''].filter(Boolean);
   return `<div class="lx"><div class="lx-top in"><small>Picked for you</small><h1>Learn</h1></div>
  <label class="lx-search in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lxs" placeholder="Search any topic, e.g. recursion" enterkeyhint="search" autocomplete="off"></label>
  ${up.length?`<div class="lx-car in">${up.map((x,k)=>`<div class="lx-sl" style="background:${GR[k%3]}"><i class="lx-shine"></i>
@@ -3536,7 +3568,7 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  return `<div class="card in meprof"><button class="avedit" data-mes="av" aria-label="Change your picture">${avHtml()}<i>✎</i></button><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div>
   <div class="mestats">${[['🔥',stk,'day streak'],['⏱️',Object.keys(D.done).length,'sessions'],['✅',D.tasks.filter(t=>t.done).length,'tasks done']].map(([e,v,l])=>`<div><b>${e} ${v}</b><span>${l}</span></div>`).join('')}</div></div>
  ${masteryCard()}
- <h2>Your study</h2><div class="set in meset"><button data-act="editsubs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7"/></svg></span><span class="ml">Subjects</span><span class="v"><span class="vc">${D.subs.length}</span><span class="chev">›</span></span></button><button data-act="addcls2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg></span><span class="ml">School timetable</span><span class="v"><span class="vc">${D.classes.length} classes</span><span class="chev">›</span></span></button><button data-act="hours"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4 2.8 6.2M19 4l2.2 2.2"/></svg></span><span class="ml">Study hours</span><span class="v"><span class="vc">${t12(D.hours.wd[0])}–${t12(D.hours.wd[1])}</span><span class="chev">›</span></span></button><button data-act="faithask"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><span class="ml">Faith &amp; daily verse</span><span class="v"><span class="vc">${D.faith==='christian'?'Bible':D.faith==='muslim'?'Qur\'an':'None'}</span><span class="chev">›</span></span></button><button data-act="qtopen"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 3.5-12.5 9.5L4 20"/><path d="M20 4c0 7-4.5 12-11.5 12.5"/><path d="M13 9.5 8 14.5"/></svg></span><span class="ml">Quiet time</span><span class="v"><span class="vc">${qtOn()?(D.qt.on?t12s(D.qt.time):'Off'):'Not set'}</span><span class="chev">›</span></span></button><button data-act="slopen2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg></span><span class="ml">My slides &amp; summaries</span><span class="v"><span class="vc">${D.decks.length}</span><span class="chev">›</span></span></button></div>
+ <h2>Your study</h2><div class="set in meset"><button data-act="notesopen"><span class="mi">🎙️</span><span class="ml">My notes</span><span class="v"><span class="chev">›</span></span></button><button data-act="editsubs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7"/></svg></span><span class="ml">Subjects</span><span class="v"><span class="vc">${D.subs.length}</span><span class="chev">›</span></span></button><button data-act="addcls2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg></span><span class="ml">School timetable</span><span class="v"><span class="vc">${D.classes.length} classes</span><span class="chev">›</span></span></button><button data-act="hours"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4 2.8 6.2M19 4l2.2 2.2"/></svg></span><span class="ml">Study hours</span><span class="v"><span class="vc">${t12(D.hours.wd[0])}–${t12(D.hours.wd[1])}</span><span class="chev">›</span></span></button><button data-act="faithask"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><span class="ml">Faith &amp; daily verse</span><span class="v"><span class="vc">${D.faith==='christian'?'Bible':D.faith==='muslim'?'Qur\'an':'None'}</span><span class="chev">›</span></span></button><button data-act="qtopen"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 3.5-12.5 9.5L4 20"/><path d="M20 4c0 7-4.5 12-11.5 12.5"/><path d="M13 9.5 8 14.5"/></svg></span><span class="ml">Quiet time</span><span class="v"><span class="vc">${qtOn()?(D.qt.on?t12s(D.qt.time):'Off'):'Not set'}</span><span class="chev">›</span></span></button><button data-act="slopen2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg></span><span class="ml">My slides &amp; summaries</span><span class="v"><span class="vc">${D.decks.length}</span><span class="chev">›</span></span></button></div>
  <h2>Settings</h2><div class="set in meset"><button data-mes="rem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="ml">Reminders and alarms</span><span class="v"><span class="chev">›</span></span></button><button data-mes="look"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.7-1.5-.7-2.5S14 15 15.5 15H18a3 3 0 0 0 3-3c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.3" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/></svg></span><span class="ml">Appearance</span><span class="v"><span class="vc">${STYLES.find(x=>x[0]===D.mode)?.[1]||''}</span><span class="chev">›</span></span></button><button data-mes="dxs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 14a3.5 3.5 0 0 0 5 0"/></svg></span><span class="ml">Donxy's personality</span><span class="v"><span class="vc">${dxSty()?dxSty()[1]+' '+dxSty()[2]:'Not set'}</span><span class="chev">›</span></span></button><button data-mes="mem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></span><span class="ml">Donxy's memory</span><span class="v"><span class="vc">${D.memOn?D.memory.length+' saved':'Off'}</span><span class="chev">›</span></span></button><button data-mes="data"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="ml">Your data and privacy</span><span class="v"><span class="chev">›</span></span></button></div>
  <h2>Help</h2><div class="set in meset">${IOS||!navigator.userAgent.includes('Android')?`<button data-act="howto"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></span><span class="ml">Watch the setup video</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="tour"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="ml">Replay the app tour</span><span class="v"><span class="chev">›</span></span></button><button data-mes="dev"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><span class="ml">Contact the developer</span><span class="v"><span class="chev">›</span></span></button></div>
  <button class="meout" data-act="reset">Start over</button>
@@ -4659,6 +4691,186 @@ setTimeout(()=>{if(st.stage==='app'&&D.nudges!==false&&D.lastSeen&&Date.now()-D.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){D.lastSeen=Date.now();save()}});
 if(location.search.includes('dbg=1')){window.qzBankFill=qzBankFill;window.qzMarkLocal=qzMarkLocal;window.qzBegin=qzBegin}
 
+/* =====================================================================
+   NOTES: record a lesson (class, study, church) and Donxy writes the notes:
+   key points, assignments, deadlines, announcements and exam hints, not a word-for-word transcript.
+   Students can also type their own notes. Recordings stay on this phone (IndexedDB).
+   ===================================================================== */
+if(!Array.isArray(D.notes))D.notes=[];
+const NK={class:['🎓','Class'],study:['📖','Study'],church:['⛪','Church'],other:['💡','Other']};
+const NREC={rec:null,parts:[],t0:0,acc:0,paused:false,timer:null,chunk:null,stream:null,an:null,lock:null,kind:'class',course:'',id:0};
+const NCHUNK=20*60*1000;   // a new file every 20 minutes, so long lessons stay easy to send
+function nowClass(){const now=new Date(),d=dIdx(now),m=now.getHours()*60+now.getMinutes();const c=classesOn(d).find(c=>m>=toM(c.s)-15&&m<=toM(c.e)+10);return c?c.sub:''}
+function notesLink(){return D.adult===true?`<button class="slmine solo in" data-act="notesopen"><span>🎙️</span><span class="t"><b>My notes</b><small>${D.notes.length?D.notes.length+' note'+(D.notes.length>1?'s':'')+' · ':''}Record a lesson and Donxy writes the notes</small></span><i>›</i></button>`:''}
+const nWhen=x=>{const d=new Date(x.at);return `${DAYL[dIdx(d)]} ${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})} · ${t12(d.getHours()*60+d.getMinutes())}`};
+const nTitle=x=>x.kind==='church'?(x.course||'Church service'):(x.course||NK[x.kind][1]+' notes');
+const nDur=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.max(1,Math.round(s/60))+' min';
+
+function notesScreen(){const nv=st.nv;
+  if(nv.rec)return notesRecorder();
+  if(nv.write)return notesWriter();
+  if(nv.id){const x=D.notes.find(n=>n.id===nv.id);if(!x){st.nv={};return notesScreen()}return noteView(x)}
+  const list=D.notes.slice().sort((a,b)=>b.at-a.at),q=(nv.q||'').toLowerCase(),f=list.filter(x=>!q||(nTitle(x)+' '+(x.md||'')).toLowerCase().includes(q));
+  return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="notesback" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">My notes</b><div class="mute" style="font-size:12px">From your classes, study and church</div></div></div>
+  <div class="nhero in"><button class="nrecb" data-act="nrec"><span class="nmic">🎙️</span><b>Record a lesson</b><small>Donxy listens and writes the key notes</small></button><button class="nwrb" data-act="nwrite"><span>✏️</span><b>Write a note</b></button></div>
+  ${list.length>3?`<label class="lx-search in" style="margin-top:12px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="nq" placeholder="Search your notes" value="${esc(nv.q||'')}" autocomplete="off"></label>`:''}
+  ${f.length?`<div class="nlist">${f.map((x,i)=>`<button class="ncard in" style="animation-delay:${Math.min(i,8)*40}ms" data-note="${x.id}"><span class="nk">${NK[x.kind][0]}</span><span class="nt"><b>${esc(nTitle(x))}</b><small>${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</small><em class="ns ${x.status}">${{ready:x.typed?'Written by you':'✨ Notes ready',making:'Donxy is writing…',waiting:navigator.onLine?'Waiting for Donxy…':'Waiting for internet…',failed:'Couldn\'t make notes · tap to retry',empty:'No lesson heard'}[x.status]||''}</em></span><i>›</i></button>`).join('')}</div>`
+   :`<div class="card in" style="margin-top:14px;padding:16px"><b>${q?'No notes match that':'No notes yet'}</b><div class="mute" style="font-size:13px">${q?'Try another word.':'Tap Record when your lecture starts. Put your phone near the lecturer and keep StudyFlow open. Donxy will pull out the key points, assignments and anything important.'}</div></div>`}
+  <p class="mute" style="font-size:11.5px;margin:12px 4px 0">Recordings stay on this phone. Donxy (Google Gemini) listens to them to write your notes. Ask your lecturer if recording is allowed.</p>`}
+
+function nChips(){const kind=NREC.kind;return `<div class="chips nkind">${Object.entries(NK).map(([k,[e,l]])=>`<button class="chip ${kind===k?'on':''}" data-nkind="${k}">${e} ${l}</button>`).join('')}</div>
+  ${kind==='church'?`<label class="fld" style="margin-top:8px"><span style="flex:1"><small>Title (optional)</small><input id="ntitle" value="${esc(NREC.course)}" placeholder="Sunday service" style="width:100%;border:0;background:none;font:600 15px inherit;color:var(--ink);outline:none"></span></label>`
+   :`<div class="chips ncourse">${[...D.subs,...(kind==='other'?['General']:[])].map(s=>`<button class="chip ${NREC.course===s?'on':''}" data-ncourse="${esc(s)}">${esc(short(s))}</button>`).join('')}</div>`}`}
+
+function notesRecorder(){const on=!!NREC.rec,sec=nElapsed();
+  return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="${on?'nrecstop':'nrecback'}" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">${on?'Recording…':'Record a lesson'}</b><div class="mute" style="font-size:12px">${on?esc(NREC.kind==='church'?(NREC.course||'Church service'):NREC.course||NK[NREC.kind][1]):'Choose what you\'re recording'}</div></div></div>
+  ${on?'':`<h2>What is it?</h2>${nChips()}`}
+  <div class="nstage in ${on?'live':''} ${NREC.paused?'paused':''}">
+   <div class="nring"><i></i><i></i><i></i><button class="nbig" data-act="${on?(NREC.paused?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(NREC.paused?'Resume':'Pause'):'Start recording'}">${on?(NREC.paused?'▶':'❚❚'):'🎙️'}</button></div>
+   <b class="ntime" id="ntime">${on?nClock(sec):'Tap to start'}</b>
+   <div class="nlevel" id="nlevel">${Array.from({length:24},()=>'<i></i>').join('')}</div>
+   <small class="mute">${on?(NREC.paused?'Paused':'Keep StudyFlow open. You can dim the screen, but don\'t lock the phone or switch apps.'):'Put the phone near the speaker. Long lessons are fine.'}</small>
+  </div>
+  ${on?`<div class="row" style="gap:8px;margin-top:14px"><button class="pill soft" style="flex:1" data-act="nreccancel">Discard</button><button class="pill" style="flex:2" data-act="nrecstop">✨ Stop and make notes</button></div>`:''}`}
+const nElapsed=()=>NREC.rec?Math.round((NREC.acc+(NREC.paused?0:Date.now()-NREC.t0))/1000):0;
+const nClock=s=>`${Math.floor(s/3600)?Math.floor(s/3600)+':':''}${String(Math.floor(s%3600/60)).padStart(Math.floor(s/3600)?2:1,'0')}:${String(s%60).padStart(2,'0')}`;
+function nMime(){for(const m of ['audio/mp4','audio/ogg;codecs=opus','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
+async function nStart(){
+  if(NREC.kind!=='church'&&!NREC.course){toast('Pick the course first');return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){notify('Recording isn\'t available','Update your phone\'s browser, or type your notes instead.');return}
+  try{NREC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(e){notify('Microphone not allowed','Allow StudyFlow to use the microphone in your phone settings, then try again.');return}
+  if(NREC.kind==='church')NREC.course=($('#ntitle')?.value||'').trim();
+  NREC.id=Date.now();NREC.parts=[];NREC.acc=0;NREC.paused=false;NREC.t0=Date.now();
+  try{NREC.lock=await navigator.wakeLock?.request('screen')}catch(e){}
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(NREC.stream),an=ac.createAnalyser();an.fftSize=64;src.connect(an);NREC.an={ac,an}}catch(e){}
+  nPiece();render();
+  NREC.timer=setInterval(()=>{const t=$('#ntime');if(t)t.textContent=nClock(nElapsed());const lv=$('#nlevel');if(lv&&NREC.an&&!NREC.paused){const a=new Uint8Array(NREC.an.an.frequencyBinCount);NREC.an.an.getByteFrequencyData(a);[...lv.children].forEach((b,i)=>{b.style.transform=`scaleY(${.15+Math.min(1,(a[i%a.length]||0)/170)})`})}},120)}
+// One recorder per 20-minute piece; each piece is saved as soon as it ends.
+function nPiece(){const mime=nMime(),r=new MediaRecorder(NREC.stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000}),bits=[],k=NREC.parts.length;
+  r.ondataavailable=e=>{if(e.data&&e.data.size)bits.push(e.data)};
+  r.onstop=async()=>{if(!bits.length)return;const b=new Blob(bits,{type:(r.mimeType||mime||'audio/mp4').split(';')[0]}),key='nrec-'+NREC.id+'-'+k;await slPut(key,b);NREC.parts[k]=key;if(NREC.done&&NREC.parts.filter(Boolean).length===NREC.want)nFinish()};
+  r.start(10000);NREC.rec=r;clearTimeout(NREC.chunk);NREC.chunk=setTimeout(()=>{if(NREC.rec===r&&!NREC.paused){NREC.parts.length=k+1;r.stop();nPiece()}},NCHUNK)}
+function nStop(save){const r=NREC.rec;if(!r)return;clearTimeout(NREC.chunk);clearInterval(NREC.timer);const dur=nElapsed();
+  NREC.done=save;NREC.dur=dur;NREC.want=NREC.parts.length+(r.state!=='inactive'?1:0);
+  if(r.state!=='inactive')r.stop();else if(save)nFinish();
+  NREC.stream&&NREC.stream.getTracks().forEach(t=>t.stop());try{NREC.an&&NREC.an.ac.close()}catch(e){}try{NREC.lock&&NREC.lock.release()}catch(e){}
+  NREC.rec=null;NREC.an=null;if(!save){setTimeout(()=>NREC.parts.forEach(k=>k&&slDel(k)),800);st.nv={};render()}}
+function nFinish(){NREC.done=false;const x={id:NREC.id,kind:NREC.kind,course:NREC.course,at:NREC.id,dur:NREC.dur,parts:NREC.parts.filter(Boolean),status:'waiting',md:''};
+  if(NREC.dur<20){x.parts.forEach(slDel);toast('That recording was too short');st.nv={};render();return}
+  D.notes.push(x);save();st.nv={id:x.id};render();view.scrollTop=0;notesMake()}
+
+function notesWriter(){const x=st.nv.edit?D.notes.find(n=>n.id===st.nv.edit):null;
+  return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="${x?'nview':'nrecback'}" data-id="${x?x.id:''}" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">${x?'Edit note':'Write a note'}</b><div class="mute" style="font-size:12px">Saved with the course, day and time</div></div></div>
+  ${x?'':`<h2>What is it?</h2>${nChips()}`}
+  <textarea id="ntext" class="ntext in" placeholder="Type your notes here…">${esc(x?x.md:'')}</textarea>
+  <button class="pill full" style="margin-top:12px" data-act="nsave">${x?'Save changes':'Save note'}</button>`}
+
+function noteView(x){const tasks=(x.tasks||[]).filter(t=>!t.added);
+  return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="nlist" aria-label="Back">${ic('back',18)}</button><div style="min-width:0;flex:1"><b style="font-size:17px">${NK[x.kind][0]} ${esc(nTitle(x))}</b><div class="mute" style="font-size:12px">${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</div></div>
+   ${x.status==='ready'?`<button class="pill soft" style="padding:8px 14px;font-size:13px;color:var(--violet)" data-act="nedit">Edit</button>`:''}</div>
+  ${x.parts&&x.parts.length?`<div class="sltabs"><button class="${st.nv.tab!=='audio'?'on':''}" data-ntab="notes">📑 Notes</button><button class="${st.nv.tab==='audio'?'on':''}" data-ntab="audio">🎧 Recording</button></div>`:''}
+  ${st.nv.tab==='audio'?nAudio(x):x.status==='ready'?`
+   ${tasks.length?`<div class="ntasks in"><b>📌 Donxy heard ${tasks.length} assignment${tasks.length>1?'s':''} or test${tasks.length>1?'s':''}</b>${tasks.map((t,i)=>`<div class="ntask"><span>${esc(t.title)}<small>${t.due?'Due '+new Date(t.due+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'No date said'}</small></span><button class="pill sm" data-ntask="${i}">Add to tasks</button></div>`).join('')}</div>`:''}
+   <button class="sldl" data-act="ndl"><span>⬇️</span><b>Download notes</b><small>PDF or Word</small></button>
+   <div class="card in notes" style="margin-top:12px;padding:16px 18px">${fmt(x.md)}</div>
+   ${x.typed?'':`<p class="mute" style="font-size:12px;margin-top:10px">Written by Donxy from your recording. Check important dates with your lecturer.</p>`}
+   <button class="pill soft full" style="margin-top:6px" data-act="nask">Ask Donxy about these notes</button>`
+  :x.status==='failed'?`<div class="card in" style="margin-top:14px;padding:16px"><b>Donxy couldn't make these notes</b><div class="mute" style="font-size:13px">${esc(x.error||'Please try again.')}</div><button class="pill full" style="margin-top:10px" data-act="nretry">Try again</button></div>`
+  :x.status==='empty'?`<div class="card in" style="margin-top:14px;padding:16px"><b>No lesson was heard</b><div class="mute" style="font-size:13px">The recording seems to be mostly silence or noise. Next time, put the phone closer to the speaker.</div><button class="pill soft full" style="margin-top:10px" data-act="nretry">Try again anyway</button></div>`
+  :`<div class="card in nmaking" style="margin-top:14px;padding:18px"><div class="tdots ttspin"><i></i><i></i><i></i></div><b>${x.status==='making'?'Donxy is listening to your lesson…':navigator.onLine?'Waiting for Donxy…':'Saved. Waiting for internet'}</b><div class="mute" style="font-size:13px">${navigator.onLine?`Pulling out the key points, assignments and announcements${x.parts.length>1?` (part ${Math.min(x.done||0,x.parts.length)+ (x.status==='making'?1:0)} of ${x.parts.length})`:''}. You can leave this page.`:'Donxy will write your notes as soon as you\'re back online.'}</div></div>`}
+  <button class="lnk" style="margin-top:14px;color:#D6334E" data-act="ndel">Delete this note</button>`}
+function nAudio(x){if(!NA.urls||NA.id!==x.id){NA.id=x.id;NA.urls=null;Promise.all(x.parts.map(k=>slGet(k).catch(()=>null))).then(bs=>{NA.urls=bs.map(b=>b?URL.createObjectURL(b):null);render()});return `<div class="card in" style="margin-top:14px;padding:16px">Loading the recording…</div>`}
+  return `<div class="naudio">${NA.urls.map((u,i)=>u?`<div class="card in" style="padding:12px 14px;margin-top:10px"><small class="mute" style="font-weight:800">${NA.urls.length>1?'Part '+(i+1):'Recording'}</small><audio controls preload="metadata" src="${u}" style="width:100%;margin-top:6px"></audio></div>`:`<div class="card in" style="padding:12px;margin-top:10px">Part ${i+1} isn't on this phone any more.</div>`).join('')}</div>`}
+const NA={id:0,urls:null};
+
+/* Donxy turns each recorded piece into notes, then joins the pieces into one set. */
+function nPrompt(x,k,n){const when=nWhen(x),today=todayStr();
+  const what=x.kind==='church'?'a church service or sermon':x.kind==='other'?'a talk or meeting':`a university ${x.kind==='study'?'study session':'lecture'} for the course "${x.course}"`;
+  return `You are Donxy, a study assistant for university students in Ghana. Listen to this recording of ${what}, recorded ${when}.${n>1?` This is part ${k+1} of ${n}.`:''}
+Write clear notes the student can revise from. Do NOT transcribe word for word: capture what matters.
+${x.kind==='church'?`Use these Markdown headings, only when they have content:
+## In short (2 or 3 sentences: the main message)
+## Scriptures read (book chapter:verse, as said)
+## Key points
+## How to apply it
+## Announcements (events, dates, meetings)`:`Use these Markdown headings, only when they have content:
+## In short (2 or 3 sentences: what the lesson was about)
+## Key points (grouped under ### sub-topics; explain each point in a short line or two)
+## Definitions and formulas
+## Examples given
+## Assignments and deadlines (homework, projects, tests, quizzes, exams; with the due date as said)
+## Announcements (venue or time changes, things to bring, reading)
+## Exam hints (anything said like "this will come in the exam" or stressed many times)
+## Questions asked in class`}
+Rules: accurate and specific; plain English; maths in Unicode (x², √, π), no LaTeX. If part of it is unclear, write "(unclear in the recording)". Ghanaian English and local words are fine: keep their meaning.
+If there is no real speech (silence, music only, noise), reply only: NO_LESSON
+At the very end add this block (use [] when there are none). Today is ${today}; turn words like "next Monday" into a date:
+\`\`\`tasks
+[{"title":"short task","due":"YYYY-MM-DD or empty"}]
+\`\`\``}
+async function nAsk(parts,sys){await dxSdk();let last=null;
+  for(const name of SL_MODELS){if(DX_COOL[name]>Date.now())continue;
+    try{const gc={temperature:0.2,maxOutputTokens:12000};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
+      const t=(await DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:sys,generationConfig:gc},{timeout:240000}).generateContent(parts)).response.text();if(t&&t.trim())return t.trim()}
+    catch(e){last=e;if(/quota|429|resource_exhausted/i.test(String(e.message)))DX_COOL[name]=Date.now()+jitter(60000);if(!DX.noThink&&/thinking/i.test(String(e.message)))DX.noThink=true}}
+  throw last||new Error('Donxy is very busy right now.')}
+function nSplit(t){const m=t.match(/```tasks\s*([\s\S]*?)```/);let tasks=[];if(m){try{tasks=JSON.parse(m[1].trim())}catch(e){}}
+  return {md:t.replace(/```tasks[\s\S]*?```/,'').trim(),tasks:(Array.isArray(tasks)?tasks:[]).map(x=>({title:String(x.title||'').slice(0,120),due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:''})).filter(x=>x.title)}}
+let nBusy=false;
+async function notesMake(){if(nBusy||!navigator.onLine)return;const x=D.notes.find(n=>n.status==='waiting'||n.status==='making');if(!x)return;nBusy=true;
+  try{x.status='making';x.done=x.done||0;x.pieces=x.pieces||[];save();nRefresh();
+    for(let k=x.done;k<x.parts.length;k++){const b=await slGet(x.parts[k]);if(!b)throw new Error('The recording isn\'t on this phone any more.');
+      if(b.size>19e6)throw new Error('This part of the recording is too big to send.');
+      const t=await nAsk([{inlineData:{data:await fileB64(b),mimeType:b.type||'audio/mp4'}},{text:'Write the notes for this recording.'}],nPrompt(x,k,x.parts.length));
+      x.pieces[k]=t;x.done=k+1;save();nRefresh()}
+    const real=x.pieces.filter(p=>!/^NO_LESSON\b/.test(p.trim()));
+    if(!real.length){x.status='empty';save();nRefresh();return}
+    let out=real.length===1?nSplit(real[0]):null;
+    if(!out){const all=real.map(p=>nSplit(p));
+      const merged=await nAsk([{text:all.map((p,i)=>`--- PART ${i+1} ---\n${p.md}`).join('\n\n')}],`You join notes written from parts of one ${x.kind==='church'?'church service':'lecture'} into ONE clean set of notes with the same Markdown headings. Keep every key point, assignment, deadline, announcement and exam hint; remove repeats; keep the order of the lesson. Reply with the notes only.`);
+      out={md:merged.replace(/```tasks[\s\S]*?```/,'').trim(),tasks:all.flatMap(p=>p.tasks).filter((t,i,a)=>a.findIndex(y=>y.title.toLowerCase()===t.title.toLowerCase())===i)}}
+    x.md=`# ${nTitle(x)}\n*${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}*\n\n`+out.md.replace(/^#\s+.*\n+/,'');x.tasks=out.tasks;x.status='ready';delete x.pieces;save();nRefresh();
+    notify('📝 Your notes are ready',nTitle(x)+(x.tasks.length?` · ${x.tasks.length} assignment${x.tasks.length>1?'s':''} found`:''))}
+  catch(e){x.status='failed';x.error=(e&&e.message&&!/^\[/.test(e.message)?e.message:dxFriendly(e));save();nRefresh()}
+  finally{nBusy=false;setTimeout(notesMake,1500)}}
+function nRefresh(){if(st.nv&&!st.nv.rec&&!st.nv.write){const y=view.scrollTop;render();view.scrollTop=y}}
+addEventListener('online',()=>setTimeout(notesMake,3000));setTimeout(()=>{D.notes.forEach(n=>{if(n.status==='making')n.status='waiting'});notesMake()},2500);
+document.addEventListener('input',e=>{if(e.target.id==='nq'){st.nv.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#nq');if(i){i.focus();i.setSelectionRange(p,p)}}});
+
+function notesClick(d){
+  if(d.note){st.nv={id:+d.note};render();view.scrollTop=0;return true}
+  if(d.nkind){NREC.kind=d.nkind;if(d.nkind==='church')NREC.course='';else if(!D.subs.includes(NREC.course)&&NREC.course!=='General')NREC.course=nowClass()||'';render();return true}
+  if(d.ncourse){NREC.course=d.ncourse;render();return true}
+  if(d.ntab){st.nv.tab=d.ntab;render();return true}
+  if(d.ntask!=null){const x=D.notes.find(n=>n.id===st.nv.id),t=x&&(x.tasks||[]).filter(t=>!t.added)[+d.ntask];if(!t)return true;
+    D.tasks.push({id:Date.now(),title:t.title,sub:x.kind==='church'?'':x.course,due:t.due||todayStr(),done:false});t.added=true;save();toast('Added to your tasks');render();return true}
+  if(d.ndlas){const x=D.notes.find(n=>n.id===st.nv.id);if(!x)return true;closeSheet();toast(d.ndlas==='pdf'?'Making your PDF…':'Making your Word file…');(d.ndlas==='pdf'?savePdf:saveDocx)(x.md,nTitle(x)+' notes');return true}
+  switch(d.act){
+    case 'notesopen':st.nv={};st.tab='home';st.stage='app';closeSheet();render();view.scrollTop=0;return true;
+    case 'notesback':st.nv=null;render();return true;
+    case 'nlist':st.nv={};NA.urls=null;render();view.scrollTop=0;return true;
+    case 'nrec':case 'nrec2':closeSheet();NREC.kind='class';NREC.course=nowClass()||'';st.nv={rec:true};st.tab='home';st.stage='app';render();view.scrollTop=0;return true;
+    case 'nwrite':NREC.kind='class';NREC.course=nowClass()||'';st.nv={write:true};render();return true;
+    case 'nrecback':st.nv={};render();return true;
+    case 'nrecstart':nStart();return true;
+    case 'nrecpause':if(NREC.rec&&NREC.rec.state==='recording'){NREC.rec.pause();NREC.acc+=Date.now()-NREC.t0;NREC.paused=true;render()}return true;
+    case 'nrecresume':if(NREC.rec&&NREC.rec.state==='paused'){NREC.rec.resume();NREC.t0=Date.now();NREC.paused=false;render()}return true;
+    case 'nrecstop':if(NREC.rec)nStop(true);else{st.nv={};render()}return true;
+    case 'nreccancel':if(confirm('Discard this recording?'))nStop(false);return true;
+    case 'nsave':{const t=($('#ntext')?.value||'').trim();if(!t){toast('Type something first');return true}
+      if(st.nv.edit){const x=D.notes.find(n=>n.id===st.nv.edit);if(x){x.md=t;save();st.nv={id:x.id};render()}return true}
+      if(NREC.kind!=='church'&&!NREC.course){toast('Pick the course first');return true}
+      if(NREC.kind==='church')NREC.course=($('#ntitle')?.value||'').trim();
+      const x={id:Date.now(),kind:NREC.kind,course:NREC.course,at:Date.now(),parts:[],status:'ready',typed:true,md:t};D.notes.push(x);save();st.nv={id:x.id};toast('Note saved');render();return true}
+    case 'nedit':st.nv={write:true,edit:st.nv.id};render();return true;
+    case 'nview':st.nv={id:+d.id};render();return true;
+    case 'nretry':{const x=D.notes.find(n=>n.id===st.nv.id);if(x){x.status='waiting';x.error='';x.done=0;x.pieces=[];save();render();notesMake()}return true}
+    case 'ndl':sheet(`<b class="shtt">Download your notes</b><div class="sldlc"><button data-ndlas="pdf"><span>📕</span><b>PDF</b><small>Best for reading and printing</small></button><button data-ndlas="docx"><span>📘</span><b>Word</b><small>Edit it and add your own notes</small></button></div>`);return true;
+    case 'nask':{const x=D.notes.find(n=>n.id===st.nv.id);if(x){st.nv=null;go('donxy');dxAsk(`Here are my notes from ${nTitle(x)} (${nWhen(x)}):\n\n${x.md.slice(0,6000)}\n\nExplain the hardest idea in these notes more simply, then ask me 3 quick questions to check I understood.`)}return true}
+    case 'ndel':{const x=D.notes.find(n=>n.id===st.nv.id);if(x&&confirm('Delete this note'+(x.parts.length?' and its recording':'')+'?')){x.parts.forEach(slDel);D.notes=D.notes.filter(n=>n!==x);save();st.nv={};render()}return true}}
+  return false}
+if(location.search.includes('dbg=1'))Object.assign(window,{notesMake,nSplit,NREC});
+
 const CAL0={
  "version": "2026-12-05",
  "note": "Ghana public holidays (type h) and special days (type s). Edit this file to update every StudyFlow app; est = date not yet announced.",
@@ -4948,7 +5160,7 @@ function render(){if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('l
  view.innerHTML=(st.stage==='focus'||st.stage==='intro')?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'');
  if(st.meSheet&&MESHEET[st.meSheet]&&$('#sheet').classList.contains('show'))$('#sheetBody').innerHTML='<div class="grab"></div>'+MESHEET[st.meSheet]();countUp(view)}
 function go(t,...r){if(t!=='donxy'&&st.pf)pfSet(null);return go0(t,...r)}
-function go0(tab){st.sv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
+function go0(tab){st.sv=null;if(!NREC.rec)st.nv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
 
 /* =====================================================================
    EVENTS
@@ -4959,7 +5171,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.datase
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,[data-act],[data-tab],[data-ptab],[data-scat]');if(!t)return;const d=t.dataset;
  if(e.target===$('#sheet')){closeSheet();return}
- if(tourClick(d)||slidesClick(d,t)||dxClick(d))return;
+ if(tourClick(d)||notesClick(d)||slidesClick(d,t)||dxClick(d))return;
  if(d.tab){go(d.tab);return}
  if(d.sub){const n=d.sub;D.subs.includes(n)?D.subs=D.subs.filter(x=>x!==n):D.subs.push(n);replan();save();render();return}
  if(d.addall){const l=d.addall==='jhs'?CAT.jhs:d.addall==='core'?SHSCORE:PROG[st.prog]||[];l.forEach(addSub);render();notify('Courses added','Tap any to remove it');return}
