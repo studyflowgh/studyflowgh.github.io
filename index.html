@@ -2536,6 +2536,17 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nwmeta .chips+.chips{margin-top:6px}
 .nwmeta .ncourse .chip{font-size:12.5px;padding:7px 12px}
 .nfoc{font-size:11px;font-weight:700;color:#9FE9FF;padding:4px 10px;border-radius:99px;background:rgba(111,231,255,.08);border:1px solid rgba(111,231,255,.18);margin:-4px 0 6px;text-shadow:none!important}
+/* Formatting bar: icon + word */
+.nwbar{gap:6px;padding:6px;border-radius:18px}
+.nwbar button{display:inline-flex;align-items:center;gap:6px;min-width:0;height:34px;padding:0 12px 0 10px;border-radius:99px;font-weight:700;font-size:12.5px;font-family:inherit;color:var(--ink);white-space:nowrap;
+  background:var(--surf,#fff);box-shadow:0 1px 2px rgba(60,20,160,.10),inset 0 0 0 1px rgba(106,75,227,.10)}
+.nwbar button svg{flex:none;color:#7B55F0}
+.nwbar button:active{transform:scale(.95);background:#EDE7FF}
+.screen.dk .nwbar{background:rgba(255,255,255,.04)}
+.screen.dk .nwbar button{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#EEEAFE}
+.screen.dk .nwbar button svg{color:#B9A6FF}
+.screen.dk .nwbar button:active{background:rgba(255,255,255,.16)}
+.nwbar{flex-wrap:wrap;overflow:visible;position:static}
 </style>
 </head>
 <body>
@@ -4998,11 +5009,22 @@ function notesWriter(){const x=st.nv.edit?D.notes.find(n=>n.id===st.nv.edit):nul
    <div class="nwsec">${(NSECT[k]||NSECT.class).map(([e,l])=>`<button data-nsec="${esc(l)}">${e} ${l}</button>`).join('')}</div>
    <div class="nwtabs"><button class="${pv?'':'on'}" data-npv="0">Write</button><button class="${pv?'on':''}" data-npv="1">Preview</button></div>
    ${pv?`<div class="nwprev notes">${md.trim()?fmt(nPrep(md)):'<p class="mute">Nothing to preview yet.</p>'}</div>`
-   :`<div class="nwbar" role="toolbar">${[['h','<b>H</b>','Heading'],['b','<b>B</b>','Bold'],['ul','•','Bullet'],['ol','1.','Numbered'],['todo','☐','To-do'],['key','★','Key point'],['def','Aa','Definition'],['due','📅','Deadline']].map(([a,l,t])=>`<button data-nfmt="${a}" title="${t}" aria-label="${t}">${l}</button>`).join('')}</div>
+   :`<div class="nwbar" role="toolbar">${NTOOLS.map(([a,svg,t,hint])=>`<button data-nfmt="${a}" title="${hint}" aria-label="${t}: ${hint}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg><span>${t}</span></button>`).join('')}</div>
    <textarea id="ntext" class="ntext2" placeholder="Start typing… Lines starting with - or 1. keep going when you press Enter. Tap a section above to add a heading.">${esc(md)}</textarea>`}
    <div class="nwfoot">${st.nv.undo!=null?'<button class="nundo" data-act="nundo">↶ Undo tidy</button>':''}<span id="nwc">${words} word${words===1?'':'s'}${words>40?' · '+Math.max(1,Math.round(words/200))+' min read':''}</span>${DX.ai||navigator.onLine?`<button data-act="ntidy" ${words<15?'disabled':''}>✨ Tidy with Donxy</button>`:''}</div>
   </div>
   <p class="mute" style="font-size:11.5px;margin:10px 4px 0">To-dos (☐) and deadlines (📅) can be added to your tasks after saving.</p>`}
+// Formatting tools: line icons with a plain word, so they explain themselves.
+const NTOOLS=[
+ ['h','<path d="M6 5v14M18 5v14M6 12h12"/>','Heading','Make this line a section title'],
+ ['b','<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>','Bold','Make words stand out'],
+ ['ul','<circle cx="5" cy="7" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="17" r="1.2" fill="currentColor"/><path d="M10 7h10M10 12h10M10 17h10"/>','Bullets','A list of points'],
+ ['ol','<path d="M4 6h2v4M4 10h3M4 14.5c0-1 2.5-1 2.5 0S4 16 4 18h3M10 7h10M10 12h10M10 17h10"/>','Steps','A numbered list'],
+ ['todo','<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>','To-do','Something to do, can go to your tasks'],
+ ['key','<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>','Key point','A highlighted important point'],
+ ['def','<path d="M4 19l4.5-12h1L14 19M6 15h6M16 11h4M16 15h4M16 19h4"/>','Term','A word and its meaning'],
+ ['due','<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h3"/>','Deadline','An assignment with a due date'],
+];
 const nPrep=md=>md.replace(/^(\s*)- \[ \] /gm,'$1- ☐ ').replace(/^(\s*)- \[x\] /gim,'$1- ☑ ');
 function nDraft(){if(st.nv.edit)return;const t=$('#ntext'),tp=$('#ntopic');D.ndraft={md:t?t.value:(D.ndraft?.md||''),topic:tp?tp.value:(D.ndraft?.topic||''),at:Date.now()};save();
   const s=$('#nsaved');if(s)s.textContent='Draft saved · '+t12(new Date().getHours()*60+new Date().getMinutes())}
