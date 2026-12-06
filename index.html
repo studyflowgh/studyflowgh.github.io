@@ -2707,6 +2707,14 @@ html[data-fest=ramadan] .fe{opacity:.22}
 .screen.dk .clki{background:linear-gradient(140deg,rgba(255,200,120,.25),rgba(255,140,190,.18))}
 .clks{text-align:left;padding:12px 14px;border-radius:16px;background:rgba(106,75,227,.07);font-size:13.5px}.clks ol{margin:6px 0 0;padding-left:20px;line-height:1.6}
 .clk .clki{display:grid;margin:0 auto 10px}
+/* Festive: easier to see, and long greetings wrap instead of hiding behind the buttons */
+.fe{opacity:.5}.screen.dk .fe{opacity:.55}
+.fe.ob{position:absolute;opacity:.62;z-index:1;animation:fefloat 14s ease-in-out infinite}
+.fsnow{z-index:1}
+html[data-fest] .hgreet{white-space:normal;line-height:1.15;max-width:190px}
+.s4fest{position:absolute;top:-14px;right:-12px;font-size:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2));animation:fefloat 6s ease-in-out infinite;z-index:3}
+.s4tile{position:relative}
+.splash .ob2-fest{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 40px);transform:none;top:calc(env(safe-area-inset-top,0px) + 22px)}
 </style>
 </head>
 <body>
@@ -2917,8 +2925,9 @@ function splash(){const el=$('#splash');el.className='splash v4';
  <svg class="s4doo cap" viewBox="0 0 64 48" fill="none" stroke="#8C6CF5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 16 32 4l30 12-30 12z"/><path d="M14 21v12c0 4 8 8 18 8s18-4 18-8V21"/><path d="M58 18v14"/><path d="M55 32h6l-3 7z"/></svg>
  <svg class="s4doo book" viewBox="0 0 64 44" fill="none" stroke="#8C6CF5" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M32 8C24 2 12 2 4 5v34c8-3 20-3 28 3 8-6 20-6 28-3V5c-8-3-20-3-28 3z"/><path d="M32 8v34M10 13c5-1 11-1 16 1M10 20c5-1 11-1 16 1M10 27c5-1 11-1 16 1M38 14c5-2 11-2 16-1M38 21c5-2 11-2 16-1M38 28c5-2 11-2 16-1"/></svg>
  ${star(68,17,22,'#FFB23E',.9)}${star(12,25,14,'#FFB23E',1.2)}${star(78,39,18,'#9B82F5',1.4)}${star(22,55,10,'#C9B8FF',1.6)}
+ ${festIntro()}
  <div class="s4stage"><div class="s4mark"><i class="s4glass g2"></i><i class="s4glass g1"></i>
-   <div class="s4tile">${LOGO}</div>
+   <div class="s4tile">${LOGO}${window.FEST?`<span class="s4fest">${window.FEST.emo[0]}</span>`:''}</div>
    <svg class="s4orbit" viewBox="0 0 200 200"><defs><linearGradient id="s4o" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#B98BFF" stop-opacity=".2"/><stop offset=".55" stop-color="#FF8A2B"/><stop offset="1" stop-color="#FFB23E"/></linearGradient></defs><path d="M30 150C60 175 140 160 175 95" fill="none" stroke="url(#s4o)" stroke-width="7" stroke-linecap="round"/></svg></div>
   <div class="s4wm"><span class="st">${[...'Study'].map((c,i)=>`<b style="animation-delay:${1.05+i*.05}s">${c}</b>`).join('')}</span><span class="fl">${[...'Flow'].map((c,i)=>`<b style="animation-delay:${1.3+i*.05}s">${c}</b>`).join('')}</span></div>
   <div class="s4tg">Plan it<em></em>Learn it<em></em>Own it</div>
@@ -5976,7 +5985,10 @@ const FEST_DEF={
 const FEST_RULES=[[/Independence Day|Republic Day|Founders' Day|Kwame Nkrumah|Constitution Day|African Union/i,'ghana',0,0],[/Farmers' Day/i,'farmers',0,0],
   [/Eid al-(Fitr|Adha)/i,'eid',1,2],[/Islamic New Year/i,'hijri',0,1],[/Mawlid/i,'mawlid',0,0],[/Palm Sunday/i,'palm',0,0],[/Good Friday/i,'easter',0,3],
   [/Mother's Day/i,'mothers',0,0],[/Father's Day/i,'fathers',0,0],[/Women's Day/i,'womens',0,0],[/Teachers' Day/i,'teachers',0,0]];
-function festNow(d0){if(typeof D!=='undefined'&&D&&D.festive===false)return null;const d=d0||new Date(),m=d.getMonth()+1,day=d.getDate(),iso=todayStr(d);
+// Preview any look with ?fest=christmas (or newyear, ramadan, eid, easter, ghana, farmers, ...). Only for that visit.
+const FEST_PREVIEW=(()=>{try{const k=new URLSearchParams(location.search).get('fest');return k&&FEST_DEF[k]?k:''}catch(e){return ''}})();
+function festNow(d0){if(FEST_PREVIEW&&!d0){const f={k:FEST_PREVIEW,...FEST_DEF[FEST_PREVIEW]};if(FEST_PREVIEW==='ghana'){f.hi='Happy Independence Day';f.tag='🇬🇭 Happy Independence Day'}return f}
+  if(typeof D!=='undefined'&&D&&D.festive===false)return null;const d=d0||new Date(),m=d.getMonth()+1,day=d.getDate(),iso=todayStr(d);
   const items=(typeof calItems==='function'?calItems():(typeof CAL0!=='undefined'?CAL0.items:[]))||[];
   const diff=x=>(new Date(iso+'T12:00')-new Date(x.date+'T12:00'))/864e5;
   if(m===12&&day>=18&&day<=26)return {k:'christmas',...FEST_DEF.christmas};
@@ -6004,7 +6016,7 @@ function festPaint(){let L=document.getElementById('festfx');const f=FEST;docume
   if(!f){L?.remove();festIcon();return}
   if(!L){L=document.createElement('div');L.id='festfx';L.setAttribute('aria-hidden','true');(document.getElementById('screen')||document.body).prepend(L)}
   const rnd=(a,b)=>a+Math.random()*(b-a),side=i=>i%2?rnd(78,96):rnd(0,16);
-  let h=f.emo.concat(f.emo).slice(0,12).map((e,i)=>`<span class="fe" style="left:${side(i)}%;top:${rnd(4,92)}%;font-size:${rnd(16,28)}px;animation-delay:${-rnd(0,14)}s;animation-duration:${rnd(10,18)}s">${e}</span>`).join('');
+  let h=f.emo.concat(f.emo,f.emo).slice(0,16).map((e,i)=>`<span class="fe" style="left:${side(i)}%;top:${(i*6+rnd(0,5))%96}%;font-size:${rnd(22,38)}px;animation-delay:${-rnd(0,14)}s;animation-duration:${rnd(10,18)}s">${e}</span>`).join('');
   if(f.snow)h+=Array.from({length:26},()=>`<i class="fsnow" style="left:${rnd(0,100)}%;width:${rnd(3,7)}px;height:${0}px;animation-delay:${-rnd(0,14)}s;animation-duration:${rnd(9,16)}s"></i>`).join('');
   if(f.spark)h+=Array.from({length:6},(_,i)=>`<i class="fspark" style="left:${rnd(8,92)}%;top:${rnd(6,40)}%;animation-delay:${-rnd(0,5)}s"></i>`).join('');
   if(f.ribbon)h+='<i class="fribbon"></i>';
@@ -6017,7 +6029,7 @@ setInterval(()=>{const before=FEST&&FEST.k;FEST_DAY='';festRefresh();if((FEST&&F
 
 // The intro pages: the same decorations inside their own background, plus a small greeting at the top.
 function festIntro(){const f=festRefresh();if(!f)return '';const r=(a,b)=>a+Math.random()*(b-a);
-  return f.emo.slice(0,8).map((e,i)=>`<span class="fe ob" style="left:${i%2?r(70,92):r(4,24)}%;top:${r(8,88)}%;font-size:${r(18,30)}px;animation-delay:${-r(0,12)}s">${e}</span>`).join('')
+  return f.emo.concat(f.emo).slice(0,12).map((e,i)=>`<span class="fe ob" style="left:${i%2?r(72,92):r(2,22)}%;top:${(i*8+r(4,8))%92}%;font-size:${r(24,40)}px;animation-delay:${-r(0,12)}s">${e}</span>`).join('')
     +(f.snow?Array.from({length:20},()=>`<i class="fsnow" style="left:${r(0,100)}%;width:${r(3,7)}px;animation-delay:${-r(0,14)}s;animation-duration:${r(9,16)}s"></i>`).join(''):'')
     +`<span class="ob2-fest">${esc(f.tag)}</span>`}
 
