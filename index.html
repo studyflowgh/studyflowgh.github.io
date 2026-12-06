@@ -2474,6 +2474,67 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .lxn-my{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)!important}
 .nban *,.lxnotes *{text-shadow:none!important}
 .nbc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* Home: Ask Donxy + Notes pill on one line */
+.askrow{display:flex;gap:8px;align-items:stretch;margin-top:14px}
+.askrow .ask{margin-top:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
+.npill{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:0;border-radius:99px;color:#fff;font:inherit;
+  background:radial-gradient(140% 160% at 0% 0%,#2A2980 0%,#0F0E33 65%);box-shadow:0 12px 24px -14px rgba(30,15,120,.95),inset 0 0 0 1px rgba(255,255,255,.08)}
+.npill b{font-size:14px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums;text-shadow:none!important}
+.npo{position:relative;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#DCD8FF;background:radial-gradient(circle,#2E2D86,#14133F 70%)}
+.npo>i{position:absolute;inset:-1px;border-radius:50%;padding:1.5px;background:conic-gradient(from 0deg,rgba(111,231,255,0),#6FE7FF,#A28BFF,#EC8CE8,rgba(236,140,232,0) 75%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:nspin 4s linear infinite}
+.npill em{position:absolute;top:-5px;right:-3px;font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:.08em;padding:2px 5px;border-radius:99px;color:#0B0A26;background:linear-gradient(135deg,#6FE7FF,#B467F0);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.npill em.b{background:none;box-shadow:none;font-size:12px;top:-6px}
+.npill.rec .npo{color:#fff;background:radial-gradient(circle,#FF5C7A,#B02A5E 75%);animation:nrecdot 1.6s ease-out infinite}
+.npill:active{transform:scale(.96)}
+/* ---- Notes landing: Record or Write ---- */
+.nchoose{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.nch{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:16px 14px 14px;border:0;border-radius:26px;text-align:left;font-family:inherit;min-height:172px}
+.nch b{font-size:19px;font-weight:800;margin-top:10px}.nch small{font-size:12px;line-height:1.35;font-weight:600}
+.nch em{margin-top:auto;font-style:normal;font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px}
+.nch.rec{color:#fff;background:radial-gradient(130% 120% at 0% 0%,#2A2980 0%,#0F0E33 60%,#0A0926 100%);box-shadow:0 18px 32px -20px rgba(30,15,120,.95)}
+.nch.rec small{color:#B9B4EA}.nch.rec em{background:linear-gradient(140deg,#7E8BFF,#B467F0);color:#fff}
+.nch.wr{color:var(--ink);background:var(--surf,#fff);box-shadow:0 18px 32px -24px rgba(60,20,160,.5),inset 0 0 0 1px rgba(106,75,227,.1)}
+.nch.wr small{color:var(--mute)}.nch.wr em{background:rgba(106,75,227,.1);color:#6A4BE3}
+.nwi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#8E6BFF,#C45BD8);box-shadow:0 10px 20px -10px rgba(140,80,230,.9)}
+.nch:active{transform:scale(.97)}.nch *{text-shadow:none!important}
+.screen.dk .nch.wr{background:rgba(255,255,255,.06)}
+/* ---- Writer ---- */
+.nwtop{display:flex;align-items:center;gap:12px;margin-top:4px}
+.nsaved{font-size:12px}
+.nwmeta{margin-top:10px}
+.nwcard{margin-top:12px;padding:16px 16px 12px;border-radius:26px;background:var(--surf,#fff);box-shadow:0 18px 36px -26px rgba(60,20,160,.55),inset 0 0 0 1px rgba(106,75,227,.08)}
+.screen.dk .nwcard{background:rgba(255,255,255,.06);box-shadow:none}
+.nwtitle{width:100%;border:0;background:none;outline:none;font-weight:800;font-size:22px;line-height:1.2;font-family:inherit;color:var(--ink);padding:2px 0;letter-spacing:-.01em}
+.nwtitle::placeholder{color:var(--mute);opacity:.6}
+.nwsub{font-size:12px;color:var(--mute);font-weight:600;margin:4px 0 12px}
+.nwsec{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.nwsec::-webkit-scrollbar{display:none}
+.nwsec button{flex:none;border:1px dashed rgba(106,75,227,.35);background:rgba(106,75,227,.05);color:var(--ink);border-radius:99px;padding:7px 11px;font-weight:700;font-size:12.5px;font-family:inherit;white-space:nowrap}
+.nwsec button:active{transform:scale(.95);background:rgba(106,75,227,.14)}
+.nwtabs{display:flex;gap:4px;margin:14px 0 8px;padding:3px;border-radius:99px;background:rgba(106,75,227,.07);width:max-content}
+.nwtabs button{border:0;background:none;border-radius:99px;padding:6px 14px;font-weight:800;font-size:12.5px;font-family:inherit;color:var(--mute)}
+.nwtabs button.on{background:var(--surf,#fff);color:var(--ink);box-shadow:0 2px 8px rgba(60,20,160,.12)}
+.screen.dk .nwtabs button.on{background:rgba(255,255,255,.12)}
+.nwbar{position:sticky;top:0;z-index:2;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px;border-radius:16px;background:rgba(106,75,227,.06);margin-bottom:8px}
+.nwbar::-webkit-scrollbar{display:none}
+.nwbar button{flex:none;min-width:38px;height:36px;border:0;border-radius:11px;background:var(--surf,#fff);color:var(--ink);font-weight:700;font-size:14px;font-family:inherit;box-shadow:0 1px 3px rgba(60,20,160,.12)}
+.screen.dk .nwbar button{background:rgba(255,255,255,.1)}
+.nwbar button:active{transform:scale(.92);background:#EDE7FF}
+.ntext2{width:100%;min-height:44vh;border:0;outline:none;resize:vertical;background:none;color:var(--ink);font-weight:500;font-size:15.5px;line-height:1.65;font-family:inherit;padding:4px 2px}
+.nwprev{min-height:44vh;padding:4px 2px;font-size:15px;line-height:1.6}
+.nwprev blockquote,.notes blockquote{margin:10px 0;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(255,200,87,.16),rgba(255,140,170,.10));border-left:3px solid #FFB13B}
+.nwfoot{display:flex;align-items:center;gap:8px;justify-content:flex-end;border-top:1px solid rgba(106,75,227,.1);margin-top:8px;padding-top:10px;font-size:12px;color:var(--mute)}
+.nwfoot #nwc{margin-right:auto}
+.nwfoot button{border:0;border-radius:99px;padding:8px 13px;font-weight:800;font-size:12.5px;font-family:inherit;color:#fff;background:linear-gradient(140deg,#7E8BFF,#B467F0)}
+.nwfoot button:disabled{opacity:.4}
+.nwfoot .nundo{background:rgba(106,75,227,.1);color:#6A4BE3;order:-1}
+.nwfoot .nundo~#nwc{margin-right:auto}
+.akey{margin:10px 0;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(255,200,87,.18),rgba(255,140,170,.10));border-left:3px solid #FFB13B}
+.achk>span{color:#6A4BE3;font-size:15px}
+.nwmeta .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px}.nwmeta .chips::-webkit-scrollbar{display:none}
+.nwmeta .chips .chip{flex:none;white-space:nowrap}
+.nwmeta .chips+.chips{margin-top:6px}
+.nwmeta .ncourse .chip{font-size:12.5px;padding:7px 12px}
 </style>
 </head>
 <body>
@@ -2877,7 +2938,7 @@ function home(){if(st.nv)return notesScreen();if(st.sv)return slidesScreen();
   <div class="nudge">${stk?`${stk}-day streak · Level ${level()}`:`Level ${level()} · ${D.xp} XP`}</div></div>
   <div class="hact"><button class="hfocus" data-act="quickfocus" aria-label="Start a focus session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 1.6M9.5 2.5h5"/></svg>Focus</button><button class="hplus" data-act="quickadd" aria-label="Add something">${ic('plus',20)}</button><button class="avr" data-tab="me" aria-label="You">${avHtml()}</button></div></div>
  ${installBanner()}${notesBanner()}
- <button class="ask glass in" data-tab="donxy"><span class="dxa" style="width:38px;height:38px">${DONXY()}</span>Ask Donxy anything…<span class="pill sm">Ask</span></button>${dxBanner('home')}
+ <div class="askrow in"><button class="ask glass" data-tab="donxy"><span class="dxa" style="width:38px;height:38px">${DONXY()}</span>Ask Donxy anything…</button>${notesPill()}</div>${dxBanner('home')}
  ${nx?`<div class="next glass in"><div class="mute" style="font-weight:700">Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="mute">${t12(nx.s)} to ${t12(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
   <div class="cd"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" stroke="rgba(255,255,255,.25)" stroke-width="6" fill="none"/><circle cx="39" cy="39" r="34" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*.3}"/></svg><b>${nx.m}<small>min</small></b></div>
   <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-focus="${esc(nx.sub)}|${nx.s}|${nx.m}">${ic('play',16)} Start focus</button></div></div>`
@@ -3493,6 +3554,8 @@ function fmt(t){const L=texify(t).split('\n');let h='',blank=false,mb=[];
     if(math&&!/^\s*([-*•]|\d+[.)])\s/.test(raw)&&!/^\s*#/.test(raw)){mb.push(inl(raw.trim()));continue}
     flush();
     if((m=raw.match(/^\s*#{1,4}\s+(.*)/)))h+=`<div class="ah"${gap}>${inl(m[1])}</div>`;
+    else if((m=raw.match(/^\s*&gt;\s?(.*)/)))h+=`<div class="akey"${gap}>${inl(m[1])}</div>`;
+    else if((m=raw.match(/^\s*[-*•]\s+(?:\[( |x)\]|(☐|☑))\s+(.*)/i)))h+=`<div class="ab achk"${gap}><span>${(m[1]&&m[1].toLowerCase()==='x')||m[2]==='☑'?'☑':'☐'}</span><div>${inl(m[3])}</div></div>`;
     else if((m=raw.match(/^\s*[-*•]\s+(.*)/)))h+=`<div class="ab"${gap}><span>•</span><div>${inl(m[1])}</div></div>`;
     else if((m=raw.match(/^\s*(\d+)[.)]\s+(.*)/)))h+=`<div class="ab${math?' abm':''}"${gap}><span>${m[1]}.</span><div>${inl(m[2])}</div></div>`;
     else h+=`<div class="ap"${gap}>${inl(raw)}</div>`}
@@ -4824,8 +4887,10 @@ function notesBanner(){if(D.adult!==true||NREC.rec)return '';
   const c=nowClass(),k='cls|'+todayStr()+'|'+c;
   const orb='<span class="nbo"><i></i><span>'+DONXY()+'</span></span>';
   if(c&&D.nbanX!==k)return `<div class="nban in"><button class="nbm" data-act="nrec2">${orb}<span class="nbt"><small><i class="nbdot"></i><span class="nbc">On now · ${esc(c)}</span></small><b>Record this class</b></span><span class="nbg">Record</span></button><button class="nbx" data-act="nbanx" data-nbk="${esc(k)}" aria-label="Not now">${ic('close',14)}</button></div>`;
-  if(!D.notesSeen&&D.nbanX!=='new')return `<div class="nban in"><button class="nbm" data-act="notesopen">${orb}<span class="nbt"><small><em>NEW</em> Notes</small><b>Record your lectures</b></span><span class="nbg">Try it</span></button><button class="nbx" data-act="nbanx" data-nbk="new" aria-label="Close">${ic('close',14)}</button></div>`;
   return ''}
+// Home: a small dark "Notes" pill beside Ask Donxy. A red dot pulses while recording, a NEW dot shows until first opened.
+function notesPill(){if(D.adult!==true)return '';const r=!!NREC.rec,busy=D.notes.some(x=>x.status==='making');
+  return `<button class="npill ${r?'rec':''}" data-act="${r?'nrec2':'notesopen'}" aria-label="${r?'Recording, open':'Notes: record a lesson'}"><span class="npo"><i></i><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><b>${r?nClock(nElapsed()):'Notes'}</b>${!D.notesSeen&&!r?'<em>NEW</em>':busy?'<em class="b">✨</em>':''}</button>`}
 function notesLearnCard(){if(D.adult!==true)return '';const n=D.notes.length,w=D.notes.filter(x=>x.status==='making'||x.status==='waiting').length;
   return `<div class="lxnotes in"><span class="nbo big"><i></i><span>${DONXY()}</span></span><div class="lxn-t"><small>🎙️ Notes</small><b>Record a lesson.<br>Donxy writes the notes.</b><span>Key points, assignments and exam hints from your class, study or church.</span>
    <div class="lxn-b"><button class="lxn-go" data-act="nrec2">● Record</button><button class="lxn-my" data-act="notesopen">My notes${n?` · ${n}`:''}${w?' ⏳':''}</button></div></div></div>`}
@@ -4839,9 +4904,10 @@ function notesScreen(){const nv=st.nv;
   if(nv.id){const x=D.notes.find(n=>n.id===nv.id);if(!x){st.nv={};return notesScreen()}return noteView(x)}
   const list=D.notes.slice().sort((a,b)=>b.at-a.at),q=(nv.q||'').toLowerCase(),f=list.filter(x=>!q||(nTitle(x)+' '+(x.md||'')).toLowerCase().includes(q));
   return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="notesback" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">My notes</b><div class="mute" style="font-size:12px">From your classes, study and church</div></div></div>
-  <div class="nhero in"><button class="nrecb" data-act="nrec"><span class="nmic">🎙️</span><b>Record a lesson</b><small>Donxy listens and writes the key notes</small></button><button class="nwrb" data-act="nwrite"><span>✏️</span><b>Write a note</b></button></div>
+  <div class="nchoose in"><button class="nch rec" data-act="nrec"><span class="nbo"><i></i><span>${DONXY()}</span></span><b>Record</b><small>Donxy listens and writes the notes</small><em>● Start</em></button>
+   <button class="nch wr" data-act="nwrite"><span class="nwi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>Write</b><small>Type your own, with handy layouts</small><em>✎ New note</em></button></div>
   ${list.length>3?`<label class="lx-search in" style="margin-top:12px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="nq" placeholder="Search your notes" value="${esc(nv.q||'')}" autocomplete="off"></label>`:''}
-  ${f.length?`<div class="nlist">${f.map((x,i)=>`<button class="ncard in" style="animation-delay:${Math.min(i,8)*40}ms" data-note="${x.id}"><span class="nk">${NK[x.kind][0]}</span><span class="nt"><b>${esc(nTitle(x))}</b><small>${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</small><em class="ns ${x.status}">${{ready:x.typed?'Written by you':'✨ Notes ready',making:'Donxy is writing…',waiting:navigator.onLine?'Waiting for Donxy…':'Waiting for internet…',failed:'Couldn\'t make notes · tap to retry',empty:'No lesson heard'}[x.status]||''}</em></span><i>›</i></button>`).join('')}</div>`
+  ${f.length?`<div class="nlist">${f.map((x,i)=>`<button class="ncard in" style="animation-delay:${Math.min(i,8)*40}ms" data-note="${x.id}"><span class="nk">${NK[x.kind][0]}</span><span class="nt"><b>${esc(x.topic?x.topic+' · '+nTitle(x):nTitle(x))}</b><small>${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</small><em class="ns ${x.status}">${{ready:x.typed?'Written by you':'✨ Notes ready',making:'Donxy is writing…',waiting:navigator.onLine?'Waiting for Donxy…':'Waiting for internet…',failed:'Couldn\'t make notes · tap to retry',empty:'No lesson heard'}[x.status]||''}</em></span><i>›</i></button>`).join('')}</div>`
    :`<div class="card in" style="margin-top:14px;padding:16px"><b>${q?'No notes match that':'No notes yet'}</b><div class="mute" style="font-size:13px">${q?'Try another word.':'Tap Record when your lecture starts. Put your phone near the lecturer and keep StudyFlow open. Donxy will pull out the key points, assignments and anything important.'}</div></div>`}
   <p class="mute" style="font-size:11.5px;margin:12px 4px 0">Recordings stay on this phone. Donxy (Google Gemini) listens to them to write your notes. Ask your lecturer if recording is allowed.</p>`}
 
@@ -4883,7 +4949,7 @@ async function nStart(){
     src.connect(hp);hp.connect(pre);pre.connect(comp);comp.connect(post);post.connect(dest);post.connect(an);
     if(ac.state==='suspended')await ac.resume();NREC.rstream=dest.stream;NREC.an={ac,an}}catch(e){}
   nPiece();render();
-  NREC.timer=setInterval(()=>{const t=$('#ntime');if(t)t.textContent=nClock(nElapsed());const lv=$('#nlevel'),orb=$('#norb');if(NREC.an&&!NREC.paused){const a=new Uint8Array(NREC.an.an.frequencyBinCount);NREC.an.an.getByteFrequencyData(a);
+  NREC.timer=setInterval(()=>{const t=$('#ntime');if(t)t.textContent=nClock(nElapsed());const pb=document.querySelector('.npill.rec b');if(pb)pb.textContent=nClock(nElapsed());const lv=$('#nlevel'),orb=$('#norb');if(NREC.an&&!NREC.paused){const a=new Uint8Array(NREC.an.an.frequencyBinCount);NREC.an.an.getByteFrequencyData(a);
     const avg=a.reduce((x,y)=>x+y,0)/a.length/140;NREC.lv=(NREC.lv||0)*.6+Math.min(1,avg)*.4;if(orb)orb.style.setProperty('--lv',NREC.lv.toFixed(3));
     if(lv)[...lv.children].forEach((b,i)=>{b.style.transform=`scaleY(${.12+Math.min(1,(a[(i*3)%a.length]||0)/160)})`})}else if(orb)orb.style.setProperty('--lv','0')},90)}
 // One recorder per 20-minute piece; each piece is saved as soon as it ends.
@@ -4900,18 +4966,59 @@ function nFinish(){NREC.done=false;const x={id:NREC.id,kind:NREC.kind,course:NRE
   if(NREC.dur<20){x.parts.forEach(slDel);toast('That recording was too short');st.nv={};render();return}
   D.notes.push(x);save();st.nv={id:x.id};render();view.scrollTop=0;notesMake()}
 
-function notesWriter(){const x=st.nv.edit?D.notes.find(n=>n.id===st.nv.edit):null;
-  return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="${x?'nview':'nrecback'}" data-id="${x?x.id:''}" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">${x?'Edit note':'Write a note'}</b><div class="mute" style="font-size:12px">Saved with the course, day and time</div></div></div>
-  ${x?'':`<h2>What is it?</h2>${nChips()}`}
-  <textarea id="ntext" class="ntext in" placeholder="Type your notes here…">${esc(x?x.md:'')}</textarea>
-  <button class="pill full" style="margin-top:12px" data-act="nsave">${x?'Save changes':'Save note'}</button>`}
-
+// The writer: what it's for, a topic, quick sections, a formatting bar, smart lists, a live preview, autosave and Donxy tidy-up.
+const NSECT={class:[['📌','Key points'],['📖','Definitions'],['🧮','Formulas'],['💡','Examples'],['📝','Assignments'],['🎯','Exam hints'],['❓','Questions']],
+  study:[['📌','Key points'],['📖','Definitions'],['💡','Examples'],['🧠','To revise'],['❓','Questions']],
+  church:[['📜','Scriptures'],['📌','Key points'],['🙏','How to apply it'],['📣','Announcements']],
+  other:[['📌','Key points'],['✅','Action points'],['📅','Dates']]};
+function notesWriter(){const x=st.nv.edit?D.notes.find(n=>n.id===st.nv.edit):null,dr=D.ndraft&&!x?D.ndraft:null;
+  const md=x?(st.nv.md??x.md):dr?dr.md:'',topic=x?(x.topic||''):dr?dr.topic||'':'',pv=st.nv.pv,k=x?x.kind:NREC.kind;
+  const words=(md.match(/\S+/g)||[]).length;
+  return `<div class="nwtop"><button class="ibtn" data-act="${x?'nview':'nrecback'}" data-id="${x?x.id:''}" aria-label="Back">${ic('back',18)}</button><div style="flex:1;min-width:0"><b style="font-size:17px">${x?'Edit note':'New note'}</b><div class="mute nsaved" id="nsaved">${dr?'Draft saved':'Saved with the course, day and time'}</div></div><button class="pill" style="padding:9px 18px" data-act="nsave">Save</button></div>
+  ${x?'':`<div class="nwmeta in">${nChips()}</div>`}
+  <div class="nwcard in">
+   <input id="ntopic" class="nwtitle" placeholder="${k==='church'?'Sermon title or theme':'Topic, e.g. Normalisation'}" value="${esc(topic)}" autocomplete="off">
+   <div class="nwsub">${x?esc(nTitle(x))+' · '+nWhen(x):esc(k==='church'?(NREC.course||'Church'):NREC.course||'Pick a course above')+' · '+new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div>
+   <div class="nwsec">${(NSECT[k]||NSECT.class).map(([e,l])=>`<button data-nsec="${esc(l)}">${e} ${l}</button>`).join('')}</div>
+   <div class="nwtabs"><button class="${pv?'':'on'}" data-npv="0">Write</button><button class="${pv?'on':''}" data-npv="1">Preview</button></div>
+   ${pv?`<div class="nwprev notes">${md.trim()?fmt(nPrep(md)):'<p class="mute">Nothing to preview yet.</p>'}</div>`
+   :`<div class="nwbar" role="toolbar">${[['h','<b>H</b>','Heading'],['b','<b>B</b>','Bold'],['ul','•','Bullet'],['ol','1.','Numbered'],['todo','☐','To-do'],['key','★','Key point'],['def','Aa','Definition'],['due','📅','Deadline']].map(([a,l,t])=>`<button data-nfmt="${a}" title="${t}" aria-label="${t}">${l}</button>`).join('')}</div>
+   <textarea id="ntext" class="ntext2" placeholder="Start typing… Lines starting with - or 1. keep going when you press Enter. Tap a section above to add a heading.">${esc(md)}</textarea>`}
+   <div class="nwfoot">${st.nv.undo!=null?'<button class="nundo" data-act="nundo">↶ Undo tidy</button>':''}<span id="nwc">${words} word${words===1?'':'s'}${words>40?' · '+Math.max(1,Math.round(words/200))+' min read':''}</span>${DX.ai||navigator.onLine?`<button data-act="ntidy" ${words<15?'disabled':''}>✨ Tidy with Donxy</button>`:''}</div>
+  </div>
+  <p class="mute" style="font-size:11.5px;margin:10px 4px 0">To-dos (☐) and deadlines (📅) can be added to your tasks after saving.</p>`}
+const nPrep=md=>md.replace(/^(\s*)- \[ \] /gm,'$1- ☐ ').replace(/^(\s*)- \[x\] /gim,'$1- ☑ ');
+function nDraft(){if(st.nv.edit)return;const t=$('#ntext'),tp=$('#ntopic');D.ndraft={md:t?t.value:(D.ndraft?.md||''),topic:tp?tp.value:(D.ndraft?.topic||''),at:Date.now()};save();
+  const s=$('#nsaved');if(s)s.textContent='Draft saved · '+t12(new Date().getHours()*60+new Date().getMinutes())}
+function nCount(){const t=$('#ntext'),c=$('#nwc');if(!t||!c)return;const w=(t.value.match(/\S+/g)||[]).length;c.textContent=`${w} word${w===1?'':'s'}${w>40?' · '+Math.max(1,Math.round(w/200))+' min read':''}`;const b=$('[data-act=ntidy]');if(b)b.disabled=w<15}
+function nCurMd(){const t=$('#ntext');if(t)return t.value;const x=st.nv.edit&&D.notes.find(n=>n.id===st.nv.edit);return st.nv.edit?(st.nv.md??x?.md??''):(D.ndraft?.md||'')}
+// Put text at the cursor (or around the selection), then keep typing.
+function nIns(before,after='',ph=''){const t=$('#ntext');if(!t)return;const a=t.selectionStart,b=t.selectionEnd,sel=t.value.slice(a,b)||ph;
+  t.setRangeText(before+sel+after,a,b,'end');if(!t.value.slice(a,b+before.length).length){}const s=a+before.length;t.focus();t.setSelectionRange(s,s+sel.length);nCount();nDraft()}
+function nLine(prefix){const t=$('#ntext');if(!t)return;const a=t.selectionStart,ls=t.value.lastIndexOf('\n',a-1)+1;
+  const line=t.value.slice(ls,t.value.indexOf('\n',a)<0?t.value.length:t.value.indexOf('\n',a));
+  if(line.startsWith(prefix)){t.setRangeText('',ls,ls+prefix.length,'end')}else{t.setRangeText(prefix,ls,ls,'end')}t.focus();nCount();nDraft()}
+function nFmt(a){const t=$('#ntext');if(!t)return;
+  ({h:()=>nLine('## '),b:()=>nIns('**','**','bold text'),ul:()=>nLine('- '),ol:()=>nLine('1. '),todo:()=>nLine('- [ ] '),
+    key:()=>nIns((t.selectionStart&&t.value[t.selectionStart-1]!=='\n'?'\n':'')+'> ★ **Key point:** ','','the main idea'),
+    def:()=>nIns((t.selectionStart&&t.value[t.selectionStart-1]!=='\n'?'\n':'')+'- **','**: meaning','Term'),
+    due:()=>nIns((t.selectionStart&&t.value[t.selectionStart-1]!=='\n'?'\n':'')+'- 📅 ',' (due '+new Date(Date.now()+7*864e5).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+')','Assignment')})[a]?.()}
+function nSection(l){const t=$('#ntext');if(!t){st.nv.pv=0;render();setTimeout(()=>nSection(l),30);return}
+  const v=t.value,head='## '+l;if(v.includes(head+'\n')){const i=v.indexOf(head+'\n')+head.length+1;const e=v.indexOf('\n## ',i);const at=e<0?v.length:e;t.focus();t.setSelectionRange(at,at);toast(l+' is already there');return}
+  const pre=v&&!v.endsWith('\n\n')?(v.endsWith('\n')?'\n':'\n\n'):'';t.value=v+pre+head+'\n- ';t.focus();t.setSelectionRange(t.value.length,t.value.length);t.scrollTop=t.scrollHeight;nCount();nDraft()}
+// Tasks from a typed note: to-dos and deadline lines.
+function nTyped(md){const out=[];md.split('\n').forEach(l=>{let m=l.match(/^\s*- \[ \] (.+)/);if(m)out.push({title:m[1].trim(),due:''});m=l.match(/^\s*- 📅 (.+?)(?: \(due ([^)]+)\))?\s*$/);if(m){let due='';if(m[2]){const d=new Date(m[2]+' '+new Date().getFullYear());if(!isNaN(d)){if(d<Date.now()-864e5)d.setFullYear(d.getFullYear()+1);due=d.toISOString().slice(0,10)}}out.push({title:m[1].trim(),due})}});return out}
+async function nTidy(){const t=$('#ntext');const md=nCurMd().trim();if(md.split(/\s+/).length<15)return;const b=$('[data-act=ntidy]');if(b){b.disabled=true;b.textContent='✨ Tidying…'}
+  try{const k=st.nv.edit?(D.notes.find(n=>n.id===st.nv.edit)||{}).kind:NREC.kind;
+    const out=await nAsk([{text:md}],`You tidy a university student's own typed notes${k==='church'?' from a church service':''}. Keep ALL their content and meaning; fix spelling; organise under clear Markdown "## " headings (e.g. ${(NSECT[k]||NSECT.class).map(x=>x[1]).join(', ')}) with "- " bullets and **bold** key terms. Keep any "- [ ]" to-do lines and "- 📅" deadline lines exactly. Do not add facts they didn't write. Reply with the notes only.`);
+    const clean=out.replace(/^```(?:markdown)?\s*|```$/g,'').trim();if(t){t.value=clean}else st.nv.md=clean;nDraft();st.nv.pv=1;st.nv.prevmd=md;if(t){}render();toast('Tidied. Tap Undo if you prefer the old version.',)
+    st.nv.undo=md}catch(e){toast('Donxy couldn\'t tidy it right now');if(b){b.disabled=false;b.textContent='✨ Tidy with Donxy'}}}
 function noteView(x){const tasks=(x.tasks||[]).filter(t=>!t.added);
-  return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="nlist" aria-label="Back">${ic('back',18)}</button><div style="min-width:0;flex:1"><b style="font-size:17px">${NK[x.kind][0]} ${esc(nTitle(x))}</b><div class="mute" style="font-size:12px">${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</div></div>
+  return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="nlist" aria-label="Back">${ic('back',18)}</button><div style="min-width:0;flex:1"><b style="font-size:17px">${NK[x.kind][0]} ${esc(x.topic||nTitle(x))}</b><div class="mute" style="font-size:12px">${x.topic?esc(nTitle(x))+' · ':''}${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</div></div>
    ${x.status==='ready'?`<button class="pill soft" style="padding:8px 14px;font-size:13px;color:var(--violet)" data-act="nedit">Edit</button>`:''}</div>
   ${x.parts&&x.parts.length?`<div class="sltabs"><button class="${st.nv.tab!=='audio'?'on':''}" data-ntab="notes">📑 Notes</button><button class="${st.nv.tab==='audio'?'on':''}" data-ntab="audio">🎧 Recording</button></div>`:''}
   ${st.nv.tab==='audio'?nAudio(x):x.status==='ready'?`
-   ${tasks.length?`<div class="ntasks in"><b>📌 Donxy heard ${tasks.length} assignment${tasks.length>1?'s':''} or test${tasks.length>1?'s':''}</b>${tasks.map((t,i)=>`<div class="ntask"><span>${esc(t.title)}<small>${t.due?'Due '+new Date(t.due+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'No date said'}</small></span><button class="pill sm" data-ntask="${i}">Add to tasks</button></div>`).join('')}</div>`:''}
+   ${tasks.length?`<div class="ntasks in"><b>📌 ${x.typed?`${tasks.length} thing${tasks.length>1?'s':''} to do from your note`:`Donxy heard ${tasks.length} assignment${tasks.length>1?'s':''} or test${tasks.length>1?'s':''}`}</b>${tasks.map((t,i)=>`<div class="ntask"><span>${esc(t.title)}<small>${t.due?'Due '+new Date(t.due+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'No date said'}</small></span><button class="pill sm" data-ntask="${i}">Add to tasks</button></div>`).join('')}</div>`:''}
    <button class="sldl" data-act="ndl"><span>⬇️</span><b>Download notes</b><small>PDF or Word</small></button>
    <div class="card in notes" style="margin-top:12px;padding:16px 18px">${fmt(x.md)}</div>
    ${x.typed?'':`<p class="mute" style="font-size:12px;margin-top:10px">Written by Donxy from your recording. Check important dates with your lecturer.</p>`}
@@ -4976,10 +5083,15 @@ async function notesMake(){if(nBusy||!navigator.onLine)return;const x=D.notes.fi
   finally{nBusy=false;setTimeout(notesMake,1500)}}
 function nRefresh(){if(st.nv&&!st.nv.rec&&!st.nv.write){const y=view.scrollTop;render();view.scrollTop=y}}
 addEventListener('online',()=>setTimeout(notesMake,3000));setTimeout(()=>{D.notes.forEach(n=>{if(n.status==='making')n.status='waiting'});notesMake()},2500);
-document.addEventListener('input',e=>{if(e.target.id==='nq'){st.nv.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#nq');if(i){i.focus();i.setSelectionRange(p,p)}}});
+document.addEventListener('input',e=>{if(e.target.id==='ntext'||e.target.id==='ntopic'){if(st.nv.edit&&e.target.id==='ntext')st.nv.md=e.target.value;clearTimeout(nDraft.t);nDraft.t=setTimeout(nDraft,500);if(e.target.id==='ntext')nCount();return}
+  if(e.target.id==='nq'){st.nv.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#nq');if(i){i.focus();i.setSelectionRange(p,p)}}});
 
 function notesClick(d){
   if(d.note){st.nv={id:+d.note};render();view.scrollTop=0;return true}
+  if(d.nsec){nSection(d.nsec);return true}
+  if(d.nfmt){nFmt(d.nfmt);return true}
+  if(d.npv!=null){const t=$('#ntext');if(t){if(st.nv.edit)st.nv.md=t.value;else nDraft()}st.nv.pv=d.npv==='1';render();return true}
+  if((d.nkind||d.ncourse)&&st.nv.write){const t=$('#ntext');if(t&&st.nv.edit)st.nv.md=t.value;else if(t||$('#ntopic'))nDraft()}
   if(d.nkind){NREC.kind=d.nkind;if(d.nkind==='church')NREC.course='';else if(!D.subs.includes(NREC.course)&&NREC.course!=='General')NREC.course=nowClass()||'';render();return true}
   if(d.ncourse){NREC.course=d.ncourse;render();return true}
   if(d.ntab){st.nv.tab=d.ntab;render();return true}
@@ -4999,11 +5111,14 @@ function notesClick(d){
     case 'nrecresume':if(NREC.rec&&NREC.rec.state==='paused'){NREC.rec.resume();NREC.t0=Date.now();NREC.paused=false;render()}return true;
     case 'nrecstop':if(NREC.rec)nStop(true);else{st.nv={};render()}return true;
     case 'nreccancel':if(confirm('Discard this recording?'))nStop(false);return true;
-    case 'nsave':{const t=($('#ntext')?.value||'').trim();if(!t){toast('Type something first');return true}
-      if(st.nv.edit){const x=D.notes.find(n=>n.id===st.nv.edit);if(x){x.md=t;save();st.nv={id:x.id};render()}return true}
+    case 'nsave':{const t=nCurMd().trim(),topic=($('#ntopic')?.value||'').trim();if(!t){toast('Type something first');return true}
+      const md=(topic&&!t.startsWith('# ')?'# '+topic+'\n\n':'')+t;
+      if(st.nv.edit){const x=D.notes.find(n=>n.id===st.nv.edit);if(x){x.md=t;x.topic=topic;if(x.typed)x.tasks=nTyped(t).map(o=>({...o,added:(x.tasks||[]).some(y=>y.title===o.title&&y.added)}));save();st.nv={id:x.id};toast('Saved');render()}return true}
       if(NREC.kind!=='church'&&!NREC.course){toast('Pick the course first');return true}
       if(NREC.kind==='church')NREC.course=($('#ntitle')?.value||'').trim();
-      const x={id:Date.now(),kind:NREC.kind,course:NREC.course,at:Date.now(),parts:[],status:'ready',typed:true,md:t};D.notes.push(x);save();st.nv={id:x.id};toast('Note saved');render();return true}
+      const x={id:Date.now(),kind:NREC.kind,course:NREC.course,topic,at:Date.now(),parts:[],status:'ready',typed:true,md:t,tasks:nTyped(t)};D.notes.push(x);D.ndraft=null;save();st.nv={id:x.id};toast('Note saved');render();return true}
+    case 'ntidy':nTidy();return true;
+    case 'nundo':if(st.nv.undo!=null){const t=$('#ntext');if(t)t.value=st.nv.undo;else st.nv.md=st.nv.undo;if(!st.nv.edit){D.ndraft={...(D.ndraft||{}),md:st.nv.undo};save()}st.nv.undo=null;st.nv.pv=0;render()}return true;
     case 'nedit':st.nv={write:true,edit:st.nv.id};render();return true;
     case 'nview':st.nv={id:+d.id};render();return true;
     case 'nretry':{const x=D.notes.find(n=>n.id===st.nv.id);if(x){x.status='waiting';x.error='';x.done=0;x.pieces=[];save();render();notesMake()}return true}
@@ -5061,6 +5176,13 @@ function nSphereLoop(now){NSPH.raf=requestAnimationFrame(nSphereLoop);const c=do
   x.globalCompositeOperation='source-over';
   const o=document.getElementById('norb');if(o)o.style.setProperty('--lv',lv.toFixed(3))}
 if(!NSPH.raf)nSphereLoop();
+
+// Smart lists: Enter continues "- ", "1. " and "- [ ] "; Enter on an empty item ends the list.
+document.addEventListener('keydown',e=>{const t=e.target;if(t.id!=='ntext'||e.key!=='Enter'||e.shiftKey)return;
+  const a=t.selectionStart,ls=t.value.lastIndexOf('\n',a-1)+1,line=t.value.slice(ls,a);
+  const m=line.match(/^(\s*)(- \[ \] |- 📅 |- |\* |(\d+)\. |> )/);if(!m)return;e.preventDefault();
+  if(line.trim()===m[2].trim()){t.setRangeText('',ls,a,'end');nDraft();return}
+  const next=m[3]?`${m[1]}${+m[3]+1}. `:m[2]==='- 📅 '?m[1]+'- ':m[2]==='> '?'':m[1]+m[2];t.setRangeText('\n'+next,a,t.selectionEnd,'end');nCount()});
 
 const CAL0={
  "version": "2026-12-05",
