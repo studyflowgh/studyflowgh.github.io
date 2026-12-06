@@ -2715,6 +2715,25 @@ html[data-fest] .hgreet{white-space:normal;line-height:1.15;max-width:190px}
 .s4fest{position:absolute;top:-14px;right:-12px;font-size:34px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2));animation:fefloat 6s ease-in-out infinite;z-index:3}
 .s4tile{position:relative}
 .splash .ob2-fest{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 40px);transform:none;top:calc(env(safe-area-inset-top,0px) + 22px)}
+/* Festive scenes */
+.fsc{position:absolute;left:0;width:100%;pointer-events:none}
+.fsc.top{top:0;height:84px}.fsc.bot{bottom:0;height:150px}
+#festfx .fsc.bot{bottom:0}
+.screen.dk .fsc.bot{opacity:.85}
+.bulb ellipse:first-of-type{filter:drop-shadow(0 0 4px currentColor)}
+.bulb{animation:fbulb 1.6s ease-in-out infinite alternate}@keyframes fbulb{from{opacity:.55}to{opacity:1}}
+.swing{animation:fswing 4.5s ease-in-out infinite alternate}@keyframes fswing{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.tw{animation:ftw 1.8s ease-in-out infinite alternate}@keyframes ftw{from{opacity:.35}to{opacity:1}}
+.fw{animation:ffw 2.6s ease-out infinite}@keyframes ffw{0%{transform:scale(.2);opacity:0}15%{opacity:1}70%{opacity:.9}100%{transform:scale(1.1);opacity:0}}
+.ob2-bg .fsc,.splash .fsc{z-index:1}
+html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+@media (prefers-reduced-motion:reduce){.bulb,.swing,.tw,.fw{animation:none!important}}
+#festbot{position:fixed;left:0;right:0;bottom:0;height:150px;pointer-events:none;z-index:4}
+#festbot .fsc.bot{height:150px;bottom:calc(env(safe-area-inset-bottom,0px) + 44px)}
+html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
+.screen.dk #festbot{opacity:.9}
+#festbot .fsc.bot{bottom:calc(env(safe-area-inset-bottom,0px) + 62px);height:120px}
+#festbot .fsc.bot path[fill="#F4F8FF"],#festbot .fsc.bot path[fill="#E3ECFF"],#festbot .fsc.bot path[fill="#B6E3A8"]{opacity:.7}
 </style>
 </head>
 <body>
@@ -6013,14 +6032,18 @@ var FEST=null,FEST_DAY='';
 function festRefresh(){const ds=todayStr();if(FEST_DAY===ds)return FEST;FEST_DAY=ds;FEST=festNow();window.FEST=FEST;festPaint();return FEST}
 // The floating layer: a few emoji drifting around the edges (and snow at Christmas), behind the content, never in the way.
 function festPaint(){let L=document.getElementById('festfx');const f=FEST;document.documentElement.dataset.fest=f?f.k:'';
-  if(!f){L?.remove();festIcon();return}
+  if(!f){L?.remove();document.getElementById('festbot')?.remove();festIcon();return}
   if(!L){L=document.createElement('div');L.id='festfx';L.setAttribute('aria-hidden','true');(document.getElementById('screen')||document.body).prepend(L)}
   const rnd=(a,b)=>a+Math.random()*(b-a),side=i=>i%2?rnd(78,96):rnd(0,16);
   let h=f.emo.concat(f.emo,f.emo).slice(0,16).map((e,i)=>`<span class="fe" style="left:${side(i)}%;top:${(i*6+rnd(0,5))%96}%;font-size:${rnd(22,38)}px;animation-delay:${-rnd(0,14)}s;animation-duration:${rnd(10,18)}s">${e}</span>`).join('');
   if(f.snow)h+=Array.from({length:26},()=>`<i class="fsnow" style="left:${rnd(0,100)}%;width:${rnd(3,7)}px;height:${0}px;animation-delay:${-rnd(0,14)}s;animation-duration:${rnd(9,16)}s"></i>`).join('');
   if(f.spark)h+=Array.from({length:6},(_,i)=>`<i class="fspark" style="left:${rnd(8,92)}%;top:${rnd(6,40)}%;animation-delay:${-rnd(0,5)}s"></i>`).join('');
   if(f.ribbon)h+='<i class="fribbon"></i>';
-  L.innerHTML=h;festIcon()}
+  const sc=festScene(f.k),cut=sc.indexOf('<svg class="fsc bot"');h=(cut<0?sc:sc.slice(0,cut))+h;
+  L.innerHTML=h;
+  // The bottom scene sits just above the menu bar, in front of the page, so the trees, crops or flowers can be seen.
+  let B=document.getElementById('festbot');if(!B){B=document.createElement('div');B.id='festbot';B.setAttribute('aria-hidden','true');(document.getElementById('screen')||document.body).appendChild(B)}
+  B.innerHTML=cut<0?'':sc.slice(cut);festIcon()}
 // The browser tab icon wears the same accessory.
 function festIcon(){try{let l=document.querySelector('link[rel="icon"]');if(!l)return;l.dataset.base=l.dataset.base||l.href;
   if(!FEST){l.href=l.dataset.base;return}const svg=DONXY().replace('class="dxm"','xmlns="http://www.w3.org/2000/svg"');l.href='data:image/svg+xml,'+encodeURIComponent(svg)}catch(e){}}
@@ -6031,7 +6054,7 @@ setInterval(()=>{const before=FEST&&FEST.k;FEST_DAY='';festRefresh();if((FEST&&F
 function festIntro(){const f=festRefresh();if(!f)return '';const r=(a,b)=>a+Math.random()*(b-a);
   return f.emo.concat(f.emo).slice(0,12).map((e,i)=>`<span class="fe ob" style="left:${i%2?r(72,92):r(2,22)}%;top:${(i*8+r(4,8))%92}%;font-size:${r(24,40)}px;animation-delay:${-r(0,12)}s">${e}</span>`).join('')
     +(f.snow?Array.from({length:20},()=>`<i class="fsnow" style="left:${r(0,100)}%;width:${r(3,7)}px;animation-delay:${-r(0,14)}s;animation-duration:${r(9,16)}s"></i>`).join(''):'')
-    +`<span class="ob2-fest">${esc(f.tag)}</span>`}
+    +festScene(f.k)+`<span class="ob2-fest">${esc(f.tag)}</span>`}
 
 /* ===================== Phone clock check =====================
    StudyFlow plans by date and time, so a wrong phone clock or time zone breaks reminders, plans and holidays.
@@ -6056,6 +6079,55 @@ function clockGate(){const stg=st.stage;
   else if(stg==='app'&&CLK.day!==todayStr()){CLK.day=todayStr();setTimeout(()=>clockCheck(false),2500)}}
 function clockClick(d){if(d.act==='clkagain'){document.getElementById('sheet')?.classList.remove('lock');closeSheet();setTimeout(async()=>{const bad=await clockCheck(st.stage!=='app');if(!bad){toast('Your phone\'s time is right ✓');D.tzOk=0;save();FEST_DAY='';render()}},250);return true}
   if(d.act==='clkok'){document.getElementById('sheet')?.classList.remove('lock');closeSheet();D.tzOk=1;save();return true}return false}
+
+/* ===================== Festive scenes =====================
+   Drawn decorations for each occasion (crisp vector art, not just emoji): a decoration hanging along the top and a
+   little scene along the bottom. They sit behind the content and never take a tap. */
+const SC={
+  // A drooping wire with glowing bulbs that twinkle.
+  lights(cols){let s='<path d="M-10 8 Q 50 40 110 10 T 230 10 T 350 10 T 470 10" fill="none" stroke="#2F5D3A" stroke-width="2.2"/>';
+    for(let i=0;i<16;i++){const x=i*26+8,y=8+Math.abs(Math.sin((x+50)/120*Math.PI))*24*(x<110?1:.9),c=cols[i%cols.length];
+      s+=`<g class="bulb" style="animation-delay:${(i%4)*.35}s"><rect x="${x-2.5}" y="${y-1}" width="5" height="5" rx="1" fill="#4A4A4A"/><ellipse cx="${x}" cy="${y+10}" rx="5.5" ry="8" fill="${c}"/><ellipse cx="${x-1.8}" cy="${y+7}" rx="1.6" ry="2.6" fill="#fff" opacity=".6"/></g>`}return s},
+  bauble(x,len,c){return `<g class="swing" style="transform-origin:${x}px 0"><path d="M${x} 0V${len}" stroke="#C9A227" stroke-width="1.2"/><rect x="${x-4}" y="${len-2}" width="8" height="6" rx="1.5" fill="#D4AF37"/><circle cx="${x}" cy="${len+14}" r="13" fill="${c}"/><path d="M${x-12} ${len+12}q12 6 24 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/><circle cx="${x-4}" cy="${len+9}" r="3.5" fill="#fff" opacity=".55"/></g>`},
+  tree(x,y,h){const w=h*.62;let s=`<rect x="${x-h*.06}" y="${y-h*.14}" width="${h*.12}" height="${h*.16}" fill="#7A4A23"/>`;
+    [[0,1],[.28,.78],[.52,.56]].forEach(([o,k])=>{s+=`<path d="M${x} ${y-h*(.36+o)-h*.38*k} L${x+w/2*k} ${y-h*(.14+o*.9)} L${x-w/2*k} ${y-h*(.14+o*.9)}z" fill="${o?'#2E8B57':'#1F6F45'}"/>`});
+    const dots=[[-.18,-.3,'#E5394B'],[.15,-.36,'#FFC64D'],[-.05,-.55,'#4FC3F7'],[.12,-.62,'#E5394B'],[-.1,-.78,'#FFC64D'],[.2,-.22,'#4FC3F7'],[-.24,-.2,'#FFC64D']];
+    dots.forEach(([dx,dy,c],i)=>s+=`<circle class="tw" style="animation-delay:${i*.3}s" cx="${x+dx*h}" cy="${y+dy*h}" r="${h*.035}" fill="${c}"/>`);
+    return s+`<path d="M${x} ${y-h*1.02}l${h*.04} ${h*.08} ${h*.09}.01-${h*.07} ${h*.055}.03 ${h*.09}-${h*.09}-${h*.05}-${h*.09}${h*.05}.03-${h*.09}-${h*.07}-${h*.055}${h*.09}-.01z" fill="#FFD54F"/>`},
+  gift(x,y,s,c,r){return `<rect x="${x}" y="${y-s}" width="${s}" height="${s}" rx="2" fill="${c}"/><rect x="${x+s*.42}" y="${y-s}" width="${s*.16}" height="${s}" fill="${r}"/><rect x="${x}" y="${y-s*.62}" width="${s}" height="${s*.14}" fill="${r}"/><path d="M${x+s/2} ${y-s}c-6-8-12-2-6 1M${x+s/2} ${y-s}c6-8 12-2 6 1" stroke="${r}" stroke-width="2.4" fill="none"/>`},
+  lantern(x,len,c){return `<g class="swing" style="transform-origin:${x}px 0"><path d="M${x} 0V${len}" stroke="#C9A227" stroke-width="1.2"/><path d="M${x-6} ${len}h12l3 5h-18z" fill="#C9A227"/><path d="M${x-9} ${len+5}h18l-2 22h-14z" fill="${c}"/><path d="M${x-9} ${len+5}h18l-2 22h-14z" fill="url(#lglow)"/><path d="M${x} ${len+5}v22M${x-5} ${len+5}l1 22M${x+5} ${len+5}l-1 22" stroke="#8B6914" stroke-width=".9"/><path d="M${x-7} ${len+27}h14l-3 5h-8z" fill="#C9A227"/><circle cx="${x}" cy="${len+16}" r="4" fill="#FFF3B0" class="tw"/></g>`},
+  bunting(cols,star){let s='<path d="M-10 6 Q 100 26 200 8 T 420 8" fill="none" stroke="#8A6D3B" stroke-width="1.5"/>';
+    for(let i=0;i<17;i++){const x=i*25+2,y=6+Math.abs(Math.sin((x+10)/210*Math.PI))*16,c=cols[i%cols.length];s+=`<path d="M${x} ${y}h20l-10 20z" fill="${c}"/>`;if(star&&c==='#FCD116')s+=`<path d="M${x+10} ${y+4}l1.4 3 3.2.3-2.4 2.1.7 3.2-2.9-1.7-2.9 1.7.7-3.2-2.4-2.1 3.2-.3z" fill="#111"/>`}return s},
+  mosque(x,y,s,c){return `<g fill="${c}"><rect x="${x-s*.9}" y="${y-s*.5}" width="${s*1.8}" height="${s*.5}"/><path d="M${x-s*.55} ${y-s*.5}a${s*.55} ${s*.55} 0 0 1 ${s*1.1} 0z"/><rect x="${x-s*1.25}" y="${y-s*1.25}" width="${s*.16}" height="${s*1.25}"/><rect x="${x+s*1.09}" y="${y-s*1.25}" width="${s*.16}" height="${s*1.25}"/><path d="M${x-s*1.25} ${y-s*1.25}l${s*.08}-${s*.2} ${s*.08} ${s*.2}zM${x+s*1.09} ${y-s*1.25}l${s*.08}-${s*.2} ${s*.08} ${s*.2}z"/></g>`},
+  corn(x,y,h){return `<path d="M${x} ${y}V${y-h}" stroke="#4E8B2E" stroke-width="3"/><path d="M${x} ${y-h*.3}q-18-6-22-22q16 4 22 16M${x} ${y-h*.55}q18-6 22-24q-16 6-22 18M${x} ${y-h*.8}q-14-4-16-18q12 4 16 12" fill="#5FA83A"/><ellipse cx="${x+6}" cy="${y-h*.62}" rx="5" ry="13" fill="#F4C430" transform="rotate(18 ${x+6} ${y-h*.62})"/><path d="M${x+3} ${y-h*.74}l4-6M${x+8} ${y-h*.73}l3-6" stroke="#C8A165" stroke-width="1.2"/>`},
+  cocoa(x,y){return `<ellipse cx="${x}" cy="${y}" rx="8" ry="13" fill="#D2691E"/><path d="M${x} ${y-12}v24M${x-4} ${y-11}q-2 11 0 22M${x+4} ${y-11}q2 11 0 22" stroke="#A0521A" stroke-width="1"/><path d="M${x} ${y-13}v-5" stroke="#5B3A1A" stroke-width="2"/>`},
+  flower(x,y,c,r=7){return `<path d="M${x} ${y}v-${r*2.4}" stroke="#4E8B2E" stroke-width="2"/>`+[0,72,144,216,288].map(a=>`<circle cx="${x+r*.8*Math.cos(a*Math.PI/180)}" cy="${y-r*2.4+r*.8*Math.sin(a*Math.PI/180)}" r="${r*.62}" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y-r*2.4}" r="${r*.45}" fill="#FFC64D"/>`},
+  heart(x,y,s,c){return `<path d="M${x} ${y+s*.9}s-${s} -${s*.6}-${s} -${s*1.15}a${s*.5} ${s*.5} 0 0 1 ${s} -${s*.15}a${s*.5} ${s*.5} 0 0 1 ${s} ${s*.15}c0 ${s*.55}-${s} ${s*1.15}-${s} ${s*1.15}z" fill="${c}"/>`},
+  egg(x,y,c,p){return `<ellipse cx="${x}" cy="${y-11}" rx="8" ry="11" fill="${c}"/><path d="M${x-7} ${y-12}q3.5-3 7 0t7 0" stroke="${p}" stroke-width="2" fill="none"/>`},
+  palmleaf(x,y,flip){const f=flip?-1:1;let s='';for(let i=0;i<5;i++){const a=(-70+i*18)*f;s+=`<path d="M${x} ${y}q${30*f} -10 ${60*f*Math.cos(a*Math.PI/180)} ${60*Math.sin(a*Math.PI/180)}" stroke="#2E8B57" stroke-width="5" fill="none" stroke-linecap="round"/>`}return s},
+  firework(x,y,r,c,d){let s=`<g class="fw" style="animation-delay:${d}s;transform-origin:${x}px ${y}px">`;for(let i=0;i<12;i++){const a=i*30*Math.PI/180;s+=`<path d="M${x+Math.cos(a)*r*.3} ${y+Math.sin(a)*r*.3}L${x+Math.cos(a)*r} ${y+Math.sin(a)*r}" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x+Math.cos(a)*r*1.12}" cy="${y+Math.sin(a)*r*1.12}" r="1.8" fill="${c}"/>`}return s+'</g>'},
+  books(x,y){return `<rect x="${x}" y="${y-10}" width="44" height="10" rx="2" fill="#7C5CFF"/><rect x="${x+3}" y="${y-20}" width="40" height="10" rx="2" fill="#FF9B57"/><rect x="${x-2}" y="${y-30}" width="42" height="10" rx="2" fill="#3CB371"/><circle cx="${x+30}" cy="${y-39}" r="8" fill="#E5394B"/><path d="M${x+30} ${y-47}q3-5 7-4" stroke="#4E8B2E" stroke-width="2.4" fill="none"/>`},
+};
+function festScene(k){const top=(inner,h=70)=>`<svg class="fsc top" viewBox="0 0 400 ${h}" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs><linearGradient id="lglow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>${inner}</svg>`,
+  bot=(inner,h=150)=>`<svg class="fsc bot" viewBox="0 0 400 ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${inner}</svg>`;
+  switch(k){
+    case 'christmas':return top(SC.lights(['#E5394B','#FFC64D','#4FC3F7','#3CB371','#E64FB0'])+SC.bauble(70,26,'#E5394B')+SC.bauble(205,14,'#FFC64D')+SC.bauble(340,30,'#4FC3F7'),90)
+      +bot(`<path d="M0 150V118Q100 96 200 112T400 104V150z" fill="#F4F8FF"/><path d="M0 150V126Q120 108 220 122T400 116V150z" fill="#E3ECFF"/>`+SC.tree(42,128,92)+SC.tree(92,130,62)+SC.tree(352,124,98)+SC.tree(304,128,58)+SC.gift(120,132,22,'#E5394B','#FFC64D')+SC.gift(262,130,26,'#3CB371','#E5394B')+SC.gift(286,132,16,'#4FC3F7','#fff'));
+    case 'newyear':return top(SC.firework(70,40,26,'#FFC64D',0)+SC.firework(210,30,20,'#E64FB0',.8)+SC.firework(330,46,28,'#6FE7FF',1.6),100)
+      +bot(SC.firework(60,90,22,'#7C5CFF',.4)+SC.firework(340,80,24,'#FFC64D',1.2)+`<g opacity=".9">${[30,90,150,250,310,370].map((x,i)=>`<rect x="${x}" y="${120+(i%3)*6}" width="6" height="6" fill="${['#FFC64D','#E64FB0','#6FE7FF'][i%3]}" transform="rotate(${i*25} ${x} ${120})"/>`).join('')}</g>`);
+    case 'ramadan':case 'eid':case 'hijri':case 'mawlid':
+      return top(`<path d="M-10 4H410" stroke="#C9A227" stroke-width="1.2"/>`+SC.lantern(50,18,'#E5394B')+SC.lantern(130,34,'#7C5CFF')+SC.lantern(270,24,'#3CB371')+SC.lantern(350,38,'#FF9B57')+`<path d="M206 22a14 14 0 1 0 8 25 11.5 11.5 0 1 1-8-25z" fill="#FFC64D"/>`+[[180,20],[232,14],[300,60],[95,66]].map(([x,y])=>`<path class="tw" d="M${x} ${y}l1.5 3.3 3.5.4-2.6 2.4.8 3.5-3.2-1.9-3.2 1.9.8-3.5-2.6-2.4 3.5-.4z" fill="#FFE29A"/>`).join(''),90)
+        +bot(`<g opacity=".22">${SC.mosque(90,150,46,'#5B4BB7')}${SC.mosque(320,150,58,'#5B4BB7')}</g>`+(k==='eid'?SC.firework(200,70,20,'#FFC64D',.5):''));
+    case 'ghana':return top(SC.bunting(['#CE1126','#FCD116','#006B3F'],1),50)
+      +bot(`<g>${Array.from({length:20},(_,i)=>`<rect x="${i*20}" y="132" width="20" height="18" fill="${['#F2A900','#1B7A3E','#C8102E','#111'][i%4]}"/><rect x="${i*20+4}" y="137" width="12" height="3" fill="#FCD116"/><rect x="${i*20+4}" y="143" width="12" height="3" fill="${i%2?'#006B3F':'#CE1126'}"/>`).join('')}</g><path d="M200 70l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#111" opacity=".12"/>`);
+    case 'easter':case 'palm':return top(SC.bunting(['#FFB3D1','#B8E0FF','#FFF0A8','#C9F2C7'],0),50)
+      +bot(`<path d="M0 150V124Q100 112 200 122T400 118V150z" fill="#B6E3A8"/>`+(k==='palm'?SC.palmleaf(0,150,0)+SC.palmleaf(400,150,1):SC.egg(60,140,'#FFB3D1','#7C5CFF')+SC.egg(84,142,'#B8E0FF','#E64FB0')+SC.egg(330,140,'#FFF0A8','#3CB371')+SC.egg(354,142,'#C9F2C7','#FF9B57'))+SC.flower(120,140,'#FF9EC7')+SC.flower(150,144,'#B39DFF',6)+SC.flower(260,142,'#FFD54F')+SC.flower(290,144,'#FF9EC7',6));
+    case 'valentine':case 'mothers':case 'womens':return top(`<path d="M-10 6Q100 30 200 8T410 8" fill="none" stroke="#E64FB0" stroke-width="1.2"/>`+[30,85,140,195,250,305,360].map((x,i)=>`<path d="M${x} ${10+Math.abs(Math.sin((x+10)/210*Math.PI))*16}v10" stroke="#E64FB0" stroke-width="1"/>`+SC.heart(x,22+Math.abs(Math.sin((x+10)/210*Math.PI))*16,9,['#FF4F8B','#B39DFF','#FF9EC7'][i%3])).join(''),60)
+      +bot(SC.flower(30,150,'#FF9EC7',9)+SC.flower(60,150,'#B39DFF',7)+SC.flower(90,150,'#FF4F8B',8)+SC.flower(310,150,'#FF4F8B',8)+SC.flower(340,150,'#FF9EC7',9)+SC.flower(370,150,'#B39DFF',7)+`<path d="M0 150h400" stroke="#4E8B2E" stroke-width="4"/>`);
+    case 'farmers':return top(`<circle cx="372" cy="20" r="20" fill="#FFC64D"/>`+Array.from({length:10},(_,i)=>{const a=(90+i*20)*Math.PI/180;return `<path d="M${372+Math.cos(a)*26} ${20+Math.sin(a)*26}L${372+Math.cos(a)*36} ${20+Math.sin(a)*36}" stroke="#FFC64D" stroke-width="3" stroke-linecap="round"/>`}).join(''),70)
+      +bot(`<path d="M0 150V128Q100 118 200 126T400 122V150z" fill="#8B5A2B"/><path d="M0 150V136Q100 128 200 134T400 132V150z" fill="#6B4423"/>`+SC.corn(22,132,96)+SC.corn(56,134,74)+SC.corn(344,130,100)+SC.corn(380,132,78)+SC.cocoa(110,122)+SC.cocoa(290,120)+`<g>${[150,180,210,240].map(x=>`<path d="M${x} 132q-4-14 0-22q4 8 0 22M${x} 132q10-10 18-8q-8 6-18 8M${x} 132q-10-10-18-8q8 6 18 8" fill="#5FA83A"/>`).join('')}</g>`);
+    case 'teachers':case 'fathers':return top(SC.bunting(['#7C5CFF','#FFC64D','#3CB371','#E64FB0'],0),50)+bot(k==='teachers'?SC.books(20,150)+SC.books(330,150):SC.gift(30,150,30,'#4FC3F7','#fff')+SC.gift(340,150,30,'#7C5CFF','#FFC64D'));
+  }return ''}
 
 /* =====================================================================
    RENDER + DOCK
