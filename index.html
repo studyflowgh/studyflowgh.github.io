@@ -2262,6 +2262,14 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .plegend .lp{background:#FFE9CC;border:1.5px dashed #F2A93B}
 .plegend{flex-wrap:wrap;gap:6px 14px}
 .blk.sm>div>span{display:none}
+/* setup: light or dark */
+.sdm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sdm button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px 12px;border-radius:20px;background:var(--surf,#fff);border:2px solid transparent;color:var(--ink);text-align:center;box-shadow:0 12px 24px -20px rgba(60,20,160,.5);transition:transform .2s,border-color .2s}
+.sdm button.on{border-color:#7C5CF0;transform:translateY(-2px)}
+.sdm-p{position:relative;width:100%;height:64px;border-radius:14px;margin-bottom:6px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:10px;box-shadow:inset 0 0 0 1px rgba(106,75,227,.15)}
+.sdm-p i{display:block;height:6px;border-radius:6px;opacity:.75}.sdm-p em{position:absolute;top:6px;right:8px;font-style:normal;font-size:16px}
+.sdm b{font-size:13.5px}.sdm small{font-size:11px;color:var(--mute);font-weight:600;line-height:1.25}
+.screen.dk .sdm button{background:rgba(255,255,255,.06)}
 </style>
 </head>
 <body>
@@ -2381,33 +2389,34 @@ function freeSlots(d){
 // Today's plan is kept as it was this morning, so finishing a session doesn't reshuffle the rest of the day.
 function planDay(d){
   const ds=todayStrOf(d),t=todayStr();
-  if(ds<=t&&D.snapV===2&&D.snap?.[ds])return D.snap[ds];
+  if(ds<=t&&D.snapV===3&&D.snap?.[ds])return D.snap[ds];
   const p=planFresh(d);
-  if(ds===t){D.snap={[t]:p};D.snapV=2;save()}
+  if(ds===t){D.snap={[t]:p};D.snapV=3;save()}
   return p;
 }
 const replan=()=>{D.snap={}};
-// Class prep: the evening before a class day, 30 minutes for each course taught tomorrow (latest first),
+// Class prep: right after the day's personal study, 30 minutes for each course taught tomorrow,
 // so students go to class ready to answer questions on last week's lesson.
-function prepFor(d){const nd=(d+1)%7,[a,b]=d<5?D.hours.wd:D.hours.we,busy=classesOn(d).map(c=>[toM(c.s)-10,toM(c.e)+10]);
-  const tom=[...new Map(classesOn(nd).map(c=>[c.sub,c])).values()].slice(0,3),out=[];let end=b;
-  for(const c of tom){let ok=false;while(end-30>=a){const st=end-30,cl=busy.find(([x,y])=>st<y&&end>x);if(cl){end=Math.min(end-5,cl[0]);continue}
-      out.push({s:st,m:30,sub:c.sub,p:1,at:c.s});end=st-10;ok=true;break}if(!ok)break}
-  return out.reverse()}
+const prepTom=d=>[...new Map(classesOn((d+1)%7).map(c=>[c.sub,c])).values()].slice(0,3);
+function prepFor(d){return planFresh(d).filter(x=>x.p)}
 function planFresh(d){
   if(!D.subs.length)return [];
-  const prep=prepFor(d);
   // weaker subjects appear more often
   const pool=[];D.subs.slice().sort((x,y)=>mast(x)-mast(y)).forEach(s=>{const w=1+Math.round((100-mast(s))/40);for(let i=0;i<w;i++)pool.push(s)});
-  const max=Math.max(1,(d<5?3:4)-prep.length),len=D.sessLen,out=[];let k=d*2;
-  // free time minus the prep blocks
-  const slots=[];freeSlots(d).forEach(([s,e])=>{let cur=s;prep.forEach(x=>{if(x.s<e&&x.s+x.m>cur){if(x.s-10>cur)slots.push([cur,x.s-10]);cur=Math.max(cur,x.s+x.m+10)}});if(e>cur)slots.push([cur,e])});
-  for(const [s,e] of slots.filter(([s,e])=>e-s>=30)){let t=s;
-    while(t+Math.min(len,30)<=e&&out.length<max){const m=Math.min(len,e-t);let sub=pool[k%pool.length];
-      if(out.length&&out[out.length-1].sub===sub)sub=pool[(++k)%pool.length];
-      out.push({s:t,m,sub});k++;t+=m+15}
-    if(out.length>=max)break}
-  return [...out,...prep].sort((x,y)=>x.s-y.s);
+  const tom=prepTom(d),[,b]=d<5?D.hours.wd:D.hours.we,len=D.sessLen,busy=classesOn(d).map(c=>[toM(c.s)-10,toM(c.e)+10]);
+  // Try the full plan; if the prep can't fit after it, drop one study session and try again.
+  for(let max=(d<5?3:4);max>=0;max--){const out=[];let k=d*2;
+    for(const [s,e] of freeSlots(d)){let t=s;
+      while(t+Math.min(len,30)<=e&&out.length<max){const m=Math.min(len,e-t);let sub=pool[k%pool.length];
+        if(out.length&&out[out.length-1].sub===sub)sub=pool[(++k)%pool.length];
+        out.push({s:t,m,sub});k++;t+=m+15}
+      if(out.length>=max)break}
+    if(!tom.length)return out;
+    let t=out.length?out[out.length-1].s+out[out.length-1].m+10:(freeSlots(d)[0]||[b])[0];const prep=[];
+    for(const c of tom){let ok=false;while(t+30<=b){const cl=busy.find(([x,y])=>t<y&&t+30>x);if(cl){t=cl[1];continue}prep.push({s:t,m:30,sub:c.sub,p:1,at:c.s});t+=40;ok=true;break}if(!ok)break}
+    if(prep.length===tom.length||max===0)return [...out,...prep];
+  }
+  return [];
 }
 const classesOn=d=>D.classes.filter(c=>c.d===d).sort((a,b)=>toM(a.s)-toM(b.s));
 function nextSession(){
@@ -2569,8 +2578,8 @@ function progGuess(q){const ws=progKey(q).trim().split(' ').filter(w=>w.length>2
   const sc=Object.keys(PROG).map(k=>{const n=progKey(k+' '+(PROG_ALIAS[k]||''));return [k,ws.filter(w=>n.includes(' '+w)||n.includes(w.slice(0,5))).length]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
   return sc.length?[...new Set(sc.slice(0,2).flatMap(x=>PROG[x[0]]))].slice(0,12):[]}
 function setup(){
- const k=st.sstep,bar=`<div class="row" style="gap:6px;margin:6px 0 16px">${[0,1,2].map(i=>`<i style="flex:1;height:5px;border-radius:5px;background:${i<=k?'var(--violet)':'var(--line)'}"></i>`).join('')}</div>`;
- const nav=st.editing?`<button class="pill full" style="margin-top:20px" data-act="editdone">Done</button>`:`<div class="row" style="gap:8px;margin-top:20px">${k?`<button class="pill soft" data-act="sback">Back</button>`:''}<button class="pill" style="flex:1" data-act="${k<2?(k===1&&!D.classes.length?'ttlater':'snext'):'build'}">${k<2?(k===1&&!D.classes.length?'Skip for now':'Continue'):'Build my study plan'}</button></div>`;
+ const k=st.sstep,bar=`<div class="row" style="gap:6px;margin:6px 0 16px">${[0,1,2,3].map(i=>`<i style="flex:1;height:5px;border-radius:5px;background:${i<=k?'var(--violet)':'var(--line)'}"></i>`).join('')}</div>`;
+ const nav=st.editing?`<button class="pill full" style="margin-top:20px" data-act="editdone">Done</button>`:`<div class="row" style="gap:8px;margin-top:20px">${k?`<button class="pill soft" data-act="sback">Back</button>`:''}<button class="pill" style="flex:1" data-act="${k<3?(k===1&&!D.classes.length?'ttlater':'snext'):'build'}">${k<3?(k===1&&!D.classes.length?'Skip for now':'Continue'):'Build my study plan'}</button></div>`;
  if(k===0){const has=n=>D.subs.includes(n),pg=st.prog;
   const row=(n,extra='')=>`<button class="crow ${has(n)?'on':''}" data-sub="${esc(n)}"><i>${has(n)?'✓':''}</i><span>${esc(n)}</span>${extra}</button>`;
   const addBox=`<div class="glass row" style="margin-top:12px;padding:6px 6px 6px 14px;border-radius:99px;gap:8px">${ic('plus',18)}<input id="subq" placeholder="Type a course that isn't listed" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"><button class="pill sm" data-act="addsub">Add</button></div><div id="subres"></div>`;
@@ -2595,12 +2604,18 @@ function setup(){
    ${nav.replace('>Continue<',`>${cnt?`Continue with ${cnt} course${cnt>1?'s':''}`:'Continue'}<`)}`}
  if(k===1)return bar+`<h1>Your lecture timetable</h1><p class="mute">Upload your timetable and Donxy reads it for you, or add each class below.</p>${ttUpCard()}${classForm()}
   ${D.classes.length?`<h2>Added (${D.classes.length})</h2>${classList()}`:`<button class="card row in" style="text-align:left;margin-top:14px;width:100%;gap:12px" data-act="ttlater"><span class="tile" style="background:#FFE6D6;color:#B5531B">${ic('clock',20)}</span><div><b>Add it later</b><div class="mute" style="font-size:13px">Skip for now. Add classes any time from Plan.</div></div></button>`}`+nav;
- return bar+`<h1>When do you study?</h1><p class="mute">StudyFlow only plans study sessions inside these hours.</p>
+ if(k===2)return bar+`<h1>When do you study?</h1><p class="mute">StudyFlow only plans study sessions inside these hours.</p>
   <label class="fld in" style="margin-top:14px">${ic('clock',20)}<span style="flex:1"><small>Weekdays</small><span class="row" style="gap:8px"><input type="time" id="wd0" value="${hm(D.hours.wd[0])}"> to <input type="time" id="wd1" value="${hm(D.hours.wd[1])}"></span></span></label>
   <label class="fld in">${ic('clock',20)}<span style="flex:1"><small>Weekends</small><span class="row" style="gap:8px"><input type="time" id="we0" value="${hm(D.hours.we[0])}"> to <input type="time" id="we1" value="${hm(D.hours.we[1])}"></span></span></label>
   <h2>Session length</h2><div class="chips">${[25,45,60].map(m=>`<button class="chip ${D.sessLen===m?'on':''}" data-len="${m}">${m} min</button>`).join('')}</div>
   <h2>Quiet time (optional)</h2><p class="mute" style="font-size:13px;margin:-4px 0 8px">A short verse each day from your faith's holy book, with a reminder. Skip it if you prefer.</p>
   ${faithChips()}${qtOn()?`<div class="chips" style="flex-wrap:wrap;margin-top:8px">`:'<div hidden>'}<button class="chip ${D.qt.on?'':'on'}" data-qts="off">Not now</button>${['05:00','06:00','21:00'].map(t=>`<button class="chip ${D.qt.on&&D.qt.time===t?'on':''}" data-qts="${t}">${t12s(t)}</button>`).join('')}<button class="chip ${D.qt.on&&!['05:00','06:00','21:00'].includes(D.qt.time)?'on':''}" data-act="qtpick">${D.qt.on&&!['05:00','06:00','21:00'].includes(D.qt.time)?t12s(D.qt.time)+' ✎':'Other time'}</button></div>`+nav;
+ // Step 4: make it yours. Light or dark, and a style. Changes show straight away.
+ const dmo=[[1,'☀️','Light','Bright and clean','linear-gradient(160deg,#FFFFFF,#EFE8FF)','#1C1530'],[2,'🌙','Dark','Easy on the eyes at night','linear-gradient(160deg,#241B45,#120D24)','#F3EEFF'],[0,'📱','Follow phone','Switches with your phone','linear-gradient(135deg,#FFFFFF 50%,#1A1433 50%)','#7C5CF0']];
+ return bar+`<h1>Make it yours</h1><p class="mute">Choose how StudyFlow looks. You can change this any time in Me › Appearance.</p>
+  <h2>Light or dark</h2><div class="sdm">${dmo.map(([i,e,n,dsc,bg,fg])=>`<button class="${D.dm===i?'on':''}" data-dm="${i}"><span class="sdm-p" style="background:${bg}"><i style="background:${fg}"></i><i style="background:${fg};width:60%"></i><em>${e}</em></span><b>${n}</b><small>${dsc}</small></button>`).join('')}</div>
+  <h2>Style</h2><div class="styles">${STYLES.map(([k2,n,dsc,bg,card,dot])=>`<button class="card ${D.mode===k2?'on':''}" data-mode="${k2}"><div class="sw" style="${bg}"><i style="${card}"></i><b style="${dot}"></b></div><b>${n}</b><span class="mute" style="font-size:12px">${dsc}</span></button>`).join('')}</div>
+  <div class="set in" style="margin-top:12px"><button data-act="ambtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Moving background<small class="mute" style="font-size:12px;font-weight:600">Soft colours that follow your finger</small></span><span class="tog ${D.calm?'':'on'}"></span></button></div>`+nav
 }
 function classForm(){
  const opts=D.subs.map(s=>`<option>${esc(s)}</option>`).join('');
@@ -3497,7 +3512,7 @@ function ics(){
   const al=(m)=>L.push('BEGIN:VALARM','ACTION:AUDIO','TRIGGER:'+(m?'-PT'+m+'M':'PT0S'),'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title.replace(/[,;]/g,' '),'TRIGGER:'+(m?'-PT'+m+'M':'PT0S'),'END:VALARM');
   al(alarm||5);if(alarm)al(0);else al(0);L.push('END:VEVENT')};
  D.classes.forEach(c=>ev('c'+c.id,c.sub+' (class)',c.d,toM(c.s),toM(c.e),'FREQ=WEEKLY;BYDAY='+BY[c.d],10,c.room?'Room '+c.room:''));
- for(let d=0;d<7;d++)planDay(d).forEach((x,i)=>ev('s'+d+'-'+i+'-'+x.s,x.p?'📝 Prep for tomorrow: '+x.sub:'Study: '+x.sub,d,x.s,x.s+x.m,'FREQ=WEEKLY;BYDAY='+BY[d],0,x.p?'30 min revision of last week s lesson so you are ready to answer questions in class':'Open StudyFlow and start focus'));
+ for(let d=0;d<7;d++)planDay(d).forEach((x,i)=>ev('s'+d+'-'+i+'-'+x.s,x.p?prepMsg(x.sub,d)[0]:'Study: '+x.sub,d,x.s,x.s+x.m,'FREQ=WEEKLY;BYDAY='+BY[d],0,x.p?prepMsg(x.sub,d)[1].replace(/[,;]/g,' '):'Open StudyFlow and start focus'));
  // Quiet time: today's verse in the alert itself, for the next 3 weeks.
  if(D.qt.on&&qtOn()){const q=toM(D.qt.time),base=new Date();base.setHours(0,0,0,0);
   for(let k=0;k<21;k++){const day=new Date(base.getTime()+k*864e5),ds=day.getFullYear()+pad(day.getMonth()+1)+pad(day.getDate()),v=QV()[qtIndexFor(Math.floor(Date.UTC(day.getFullYear(),day.getMonth(),day.getDate())/864e5))],tx=(v[1].replace(/[“”]/g,'')+' ('+v[0]+')').replace(/[,;]/g,' ');
@@ -4763,7 +4778,17 @@ function calGreet(){if(st.stage!=='app'||D.adult!==true)return;const ds=todayStr
   Object.keys(D.calG).forEach(k=>{if(k.slice(0,10)<ds.slice(0,8)+'01')delete D.calG[k]})}
 setTimeout(()=>{calRefresh().finally(calGreet)},3000);addEventListener('online',()=>setTimeout(calRefresh,5000));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{calRefresh().finally(calGreet)},1500)});
-if(location.search.includes('dbg=1'))Object.assign(window,{planFresh,prepFor,classesOn,t12,dIdx,calItems});
+/* Class prep reminders: engaging lines that change day to day. */
+function prepMsg(sub,d){const L=[
+  [`📝 Tomorrow's ${sub} class is calling!`,`30 minutes on last week's lesson now, and you'll walk in ready to answer anything. 💪`],
+  [`🎯 Be the one with the answers`,`Revise last week's ${sub} lesson for 30 minutes before tomorrow's class.`],
+  [`⚡ Quick prep, big confidence`,`Your ${sub} class is tomorrow. A 30-minute recap now makes it easy.`],
+  [`🧠 Warm up for tomorrow's ${sub}`,`Go over last week's notes for 30 minutes. Your lecturer might just call on you!`],
+  [`🔥 Walk in ready tomorrow`,`30 minutes of ${sub} revision tonight beats panic in class.`]];return L[((d||0)+sub.length)%L.length]}
+/* While StudyFlow is open: a reminder when a study session or class prep starts. */
+setInterval(()=>{if(st.stage!=='app'||document.hidden||D.adult!==true)return;const now=new Date(),m=now.getHours()*60+now.getMinutes(),ds=todayStr();if(!D.remSeen||D.remSeen.d!==ds)D.remSeen={d:ds,k:[]};
+  planDay(dIdx(now)).forEach(x=>{if(x.s===m&&!D.remSeen.k.includes(x.s)){D.remSeen.k.push(x.s);save();const [t,b]=x.p?prepMsg(x.sub,dIdx(now)):[`⏰ Time to study ${x.sub}`,`${x.m} min focus session, then a quick quiz.`];notify(t,b)}})},20000);
+if(location.search.includes('dbg=1'))Object.assign(window,{planFresh,prepFor,classesOn,t12,dIdx,calItems,prepMsg});
 
 /* =====================================================================
    RENDER + DOCK
@@ -4896,7 +4921,7 @@ document.addEventListener('click',e=>{
   case 'progchange':st.prog=null;st.progOther=false;st.progPick=true;render();break;
   case 'addsub':{const v=$('#subq')?.value||'';addSub(v);render();break}
   case 'sback':st.sstep--;render();view.scrollTop=0;break;
-  case 'snext':if(st.sstep===0&&!D.subs.length){notify('Add at least one subject','Search, or tap a level below.');return}st.sstep++;render();view.scrollTop=0;break;
+  case 'snext':if(st.sstep===0&&!D.subs.length){notify('Add at least one subject','Search, or tap a level below.');return}if(st.sstep===2)readHours();st.sstep++;render();view.scrollTop=0;break;
   case 'ttlater':if(st.stage==='setup'){st.sstep=2;render();view.scrollTop=0}break;
   case 'addclass':{const sub=($('#csub').value||'').trim(),s=$('#cs').value,e2=$('#ce').value;if(!sub||!s||!e2||toM(e2)<=toM(s)){notify('Check the class','Pick a subject and an end time after the start.');return}
    if(!D.subs.includes(sub))addSub(sub);st.ttDays.forEach(dd=>D.classes.push({id:Date.now()+dd,d:dd,s,e:e2,sub,room:($('#croom').value||'').trim()}));st.lastEnd=e2;replan();save();render();notify('Class added',sub+' · '+st.ttDays.map(i=>DAYS[i]).join(', '));break}
