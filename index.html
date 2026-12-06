@@ -2656,6 +2656,14 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nstage.light .nctl em{color:#5A4FA0}
 .nstage.light .nmin{color:#2B2160;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(106,75,227,.15)}
 .nstage.light .nctl .go span{background:linear-gradient(140deg,#7E8BFF,#B467F0);border:0;box-shadow:0 10px 24px -8px rgba(160,100,255,.8)}
+.salrem{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 4px;padding:12px;border:0;border-radius:16px;background:rgba(106,75,227,.07);color:var(--ink);font-family:inherit;text-align:left}
+.salrem>span:first-child{font-size:20px}.salrem>span:nth-child(2){flex:1}.salrem b{display:block;font-size:14px}.salrem small{font-size:12px;color:var(--mute)}
+.salrem i{flex:none;width:44px;height:26px;border-radius:99px;background:rgba(106,75,227,.2);position:relative;transition:background .2s}
+.salrem i::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.salrem.on i{background:#6A4BE3}.salrem.on i::after{transform:translateX(18px)}
+.rring.sal{background:linear-gradient(140deg,#3CC79A,#2E8BD8);box-shadow:0 14px 30px -10px rgba(40,160,140,.7)}
+.rring.sal::before,.rring.sal::after{border-color:rgba(60,200,160,.5)}
+.rring.sal+small{color:#1E9E78!important}
 </style>
 </head>
 <body>
@@ -3296,6 +3304,7 @@ function faithChips(){return `<div class="faithc">${[['christian','✝️','Chri
 // Christians: which day is church? Sunday for most; Saturday (the Sabbath) for Seventh-day Adventists. Study time is planned around it.
 function salahChips(){if(D.faith!=='muslim')return '';const c=D.salah||'all',t=salahTimes();
   return `<div class="church in"><small>Keep prayer times free?</small><div class="chips">${[['all','🕌 All 5 daily prayers'],['jumuah','Only Friday Jumu\'ah'],['none','Not needed']].map(([k,l])=>`<button class="chip ${c===k?'on':''}" data-salah="${k}">${l}</button>`).join('')}</div>
+  <button class="salrem ${D.salahRem!==false?'on':''}" data-act="salrem"><span>⏰</span><span><b>Prayer reminders</b><small>An alert 10 minutes before each prayer${IOS?' · add them to Calendar to ring when StudyFlow is closed':''}</small></span><i></i></button>
   <p>${c==='all'?`No study or class prep during salah. Today in Accra: ${Object.entries(t).map(([k,v])=>SALAH_N[k]+' '+t12(v)).join(' · ')}. Times update through the year.`:c==='jumuah'?'Friday 12:15 – 2:00 PM stays free for Jumu\'ah.':'Study hours stay as you set them.'}</p></div>`}
 function churchChips(){if(D.faith==='muslim')return salahChips();if(D.faith!=='christian')return '';const c=D.church||'sun';
   return `<div class="church in"><small>When do you go to church?</small><div class="chips">${[['sun','⛪ Sunday'],['sat','🕊️ Saturday (Adventist)'],['both','Both days'],['none','Not weekly']].map(([k,l])=>`<button class="chip ${c===k?'on':''}" data-church="${k}">${l}</button>`).join('')}</div>
@@ -3976,6 +3985,7 @@ function ics(){
   L.push('BEGIN:VEVENT','UID:h'+ds+x.name.replace(/[^A-Za-z]/g,'').slice(0,12)+'@studyflow','DTSTAMP:'+stamp,'DTSTART:'+ds+'T070000','DTEND:'+ds+'T071000','SUMMARY:'+(x.emoji+' '+x.name).replace(/[,;]/g,' '),'DESCRIPTION:'+x.msg.replace(/[,;]/g,' '),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x.msg.replace(/[,;]/g,' '),'TRIGGER:PT0S','END:VALARM','END:VEVENT')})}
  // Reminders Donxy found in notes (deadlines, tests, events, things to bring...).
  L.push(...rIcsEvents(D.rems||[],stamp));
+ if(salahOn())L.push(...salahIcsEvents(stamp,30));
  L.push('END:VCALENDAR');return L.join('\r\n')}
 async function exportIcs(){const n=(D.rems||[]).filter(r=>!r.done&&r.date>=todayStr()).length+D.classes.length+[0,1,2,3,4,5,6].reduce((a,d)=>a+planDay(d).length,0)+(D.qt.on&&qtOn()?21:0)+(D.nudges!==false?42:0);
  if(!n){notify('Nothing to add yet','Add classes or subjects first.');return}
@@ -5024,7 +5034,7 @@ if(location.search.includes('dbg=1')){window.qzBankFill=qzBankFill;window.qzMark
    Students can also type their own notes. Recordings stay on this phone (IndexedDB).
    ===================================================================== */
 if(!Array.isArray(D.notes))D.notes=[];
-const NK={class:['🎓','Class'],study:['📖','Study'],church:['⛪','Church'],other:['💡','Other']};
+const NK={class:['🎓','Class'],study:['📖','Study'],church:['⛪','Church'],other:['📌','Event & more']};
 const NREC={rec:null,parts:[],t0:0,acc:0,paused:false,timer:null,chunk:null,stream:null,an:null,lock:null,kind:'class',course:'',id:0};
 const NCHUNK=20*60*1000;   // a new file every 20 minutes, so long lessons stay easy to send
 function nowClass(){const now=new Date(),d=dIdx(now),m=now.getHours()*60+now.getMinutes();const c=classesOn(d).find(c=>m>=toM(c.s)-15&&m<=toM(c.e)+10);return c?c.sub:''}
@@ -5063,12 +5073,12 @@ function notesScreen(){const nv=st.nv;
   <p class="mute" style="font-size:11.5px;margin:12px 4px 0">Recordings stay on this phone. Donxy (Google Gemini) listens to them to write your notes. Ask your lecturer if recording is allowed.</p>`}
 
 function nChips(){const kind=NREC.kind;return `<div class="chips nkind">${Object.entries(NK).map(([k,[e,l]])=>`<button class="chip ${kind===k?'on':''}" data-nkind="${k}">${e} ${l}</button>`).join('')}</div>
-  ${kind==='church'?`<label class="fld" style="margin-top:8px"><span style="flex:1"><small>Title (optional)</small><input id="ntitle" value="${esc(NREC.course)}" placeholder="Sunday service" style="width:100%;border:0;background:none;font:600 15px inherit;color:var(--ink);outline:none"></span></label>`
-   :`<div class="chips ncourse">${[...D.subs,...(kind==='other'?['General']:[])].map(s=>`<button class="chip ${NREC.course===s?'on':''}" data-ncourse="${esc(s)}">${esc(short(s))}</button>`).join('')}</div>`}`}
-
+  ${kind==='church'||kind==='other'?`<label class="fld" style="margin-top:8px"><span style="flex:1"><small>${kind==='church'?'Title (optional)':'What is it? (optional)'}</small><input id="ntitle" value="${esc(NREC.course)}" placeholder="${kind==='church'?'Sunday service':'e.g. SRC meeting, career fair, workshop'}" autocomplete="off" style="width:100%;border:0;background:none;font-weight:600;font-size:15px;font-family:inherit;color:var(--ink);outline:none"></span></label>
+   ${kind==='other'?`<div class="chips nevt">${['Meeting','Seminar','Workshop','Conference','Interview','Group work','Orientation','Talk'].map(t=>`<button class="chip ${NREC.course===t?'on':''}" data-nevt="${t}">${t}</button>`).join('')}</div>`:''}`
+   :`<div class="chips ncourse">${D.subs.map(s=>`<button class="chip ${NREC.course===s?'on':''}" data-ncourse="${esc(s)}">${esc(short(s))}</button>`).join('')}</div>`}`}
 function notesRecorder(){const on=!!NREC.rec,sec=nElapsed(),ps=NREC.paused;
   const who=on?esc(NREC.kind==='church'?(NREC.course||'Church service'):NREC.course||NK[NREC.kind][1]):'';
-  return `${on?'':`<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="nrecback" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">Record a lesson</b><div class="mute" style="font-size:12px">Choose what it is, then tap Donxy</div></div></div><h2>What is it?</h2>${nChips()}`}
+  return `${on?'':`<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="nrecback" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">Record</b><div class="mute" style="font-size:12px">Choose what it is, then tap Donxy</div></div></div><h2>What is it?</h2>${nChips()}`}
   <div class="nstage ${nDark()?'dark':'light'} in ${on?'live':''} ${ps?'paused':''}">
    <i class="nau a1"></i><i class="nau a2"></i><i class="ngrain"></i>
    ${on?'<button class="nmin" data-act="nrecmin" aria-label="Keep recording and use StudyFlow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>':''}
@@ -5093,10 +5103,10 @@ const r=this.env/(this.floor+1e-6),t=r<1.8?.3:r<3.2?.3+(r-1.8)/1.4*.7:1;this.g+=
 for(let c=1;c<o[0].length;c++)o[0][c].set(b);return true}}registerProcessor('nfocus',F)`;
 function nMime(){for(const m of ['audio/mp4','audio/ogg;codecs=opus','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
 async function nStart(){
-  if(NREC.kind!=='church'&&!NREC.course){toast('Pick the course first');return}
+  if((NREC.kind==='class'||NREC.kind==='study')&&!NREC.course){toast('Pick the course first');return}
   if(!navigator.mediaDevices||!window.MediaRecorder){notify('Recording isn\'t available','Update your phone\'s browser, or type your notes instead.');return}
   try{NREC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,voiceIsolation:true,channelCount:1,sampleRate:48000}})}catch(e){notify('Microphone not allowed','Allow StudyFlow to use the microphone in your phone settings, then try again.');return}
-  if(NREC.kind==='church')NREC.course=($('#ntitle')?.value||'').trim();
+  if(NREC.kind==='church'||NREC.kind==='other')NREC.course=($('#ntitle')?.value||'').trim()||(NREC.kind==='other'?'Event':'');
   NREC.id=Date.now();NREC.parts=[];NREC.acc=0;NREC.paused=false;NREC.t0=Date.now();
   try{NREC.lock=await navigator.wakeLock?.request('screen')}catch(e){}
   // Quiet or far voices: a gentle boost and a compressor even out the sound before it's saved, so soft speech is still clear.
@@ -5225,7 +5235,7 @@ const NA={id:0,urls:null};
 
 /* Donxy turns each recorded piece into notes, then joins the pieces into one set. */
 function nPrompt(x,k,n){const when=nWhen(x),today=todayStr();
-  const what=x.kind==='church'?'a church service or sermon':x.kind==='other'?'a talk or meeting':`a university ${x.kind==='study'?'study session':'lecture'} for the course "${x.course}"`;
+  const what=x.kind==='church'?'a church service or sermon':x.kind==='other'?`an event or activity${x.course&&x.course!=='Event'?` ("${x.course}")`:''}, such as a meeting, seminar, workshop, conference, interview or talk`:`a university ${x.kind==='study'?'study session':'lecture'} for the course "${x.course}"`;
   return `You are Donxy, a study assistant for university students in Ghana. Listen to this recording of ${what}, recorded ${when}.${n>1?` This is part ${k+1} of ${n}.`:''}
 Write DETAILED, complete study notes the student can revise from without the recording. Do NOT transcribe word for word, but do NOT summarise briefly either: cover EVERYTHING that was taught, in the order it was taught.
 Depth: explain every point in full sentences (what it is, why it matters, how it works), not just a few words. Keep every sub-topic, every definition, formula, step, list, example, story or illustration the speaker used, and any numbers, names and dates. Work through examples step by step as they were explained. Add short clarifying words where the speaker was unclear, without inventing facts. As a guide, aim for roughly 350 to 600 words for every 10 minutes of real teaching; long, rich lessons should give long notes.
@@ -5234,7 +5244,13 @@ ${x.kind==='church'?`Use these Markdown headings, only when they have content:
 ## Scriptures read (book chapter:verse, as said)
 ## Key points (each point explained fully, with the illustrations and stories used)
 ## How to apply it
-## Announcements (events, dates, meetings)`:`Use these Markdown headings, only when they have content:
+## Announcements (events, dates, meetings)`:x.kind==='other'?`Use these Markdown headings, only when they have content:
+## In short (2 or 3 sentences: what it was about)
+## Key points (each point explained fully, in the order discussed)
+## Decisions and action points (who will do what)
+## Dates and deadlines (with the dates as said)
+## Names, contacts and links mentioned
+## Questions raised`:`Use these Markdown headings, only when they have content:
 ## In short (2 or 3 sentences: what the lesson was about)
 ## Key points (grouped under ### sub-topics in lesson order; explain each point fully in 2 to 5 sentences or detailed bullets)
 ## Definitions and formulas
@@ -5279,18 +5295,20 @@ function nDelete(ids){ids=ids.map(Number);D.notes.filter(n=>ids.includes(n.id)).
   D.rems=(D.rems||[]).filter(r=>!(ids.includes(r.nid)&&!r.tid));if(NSP.on&&ids.includes(NSP.id)){NSP.on=false;speechSynthesis.cancel()}save()}
 function nRefresh(){if(st.nv&&!st.nv.rec&&!st.nv.write){const y=view.scrollTop;render();view.scrollTop=y}}
 addEventListener('online',()=>setTimeout(notesMake,3000));setTimeout(()=>{D.notes.forEach(n=>{if(n.status==='making')n.status='waiting'});notesMake()},2500);
-document.addEventListener('input',e=>{if(e.target.id==='ntext'||e.target.id==='ntopic'){if(st.nv.edit&&e.target.id==='ntext')st.nv.md=e.target.value;clearTimeout(nDraft.t);nDraft.t=setTimeout(nDraft,500);if(e.target.id==='ntext')nCount();return}
+document.addEventListener('input',e=>{if(e.target.id==='ntitle'){NREC.course=e.target.value;document.querySelectorAll('[data-nevt]').forEach(b=>b.classList.toggle('on',b.dataset.nevt===e.target.value));return}
+  if(e.target.id==='ntext'||e.target.id==='ntopic'){if(st.nv.edit&&e.target.id==='ntext')st.nv.md=e.target.value;clearTimeout(nDraft.t);nDraft.t=setTimeout(nDraft,500);if(e.target.id==='ntext')nCount();return}
   if(e.target.id==='nq'){st.nv.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#nq');if(i){i.focus();i.setSelectionRange(p,p)}}});
 
 function notesClick(d){
   if(d.note){if(st.nv&&st.nv.sel){const id=+d.note,k=st.nv.sel.indexOf(id);k<0?st.nv.sel.push(id):st.nv.sel.splice(k,1);render();return true}st.nv={id:+d.note};render();view.scrollTop=0;return true}
+  if(d.nevt){NREC.course=d.nevt;const t=$('#ntitle');if(t)t.value=d.nevt;document.querySelectorAll('[data-nevt]').forEach(b=>b.classList.toggle('on',b.dataset.nevt===d.nevt));return true}
   if(d.nsec){closeSheet();setTimeout(()=>nSection(d.nsec),60);return true}
   if(d.wkind){nDraft();NREC.kind=d.wkind;if(d.wkind==='church'||d.wkind==='other')NREC.course='';else if(!D.subs.includes(NREC.course))NREC.course=nowClass()||'';render();nCtxSheet();return true}
   if(d.wcourse){NREC.course=d.wcourse;closeSheet();render();return true}
   if(d.nfmt){nFmt(d.nfmt);return true}
   if(d.npv!=null){const t=$('#ntext');if(t){if(st.nv.edit)st.nv.md=t.value;else nDraft()}st.nv.pv=d.npv==='1';render();return true}
   if((d.nkind||d.ncourse)&&st.nv.write){const t=$('#ntext');if(t&&st.nv.edit)st.nv.md=t.value;else if(t||$('#ntopic'))nDraft()}
-  if(d.nkind){NREC.kind=d.nkind;if(d.nkind==='church')NREC.course='';else if(!D.subs.includes(NREC.course)&&NREC.course!=='General')NREC.course=nowClass()||'';render();return true}
+  if(d.nkind){NREC.kind=d.nkind;if(d.nkind==='church'||d.nkind==='other')NREC.course='';else if(!D.subs.includes(NREC.course))NREC.course=nowClass()||'';render();return true}
   if(d.ncourse){NREC.course=d.ncourse;render();return true}
   if(d.ntab){st.nv.tab=d.ntab;render();return true}
   if(d.ntask!=null){const x=D.notes.find(n=>n.id===st.nv.id),t=x&&(x.tasks||[]).filter(t=>!t.added)[+d.ntask];if(!t)return true;
@@ -5585,6 +5603,28 @@ function remClick(d){switch(d.act){
   case 'remnote':closeSheet();st.nv={id:+d.nid};st.tab='home';render();return true}
   return false}
 if(location.search.includes('dbg=1'))Object.assign(window,{rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd});
+
+/* ===================== Prayer reminders (Muslim students) =====================
+   10 minutes before each of the five daily prayers (Accra times, updated every day): an alert in the app, and,
+   with one tap, calendar alarms for the next 30 days so they ring even when StudyFlow is closed. */
+const SALAH_LINE={fajr:'Time to wake and get ready for Fajr.',dhuhr:'Take a short break from your studies for Dhuhr.',asr:'Pause and get ready for Asr.',maghrib:'Get ready for Maghrib.',isha:'Get ready for Isha before you rest.'};
+function salahOn(){return D.faith==='muslim'&&D.salahRem!==false}
+function salahCheck(){if(st.stage!=='app'||!salahOn())return;const now=new Date(),m=now.getHours()*60+now.getMinutes(),ds=todayStr(),t=salahTimes(now);
+  if(!D.salahFired||D.salahFired.d!==ds)D.salahFired={d:ds,n:[]};
+  for(const [k,v] of Object.entries(t)){if(D.salahFired.n.includes(k))continue;
+    if(m>=v-10&&m<v){D.salahFired.n.push(k);save();const left=v-m;
+      notify(`🕌 ${SALAH_N[k]} in ${left} minute${left===1?'':'s'}`,`${t12(v)} in Accra. ${SALAH_LINE[k]}`);try{navigator.vibrate?.([200,100,200])}catch(e){}
+      sheet(`<div class="ralert"><div class="rring sal"><span>🕌</span></div><small>Prayer · ${t12(v)}</small><b>${SALAH_N[k]} in ${left} minute${left===1?'':'s'}</b><p class="mute">${SALAH_LINE[k]}</p>
+       <button class="pill full" style="margin-top:14px" data-act="closesheet">OK</button>${IOS&&!D.salahIcs?'<button class="rlink" data-act="salics">Add prayer alarms to Calendar</button>':''}</div>`);return}
+    if(m>=v)D.salahFired.n.push(k)}}
+setInterval(salahCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(salahCheck,1500)});setTimeout(salahCheck,5000);
+function salahIcsEvents(stamp,days=30){const L=[];for(let i=0;i<days;i++){const d=new Date();d.setDate(d.getDate()+i);const t=salahTimes(d),ds=todayStr(d).replace(/-/g,'');
+  for(const [k,v] of Object.entries(t)){const st0=ds+'T'+pad(Math.floor(v/60))+pad(v%60)+'00',e=v+15,en=ds+'T'+pad(Math.floor(e/60)%24)+pad(e%60)+'00';
+    L.push('BEGIN:VEVENT','UID:salah-'+k+'-'+ds+'@studyflow','DTSTAMP:'+stamp,'DTSTART:'+st0,'DTEND:'+en,'SUMMARY:🕌 '+SALAH_N[k],'DESCRIPTION:'+SALAH_LINE[k]+' (StudyFlow · Accra times)',
+      'BEGIN:VALARM','ACTION:AUDIO','TRIGGER:-PT10M','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+SALAH_N[k]+' in 10 minutes','TRIGGER:-PT10M','END:VALARM','END:VEVENT')}}return L}
+function salahIcs(){const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');D.salahIcs=Date.now();save();
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//StudyFlow//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...salahIcsEvents(stamp),'END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='StudyFlow prayer times.ics';document.body.appendChild(a);a.click();a.remove()}
 
 const CAL0={
  "version": "2026-12-05",
@@ -5991,6 +6031,8 @@ document.addEventListener('click',e=>{
   case 'fexit':clearInterval(ftimer);ftimer=null;st.focus=null;st.stage='app';render();break;
   case 'addcls':st.addcls=true;st.ptab='time';render();view.scrollTop=0;break;
   case 'newsem':newSemSheet();break;
+  case 'salrem':D.salahRem=D.salahRem===false;save();render();if(D.salahRem!==false)toast('Prayer reminders on: 10 minutes before each prayer');break;
+  case 'salics':salahIcs();closeSheet();toast('Tap Add All in Calendar');break;
   case 'newsemgo':newSemGo();break;
   case 'addcls2':st.tab='plan';st.addcls=true;st.stage='app';render();view.scrollTop=0;break;
   case 'closeadd':st.addcls=false;render();break;
