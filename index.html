@@ -2668,6 +2668,23 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .salrow::-webkit-scrollbar{display:none}.salrow>span:first-child{font-size:16px;margin-right:4px}
 .salrow>span:not(:first-child){flex:1;min-width:56px;text-align:center;font-size:11.5px;color:var(--mute);font-weight:600;line-height:1.25;padding:4px 2px;border-radius:10px}
 .salrow b{display:block;font-size:12px;color:var(--ink)}.salrow .nx{background:rgba(60,199,154,.16)}.salrow .nx b{color:#1E9E78}
+/* Dark mode: holiday and special-day cards get a deep tinted card with light, crisp text */
+.hcard,.hcard *{text-shadow:none!important}
+.screen.dk .hcard.h{background:linear-gradient(120deg,rgba(255,170,90,.16),rgba(255,120,180,.12));color:#FFE2C7;box-shadow:inset 0 0 0 1px rgba(255,190,130,.22)}
+.screen.dk .hcard.s{background:linear-gradient(120deg,rgba(140,110,255,.20),rgba(230,120,210,.12));color:#E9E2FF;box-shadow:inset 0 0 0 1px rgba(180,160,255,.24)}
+.screen.dk .hcard b{color:#fff}.screen.dk .hcard small{color:inherit;opacity:.8}.screen.dk .hcard p{color:inherit;opacity:.92}
+/* Dark mode fixes: writer page has no boxes; light pastel cards get deep tinted versions with crisp text */
+.screen.dk .nwpage :is(.nwtitle,.ntext2){background-color:transparent!important;border:0!important}
+.ntasks,.ntasks *,.remrow *,.rmitem *{text-shadow:none!important}
+.screen.dk .ntasks{background:linear-gradient(120deg,rgba(255,170,90,.15),rgba(255,120,180,.10));color:#FFE2C7;box-shadow:inset 0 0 0 1px rgba(255,190,130,.2)}
+.screen.dk .ntasks b,.screen.dk .ntasks .ntt b{color:#fff}.screen.dk .ntasks small{color:#F3CFAE}
+.screen.dk .remrow .tile{background:rgba(255,200,120,.16)}
+.screen.dk .nsem .nsemi,.screen.dk .rbell{background:linear-gradient(140deg,rgba(160,130,255,.25),rgba(255,140,190,.18))}
+.screen.dk .lpa.danger.sure{background:rgba(210,59,99,.18)}
+.screen.dk .salrow{background:linear-gradient(135deg,rgba(60,199,154,.14),rgba(46,139,216,.10))}
+.screen.dk .nwpage .nwbar{background:var(--bg,#0F0E22)}
+.screen.dk #ntext,.screen.dk #ntopic,#ntext,#ntopic{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important}
+.screen.dk #lxs,.screen.dk #nq,.screen.dk #nwctxt{background-color:transparent!important;box-shadow:none!important;border:0!important}
 </style>
 </head>
 <body>
@@ -3707,7 +3724,7 @@ function fmt(t){const L=texify(t).split('\n');let h='',blank=false,mb=[];
     const math=isMathLine(raw0),raw=mkHtml(esc(mathify(raw0,math)));
     let m;const gap=h&&blank?' style="margin-top:10px"':'';blank=false;
     if((m=raw.match(/^\s*\*\*\s*(Final answer|Answer)\s*:?\s*\*\*\s*:?\s*(.*)/i))){flush();h+=`<div class="aans"><span>Answer</span><div>${inl(m[2])}</div></div>`;continue}
-    if(math&&!/^\s*([-*•]|\d+[.)])\s/.test(raw)&&!/^\s*#/.test(raw)){mb.push(inl(raw.trim()));continue}
+    if(math&&!/^\s*(&gt;|[-*•]|\d+[.)])\s?/.test(raw)&&!/^\s*#/.test(raw)){mb.push(inl(raw.trim()));continue}
     flush();
     if((m=raw.match(/^\s*#{1,4}\s+(.*)/)))h+=`<div class="ah"${gap}>${inl(m[1])}</div>`;
     else if((m=raw.match(/^\s*&gt;\s?(.*)/)))h+=`<div class="akey"${gap}>${inl(m[1])}</div>`;
@@ -5607,7 +5624,7 @@ function remClick(d){switch(d.act){
   case 'remdone':{const r=D.rems.find(x=>x.id===+d.rid);if(r){r.done=true;const t=D.tasks.find(x=>x.id===r.tid);if(t)t.done=true;save()}closeSheet();render();toast('Nice work! Marked as done');return true}
   case 'remnote':closeSheet();st.nv={id:+d.nid};st.tab='home';render();return true}
   return false}
-if(location.search.includes('dbg=1'))Object.assign(window,{rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd});
+if(location.search.includes('dbg=1'))Object.assign(window,{rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd,applyLook:typeof applyLook!=='undefined'?applyLook:null,salahCheck});
 
 /* ===================== Prayer reminders (Muslim students) =====================
    10 minutes before each of the five daily prayers (Accra times, updated every day): an alert in the app, and,
