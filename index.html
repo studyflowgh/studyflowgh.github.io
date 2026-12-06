@@ -2535,6 +2535,7 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nwmeta .chips .chip{flex:none;white-space:nowrap}
 .nwmeta .chips+.chips{margin-top:6px}
 .nwmeta .ncourse .chip{font-size:12.5px;padding:7px 12px}
+.nfoc{font-size:11px;font-weight:700;color:#9FE9FF;padding:4px 10px;border-radius:99px;background:rgba(111,231,255,.08);border:1px solid rgba(111,231,255,.18);margin:-4px 0 6px;text-shadow:none!important}
 </style>
 </head>
 <body>
@@ -4923,30 +4924,45 @@ function notesRecorder(){const on=!!NREC.rec,sec=nElapsed(),ps=NREC.paused;
    <div class="ntop">${on?`<span class="nst"><i></i>${ps?'Paused':'Listening'}</span><span class="nwho">${who}</span>`:`<span class="nst idle"><i></i>Ready</span><span class="nwho">Donxy will listen and write your notes</span>`}</div>
    <div class="nsph" id="norb"><canvas id="nsph" aria-hidden="true"></canvas>
     <button class="nface" data-act="${on?(ps?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(ps?'Resume':'Pause'):'Start recording'}"><span class="nring2"></span><span class="nfx">${DONXY()}</span></button></div>
+   <span class="nfoc">🎯 Main-speaker focus on</span>
    <b class="ntime" id="ntime">${on?nClock(sec):'00:00'}</b>
-   <small class="nhint">${on?(ps?'Tap Donxy to carry on':IOS?'Keep StudyFlow open with the screen on. Locking the phone pauses the recording.':'Keep StudyFlow open. For screen-off recording, use the StudyFlow Android app.'):'Tap Donxy to start · put the phone near the speaker, face up'}</small>
+   <small class="nhint">${on?(ps?'Tap Donxy to carry on':IOS?'Keep StudyFlow open with the screen on. Locking the phone pauses the recording.':'Keep StudyFlow open. For screen-off recording, use the StudyFlow Android app.'):'Tap Donxy to start · put the phone near the main speaker, face up'}</small>
    ${on?`<div class="nctl"><button data-act="nreccancel" aria-label="Discard"><span>${ic('close',18)}</span><em>Discard</em></button>
      <button class="mid" data-act="${ps?'nrecresume':'nrecpause'}" aria-label="${ps?'Resume':'Pause'}"><span>${ps?'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/></svg>'}</span><em>${ps?'Resume':'Pause'}</em></button>
      <button class="go" data-act="nrecstop" aria-label="Stop and make notes"><span><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><em>Make notes</em></button></div>`:''}
   </div>`}
 const nElapsed=()=>NREC.rec?Math.round((NREC.acc+(NREC.paused?0:Date.now()-NREC.t0))/1000):0;
 const nClock=s=>`${Math.floor(s/3600)?Math.floor(s/3600)+':':''}${String(Math.floor(s%3600/60)).padStart(Math.floor(s/3600)?2:1,'0')}:${String(s%60).padStart(2,'0')}`;
+// A gentle downward expander: it learns the background level and turns down (never mutes) anything close to it.
+const NFOCUS=`class F extends AudioWorkletProcessor{constructor(){super();this.env=0;this.floor=.003;this.g=1}
+process(i,o){const a=i[0]&&i[0][0],b=o[0][0];if(!a){return true}
+for(let k=0;k<a.length;k++){const x=Math.abs(a[k]);this.env+=(x-this.env)*(x>this.env?.02:.0006);
+this.floor=this.env<this.floor?this.floor+(this.env-this.floor)*.002:this.floor*1.0000015;
+const r=this.env/(this.floor+1e-6),t=r<1.8?.3:r<3.2?.3+(r-1.8)/1.4*.7:1;this.g+=(t-this.g)*(t>this.g?.01:.0004);b[k]=a[k]*this.g}
+for(let c=1;c<o[0].length;c++)o[0][c].set(b);return true}}registerProcessor('nfocus',F)`;
 function nMime(){for(const m of ['audio/mp4','audio/ogg;codecs=opus','audio/webm;codecs=opus','audio/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return ''}
 async function nStart(){
   if(NREC.kind!=='church'&&!NREC.course){toast('Pick the course first');return}
   if(!navigator.mediaDevices||!window.MediaRecorder){notify('Recording isn\'t available','Update your phone\'s browser, or type your notes instead.');return}
-  try{NREC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000}})}catch(e){notify('Microphone not allowed','Allow StudyFlow to use the microphone in your phone settings, then try again.');return}
+  try{NREC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,voiceIsolation:true,channelCount:1,sampleRate:48000}})}catch(e){notify('Microphone not allowed','Allow StudyFlow to use the microphone in your phone settings, then try again.');return}
   if(NREC.kind==='church')NREC.course=($('#ntitle')?.value||'').trim();
   NREC.id=Date.now();NREC.parts=[];NREC.acc=0;NREC.paused=false;NREC.t0=Date.now();
   try{NREC.lock=await navigator.wakeLock?.request('screen')}catch(e){}
   // Quiet or far voices: a gentle boost and a compressor even out the sound before it's saved, so soft speech is still clear.
   NREC.rstream=NREC.stream;
   try{const ac=new (window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(NREC.stream),an=ac.createAnalyser();an.fftSize=64;
-    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;
+    // Main-speaker focus: keep the voice band (cut rumble, hum and hiss), lift speech clarity, and quietly turn down
+    // sound that sits near the room's background level (passers-by, murmurs), so the main voice stands out.
+    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=100;hp.Q.value=.7;
+    const hum=ac.createBiquadFilter();hum.type='notch';hum.frequency.value=50;hum.Q.value=8;
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7200;lp.Q.value=.7;
+    const pres=ac.createBiquadFilter();pres.type='peaking';pres.frequency.value=2600;pres.Q.value=1;pres.gain.value=3;
     const pre=ac.createGain();pre.gain.value=1.8;
     const comp=ac.createDynamicsCompressor();comp.threshold.value=-46;comp.knee.value=30;comp.ratio.value=8;comp.attack.value=.005;comp.release.value=.25;
     const post=ac.createGain();post.gain.value=1.6;const dest=ac.createMediaStreamDestination();
-    src.connect(hp);hp.connect(pre);pre.connect(comp);comp.connect(post);post.connect(dest);post.connect(an);
+    let tail=lp;src.connect(hp);hp.connect(hum);hum.connect(pres);pres.connect(lp);
+    try{await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([NFOCUS],{type:'application/javascript'})));const fx=new AudioWorkletNode(ac,'nfocus');lp.connect(fx);tail=fx}catch(e){}
+    tail.connect(pre);pre.connect(comp);comp.connect(post);post.connect(dest);post.connect(an);
     if(ac.state==='suspended')await ac.resume();NREC.rstream=dest.stream;NREC.an={ac,an}}catch(e){}
   nPiece();render();
   NREC.timer=setInterval(()=>{const t=$('#ntime');if(t)t.textContent=nClock(nElapsed());const pb=document.querySelector('.npill.rec b');if(pb)pb.textContent=nClock(nElapsed());const lv=$('#nlevel'),orb=$('#norb');if(NREC.an&&!NREC.paused){const a=new Uint8Array(NREC.an.an.frequencyBinCount);NREC.an.an.getByteFrequencyData(a);
@@ -5051,7 +5067,7 @@ ${x.kind==='church'?`Use these Markdown headings, only when they have content:
 ## Announcements (venue or time changes, things to bring, reading)
 ## Exam hints (anything said like "this will come in the exam" or stressed many times)
 ## Questions asked in class`}
-Listen very carefully: the speaker may be far from the phone, speak softly or have a strong accent, and there may be background noise. Use the course topic to work out technical words and names correctly. Rules: accurate and specific; plain English; maths in Unicode (x², √, π), no LaTeX. If part of it is unclear, write "(unclear in the recording)". Ghanaian English and local words are fine: keep their meaning.
+Focus on the MAIN speaker (the lecturer, teacher, preacher or person leading) and the questions they take and answer. Ignore side conversations, passers-by, students chatting near the phone, phone calls, music and traffic: never put those in the notes. Listen very carefully: the speaker may be far from the phone, speak softly or have a strong accent, and there may be background noise. Use the course topic to work out technical words and names correctly. Rules: accurate and specific; plain English; maths in Unicode (x², √, π), no LaTeX. If part of it is unclear, write "(unclear in the recording)". Ghanaian English and local words are fine: keep their meaning.
 If there is no real speech (silence, music only, noise), reply only: NO_LESSON
 At the very end add this block (use [] when there are none). Today is ${today}; turn words like "next Monday" into a date:
 \`\`\`tasks
