@@ -2621,6 +2621,41 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 #nrecbar.drag{cursor:grabbing;box-shadow:0 24px 44px -12px rgba(15,10,60,.9),inset 0 0 0 1px rgba(255,255,255,.14)}
 @keyframes nrbin{from{opacity:0;transform:translate(-50%,calc(var(--y,0px) + 16px))}}
 .nrb-grip{display:flex;flex-direction:column;gap:3px;padding:0 2px 0 8px;flex:none}.nrb-grip i{display:block;width:14px;height:2px;border-radius:2px;background:rgba(255,255,255,.35)}
+/* ---- Long press ---- */
+[data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lping{transform:scale(.97)!important;transition:transform .45s ease!important}
+.lpm{padding-top:2px}.lph{display:flex;gap:12px;align-items:center;padding:4px 2px 12px;border-bottom:1px solid rgba(106,75,227,.1);margin-bottom:8px}
+.lph>span{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:rgba(106,75,227,.08);flex:none}
+.lph b{display:block;font-size:16px}.lph small{font-size:12.5px;color:var(--mute)}
+.lpa{display:flex;align-items:center;gap:14px;width:100%;padding:13px 6px;border:0;background:none;color:var(--ink);font-family:inherit;font-weight:700;font-size:15px;text-align:left;border-radius:14px}
+.lpa span{width:26px;text-align:center;font-size:18px}.lpa:active{background:rgba(106,75,227,.08)}
+.lpa.danger{color:#D23B63}.lpa.danger.sure{background:#FFE4EC}
+.nselbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px;border-radius:18px;background:var(--surf,#fff);box-shadow:0 10px 24px -18px rgba(60,20,160,.5)}
+.nselbar b{flex:1;font-size:14px}.nselbar button{border:0;border-radius:99px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:12.5px;background:rgba(106,75,227,.08);color:var(--ink)}
+.nselbar button:first-child{width:34px;height:34px;padding:0;display:grid;place-items:center}
+.nselbar .del{background:#D23B63;color:#fff}.nselbar .del:disabled{opacity:.4}
+.ncard.selm{position:relative}.nchk{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid rgba(106,75,227,.35);display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;margin-right:2px}
+.ncard.picked .nchk{background:#6A4BE3;border-color:#6A4BE3}.ncard.picked{background:rgba(106,75,227,.06)}
+/* ---- Listening stage, light mode ---- */
+.nstage.light{position:relative;overflow:hidden;isolation:isolate;gap:6px;padding:16px 16px 20px!important;border-radius:32px;color:var(--ink);
+  background:radial-gradient(120% 80% at 50% 38%,#FFFFFF 0%,#F4F0FF 55%,#EAE3FF 100%)!important;box-shadow:0 30px 60px -34px rgba(90,60,200,.55),inset 0 0 0 1px rgba(106,75,227,.10)!important;text-align:center;display:flex;flex-direction:column;align-items:center}
+.nstage.light>*{position:relative;z-index:1}
+.nstage.light .nau.a1{background:#9DB2FF;opacity:.45}.nstage.light .nau.a2{background:#F4B8EC;opacity:.4}
+.nstage.light .ngrain{opacity:.04}
+.nstage.light .nst{color:#2B2160;background:rgba(255,255,255,.75);border-color:rgba(106,75,227,.15)}
+.nstage.light .nwho{color:#5A4FA0}
+.nstage.light .nsph canvas{filter:drop-shadow(0 0 2px rgba(120,100,240,.35))!important}
+.nstage.light .nface{background:radial-gradient(circle at 35% 28%,#FFFFFF,#F2EEFF 60%,#E6DEFF)!important;box-shadow:0 0 0 1px rgba(106,75,227,.16) inset,0 12px 30px -8px rgba(90,60,200,.45),0 0 calc(20px + var(--lv,0)*50px) rgba(140,110,255,calc(.25 + var(--lv,0)*.4))!important}
+.nstage.light .ntime{background:linear-gradient(180deg,#2B2160 30%,#6A4BE3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.nstage.light .nhint{color:#6B6394!important}
+.nstage.light .nfoc{color:#3B6FD8;background:rgba(80,140,255,.10);border-color:rgba(80,140,255,.22)}
+.nstage.light .nctl button{color:#2B2160}
+.nstage.light .nctl span{background:rgba(255,255,255,.8);border-color:rgba(106,75,227,.15)}
+.nstage.light .nctl .mid span{background:#fff;border-color:rgba(106,75,227,.22);box-shadow:0 8px 20px -10px rgba(90,60,200,.5)}
+.nstage.light .nctl .go span{color:#fff}
+.nstage.light .nctl em{color:#5A4FA0}
+.nstage.light .nmin{color:#2B2160;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(106,75,227,.15)}
+.nstage.light .nctl .go span{background:linear-gradient(140deg,#7E8BFF,#B467F0);border:0;box-shadow:0 10px 24px -8px rgba(160,100,255,.8)}
 </style>
 </head>
 <body>
@@ -3060,7 +3095,7 @@ function dueSoon(){const t=D.tasks.filter(x=>!x.done).sort((a,b)=>a.due.localeCo
  const ev=(D.rems||[]).filter(r=>!r.done&&!r.tid&&r.date>=todayStr()&&daysLeft(r.date)<=7).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,2);if(!t.length&&!ev.length)return '';
  return `<h2>Due soon <button data-act="totasks">All tasks →</button></h2>`+t.map(taskRow).join('')+ev.map(r=>`<button class="card row in remrow" data-act="remnote" data-nid="${r.nid}"><span class="tile">${RK[r.kind][0]}</span><div style="flex:1;text-align:left"><b>${esc(r.title)}</b><small>${rWhen(r)}</small></div></button>`).join('')}
 function daysLeft(due){const a=new Date(todayStr()+'T00:00'),b=new Date(due+'T00:00');return Math.round((b-a)/864e5)}
-function taskRow(x){const n=daysLeft(x.due);return `<div class="card row in" style="padding:12px 14px;margin-bottom:8px;gap:12px"><button class="ibtn" data-taskdone="${x.id}" aria-label="Mark done" style="${x.done?'background:var(--violet);color:#fff':''}">${x.done?'✓':''}</button><div style="flex:1"><b style="font-size:14px;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.title)}</b><div class="mute" style="font-size:12px">${esc(x.sub||'')}${x.sub?' · ':''}due ${new Date(x.due+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div></div>${x.done?'':`<span class="left" style="font-size:12px;font-weight:800">${n<0?'Late':n===0?'Today':n+' day'+(n>1?'s':'')}</span>`}</div>`}
+function taskRow(x){const n=daysLeft(x.due);return `<div class="card row in" style="padding:12px 14px;margin-bottom:8px;gap:12px" data-lp="task" data-lpid="${x.id}"><button class="ibtn" data-taskdone="${x.id}" aria-label="Mark done" style="${x.done?'background:var(--violet);color:#fff':''}">${x.done?'✓':''}</button><div style="flex:1"><b style="font-size:14px;${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(x.title)}</b><div class="mute" style="font-size:12px">${esc(x.sub||'')}${x.sub?' · ':''}due ${new Date(x.due+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div></div>${x.done?'':`<span class="left" style="font-size:12px;font-weight:800">${n<0?'Late':n===0?'Today':n+' day'+(n>1?'s':'')}</span>`}</div>`}
 /* The developer's profile card: shown in the chat when a student asks who made StudyFlow. Contact is by link only. */
 function devProfile(){return `<div class="dvp"><div class="dvp-bn"><i></i><i></i><i></i><span>Meet the creator</span></div>
  <button class="dvp-ph" data-act="devphoto" aria-label="See Donxy's photo"><img src="media/dev.jpg" alt="Edward Arthur Frimpong (Donxy)" loading="lazy"><b aria-hidden="true">✓</b></button>
@@ -3565,9 +3600,15 @@ async function dxAsk(text,file){
   if(!navigator.onLine){msg.pending=1;const r=['ai','You\'re offline right now. I\'ve saved your question and I\'ll answer it as soon as you\'re back online.'];r.sys=1;st.chat.push(r);render();scrollChat();return}
   await dxAnswer(msg);
 }
+// When Donxy is busy (Google's shared allowance is full), wait quietly and try the same question again by itself.
+function dxBusyWait(){const now=Date.now(),c=DX_MODELS.map(m=>DX_COOL[m]||0).filter(t=>t>now);return c.length===DX_MODELS.length?Math.min(...c)-now:0}
+function dxAutoRetry(msg,i){if(msg.retried>=2)return false;msg.retried=(msg.retried||0)+1;const wait=Math.max(8000,dxBusyWait()||30000)+1500;
+  st.chat[i][1]=`Donxy has a lot of questions right now. I'll try again by myself in about ${Math.ceil(wait/1000)} seconds, so you don't need to ask again.`;st.chat[i].sys=1;st.chat[i].wait=1;
+  setTimeout(()=>{const k=st.chat.indexOf(st.chat[i]);if(k<0||!st.chat[k].wait||st.chat[st.chat.length-1]!==st.chat[k])return;st.chat.splice(k,1);for(const x of DX_MODELS)if(DX_COOL[x]<=Date.now()+2000)delete DX_COOL[x];dxAnswer(msg)},wait);return true}
 async function dxFlush(){for(const m of st.chat.filter(x=>x.pending)){m.pending=0;await dxAnswer(m)}}
 async function dxAnswer(msg){
-  const gate=dxGate();if(gate){st.chat.push(['ai',gate]);st.chat[st.chat.length-1].sys=1;render();scrollChat();chatStore();if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
+  const gate=dxGate();if(gate&&dxBusyWait()&&!(msg.retried>=2)){st.chat.push(['ai','']);const gi=st.chat.length-1;dxAutoRetry(msg,gi);render();scrollChat();chatStore();return}
+  if(gate){st.chat.push(['ai',gate]);st.chat[st.chat.length-1].sys=1;render();scrollChat();chatStore();if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
   st.typing=true;render();scrollChat();
   const i0=st.chat.indexOf(msg);
   // Gemini needs the history to start with the student and to take turns; tidy it so a picture-only or error reply can't break that.
@@ -3633,7 +3674,8 @@ async function dxAnswer(msg){
   if(sty){const k=sty[1].trim().toLowerCase().split(/\s+/)[0];if(DX_STYLES.some(x=>x[0]===k)&&k!==D.dxStyle){dxSetStyle(k);setTimeout(()=>toast(`Donxy is now ${dxSty()[2]} ${dxSty()[1]}`),400)}}
   if(res)quizMastery(res[1],res[2]);
   mems.forEach(x=>memAdd(x[1]));
-  if(!acc&&err){st.chat[i][1]=dxFriendly(err)+'\n('+dxCode(err)+')';st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
+  if(!acc&&err&&/quota|429|resource_exhausted|all busy/i.test(String(err&&err.message))&&dxAutoRetry(msg,i)){}
+  else if(!acc&&err){st.chat[i][1]=dxFriendly(err)+(/quota|429|resource_exhausted/i.test(String(err.message))?'':'\n('+dxCode(err)+')');st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];
   const chk=!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE));
   const il=!st.chat[i].sys&&(acc||'').split('\n').map(l=>l.trim().replace(/^\*+|\*+$/g,'')).find(l=>l.toUpperCase().startsWith(IMG_LINE));
@@ -4102,7 +4144,7 @@ function slidesScreen(){const sv=st.sv;
   return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="slback" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">My slides &amp; summaries</b><div class="mute" style="font-size:12px">Tap a file to read its summary, see your slides, or download</div></div></div>
   <button class="pill full" style="margin-top:14px;justify-content:center" data-act="slup">${ic('plus',16)} Upload slides</button>
   <p class="mute" style="font-size:12px;margin:8px 2px 0">PDF, PowerPoint (.pptx), Word (.docx) or photos of slides. Files stay on this phone; Donxy (Google Gemini) reads them to write your notes.</p>
-  ${cs.length?cs.map(c=>`<h2>${esc(c)}</h2>`+deckFor(c).sort((a,b)=>b.added-a.added).map(d=>`<div class="card row in" style="padding:12px 14px;margin-bottom:8px;gap:12px">
+  ${cs.length?cs.map(c=>`<h2>${esc(c)}</h2>`+deckFor(c).sort((a,b)=>b.added-a.added).map(d=>`<div class="card row in" style="padding:12px 14px;margin-bottom:8px;gap:12px" data-lp="deck" data-lpid="${d.id}">
     <button style="flex:1;min-width:0;text-align:left;display:flex;flex-direction:column" data-deck="${d.id}"><b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.name)}</b>
     <span class="mute" style="font-size:12px">${{ready:'Summary ready · tap to read or download',making:'Donxy is writing notes…',waiting:navigator.onLine?'Waiting for Donxy…':'Waiting for internet…',failed:'Couldn\'t make notes · tap for details'}[d.status]}</span></button>
     ${d.status==='failed'?`<button class="ibtn" data-slretry="${d.id}" aria-label="Try again">${ic('reset',16)}</button>`:''}<button class="ibtn" data-sldel="${d.id}" aria-label="Delete">✕</button></div>`).join('')).join('')
@@ -5015,7 +5057,8 @@ function notesScreen(){const nv=st.nv;
   <div class="nchoose in"><button class="nch rec" data-act="nrec"><span class="nbo"><i></i><span>${DONXY()}</span></span><b>Record</b><small>Donxy listens and writes the notes</small><em>● Start</em></button>
    <button class="nch wr" data-act="nwrite"><span class="nwi"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span><b>Write</b><small>Type your own, with handy layouts</small><em>✎ New note</em></button></div>
   ${list.length>3?`<label class="lx-search in" style="margin-top:12px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="nq" placeholder="Search your notes" value="${esc(nv.q||'')}" autocomplete="off"></label>`:''}
-  ${f.length?`<div class="nlist">${f.map((x,i)=>`<button class="ncard in" style="animation-delay:${Math.min(i,8)*40}ms" data-note="${x.id}"><span class="nk">${NK[x.kind][0]}</span><span class="nt"><b>${esc(x.topic?x.topic+' · '+nTitle(x):nTitle(x))}</b><small>${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</small><em class="ns ${x.status}">${{ready:x.typed?'Written by you':'✨ Notes ready',making:'Donxy is writing…',waiting:navigator.onLine?'Waiting for Donxy…':'Waiting for internet…',failed:'Couldn\'t make notes · tap to retry',empty:'No lesson heard'}[x.status]||''}</em></span><i>›</i></button>`).join('')}</div>`
+  ${nv.sel?`<div class="nselbar in"><button data-act="nselx" aria-label="Cancel">${ic('close',16)}</button><b>${nv.sel.length} selected</b><button class="all" data-act="nselall">${nv.sel.length===f.length?'Clear':'Select all'}</button><button class="del" data-act="nseldel" ${nv.sel.length?'':'disabled'}>🗑 Delete</button></div>`:''}
+  ${f.length?`<div class="nlist">${f.map((x,i)=>`<button class="ncard in ${nv.sel?'selm':''} ${nv.sel&&nv.sel.includes(x.id)?'picked':''}" style="animation-delay:${Math.min(i,8)*40}ms" data-note="${x.id}" data-lp="note" data-lpid="${x.id}">${nv.sel?`<span class="nchk">${nv.sel.includes(x.id)?'✓':''}</span>`:''}<span class="nk">${NK[x.kind][0]}</span><span class="nt"><b>${esc(x.topic?x.topic+' · '+nTitle(x):nTitle(x))}</b><small>${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</small><em class="ns ${x.status}">${{ready:x.typed?'Written by you':'✨ Notes ready',making:'Donxy is writing…',waiting:navigator.onLine?'Waiting for Donxy…':'Waiting for internet…',failed:'Couldn\'t make notes · tap to retry',empty:'No lesson heard'}[x.status]||''}</em></span><i>›</i></button>`).join('')}</div>`
    :`<div class="card in" style="margin-top:14px;padding:16px"><b>${q?'No notes match that':'No notes yet'}</b><div class="mute" style="font-size:13px">${q?'Try another word.':'Tap Record when your lecture starts. Put your phone near the lecturer and keep StudyFlow open. Donxy will pull out the key points, assignments and anything important.'}</div></div>`}
   <p class="mute" style="font-size:11.5px;margin:12px 4px 0">Recordings stay on this phone. Donxy (Google Gemini) listens to them to write your notes. Ask your lecturer if recording is allowed.</p>`}
 
@@ -5026,7 +5069,7 @@ function nChips(){const kind=NREC.kind;return `<div class="chips nkind">${Object
 function notesRecorder(){const on=!!NREC.rec,sec=nElapsed(),ps=NREC.paused;
   const who=on?esc(NREC.kind==='church'?(NREC.course||'Church service'):NREC.course||NK[NREC.kind][1]):'';
   return `${on?'':`<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="nrecback" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">Record a lesson</b><div class="mute" style="font-size:12px">Choose what it is, then tap Donxy</div></div></div><h2>What is it?</h2>${nChips()}`}
-  <div class="nstage dark in ${on?'live':''} ${ps?'paused':''}">
+  <div class="nstage ${nDark()?'dark':'light'} in ${on?'live':''} ${ps?'paused':''}">
    <i class="nau a1"></i><i class="nau a2"></i><i class="ngrain"></i>
    ${on?'<button class="nmin" data-act="nrecmin" aria-label="Keep recording and use StudyFlow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>':''}
    <div class="ntop">${on?`<span class="nst"><i></i>${ps?'Paused':'Listening'}</span><span class="nwho">${who}</span>`:`<span class="nst idle"><i></i>Ready</span><span class="nwho">Donxy will listen and write your notes</span>`}</div>
@@ -5206,8 +5249,8 @@ At the very end add this block (use [] when there are none). Today is ${today}; 
 \`\`\`tasks
 [{"title":"short task","due":"YYYY-MM-DD or empty"}]
 \`\`\``}
-async function nAsk(parts,sys){await dxSdk();let last=null;
-  for(const name of SL_MODELS){if(DX_COOL[name]>Date.now())continue;
+async function nAsk(parts,sys,order){await dxSdk();let last=null;
+  for(const name of (order||SL_MODELS)){if(DX_COOL[name]>Date.now())continue;
     try{const gc={temperature:0.2,maxOutputTokens:24000};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
       const t=(await DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:sys,generationConfig:gc},{timeout:240000}).generateContent(parts)).response.text();if(t&&t.trim())return t.trim()}
     catch(e){last=e;if(/quota|429|resource_exhausted/i.test(String(e.message)))DX_COOL[name]=Date.now()+jitter(60000);if(!DX.noThink&&/thinking/i.test(String(e.message)))DX.noThink=true}}
@@ -5231,13 +5274,16 @@ async function notesMake(){if(nBusy||!navigator.onLine)return;const x=D.notes.fi
     notify('📝 Your notes are ready',nTitle(x)+(x.tasks.length?` · ${x.tasks.length} assignment${x.tasks.length>1?'s':''} found`:''));setTimeout(()=>rScan(x),1500)}
   catch(e){x.status='failed';x.error=(e&&e.message&&!/^\[/.test(e.message)?e.message:dxFriendly(e));save();nRefresh()}
   finally{nBusy=false;setTimeout(notesMake,1500)}}
+// Deletes notes with their recordings and the reminders that came from them (tasks already added stay).
+function nDelete(ids){ids=ids.map(Number);D.notes.filter(n=>ids.includes(n.id)).forEach(n=>(n.parts||[]).forEach(slDel));D.notes=D.notes.filter(n=>!ids.includes(n.id));
+  D.rems=(D.rems||[]).filter(r=>!(ids.includes(r.nid)&&!r.tid));if(NSP.on&&ids.includes(NSP.id)){NSP.on=false;speechSynthesis.cancel()}save()}
 function nRefresh(){if(st.nv&&!st.nv.rec&&!st.nv.write){const y=view.scrollTop;render();view.scrollTop=y}}
 addEventListener('online',()=>setTimeout(notesMake,3000));setTimeout(()=>{D.notes.forEach(n=>{if(n.status==='making')n.status='waiting'});notesMake()},2500);
 document.addEventListener('input',e=>{if(e.target.id==='ntext'||e.target.id==='ntopic'){if(st.nv.edit&&e.target.id==='ntext')st.nv.md=e.target.value;clearTimeout(nDraft.t);nDraft.t=setTimeout(nDraft,500);if(e.target.id==='ntext')nCount();return}
   if(e.target.id==='nq'){st.nv.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#nq');if(i){i.focus();i.setSelectionRange(p,p)}}});
 
 function notesClick(d){
-  if(d.note){st.nv={id:+d.note};render();view.scrollTop=0;return true}
+  if(d.note){if(st.nv&&st.nv.sel){const id=+d.note,k=st.nv.sel.indexOf(id);k<0?st.nv.sel.push(id):st.nv.sel.splice(k,1);render();return true}st.nv={id:+d.note};render();view.scrollTop=0;return true}
   if(d.nsec){closeSheet();setTimeout(()=>nSection(d.nsec),60);return true}
   if(d.wkind){nDraft();NREC.kind=d.wkind;if(d.wkind==='church'||d.wkind==='other')NREC.course='';else if(!D.subs.includes(NREC.course))NREC.course=nowClass()||'';render();nCtxSheet();return true}
   if(d.wcourse){NREC.course=d.wcourse;closeSheet();render();return true}
@@ -5280,35 +5326,41 @@ function notesClick(d){
     case 'nretry':{const x=D.notes.find(n=>n.id===st.nv.id);if(x){x.status='waiting';x.error='';x.done=0;x.pieces=[];save();render();notesMake()}return true}
     case 'ndl':sheet(`<b class="shtt">Download your notes</b><div class="sldlc"><button data-ndlas="pdf"><span>📕</span><b>PDF</b><small>Best for reading and printing</small></button><button data-ndlas="docx"><span>📘</span><b>Word</b><small>Edit it and add your own notes</small></button></div>`);return true;
     case 'nask':{const x=D.notes.find(n=>n.id===st.nv.id);if(x){st.nv=null;go('donxy');dxAsk(`Here are my notes from ${nTitle(x)} (${nWhen(x)}):\n\n${x.md.slice(0,6000)}\n\nExplain the hardest idea in these notes more simply, then ask me 3 quick questions to check I understood.`)}return true}
-    case 'ndel':{const x=D.notes.find(n=>n.id===st.nv.id);if(x&&confirm('Delete this note'+(x.parts.length?' and its recording':'')+'?')){x.parts.forEach(slDel);D.notes=D.notes.filter(n=>n!==x);save();st.nv={};render()}return true}}
+    case 'ndel':{const x=D.notes.find(n=>n.id===st.nv.id);if(x&&confirm('Delete this note'+(x.parts.length?' and its recording':'')+'?')){nDelete([x.id]);st.nv={};render();toast('Note deleted')}return true}
+    case 'nselx':st.nv={...st.nv,sel:null};render();return true;
+    case 'nselall':{const all=D.notes.map(n=>n.id);st.nv.sel=st.nv.sel.length===all.length?[]:all;render();return true}
+    case 'nseldel':{const n=st.nv.sel.length;if(n&&confirm(`Delete ${n} note${n>1?'s':''}${n>1?' and their recordings':''}? This can't be undone.`)){nDelete(st.nv.sel);st.nv={};render();toast(`${n} note${n>1?'s':''} deleted`)}return true}}
   return false}
 if(location.search.includes('dbg=1'))Object.assign(window,{notesMake,nSplit,NREC});
 
 /* The listening sphere: thousands of glowing points on a turning globe, with ribbons of light that flow
    across it and swell with the voice (like a living, breathing orb). Drawn on a canvas, about 60 frames a second. */
+// The recorder follows the app's light or dark look.
+const nDark=()=>!!document.getElementById('screen')?.classList.contains('dk')||D.mode==='neon';
 const NSPH={pts:null,t:0,raf:0,lv:0,live:0,sparks:[],last:0};
 function nSphereInit(){const N=2300,g=Math.PI*(3-Math.sqrt(5)),p=[];
   for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=g*i,px=Math.cos(a)*r,pz=Math.sin(a)*r;p.push([px,y,pz,Math.random(),Math.asin(y),Math.atan2(pz,px)])}NSPH.pts=p}
 // Colour along the ribbons: aqua → periwinkle → orchid, blended smoothly.
-const NPAL=[[111,231,255],[132,150,255],[178,128,255],[236,140,232]];
-function nPal(u){u=((u%1)+1)%1*(NPAL.length-1);const i=Math.floor(u),f=u-i,a=NPAL[i],b=NPAL[Math.min(i+1,NPAL.length-1)];return [a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0]}
+const NPAL=[[111,231,255],[132,150,255],[178,128,255],[236,140,232]],NPAL_L=[[20,150,215],[70,95,235],[125,70,225],[205,60,170]];
+function nPal(u){const P=NSPH.lt?NPAL_L:NPAL;u=((u%1)+1)%1*(P.length-1);const i=Math.floor(u),f=u-i,a=P[i],b=P[Math.min(i+1,P.length-1)];return [a[0]+(b[0]-a[0])*f|0,a[1]+(b[1]-a[1])*f|0,a[2]+(b[2]-a[2])*f|0]}
 function nSphereLoop(now){NSPH.raf=requestAnimationFrame(nSphereLoop);const c=document.getElementById('nsph');if(!c)return;
   if(!NSPH.pts)nSphereInit();const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W)return;
   if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
   const dt=Math.min(.05,((now||0)-(NSPH.last||now||0))/1000)||.016;NSPH.last=now;
   const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const LT=NSPH.lt=!c.closest('.nstage')?.classList.contains('dark'),ADD=LT?'source-over':'lighter';
   // Eased voice level (quick to rise, slow to fall) and an eased "live" amount, so nothing ever jumps.
   const live=!!NREC.rec&&!NREC.paused,tl=live?Math.min(1,(NREC.lv||0)*1.25):0;
   NSPH.lv+=(tl-NSPH.lv)*(tl>NSPH.lv?.28:.06);NSPH.live+=((live?1:0)-NSPH.live)*.05;const lv=NSPH.lv,L=NSPH.live;
   NSPH.t+=dt*(.35+L*.5+lv*.55);const t=NSPH.t,cx=W/2,cy=H/2;
   const breathe=1+Math.sin(t*1.3)*.012*(1-L)+lv*.055,R=Math.min(W,H)*.30*breathe;
   // 1. halo
-  let g=x.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.7);g.addColorStop(0,`rgba(120,110,255,${.10+lv*.12})`);g.addColorStop(.55,`rgba(80,70,220,${.07+lv*.10})`);g.addColorStop(1,'rgba(40,30,160,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  let g=x.createRadialGradient(cx,cy,R*.2,cx,cy,R*1.7);g.addColorStop(0,LT?`rgba(140,120,255,${.16+lv*.14})`:`rgba(120,110,255,${.10+lv*.12})`);g.addColorStop(.55,LT?`rgba(170,150,255,${.10+lv*.10})`:`rgba(80,70,220,${.07+lv*.10})`);g.addColorStop(1,LT?'rgba(200,190,255,0)':'rgba(40,30,160,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
   // 2. orbit ring with a travelling comet (behind half drawn first, dimmer)
   const oa=t*.55,tilt=.32,orx=R*1.42,ory=R*1.42*tilt,rot=-.38;
   const orbit=(a)=>{const ex=Math.cos(a)*orx,ey=Math.sin(a)*ory;return [cx+ex*Math.cos(rot)-ey*Math.sin(rot),cy+ex*Math.sin(rot)+ey*Math.cos(rot),Math.sin(a)]};
-  x.lineWidth=.8;x.strokeStyle=`rgba(170,175,255,${.10+L*.08})`;x.beginPath();for(let k=0;k<=64;k++){const [ox,oy]=orbit(Math.PI+k/64*Math.PI);k?x.lineTo(ox,oy):x.moveTo(ox,oy)}x.stroke();
-  x.globalCompositeOperation='lighter';
+  x.lineWidth=.8;x.strokeStyle=LT?`rgba(110,90,220,${.18+L*.10})`:`rgba(170,175,255,${.10+L*.08})`;x.beginPath();for(let k=0;k<=64;k++){const [ox,oy]=orbit(Math.PI+k/64*Math.PI);k?x.lineTo(ox,oy):x.moveTo(ox,oy)}x.stroke();
+  x.globalCompositeOperation=ADD;
   // 3. particles
   const ry=t*.32,rx=.38+Math.sin(t*.17)*.12,cr=Math.cos(ry),sr=Math.sin(ry),cxr=Math.cos(rx),sxr=Math.sin(rx);
   for(const [px,py,pz,k,lat,lon] of NSPH.pts){
@@ -5318,8 +5370,8 @@ function nSphereLoop(now){NSPH.raf=requestAnimationFrame(nSphereLoop);const c=do
     const X=px*wob,Y=py*wob,Z=pz*wob,X1=X*cr+Z*sr,Z1=-X*sr+Z*cr,Y1=Y*cxr-Z1*sxr,Z2=Y*sxr+Z1*cxr;
     const f=2.8/(2.8+Z2),sx=cx+X1*R*f,sy=cy+Y1*R*f,depth=(1-Z2)/2;
     if(rib>.18){const [r0,g0,b0]=nPal((lon/6.283)+t*.04+(b2>b1?.45:0)),a=Math.min(1,(.18+rib*.9)*(.35+depth*.75)),sz=(.55+depth*.9+rib*1.1)*f;
-      x.fillStyle=`rgba(${r0},${g0},${b0},${a})`;x.beginPath();x.arc(sx,sy,sz*.6,0,6.283);x.fill()}
-    else{const a=(.04+depth*.26)*(.75+L*.25),sz=(.5+depth*.8)*f;x.fillStyle=`rgba(${125+depth*50|0},${135+depth*45|0},255,${a})`;x.fillRect(sx-sz/2,sy-sz/2,sz,sz)}}
+      x.fillStyle=`rgba(${r0},${g0},${b0},${LT?Math.min(1,a*1.15):a})`;x.beginPath();x.arc(sx,sy,sz*.6,0,6.283);x.fill()}
+    else{const a=(.04+depth*.26)*(.75+L*.25)*(LT?1.5:1),sz=(.5+depth*.8)*f;x.fillStyle=LT?`rgba(${90+depth*30|0},${80+depth*20|0},${210+depth*30|0},${a})`:`rgba(${125+depth*50|0},${135+depth*45|0},255,${a})`;x.fillRect(sx-sz/2,sy-sz/2,sz,sz)}}
   // 4. sparks: little motes that lift off the surface while someone is speaking
   if(live&&Math.random()<lv*.5){const a=Math.random()*6.283,s=R*(1+Math.random()*.05);NSPH.sparks.push({x:cx+Math.cos(a)*s,y:cy+Math.sin(a)*s,vx:Math.cos(a)*(8+lv*14),vy:Math.sin(a)*(8+lv*14)-3,l:1,c:nPal(Math.random())})}
   NSPH.sparks=NSPH.sparks.filter(p=>(p.l-=dt*1.1)>0);for(const p of NSPH.sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;x.fillStyle=`rgba(${p.c[0]},${p.c[1]},${p.c[2]},${p.l*.7})`;x.beginPath();x.arc(p.x,p.y,.7+p.l*.8,0,6.283);x.fill()}
@@ -5327,8 +5379,8 @@ function nSphereLoop(now){NSPH.raf=requestAnimationFrame(nSphereLoop);const c=do
   if(L>.02){for(const [w,ph,al] of [[1.4,0,.9],[1,2.1,.45]]){x.lineWidth=w;const gr=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);gr.addColorStop(0,`rgba(111,231,255,${al*L})`);gr.addColorStop(.5,`rgba(160,140,255,${al*L})`);gr.addColorStop(1,`rgba(236,140,232,${al*L})`);x.strokeStyle=gr;x.beginPath();
     for(let k=0;k<=180;k++){const a=k/180*6.283,amp=R*(.006+lv*.045)*(Math.sin(a*5+t*2.4+ph)*.55+Math.sin(a*9-t*3.1+ph)*.3+Math.sin(a*14+t*4.2)*.15),rr=R*1.2+amp;const px=cx+Math.cos(a)*rr,py=cy+Math.sin(a)*rr;k?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.stroke()}}
   // 6. front half of the orbit and its comet
-  x.lineWidth=.9;x.strokeStyle=`rgba(190,195,255,${.16+L*.12})`;x.beginPath();for(let k=0;k<=64;k++){const [ox,oy]=orbit(k/64*Math.PI);k?x.lineTo(ox,oy):x.moveTo(ox,oy)}x.stroke();
-  for(let k=0;k<26;k++){const [ox,oy,z]=orbit(oa-k*.035),al=(1-k/26)*(z>0?1:.35)*(.55+L*.45);x.fillStyle=`rgba(${k<3?255:200},${k<3?255:215},255,${al})`;x.beginPath();x.arc(ox,oy,(k<1?2.2:1.6)*(1-k/30),0,6.283);x.fill()}
+  x.lineWidth=.9;x.strokeStyle=LT?`rgba(110,90,220,${.28+L*.14})`:`rgba(190,195,255,${.16+L*.12})`;x.beginPath();for(let k=0;k<=64;k++){const [ox,oy]=orbit(k/64*Math.PI);k?x.lineTo(ox,oy):x.moveTo(ox,oy)}x.stroke();
+  for(let k=0;k<26;k++){const [ox,oy,z]=orbit(oa-k*.035),al=(1-k/26)*(z>0?1:.35)*(.55+L*.45);x.fillStyle=LT?`rgba(${k<3?120:150},${k<3?70:120},${k<3?230:240},${al})`:`rgba(${k<3?255:200},${k<3?255:215},255,${al})`;x.beginPath();x.arc(ox,oy,(k<1?2.2:1.6)*(1-k/30),0,6.283);x.fill()}
   x.globalCompositeOperation='source-over';
   const o=document.getElementById('norb');if(o)o.style.setProperty('--lv',lv.toFixed(3))}
 if(!NSPH.raf)nSphereLoop();
@@ -5394,6 +5446,39 @@ function nBarDrag(b){const lim=()=>{const h=innerHeight;return [-(h-260),0]};
   b.addEventListener('click',e=>{if(b.dataset.dragged){e.stopPropagation();e.preventDefault()}},true);
   addEventListener('resize',()=>{y=put(y)})}
 
+/* ===================== Long press =====================
+   Hold a note, slide file or task for half a second to see what you can do with it: open, rename, download,
+   select several, mark done, or delete. */
+const LP={t:0,el:null,x:0,y:0,fired:0};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-lp]');if(!el)return;LP.el=el;LP.x=e.clientX;LP.y=e.clientY;clearTimeout(LP.t);
+  el.classList.add('lping');LP.t=setTimeout(()=>{LP.fired=Date.now();el.classList.remove('lping');try{navigator.vibrate?.(18)}catch(_){}lpMenu(el.dataset.lp,+el.dataset.lpid)},480)},{passive:true});
+const lpStop=()=>{clearTimeout(LP.t);LP.el?.classList.remove('lping');LP.el=null};
+document.addEventListener('pointermove',e=>{if(LP.el&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10)lpStop()},{passive:true});
+['pointerup','pointercancel','scroll'].forEach(k=>document.addEventListener(k,lpStop,{passive:true,capture:true}));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()});
+// The tap that ends a long press must not also open the item.
+document.addEventListener('click',e=>{if(Date.now()-LP.fired<700&&e.target.closest('[data-lp]')){e.stopPropagation();e.preventDefault()}},true);
+function lpMenu(kind,id){const row=(act,ic2,label,extra='')=>`<button class="lpa ${extra}" data-act="${act}" data-lpid="${id}" data-lpk="${kind}"><span>${ic2}</span>${label}</button>`;
+  if(kind==='note'){const x=D.notes.find(n=>n.id===id);if(!x)return;
+    sheet(`<div class="lpm"><div class="lph"><span>${NK[x.kind][0]}</span><div><b>${esc(x.topic||nTitle(x))}</b><small>${x.topic?esc(nTitle(x))+' · ':''}${nWhen(x)}</small></div></div>
+     ${row('lpopen','📖','Open')}${x.status==='ready'?row('lprename','✏️','Rename')+row('lpdl','⬇️','Download PDF'):''}${row('lpsel','☑️','Select several')}${row('lpdel','🗑','Delete note','danger')}</div>`)}
+  else if(kind==='deck'){const x=D.decks.find(d=>d.id===id);if(!x)return;
+    sheet(`<div class="lpm"><div class="lph"><span>📑</span><div><b>${esc(x.name)}</b><small>${esc(x.course)}</small></div></div>${row('lpopen','📖','Open')}${row('lpdel','🗑','Delete slides and summary','danger')}</div>`)}
+  else if(kind==='task'){const x=D.tasks.find(t=>t.id===id);if(!x)return;
+    sheet(`<div class="lpm"><div class="lph"><span>📝</span><div><b>${esc(x.title)}</b><small>${esc(x.sub||'')}${x.sub?' · ':''}due ${new Date(x.due+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</small></div></div>${row('lpdone',x.done?'↩️':'✅',x.done?'Mark as not done':'Mark as done')}${row('lpdel','🗑','Delete task','danger')}</div>`)}}
+function lpClick(d){if(!d.lpk)return false;const id=+d.lpid,k=d.lpk;
+  switch(d.act){
+    case 'lpopen':closeSheet();if(k==='note'){st.nv={id};st.tab='home'}else if(k==='deck'){st.sv={deck:id};st.tab='home'}render();view.scrollTop=0;return true;
+    case 'lprename':{const x=D.notes.find(n=>n.id===id);closeSheet();const t=prompt('New title',x.topic||nTitle(x));if(t&&t.trim()){x.topic=t.trim();save();render();toast('Renamed')}return true}
+    case 'lpdl':{const x=D.notes.find(n=>n.id===id);closeSheet();toast('Making your PDF…');savePdf(nDocMd(x),nTitle(x)+' notes',nFileName(x));return true}
+    case 'lpsel':closeSheet();st.nv={sel:[id]};render();return true;
+    case 'lpdone':{const x=D.tasks.find(t=>t.id===id);if(x){x.done=!x.done;save()}closeSheet();render();return true}
+    case 'lpdel':{const b=document.querySelector('.lpa.danger');if(b&&!b.dataset.sure){b.dataset.sure=1;b.lastChild.textContent='Tap again to delete';b.classList.add('sure');return true}
+      closeSheet();if(k==='note'){nDelete([id]);if(st.nv&&st.nv.id===id)st.nv={};toast('Note deleted')}
+      else if(k==='deck'){D.decks=D.decks.filter(x=>x.id!==id);slDel(id);toast('Slides deleted')}
+      else if(k==='task'){D.tasks=D.tasks.filter(x=>x.id!==id);D.rems=(D.rems||[]).filter(r=>r.tid!==id);toast('Task deleted')}save();render();return true}}
+  return false}
+
 /* ===================== Smart reminders from notes =====================
    When a note is saved (typed) or made (from a recording), Donxy reads it and finds anything that needs a reminder:
    deadlines, assignments, tests, quizzes, exams, presentations, meetings, events and programmes, things to bring or
@@ -5438,7 +5523,7 @@ async function rDonxy(x){const today=todayStr(),written=todayStr(new Date(x.at))
   const t=await nAsk([{text:(x.topic?'# '+x.topic+'\n':'')+x.md}],`You read a university student's notes${x.kind==='church'?' from a church service':''} (course or title: "${nTitle(x)}"), written on ${written}. Today is ${today}.
 List EVERYTHING the student should be reminded about later: assignments and deadlines, tests, quizzes, exams, presentations, meetings, rehearsals, events and programmes, things to bring or prepare, reading to do before a date, and venue or time changes.
 Only include items with a date or day that can be worked out (turn "next Friday", "tomorrow", "in two weeks" into real dates from the date written). Skip past dates.
-Reply with JSON only: [{"title":"short action, e.g. Submit the 3NF library schema","date":"YYYY-MM-DD","time":"HH:MM or empty","kind":"deadline|exam|test|event|meeting|bring|reading|other"}]. Reply [] if there is nothing.`);
+Reply with JSON only: [{"title":"short action, e.g. Submit the 3NF library schema","date":"YYYY-MM-DD","time":"HH:MM or empty","kind":"deadline|exam|test|event|meeting|bring|reading|other"}]. Reply [] if there is nothing.`,['gemini-3.1-flash-lite','gemini-3.5-flash-lite']);
   const j=t.replace(/^```(?:json)?\s*|```\s*$/g,'').trim();const a=JSON.parse(j.slice(j.indexOf('['),j.lastIndexOf(']')+1)||'[]');
   return (Array.isArray(a)?a:[]).filter(o=>o&&o.title&&/^\d{4}-\d\d-\d\d$/.test(o.date||'')).map(o=>({title:String(o.title).slice(0,90),date:o.date,time:/^\d\d:\d\d$/.test(o.time||'')?o.time:'',kind:RK[o.kind]?o.kind:'other'}))}
 const rSame=(a,b)=>a.date===b.date&&(a.title.toLowerCase().slice(0,18)===b.title.toLowerCase().slice(0,18)||a.title.toLowerCase().includes(b.title.toLowerCase().slice(0,12))||b.title.toLowerCase().includes(a.title.toLowerCase().slice(0,12)));
@@ -5453,7 +5538,9 @@ function rApply(x,found){D.rems=D.rems||[];const today=todayStr();let added=0;
   x.remScanned=x.md.length;save();return added}
 async function rScan(x,quiet){if(!x||!x.md)return;const before=(D.rems||[]).length;
   rApply(x,rLocal(x.md,x.at));
-  if(navigator.onLine){try{rApply(x,await rDonxy(x))}catch(e){}}
+  // Only ask Donxy when the note mentions something time-related, and never while Donxy is busy answering students.
+  const timely=/\b(due|deadline|submit|exam|test|quiz|assignment|homework|project|presentation|meeting|rehearsal|bring|read|event|programme|program|venue|tomorrow|next|week|monday|tuesday|wednesday|thursday|friday|saturday|sunday|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(x.md);
+  if(navigator.onLine&&timely&&!DX_MODELS.some(m=>DX_COOL[m]>Date.now())){try{rApply(x,await rDonxy(x))}catch(e){}}
   const n=(D.rems||[]).length-before;
   if(n>0&&!quiet){render();rTold(x,n)}}
 function rTold(x,n){const list=D.rems.filter(r=>r.nid===x.id&&!r.done).sort((a,b)=>a.date.localeCompare(b.date));
@@ -5799,7 +5886,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.datase
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,[data-act],[data-tab],[data-ptab],[data-scat]');if(!t)return;const d=t.dataset;
  if(e.target===$('#sheet')){closeSheet();return}
- if(tourClick(d)||notesClick(d)||remClick(d)||nListenClick(d)||slidesClick(d,t)||dxClick(d))return;
+ if(tourClick(d)||lpClick(d)||notesClick(d)||remClick(d)||nListenClick(d)||slidesClick(d,t)||dxClick(d))return;
  if(d.tab){go(d.tab);return}
  if(d.sub){const n=d.sub;D.subs.includes(n)?D.subs=D.subs.filter(x=>x!==n):D.subs.push(n);replan();save();render();return}
  if(d.addall){const l=d.addall==='jhs'?CAT.jhs:d.addall==='core'?SHSCORE:PROG[st.prog]||[];l.forEach(addSub);render();notify('Courses added','Tap any to remove it');return}
