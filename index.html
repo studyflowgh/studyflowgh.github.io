@@ -2291,6 +2291,27 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 @keyframes pop2{from{transform:scale(0)}}
 .sfxc .sdm-p{transition:transform .35s cubic-bezier(.2,1,.3,1)}.sfxc .sdm button.on .sdm-p{transform:perspective(500px) rotateX(6deg) translateY(-2px)}
 .screen:has(.sfx) .doodles{display:none}
+.ttbar{height:6px;border-radius:6px;background:rgba(106,75,227,.12);overflow:hidden;margin:14px 10px 0}.ttbar i{display:block;height:100%;width:3%;border-radius:6px;background:linear-gradient(90deg,#7B55F0,#E58BF0,#FFB46A);transition:width .5s}
+/* ===== Tour follows the student's look: light/dark and style ===== */
+.screen.dk .tour .hole{box-shadow:0 0 0 2000px rgba(6,4,16,.72)}
+.screen.dk .tour .tip{background:#1E1740;color:#F3EEFF;border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 44px -14px rgba(0,0,0,.7)}
+.screen.dk .tour .tip p{color:#BDB4E0}.screen.dk .tour .tip .k{color:#B9A6FF}
+.screen.dk .tour .tdots i{background:#3A2F6B}.screen.dk .tour .tdots i.on{background:#B9A6FF}.screen.dk .tour .skip{color:#9C93C8}
+.screen[data-style=neon] .tour .hole{box-shadow:0 0 0 2000px rgba(4,5,14,.78)}.screen[data-style=neon] .tour .hole::after{border-color:#22D3EE;box-shadow:0 0 18px rgba(34,211,238,.6)}
+.screen[data-style=neon] .tour .tip{background:#0E1024;color:#EEF0FF;border:1px solid rgba(168,85,247,.5);box-shadow:0 0 30px rgba(168,85,247,.35)}
+.screen[data-style=neon] .tour .tip p{color:#A9ADD6}.screen[data-style=neon] .tour .tip .k{color:#22D3EE}
+.screen[data-style=neon] .tour .tdots i{background:#262A4D}.screen[data-style=neon] .tour .tdots i.on{background:linear-gradient(90deg,#22D3EE,#A855F7)}
+.screen[data-style=neon] .tour .go{background:linear-gradient(90deg,#22D3EE,#A855F7);color:#090B18;box-shadow:0 0 22px rgba(168,85,247,.55)}.screen[data-style=neon] .tour .skip{color:#8A8FBF}
+.screen[data-style=pop] .tour .tip{background:#FFF8E7;color:#111;border:2.5px solid #111;box-shadow:5px 5px 0 #111;border-radius:20px}
+.screen[data-style=pop] .tour .tip p{color:#333}.screen[data-style=pop] .tour .tip .k{color:#E0457B}
+.screen[data-style=pop] .tour .go{background:#FF6FB5;color:#111;border:2px solid #111;box-shadow:3px 3px 0 #111}
+.screen[data-style=pop] .tour .tdots i{background:#E8DCC0}.screen[data-style=pop] .tour .tdots i.on{background:#111}.screen[data-style=pop] .tour .hole::after{border-color:#FFD43B}
+.screen[data-style=blue] .tour .tip .k{color:#2563EB}.screen[data-style=blue] .tour .go{background:#2563EB;box-shadow:0 8px 16px -8px #2563EB}
+.screen[data-style=blue] .tour .tdots i{background:#DBE6FE}.screen[data-style=blue] .tour .tdots i.on{background:#2563EB}
+.screen[data-style=vivid] .tour .tip .k{color:#A24CFF}.screen[data-style=vivid] .tour .go{background:linear-gradient(100deg,#5B4BFF,#A24CFF 55%,#FF4FA0);box-shadow:0 10px 20px -10px rgba(162,76,255,.85)}
+.screen[data-style=vivid] .tour .tdots i.on{background:linear-gradient(90deg,#5B4BFF,#FF4FA0)}
+.screen.dk[data-style=blue] .tour .tdots i,.screen.dk[data-style=vivid] .tour .tdots i{background:#3A2F6B}
+.screen.dk[data-style=pop] .tour .tip{background:#2A2440;color:#fff;border-color:#000}.screen.dk[data-style=pop] .tour .tip p{color:#D8D2F0}
 </style>
 </head>
 <body>
@@ -3796,38 +3817,55 @@ function ttUpCard(){return `<button class="card row in ttup" data-act="ttup"><sp
 function ttUpload(){let inp=$('#ttf');if(!inp){inp=document.createElement('input');inp.type='file';inp.id='ttf';inp.hidden=true;document.body.appendChild(inp)}
   inp.accept=TT_ACCEPT;inp.value='';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)ttRead(f)};inp.click()}
 function ttPrompt(){return `You read university and school timetables (any layout: grids, lists, tables, photos, screenshots).
-List every class the student has in the week. Reply with JSON only, in this shape:
-{"classes":[{"day":"Monday","course":"Introduction to Programming","code":"CSC 101","start":"08:00","end":"09:50","room":"LT 2"}]}
+List every class the student has in the week. Reply with JSON only: one short array per class, in this exact order
+[day, course, code, start, end, room], like this:
+{"c":[["Mon","Introduction to Programming","CSC 101","08:00","09:50","LT 2"]]}
 Rules:
 - One entry per class per day. If a class repeats on several days, give one entry for each day.
-- "day" is the full English day name. Times are 24-hour HH:MM. If a time is like "8-10", it means 08:00 to 10:00.
+- day is Mon, Tue, Wed, Thu, Fri, Sat or Sun. Times are 24-hour HH:MM. If a time is like "8-10", it means 08:00 to 10:00.
 - If a cell spans several time slots, use the first slot's start and the last slot's end.
-- "course" is the course title if shown, otherwise the course code. Keep "code" if there is one, else "".
+- course is the course title if shown, otherwise the course code. code is "" if there is none. room is "" if not shown.
 - Leave out breaks, lunch, "free", chapel/assembly unless it's a real class.${D.subs.length?`
-- The student's courses are: ${D.subs.join('; ')}. When a class is clearly one of these, use that exact name as "course".`:''}
+- The student's courses are: ${D.subs.join('; ')}. When a class is clearly one of these, use that exact name as course.`:''}
 - If the timetable is for many groups or programmes, use only the rows that are clearly for one group; if you can't tell, include all.
-- If you can't find a timetable, reply {"classes":[]}.`}
+- If you can't find a timetable, reply {"c":[]}. No other text.`}
 async function ttRead(f){
   if(!navigator.onLine){notify('You\'re offline','Connect to the internet to read your timetable, or type it in.');return}
   if(/\.xls$|\.doc$|\.ppt$/i.test(f.name)){notify('Old file type','Please save it as PDF (or .xlsx, .docx, .pptx) and upload again.');return}
-  sheet(`<div style="text-align:center;padding:18px 6px"><div class="tdots ttspin"><i></i><i></i><i></i></div><b style="display:block;margin-top:12px;font-size:17px">Donxy is reading your timetable…</b><p class="mute" style="font-size:13px">${esc(f.name||'Photo')} · this takes a few seconds</p></div>`);
+  sheet(`<div style="text-align:center;padding:18px 6px"><div class="tdots ttspin"><i></i><i></i><i></i></div><b style="display:block;margin-top:12px;font-size:17px">Donxy is reading your timetable…</b><p class="mute" style="font-size:13px" id="ttstep">${esc(f.name||'Photo')} · getting it ready</p><div class="ttbar"><i id="ttbar"></i></div></div>`);
+  const t0=Date.now(),STEPS=['Getting it ready','Reading the days and times','Finding your courses','Matching rooms and times','Almost there'];
+  const tick=setInterval(()=>{const s2=(Date.now()-t0)/1000,el=$('#ttstep'),bar=$('#ttbar');if(!el){clearInterval(tick);return}el.textContent=STEPS[Math.min(STEPS.length-1,Math.floor(s2/4))]+' · '+Math.round(s2)+'s';if(bar)bar.style.width=Math.min(94,100*(1-Math.exp(-s2/9)))+'%'},500);
   try{const parts=[];
-    if(/^image\//.test(f.type)||/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const g=await shrink(f);if(g.size>18e6)throw new Error('This file is too big. Try a photo or a PDF under 18 MB.');parts.push({inlineData:{data:await fileB64(g),mimeType:g.type||'application/pdf'}})}
-    else{const t=(await officeText(f,f.name||'')).trim();if(t.length<10)throw new Error('Donxy couldn\'t find any writing in this file. Try a photo or PDF of it.');parts.push({text:'TIMETABLE FILE ('+(f.name||'')+'):\n'+t.slice(0,60000)})}
+    if(/^image\//.test(f.type)||/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const g=await ttShrink(f);if(g.size>18e6)throw new Error('This file is too big. Try a photo or a PDF under 18 MB.');parts.push({inlineData:{data:await fileB64(g),mimeType:g.type||'application/pdf'}})}
+    else{const t=(await officeText(f,f.name||'')).trim();if(t.length<10)throw new Error('Donxy couldn\'t find any writing in this file. Try a photo or PDF of it.');parts.push({text:'TIMETABLE FILE ('+(f.name||'')+'):\n'+t.replace(/[ \t]+/g,' ').slice(0,40000)})}
     parts.push({text:'Here is my timetable. List all my classes as JSON.'});
     await dxSdk();let txt='',err=null;
-    for(const name of SL_MODELS){if(DX_COOL[name]>Date.now())continue;try{const gc={temperature:0,maxOutputTokens:16000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:dxThink(name)};
-        txt=(await DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:ttPrompt(),generationConfig:gc},{timeout:90000}).generateContent(parts)).response.text();if(txt)break}
-      catch(e){err=e;if(/quota|429|resource_exhausted/i.test(String(e.message)))DX_COOL[name]=Date.now()+jitter(60000);if(!DX.noThink&&/thinking/i.test(String(e.message))){DX.noThink=true}if(!worthErr(e)&&!/thinking/i.test(String(e.message)))break}}
+    // Two readers at once: the careful model, and a quick one that starts if the first is slow. The first good answer wins.
+    const ask=(name,ms)=>{const gc={temperature:0,maxOutputTokens:6000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:/lite/.test(name)?'MINIMAL':'LOW'};
+      return DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:ttPrompt(),generationConfig:gc},{timeout:ms}).generateContent(parts).then(r=>{const t=r.response.text();if(!ttParse(t).length)throw new Error('empty');return t})
+        .catch(e=>{err=err&&err.message!=='empty'?err:e;if(/quota|429|resource_exhausted/i.test(String(e.message)))DX_COOL[name]=Date.now()+jitter(60000);if(!DX.noThink&&/thinking/i.test(String(e.message)))DX.noThink=true;throw e})};
+    const ok=SL_MODELS.filter(n=>!(DX_COOL[n]>Date.now()));
+    const strong=ok[0],quick=ok.find(n=>/lite/.test(n)&&n!==strong);
+    if(strong){const runs=[ask(strong,45000)];
+      if(quick)runs.push(new Promise((res,rej)=>setTimeout(()=>ask(quick,35000).then(res,rej),7000)));
+      try{txt=await Promise.any(runs)}catch(e){}
+      // Both failed: one last try with any other model.
+      if(!txt)for(const n of ok.filter(n=>n!==strong&&n!==quick)){try{txt=await ask(n,40000);break}catch(e){}}}
+    clearInterval(tick);
     if(!txt&&!err)throw new Error('Donxy is very busy right now. Please try again in a minute.');
-    if(!txt)throw new Error(dxFriendly(err)+' ('+dxCode(err)+')');
+    if(!txt)throw new Error(err&&err.message==='empty'?'Donxy couldn\'t find any classes in this file. Try a clearer photo, or type them in.':dxFriendly(err)+' ('+dxCode(err)+')');
     const rows=ttParse(txt);if(!rows.length)throw new Error('Donxy couldn\'t find any classes in this file. Try a clearer photo, or type them in.');
     st.ttRows=rows;ttReview()}
-  catch(e){sheet(`<b style="font-size:17px">Couldn't read the timetable</b><p class="mute" style="font-size:13px;margin:6px 0 14px">${esc(e.message||'Something went wrong.')}</p><button class="pill full" data-act="ttup">Try another file</button><button class="pill soft full" style="margin-top:8px" data-act="ttmanual">Type it in instead</button>`)}}
+  catch(e){clearInterval(tick);sheet(`<b style="font-size:17px">Couldn't read the timetable</b><p class="mute" style="font-size:13px;margin:6px 0 14px">${esc(e.message||'Something went wrong.')}</p><button class="pill full" data-act="ttup">Try another file</button><button class="pill soft full" style="margin-top:8px" data-act="ttmanual">Type it in instead</button>`)}}
+// Timetable pictures: big enough to read every cell, small enough to send fast.
+async function ttShrink(f){if(!f.type.startsWith('image/')||f.size<4e5)return f;
+  try{const img=await createImageBitmap(f),k=Math.min(1,2000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return b&&b.size<f.size?b:f}catch(e){return f}}
 function ttParse(txt){let j;try{j=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch(e){const m=txt.match(/\{[\s\S]*\}/);try{j=JSON.parse(m?m[0]:'{}')}catch(e2){j={}}}
   const tm=x=>{const m=String(x||'').match(/(\d{1,2})[:.]?(\d{2})?\s*(am|pm)?/i);if(!m)return null;let h=+m[1],mi=+(m[2]||0);const ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(h>23||mi>59)return null;return hm(h*60+mi)};
   const seen=new Set();
-  return (Array.isArray(j.classes)?j.classes:[]).map(c=>{const d=DAYL.findIndex(x=>x.toLowerCase().startsWith(String(c.day||'').toLowerCase().slice(0,3)));
+  const raw=Array.isArray(j.c)?j.c.map(a=>Array.isArray(a)?{day:a[0],course:a[1],code:a[2],start:a[3],end:a[4],room:a[5]}:a):Array.isArray(j.classes)?j.classes:[];
+  return raw.map(c=>{const d=DAYL.findIndex(x=>x.toLowerCase().startsWith(String(c.day||'').toLowerCase().slice(0,3)));
     let sub=String(c.course||c.code||'').trim().replace(/\s+/g,' ');const hit=D.subs.find(x=>x.toLowerCase()===sub.toLowerCase()||(c.code&&x.toLowerCase().includes(String(c.code).toLowerCase())));if(hit)sub=hit;
     return {d,s:tm(c.start),e:tm(c.end),sub,room:String(c.room||'').trim().slice(0,40),on:true}})
    .filter(r=>r.d>=0&&r.s&&r.e&&toM(r.e)>toM(r.s)&&r.sub.length>=2).filter(r=>{const k=[r.d,r.s,r.sub].join('|');if(seen.has(k))return false;seen.add(k);return true})
@@ -3847,6 +3885,7 @@ function ttClick(d){
   if(d.act==='ttadd'){ttAdd();return true}
   if(d.act==='ttmanual'){closeSheet();if(st.stage!=='setup'){st.tab='plan';st.addcls=true;st.stage='app';render()}return true}
   return false}
+if(location.search.includes('dbg=1'))window.ttReadDbg=ttRead;
 
 /* =====================================================================
    CONVERSATIONS: every chat is saved on the phone. Opening the app (or coming back after
