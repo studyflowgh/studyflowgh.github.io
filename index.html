@@ -2315,19 +2315,22 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 /* ===== Flexible study hours ===== */
 .hrs-pre{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px}.hrs-pre .chip{padding:7px 12px;font-size:12.5px}.hrs-pre small{width:100%;font-size:11.5px;color:var(--mute);font-weight:600}
 .hrs{border-radius:22px;background:var(--surf,#fff);box-shadow:0 14px 30px -24px rgba(60,20,160,.55);overflow:hidden}
-.hr{display:flex;align-items:center;gap:10px;padding:10px 12px;transition:background .25s}.hr+.hr{border-top:1px solid rgba(106,75,227,.08)}
-.hr b{flex:1;min-width:0;font-size:14px;display:flex;flex-direction:column}.hr b em{font-style:normal;font-size:11px;font-weight:700;color:#B4610E}
+.hrw{display:flex;align-items:center;gap:10px;padding:10px 12px;transition:background .25s}.hrw+.hrw{border-top:1px solid rgba(106,75,227,.08)}
+.hrw b{flex:1;min-width:0;font-size:14px;display:flex;flex-direction:column}.hrw b em{font-style:normal;font-size:11px;font-weight:700;color:#B4610E}
 .ht{display:flex;align-items:center;gap:4px}.ht input{width:92px;padding:7px 6px;border-radius:12px;border:1.5px solid rgba(106,75,227,.18);background:rgba(106,75,227,.04);font:700 13px inherit;color:var(--ink)}.ht i{font-style:normal;color:var(--mute)}
 .hoff{display:none;font-size:12.5px;font-weight:800;color:var(--mute);padding:7px 10px;border-radius:12px;background:rgba(106,75,227,.06)}
-.hr.off .ht{display:none}.hr.off .hoff{display:inline-block}.hr.off b{opacity:.55}
+.hrw.off .ht{display:none}.hrw.off .hoff{display:inline-block}.hrw.off b{opacity:.55}
 .hsw{position:relative;width:40px;height:24px;flex:none}.hsw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}.hsw i{position:absolute;inset:0;border-radius:99px;background:#DCD3FF;transition:background .25s}
 .hsw i:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(40,20,90,.3);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .hsw input:checked+i{background:linear-gradient(120deg,#7B55F0,#B45BE0)}.hsw input:checked+i:after{transform:translateX(16px)}
-.screen.dk .hrs{background:rgba(255,255,255,.06);box-shadow:none}.screen.dk .hr+.hr{border-color:rgba(255,255,255,.07)}.screen.dk .ht input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}.screen.dk .hsw i{background:#3A2F6B}
+.screen.dk .hrs{background:rgba(255,255,255,.06);box-shadow:none}.screen.dk .hrw+.hrw{border-color:rgba(255,255,255,.07)}.screen.dk .ht input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}.screen.dk .hsw i{background:#3A2F6B}
 .church{margin-top:12px;padding:12px 14px;border-radius:18px;background:rgba(106,75,227,.06)}.church small{font-size:12.5px;font-weight:800;color:var(--ink)}.church .chips{flex-wrap:wrap;margin:8px 0 6px}.church .chip{padding:7px 12px;font-size:12.5px}.church p{margin:0;font-size:12px;color:var(--mute);font-weight:600;line-height:1.4}
 .ht input{width:104px}
 .screen.dk .church{background:rgba(255,255,255,.06)}
-.hr{flex-wrap:wrap}.hnote{flex-basis:100%;padding-left:50px;margin-top:-2px;font-size:11.5px;font-weight:700;color:#B4610E}
+.hrw{flex-wrap:wrap}.hnote{flex-basis:100%;padding-left:50px;margin-top:-2px;font-size:11.5px;font-weight:700;color:#B4610E}
+
+.pband{position:absolute;left:46px;right:0;border-radius:12px;background:repeating-linear-gradient(135deg,rgba(31,158,110,.10) 0 8px,rgba(31,158,110,.04) 8px 16px);border:1px dashed rgba(31,158,110,.4);display:flex;align-items:center;padding:0 10px;pointer-events:none}
+.pband span{font-size:10.5px;font-weight:800;color:#1F7A55}
 </style>
 </head>
 <body>
@@ -2440,7 +2443,19 @@ function quizMastery(r,course){const c=(course||'').trim().toLowerCase();
 // Sundays start after church for Christians; Friday's Jumu'ah prayer is kept free for Muslims.
 function hoursDays(){if(!Array.isArray(D.hours.days)||D.hours.days.length!==7)D.hours.days=[0,1,2,3,4,5,6].map(d=>d<5?D.hours.wd.slice():d===5?D.hours.we.slice():(D.faith==='christian'?[14*60,20*60]:D.hours.we.slice()));return D.hours.days}
 const hoursOf=d=>hoursDays()[d];
-const prayerBusy=d=>D.faith==='muslim'&&d===4?[[12*60+15,14*60]]:[];
+// Muslim prayer times (Accra; Muslim World League angles, Shafi'i Asr), worked out for the date, so study and prep never sit on salah.
+function salahTimes(date){const lat=5.6037*Math.PI/180,lng=-0.187,R=Math.PI/180,dt=date||new Date();
+  const jd=Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())/864e5+2440587.5-2451545,g=(357.529+0.98560028*jd)*R,q=280.459+0.98564736*jd,L=(q+1.915*Math.sin(g)+0.020*Math.sin(2*g))*R,e=(23.439-0.00000036*jd)*R;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L)),ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15,eqt=q/15-((ra%24)+24)%24,eq=((eqt+12)%24+24)%24-12;
+  const noon=12-lng/15-eq,T=a=>Math.acos((Math.sin(a)-Math.sin(dec)*Math.sin(lat))/(Math.cos(dec)*Math.cos(lat)))/R/15;
+  const asrA=Math.atan(1/(1+Math.tan(Math.abs(lat-dec)))),m=h=>Math.round(h*60);
+  return {fajr:m(noon-T(-18*R)),dhuhr:m(noon)+2,asr:m(noon+T(asrA)),maghrib:m(noon+T(-0.833*R))+2,isha:m(noon+T(-17*R))}}
+const SALAH_N={fajr:'Fajr',dhuhr:'Dhuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'};
+function prayerBusy(d,date){if(D.faith!=='muslim'||D.salah==='none')return [];const out=[];
+  if(d===4)out.push([12*60+15,14*60]);   // Friday: Jumu'ah
+  if((D.salah||'all')==='all'){const dt=date||(()=>{const x=new Date();x.setDate(x.getDate()+((d-dIdx(x))+7)%7);return x})(),t=salahTimes(dt);
+    Object.entries(t).forEach(([k,v])=>{if(!(d===4&&k==='dhuhr'))out.push([v-5,v+25])})}
+  return out}
 function freeSlots(d){
   const h=hoursOf(d);if(!h)return [];const [a,b]=h;
   const busy=[...D.classes.filter(c=>c.d===d).map(c=>[toM(c.s)-10,toM(c.e)+10]),...prayerBusy(d)].sort((x,y)=>x[0]-y[0]);
@@ -2759,6 +2774,7 @@ function planScreen(){
  if(st.pd==null)st.pd=0;const T0=new Date();T0.setHours(0,0,0,0);const sel=new Date(T0.getTime()+st.pd*864e5),d=dIdx(sel),selS=todayStr(sel),start=6*60,end=23*60,px=1.1;
  const items=[...classesOn(d).map(c=>({k:'cls',s:toM(c.s),m:toM(c.e)-toM(c.s),sub:c.sub,room:c.room})),...(st.pd===0?planDay(d):planFresh(d)).map(x=>({k:'stu',...x}))];
  const today=st.pd===0,nowM=new Date().getHours()*60+new Date().getMinutes(),hol=calOn(selS),isHol=hol.some(x=>x.type==='h');
+ const pray=D.faith==='muslim'&&(D.salah||'all')==='all'?Object.entries(salahTimes(sel)).filter(([,v])=>v>=start&&v<end):[];
  return `<div class="row" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">${st.pd===0?'Today':sel.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1>Plan</h1></div><div class="row" style="gap:8px"><button class="pill sm pfocus" data-act="quickfocus" aria-label="Start a focus session"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 1.6M9.5 2.5h5"/></svg> Focus</button><button class="pill sm" data-act="${st.ptab==='tasks'?'addtask':'addcls'}">${ic('plus',14)} ${st.ptab==='tasks'?'Task':'Class'}</button></div></div>
  <div class="seg" style="margin:10px 0 2px">${[['time','Timetable'],['tasks','Tasks and deadlines']].map(([k,n])=>`<span class="${st.ptab===k?'on':''}" data-ptab="${k}" role="button" tabindex="0">${n}</span>`).join('')}</div>
  ${st.ptab==='tasks'?tasksView():`
@@ -2767,7 +2783,7 @@ function planScreen(){
  <div class="pdates" id="pdates">${Array.from({length:42},(_,k)=>{const dt=new Date(T0.getTime()+k*864e5),ds=todayStr(dt),w=dIdx(dt),h=calOn(ds),m=dt.getDate()===1||k===0?dt.toLocaleDateString('en-GB',{month:'short'}):'';return `<button data-pd="${k}" class="${st.pd===k?'on':''} ${h.some(x=>x.type==='h')?'hol':h.length?'spc':''}">${m?`<i class="pm">${m}</i>`:''}${k===0?'Today':DAYS[w].slice(0,3)}<b>${dt.getDate()}</b>${h.length?`<span class="he">${h[0].emoji}</span>`:classesOn(w).length?'<span class="dt"></span>':'<span class="dt off"></span>'}</button>`}).join('')}</div>
  ${hol.map(x=>`<div class="hcard ${x.type==='h'?'h':'s'} in"><span class="hce">${x.emoji}</span><span><b>${esc(x.name)}</b><small>${x.type==='h'?'Public holiday'+(x.est?' · date to be confirmed':'')+' · lectures may not hold':'Special day'}</small><p>${esc(x.msg)}</p></span></div>`).join('')}
  ${items.length?`<div class="plegend"><span><i class="lc"></i>School class</span><span><i class="ls"></i>Personal study</span><span><i class="lp"></i>Class prep</span></div>`:''}
- ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${(h+6)%12||12} ${h+6<12?'AM':'PM'}</div>`).join('')}
+ ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${(h+6)%12||12} ${h+6<12?'AM':'PM'}</div>`).join('')}${pray.map(([k,v])=>`<div class="pband" style="top:${(v-5-start)*px+8}px;height:${30*px}px"><span>🕌 ${SALAH_N[k]} · ${t12(v)}</span></div>`).join('')}
   ${today&&nowM>=start&&nowM<=end?`<div class="nowline" style="top:${(nowM-start)*px+8}px"><span>${t12(nowM)}</span></div>`:''}
   ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(40,b.m*px-4),sm=h<50?' sm':'',c=col(b.sub),dn=D.done[selS+'|'+b.s],cur=today&&nowM>=b.s&&nowM<b.s+b.m,past=today&&nowM>=b.s+b.m,st2=(cur?' cur':'')+(past?' past':''),pr=cur?Math.round((nowM-b.s)/b.m*100):0;return b.k==='cls'?`<div class="blk cls${sm}${st2}${isHol?' holc':''}" style="top:${top}px;height:${h}px;--p:${pr};--i:${n}"><div><em class="btag">🎓<u> CLASS</u></em><b>${esc(b.sub)}</b><span>${t12(b.s)} – ${t12(b.s+b.m)}${b.room?' · '+esc(b.room):''}${isHol?' · may not hold':''}</span></div></div>`
    :`<button class="blk${sm}${st2}${b.p?' prep':''}" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${b.p?'#FFE9CC':c[0]};color:${b.p?'#A3560C':c[1]};--p:${pr};--i:${n}"><div>${b.p?`<em class="btag prep">📝<u> CLASS PREP · FOR TOMORROW</u></em>`:`<em class="btag stu">📖<u> PERSONAL STUDY</u></em>`}<b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>${t12(b.s)} – ${t12(b.s+b.m)}${b.p?` · before tomorrow's ${t12(toM(b.at))} class`:''}</span></div><span style="font-size:11px;font-weight:800">${cur?`<em class="nowtag">${b.s+b.m-nowM} min left</em>`:b.m+' min'}</span></button>`}).join('')}</div>`
@@ -2936,7 +2952,10 @@ function quiet(){if(QT.cur===null)QT.cur=qtToday();const i=QT.cur,v=QV()[i],isT=
  <button class="pill soft full" style="margin-bottom:10px" data-act="faithask">Change: Bible, Qur'an or no quiet time</button>`}
 function faithChips(){return `<div class="faithc">${[['christian','✝️','Christian','A Bible verse'],['muslim','☪️','Muslim','A Qur\'an verse'],['other','🤍','Neither / skip','No quiet time']].map(([k,e,l,s])=>`<button class="${D.faith===k?'on':''}" data-faith="${k}"><span>${e}</span><b>${l}</b><small>${s}</small></button>`).join('')}</div>${churchChips()}`}
 // Christians: which day is church? Sunday for most; Saturday (the Sabbath) for Seventh-day Adventists. Study time is planned around it.
-function churchChips(){if(D.faith!=='christian')return '';const c=D.church||'sun';
+function salahChips(){if(D.faith!=='muslim')return '';const c=D.salah||'all',t=salahTimes();
+  return `<div class="church in"><small>Keep prayer times free?</small><div class="chips">${[['all','🕌 All 5 daily prayers'],['jumuah','Only Friday Jumu\'ah'],['none','Not needed']].map(([k,l])=>`<button class="chip ${c===k?'on':''}" data-salah="${k}">${l}</button>`).join('')}</div>
+  <p>${c==='all'?`No study or class prep during salah. Today in Accra: ${Object.entries(t).map(([k,v])=>SALAH_N[k]+' '+t12(v)).join(' · ')}. Times update through the year.`:c==='jumuah'?'Friday 12:15 – 2:00 PM stays free for Jumu\'ah.':'Study hours stay as you set them.'}</p></div>`}
+function churchChips(){if(D.faith==='muslim')return salahChips();if(D.faith!=='christian')return '';const c=D.church||'sun';
   return `<div class="church in"><small>When do you go to church?</small><div class="chips">${[['sun','⛪ Sunday'],['sat','🕊️ Saturday (Adventist)'],['both','Both days'],['none','Not weekly']].map(([k,l])=>`<button class="chip ${c===k?'on':''}" data-church="${k}">${l}</button>`).join('')}</div>
   <p>${c==='sat'||c==='both'?'Your Sabbath stays free: Friday study ends before sunset, and Saturday study starts after sunset.':c==='sun'?'Sunday study starts in the afternoon, after church.':'Study hours stay the same every day.'} You can change any day below.</p></div>`}
 function applyChurch(v){const H=hoursDays(),wd=D.hours.wd,we=D.hours.we;
@@ -2947,7 +2966,7 @@ function applyChurch(v){const H=hoursDays(),wd=D.hours.wd,we=D.hours.we;
   D.church=v;save()}
 function faithCard(){return `<div class="faithcard in"><b>Would you like a daily verse?</b><small>Pick your faith for a short verse each day and a calm quiet time. It stays on your phone.</small>${faithChips()}</div>`}
 function faithAsk(){sheet(`<b class="shtt">Quiet time</b><p class="mute" style="font-size:13px;margin:-4px 0 12px">Choose what suits you. This only decides which verse you see each day, and it stays on this phone.</p>${faithChips()}`)}
-function setFaith(k){if($('#h0a'))readHours();const was=D.faith;D.faith=k;if(k==='christian'&&was!=='christian')applyChurch(D.church||'sun');else if(was==='christian'&&k!=='christian')applyChurch('none');replan();if(k==='other'){D.qt.on=false}qtIndexFor.o=null;QT.cur=null;save();const inSheet=$('#sheet')?.classList.contains('show')&&!$('#h0a');closeSheet();if(inSheet&&k==='christian'&&was!=='christian')setTimeout(faithAsk,420);if(st.stage==='quiet'&&k==='other')st.stage='app';render();
+function setFaith(k){if($('#h0a'))readHours();const was=D.faith;D.faith=k;if(k==='christian'&&was!=='christian')applyChurch(D.church||'sun');else if(was==='christian'&&k!=='christian')applyChurch('none');replan();if(k==='other'){D.qt.on=false}qtIndexFor.o=null;QT.cur=null;save();const inSheet=$('#sheet')?.classList.contains('show')&&!$('#h0a');closeSheet();if(inSheet&&(k==='christian'||k==='muslim')&&was!==k)setTimeout(faithAsk,420);if(st.stage==='quiet'&&k==='other')st.stage='app';render();
   toast(k==='christian'?'You\'ll get a daily Bible verse':k==='muslim'?'You\'ll get a daily Qur\'an verse':'Quiet time is off')}
 function qtRandom(){const pool=QV().map((_,i)=>i).filter(i=>(QT.theme===null||QV()[i][2]===QT.theme)&&i!==QT.cur);return pool[Math.floor(Math.random()*pool.length)]}
 function qtTick(){if(QT.left>0){QT.left--;const l=$('#qtleft');if(l){l.textContent=Math.floor(QT.left/60)+':'+pad(QT.left%60);$('#qtarc').style.strokeDashoffset=2*Math.PI*39*(QT.left/(QT.mins*60))}}
@@ -3545,8 +3564,8 @@ function hoursSheet(){sheet(`<b style="font-size:18px">Study hours</b>
 // Flexible study hours: each day its own times, or a day off. Quick presets fill weekdays in one tap.
 function hoursEditor(){const H=hoursDays(),ch=D.faith==='christian',mu=D.faith==='muslim';
   return `<div class="hrs-pre">${[['🌇 Evenings',[16*60+30,21*60]],['🌅 Mornings',[5*60,8*60]],['☀️ Afternoons',[13*60,18*60]],['🌙 Late',[19*60,23*60]]].map(([l,v])=>`<button class="chip" data-hpre="${v.join('-')}">${l}</button>`).join('')}<small>Tap to use on Mon–Fri</small></div>
-  <div class="hrs">${DAYS.map((n,d)=>{const h=H[d],on=!!h,v=h||(d<5?[16*60+30,21*60]:[10*60,17*60]);return `<div class="hr ${on?'':'off'}" data-hrow="${d}"><label class="hsw"><input type="checkbox" id="h${d}on" ${on?'checked':''} data-hsw="${d}"><i></i></label>
-    <b>${n}</b><span class="ht"><input type="time" id="h${d}a" value="${hm(v[0])}"><i>–</i><input type="time" id="h${d}b" value="${hm(v[1])}"></span><span class="hoff">Free day</span>${(()=>{const t=d===6&&ch&&['sun','both'].includes(D.church||'sun')?'⛪ After church':d===5&&ch&&['sat','both'].includes(D.church)?'🕊️ Sabbath: study after sunset':d===4&&ch&&['sat','both'].includes(D.church)?'🕊️ Ends before sunset (Sabbath)':d===4&&mu?'🕌 Jumu\'ah prayer kept free':'';return t?`<small class="hnote">${t}</small>`:''})()}</div>`}).join('')}</div>`}
+  <div class="hrs">${DAYS.map((n,d)=>{const h=H[d],on=!!h,v=h||(d<5?[16*60+30,21*60]:[10*60,17*60]);return `<div class="hrw ${on?'':'off'}" data-hrow="${d}"><label class="hsw"><input type="checkbox" id="h${d}on" ${on?'checked':''} data-hsw="${d}"><i></i></label>
+    <b>${n}</b><span class="ht"><input type="time" id="h${d}a" value="${hm(v[0])}"><i>–</i><input type="time" id="h${d}b" value="${hm(v[1])}"></span><span class="hoff">Free day</span>${(()=>{const t=d===6&&ch&&['sun','both'].includes(D.church||'sun')?'⛪ After church':d===5&&ch&&['sat','both'].includes(D.church)?'🕊️ Sabbath: study after sunset':d===4&&ch&&['sat','both'].includes(D.church)?'🕊️ Ends before sunset (Sabbath)':mu&&D.salah!=='none'?(d===4?'🕌 Jumu\'ah'+((D.salah||'all')==='all'?' and the 5 prayers':'')+' kept free':(D.salah||'all')==='all'?'🕌 Prayer times kept free':''):'';return t?`<small class="hnote">${t}</small>`:''})()}</div>`}).join('')}</div>`}
 function readHours(){if(!$('#h0a'))return;replan();const days=[0,1,2,3,4,5,6].map(d=>{if(!$('#h'+d+'on').checked)return null;const a=toM($('#h'+d+'a').value),b=toM($('#h'+d+'b').value);return b-a>=30?[a,b]:null});
   D.hours.days=days;const w=days.slice(0,5).find(Boolean),e=days[5]||days[6];if(w)D.hours.wd=w.slice();if(e)D.hours.we=e.slice()}
 const HOWTO_VID=`<div class="hvid"><video src="media/setup-guide.mp4" poster="media/setup-guide.jpg" controls playsinline preload="none"></video></div>`;
@@ -4886,6 +4905,7 @@ function prepMsg(sub,d){const L=[
 setInterval(()=>{if(st.stage!=='app'||document.hidden||D.adult!==true)return;const now=new Date(),m=now.getHours()*60+now.getMinutes(),ds=todayStr();if(!D.remSeen||D.remSeen.d!==ds)D.remSeen={d:ds,k:[]};
   planDay(dIdx(now)).forEach(x=>{if(x.s===m&&!D.remSeen.k.includes(x.s)){D.remSeen.k.push(x.s);save();const [t,b]=x.p?prepMsg(x.sub,dIdx(now)):[`⏰ Time to study ${x.sub}`,`${x.m} min focus session, then a quick quiz.`];notify(t,b)}})},20000);
 if(location.search.includes('dbg=1'))Object.assign(window,{planFresh,prepFor,classesOn,t12,dIdx,calItems,prepMsg});
+if(location.search.includes('dbg=1'))Object.assign(window,{salahTimes,prayerBusy});
 
 /* =====================================================================
    RENDER + DOCK
@@ -4934,7 +4954,7 @@ function go0(tab){st.sv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechS
    ===================================================================== */
 function addSub(n){n=n.trim().replace(/\s+/g,' ');if(n.length<2)return;replan();if(!D.subs.some(x=>x.toLowerCase()===n.toLowerCase()))D.subs.push(n);save()}
 document.addEventListener('change',e=>{if(e.target.id==='avfile'){avPhoto(e.target.files[0]);e.target.value=''}});
-document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.dataset.hsw;if(d!=null)e.target.closest('.hr').classList.toggle('off',!e.target.checked)});
+document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.dataset.hsw;if(d!=null)e.target.closest('.hrw').classList.toggle('off',!e.target.checked)});
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,[data-act],[data-tab],[data-ptab],[data-scat]');if(!t)return;const d=t.dataset;
  if(e.target===$('#sheet')){closeSheet();return}
@@ -4953,9 +4973,11 @@ document.addEventListener('click',e=>{
  if(d.memdel!=null){D.memory.splice(+d.memdel,1);save();render();return}
  if(d.rate){finishFocus(d.rate);return}
  if(d.day){st.day=+d.day;render();return}
+ if(d.salah){const ed=!!$('#h0a'),inSheet=$('#sheet')?.classList.contains('show');if(ed)readHours();D.salah=d.salah;save();replan();
+   if(inSheet&&ed)hoursSheet();else if(inSheet)faithAsk();else{const y=view.scrollTop;render();view.scrollTop=y}return}
  if(d.church){const ed=!!$('#h0a'),inSheet=$('#sheet')?.classList.contains('show');if(ed)readHours();applyChurch(d.church);replan();
    if(inSheet&&ed)hoursSheet();else if(inSheet)faithAsk();else{const y=view.scrollTop;render();view.scrollTop=y}return}
- if(d.hpre){const [a,b]=d.hpre.split('-').map(Number);for(let i=0;i<5;i++){const x=$('#h'+i+'a'),y=$('#h'+i+'b'),c=$('#h'+i+'on');if(x){x.value=hm(a);y.value=hm(b);c.checked=true;x.closest('.hr').classList.remove('off')}}toast('Mon–Fri set to '+t12(a)+' – '+t12(b));return}
+ if(d.hpre){const [a,b]=d.hpre.split('-').map(Number);for(let i=0;i<5;i++){const x=$('#h'+i+'a'),y=$('#h'+i+'b'),c=$('#h'+i+'on');if(x){x.value=hm(a);y.value=hm(b);c.checked=true;x.closest('.hrw').classList.remove('off')}}toast('Mon–Fri set to '+t12(a)+' – '+t12(b));return}
  if(d.pd!=null){st.pd=+d.pd;const sx=($('#pdates')||{}).scrollLeft||0,y=view.scrollTop;render();const p=$('#pdates');if(p){p.scrollLeft=sx;const b=p.querySelector('.on');if(b&&(b.offsetLeft<p.scrollLeft||b.offsetLeft+b.offsetWidth>p.scrollLeft+p.clientWidth))p.scrollTo({left:b.offsetLeft-20,behavior:'smooth'})}view.scrollTop=y;return}
  if(d.ptab){st.ptab=d.ptab;render();return}
  if(d.taskdone){const x=D.tasks.find(x=>x.id==d.taskdone);if(x){x.done=!x.done;if(x.done){D.xp+=15;notify('Nice! +15 XP',x.title)}}save();render();return}
