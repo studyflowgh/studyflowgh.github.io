@@ -2486,9 +2486,10 @@ function planFresh(d){
   // Try the full plan; if the prep can't fit after it, drop one study session and try again.
   for(let max=(d<5?3:4);max>=0;max--){const out=[];let k=d*2;
     for(const [s,e] of freeSlots(d)){let t=s;
-      while(t+Math.min(len,30)<=e&&out.length<max){const m=Math.min(len,e-t);let sub=pool[k%pool.length];
-        if(out.length&&out[out.length-1].sub===sub)sub=pool[(++k)%pool.length];
-        out.push({s:t,m,sub});k++;t+=m+15}
+      while(t+Math.min(len,30)<=e&&out.length<max){const m=Math.min(len,e-t);
+        // A different course each session: a course comes back on the same day only when every course already has a turn.
+        const used=out.map(x=>x.sub),fresh=pool.filter(x=>!used.includes(x)),from=fresh.length?fresh:pool.filter(x=>x!==used[used.length-1]),list=from.length?from:pool;
+        const sub=list[k%list.length];out.push({s:t,m,sub});k++;t+=m+15}
       if(out.length>=max)break}
     if(!tom.length)return out;
     let t=out.length?out[out.length-1].s+out[out.length-1].m+10:(freeSlots(d)[0]||[b])[0];const prep=[];
