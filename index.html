@@ -2685,6 +2685,28 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .screen.dk .nwpage .nwbar{background:var(--bg,#0F0E22)}
 .screen.dk #ntext,.screen.dk #ntopic,#ntext,#ntopic{background-color:transparent!important;background-image:none!important;box-shadow:none!important;border:0!important}
 .screen.dk #lxs,.screen.dk #nq,.screen.dk #nwctxt{background-color:transparent!important;box-shadow:none!important;border:0!important}
+/* ---- Festive looks ---- */
+#festfx{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.fe{position:absolute;opacity:.30;filter:saturate(1.1);animation:fefloat 14s ease-in-out infinite;will-change:transform}
+.screen.dk .fe{opacity:.38}
+@keyframes fefloat{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(6px,-18px) rotate(8deg)}}
+.fsnow{position:absolute;top:-10px;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 6px rgba(160,190,255,.9);animation:fsnow 12s linear infinite}
+.screen:not(.dk) .fsnow{background:#C9D8FF;box-shadow:0 0 4px rgba(120,150,255,.6)}
+@keyframes fsnow{to{transform:translate(30px,110vh)}}
+.fspark{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFC64D;box-shadow:0 0 0 0 rgba(255,198,77,.7);animation:fspark 3.2s ease-out infinite}
+@keyframes fspark{0%{transform:scale(.2);box-shadow:0 0 0 0 rgba(255,198,77,.9),0 0 0 0 rgba(230,79,176,.8)}60%{opacity:1}100%{transform:scale(1);opacity:0;box-shadow:0 0 0 26px rgba(255,198,77,0),0 0 0 40px rgba(230,79,176,0)}}
+.fribbon{position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#CE1126 0 33.3%,#FCD116 33.3% 66.6%,#006B3F 66.6%)}
+.dxm{overflow:visible}
+.ob2-bg .fe.ob{opacity:.5;z-index:1}
+.ob2-bg .fsnow{z-index:1}
+.ob2-fest{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:3;white-space:nowrap;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:800;color:#2B2160;background:rgba(255,255,255,.85);box-shadow:0 8px 20px -10px rgba(60,20,160,.5)}
+@media (prefers-reduced-motion:reduce){.fe,.fsnow,.fspark{animation:none!important}.fsnow{display:none}}
+.ob2-fest{top:calc(env(safe-area-inset-top,0px) + 66px)}
+html[data-fest=ramadan] .fe{opacity:.22}
+.clk{text-align:center}.clki{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:18px;font-size:28px;background:linear-gradient(140deg,#FFE29A,#FFC0D6);margin-bottom:8px}
+.screen.dk .clki{background:linear-gradient(140deg,rgba(255,200,120,.25),rgba(255,140,190,.18))}
+.clks{text-align:left;padding:12px 14px;border-radius:16px;background:rgba(106,75,227,.07);font-size:13.5px}.clks ol{margin:6px 0 0;padding-left:20px;line-height:1.6}
+.clk .clki{display:grid;margin:0 auto 10px}
 </style>
 </head>
 <body>
@@ -2712,7 +2734,7 @@ search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',bell:'<path d=
 chart:'<path d="M5 20V11M12 20V5M19 20v-6"/>',camera:'<rect x="3" y="7" width="18" height="13" rx="4"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>',
 pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>',hash:'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',pin:'<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',reset:'<path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4h4"/>',pause:'<path d="M9 6v12M15 6v12"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',grad:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',cloud:'<path d="M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>',help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.8.4-1 1-1 1.7M12 16.5v.01"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/>',out:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5S14 15 15 15h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="11" r="1"/>',task:'<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4v2h6V4M9 12l2 2 4-4"/>',back2:'<path d="M15 5l-7 7 7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',flame:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 1.5-5 3-6.5 0 2 .8 3.5 2.3 4C10.5 8 11 5.5 12 3z"/>'};
 const ic=(k,sz=22,sw=2)=>`<svg class="ico" style="width:${sz}px;height:${sz}px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${P[k]}</svg>`;
-let DXN=0;const DONXY=()=>{const g='dxg'+(DXN++);return `<svg class="dxm" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".55" stop-color="#E64FB0"/><stop offset="1" stop-color="#FF9B57"/></linearGradient></defs><path d="M32 15V8" stroke="#7C5CFF" stroke-width="3" stroke-linecap="round"/><path class="ant" d="M32 1.5l1.7 3.6 3.8 1.6-3.8 1.6L32 12l-1.7-3.7-3.8-1.6 3.8-1.6z" fill="#FFC64D"/><rect x="3" y="30" width="7" height="13" rx="3.5" fill="#7C5CFF"/><rect x="54" y="30" width="7" height="13" rx="3.5" fill="#FF9B57"/><rect x="8" y="15" width="48" height="43" rx="18" fill="url(#${g})"/><rect x="14" y="23" width="36" height="27" rx="13.5" fill="#fff"/><ellipse class="eye" cx="25" cy="35" rx="4" ry="5" fill="#1B1340"/><ellipse class="eye" cx="39" cy="35" rx="4" ry="5" fill="#1B1340"/><circle cx="26.4" cy="33" r="1.4" fill="#fff"/><circle cx="40.4" cy="33" r="1.4" fill="#fff"/><circle cx="19" cy="42" r="2.6" fill="#FF8FB8" opacity=".75"/><circle cx="45" cy="42" r="2.6" fill="#FF8FB8" opacity=".75"/><path d="M27.5 42.5c2.8 2.4 6.2 2.4 9 0" stroke="#1B1340" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>`};
+let DXN=0;const DONXY=()=>{const g='dxg'+(DXN++);return `<svg class="dxm" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset=".55" stop-color="#E64FB0"/><stop offset="1" stop-color="#FF9B57"/></linearGradient></defs><path d="M32 15V8" stroke="#7C5CFF" stroke-width="3" stroke-linecap="round"/><path class="ant" d="M32 1.5l1.7 3.6 3.8 1.6-3.8 1.6L32 12l-1.7-3.7-3.8-1.6 3.8-1.6z" fill="#FFC64D"/><rect x="3" y="30" width="7" height="13" rx="3.5" fill="#7C5CFF"/><rect x="54" y="30" width="7" height="13" rx="3.5" fill="#FF9B57"/><rect x="8" y="15" width="48" height="43" rx="18" fill="url(#${g})"/><rect x="14" y="23" width="36" height="27" rx="13.5" fill="#fff"/><ellipse class="eye" cx="25" cy="35" rx="4" ry="5" fill="#1B1340"/><ellipse class="eye" cx="39" cy="35" rx="4" ry="5" fill="#1B1340"/><circle cx="26.4" cy="33" r="1.4" fill="#fff"/><circle cx="40.4" cy="33" r="1.4" fill="#fff"/><circle cx="19" cy="42" r="2.6" fill="#FF8FB8" opacity=".75"/><circle cx="45" cy="42" r="2.6" fill="#FF8FB8" opacity=".75"/><path d="M27.5 42.5c2.8 2.4 6.2 2.4 9 0" stroke="#1B1340" stroke-width="2.4" stroke-linecap="round" fill="none"/>${window.FEST&&window.festHat?window.festHat(window.FEST.hat):''}</svg>`};
 const ORB=c=>`<div class="orb ${c||''}"><i></i><i></i><i></i></div>`;
 const LOGO=`<div class="logo"><div class="sq"></div><svg viewBox="0 0 96 96"><g class="bk"><path d="M26 36c7-3.5 14.5-3.5 22 2v28c-7.5-5.5-15-5.5-22-2z" fill="#fff"/><path d="M70 36c-7-3.5-14.5-3.5-22 2v28c7.5-5.5 15-5.5 22-2z" fill="#C9B8FF"/></g><path class="sp" d="M68 18l2.4 5.6 5.6 2.4-5.6 2.4L68 34l-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FFD3B8"/></svg></div>`;
 const STYLES=[['clay','Clay 3D','Soft, puffy and friendly','background:#F1ECFF','background:linear-gradient(160deg,#B8A2FF,#7552EE);box-shadow:inset 0 -4px 8px rgba(40,10,120,.25),inset 0 4px 8px rgba(255,255,255,.35)','background:radial-gradient(circle at 35% 30%,#FFE6CF,#FDBA74 50%,#EE8A3B)'],
@@ -2872,7 +2894,7 @@ function markStudied(){const t=todayStr();if(!D.days.includes(t)){D.days.push(t)
    ===================================================================== */
 function notify(t,b){const n=$('#notif');if(!n)return;$('#nt').textContent=t;$('#nb').textContent=b||'';n.classList.add('show');clearTimeout(notify.h);notify.h=setTimeout(()=>$('#notif').classList.remove('show'),3600)}
 function sheet(html){$('#sheetBody').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('show')}
-function closeSheet(){$('#sheet').classList.remove('show');st.meSheet=null}
+function closeSheet(){if($('#sheet').classList.contains('lock'))return;$('#sheet').classList.remove('show');st.meSheet=null}
 function confetti(){const c=$('#confetti');c.innerHTML=Array.from({length:50},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#C9B8FF','#FFD3B8','#B8F0DC','#BFE3FF','#6A4BE3'][i%5]};animation-delay:${Math.random()*.5}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2700)}
 const darkMQ=matchMedia('(prefers-color-scheme: dark)');
 function applyLook(){const sc=$('#screen');if(D.mode==='clay')delete sc.dataset.style;else sc.dataset.style=D.mode;
@@ -2937,7 +2959,7 @@ function autoOb(){clearTimeout(autoOb.h);if(st.stage==='intro'&&st.ob<OB.length-
  document.addEventListener('touchend',e=>{if(st.stage!=='intro'||x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){if(dx<0&&st.ob<OB.length-1){st.ob++;st.obDir='fr'}else if(dx>0&&st.ob>0){st.ob--;st.obDir='fl'}else return;render();autoOb()}},{passive:true})})();
 function intro(){const i=st.ob,[t,p,pic]=OB[i],C=2*Math.PI*25,last=i===OB.length-1;setTimeout(obLive,0);
- return `<div class="ob2"><div class="ob2-bg">${obDoodles()}<i class="ob2-haze"></i>
+ return `<div class="ob2"><div class="ob2-bg">${obDoodles()}${festIntro()}<i class="ob2-haze"></i>
   <svg class="ob2-w w1" viewBox="0 0 400 400" preserveAspectRatio="none"><defs><linearGradient id="obw1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B2EE6"/><stop offset="1" stop-color="#A98BFF"/></linearGradient></defs><path fill="url(#obw1)" d="M0 0h400c-40 60-120 70-190 110S90 230 0 330z"/></svg>
   <svg class="ob2-w w2" viewBox="0 0 200 400" preserveAspectRatio="none"><defs><linearGradient id="obw2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB15C"/><stop offset="1" stop-color="#E77BEA"/></linearGradient></defs><path fill="url(#obw2)" d="M200 0v400c-70-30-110-90-100-170S170 60 200 0z"/></svg>
   <i class="ob2-ball a"></i><svg class="ob2-star" style="left:78%;top:30%;width:14px;height:14px;animation-delay:0.3s" viewBox="0 0 24 24"><path fill="#FFB23E" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg><svg class="ob2-star" style="left:12%;top:74%;width:10px;height:10px;animation-delay:1.2s" viewBox="0 0 24 24"><path fill="#9B82F5" d="M12 0c.9 6.4 5.6 11.1 12 12-6.4.9-11.1 5.6-12 12-.9-6.4-5.6-11.1-12-12C6.4 11.1 11.1 6.4 12 0z"/></svg></div>
@@ -3068,7 +3090,7 @@ function building(){return `<div style="text-align:center;padding-top:22vh"><div
    HOME
    ===================================================================== */
 // "Good morning" until 12, "Good afternoon" until 17, then "Good evening".
-const greetWord=d=>{const h=d.getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
+const greetWord=d=>{if(window.FEST)return window.FEST.hi;const h=d.getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'};
 // The + beside the profile picture: the things students add most, in one place.
 function quickAdd(){sheet(`<b class="shtt">Add</b><div class="set qadd">${[
  ['qzpick','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/></svg>','','Quiz me','15 timed questions on a course'],
@@ -3917,7 +3939,7 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  return `<div class="card in meprof"><button class="avedit" data-mes="av" aria-label="Change your picture">${avHtml()}<i>✎</i></button><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div>
   <div class="mestats">${[['🔥',stk,'day streak'],['⏱️',Object.keys(D.done).length,'sessions'],['✅',D.tasks.filter(t=>t.done).length,'tasks done']].map(([e,v,l])=>`<div><b>${e} ${v}</b><span>${l}</span></div>`).join('')}</div></div>
  ${masteryCard()}
- <h2>Your study</h2><div class="set in meset"><button data-act="notesopen"><span class="mi">🎙️</span><span class="ml">My notes</span><span class="v"><span class="chev">›</span></span></button><button data-act="editsubs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7"/></svg></span><span class="ml">Subjects</span><span class="v"><span class="vc">${D.subs.length}</span><span class="chev">›</span></span></button><button data-act="addcls2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg></span><span class="ml">School timetable</span><span class="v"><span class="vc">${D.classes.length} classes</span><span class="chev">›</span></span></button>${D.classes.length||D.subs.length?`<button data-act="newsem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg></span><span class="ml">Start a new semester</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="hours"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4 2.8 6.2M19 4l2.2 2.2"/></svg></span><span class="ml">Study hours</span><span class="v"><span class="vc">${t12(D.hours.wd[0])}–${t12(D.hours.wd[1])}</span><span class="chev">›</span></span></button><button data-act="faithask"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><span class="ml">Faith &amp; daily verse</span><span class="v"><span class="vc">${D.faith==='christian'?'Bible':D.faith==='muslim'?'Qur\'an':'None'}</span><span class="chev">›</span></span></button><button data-act="qtopen"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 3.5-12.5 9.5L4 20"/><path d="M20 4c0 7-4.5 12-11.5 12.5"/><path d="M13 9.5 8 14.5"/></svg></span><span class="ml">Quiet time</span><span class="v"><span class="vc">${qtOn()?(D.qt.on?t12s(D.qt.time):'Off'):'Not set'}</span><span class="chev">›</span></span></button><button data-act="slopen2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg></span><span class="ml">My slides &amp; summaries</span><span class="v"><span class="vc">${D.decks.length}</span><span class="chev">›</span></span></button></div>
+ <h2>Your study</h2><div class="set in meset"><button data-act="notesopen"><span class="mi">🎙️</span><span class="ml">My notes</span><span class="v"><span class="chev">›</span></span></button><button data-act="editsubs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7"/></svg></span><span class="ml">Subjects</span><span class="v"><span class="vc">${D.subs.length}</span><span class="chev">›</span></span></button><button data-act="addcls2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg></span><span class="ml">School timetable</span><span class="v"><span class="vc">${D.classes.length} classes</span><span class="chev">›</span></span></button>${D.classes.length||D.subs.length?`<button data-act="newsem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg></span><span class="ml">Start a new semester</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="festtog"><span class="mi">🎉</span><span class="ml">Festive looks</span><span class="v"><span class="vc">${D.festive===false?'Off':'On'}</span><span class="chev">›</span></span></button><button data-act="hours"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4 2.8 6.2M19 4l2.2 2.2"/></svg></span><span class="ml">Study hours</span><span class="v"><span class="vc">${t12(D.hours.wd[0])}–${t12(D.hours.wd[1])}</span><span class="chev">›</span></span></button><button data-act="faithask"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><span class="ml">Faith &amp; daily verse</span><span class="v"><span class="vc">${D.faith==='christian'?'Bible':D.faith==='muslim'?'Qur\'an':'None'}</span><span class="chev">›</span></span></button><button data-act="qtopen"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 3.5-12.5 9.5L4 20"/><path d="M20 4c0 7-4.5 12-11.5 12.5"/><path d="M13 9.5 8 14.5"/></svg></span><span class="ml">Quiet time</span><span class="v"><span class="vc">${qtOn()?(D.qt.on?t12s(D.qt.time):'Off'):'Not set'}</span><span class="chev">›</span></span></button><button data-act="slopen2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg></span><span class="ml">My slides &amp; summaries</span><span class="v"><span class="vc">${D.decks.length}</span><span class="chev">›</span></span></button></div>
  <h2>Settings</h2><div class="set in meset"><button data-mes="rem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="ml">Reminders and alarms</span><span class="v"><span class="chev">›</span></span></button><button data-mes="look"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.7-1.5-.7-2.5S14 15 15.5 15H18a3 3 0 0 0 3-3c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.3" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/></svg></span><span class="ml">Appearance</span><span class="v"><span class="vc">${STYLES.find(x=>x[0]===D.mode)?.[1]||''}</span><span class="chev">›</span></span></button><button data-mes="dxs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 14a3.5 3.5 0 0 0 5 0"/></svg></span><span class="ml">Donxy's personality</span><span class="v"><span class="vc">${dxSty()?dxSty()[1]+' '+dxSty()[2]:'Not set'}</span><span class="chev">›</span></span></button><button data-mes="mem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></span><span class="ml">Donxy's memory</span><span class="v"><span class="vc">${D.memOn?D.memory.length+' saved':'Off'}</span><span class="chev">›</span></span></button><button data-mes="data"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="ml">Your data and privacy</span><span class="v"><span class="chev">›</span></span></button></div>
  <h2>Help</h2><div class="set in meset">${IOS||!navigator.userAgent.includes('Android')?`<button data-act="howto"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></span><span class="ml">Watch the setup video</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="tour"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="ml">Replay the app tour</span><span class="v"><span class="chev">›</span></span></button><button data-mes="dev"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><span class="ml">Contact the developer</span><span class="v"><span class="chev">›</span></span></button></div>
  <button class="meout" data-act="reset">Start over</button>
@@ -5624,7 +5646,7 @@ function remClick(d){switch(d.act){
   case 'remdone':{const r=D.rems.find(x=>x.id===+d.rid);if(r){r.done=true;const t=D.tasks.find(x=>x.id===r.tid);if(t)t.done=true;save()}closeSheet();render();toast('Nice work! Marked as done');return true}
   case 'remnote':closeSheet();st.nv={id:+d.nid};st.tab='home';render();return true}
   return false}
-if(location.search.includes('dbg=1'))Object.assign(window,{rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd,applyLook:typeof applyLook!=='undefined'?applyLook:null,salahCheck});
+if(location.search.includes('dbg=1'))Object.assign(window,{festNow:typeof festNow!=='undefined'?festNow:null,rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd,applyLook:typeof applyLook!=='undefined'?applyLook:null,salahCheck});
 
 /* ===================== Prayer reminders (Muslim students) =====================
    10 minutes before each of the five daily prayers (Accra times, updated every day): an alert in the app, and,
@@ -5649,8 +5671,8 @@ function salahIcs(){const stamp=new Date().toISOString().replace(/[-:]/g,'').rep
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='StudyFlow prayer times.ics';document.body.appendChild(a);a.click();a.remove()}
 
 const CAL0={
- "version": "2026-12-05",
- "note": "Ghana public holidays (type h) and special days (type s). Edit this file to update every StudyFlow app; est = date not yet announced.",
+ "version": "2026-12-06",
+ "note": "Ghana public holidays (type h) and special days (type s). Edit this file to update every StudyFlow app; est = date not yet announced. Festive looks in the app follow these names and dates.",
  "items": [
   {
    "date": "2026-12-24",
@@ -5703,6 +5725,13 @@ const CAL0={
    "est": true
   },
   {
+   "date": "2027-02-10",
+   "name": "Ash Wednesday",
+   "type": "s",
+   "emoji": "✝️",
+   "msg": "Ash Wednesday: Lent begins today. A good season for focus, discipline and kindness. 💜"
+  },
+  {
    "date": "2027-02-14",
    "name": "Valentine's Day · National Chocolate Day",
    "type": "s",
@@ -5730,6 +5759,13 @@ const CAL0={
    "emoji": "🌙",
    "msg": "Eid Mubarak! 🌙 Wishing you and your family joy and blessings. Enjoy the celebration.",
    "est": true
+  },
+  {
+   "date": "2027-03-21",
+   "name": "Palm Sunday",
+   "type": "s",
+   "emoji": "🌿",
+   "msg": "Happy Palm Sunday! Holy Week begins. Take a calm, prayerful week. 🌿"
   },
   {
    "date": "2027-03-26",
@@ -5782,6 +5818,14 @@ const CAL0={
    "msg": "Happy African Union Day! 🌍 Proudly African. Your education is part of Africa's rise."
   },
   {
+   "date": "2027-06-06",
+   "name": "Islamic New Year (expected)",
+   "type": "s",
+   "emoji": "🌙",
+   "msg": "Happy Islamic New Year! Wishing you a blessed and successful year ahead. 🌙",
+   "est": true
+  },
+  {
    "date": "2027-06-20",
    "name": "Father's Day",
    "type": "s",
@@ -5808,6 +5852,14 @@ const CAL0={
    "type": "s",
    "emoji": "🙌",
    "msg": "Happy International Youth Day! 🙌 The future belongs to young people who learn. That's you."
+  },
+  {
+   "date": "2027-08-15",
+   "name": "Mawlid an-Nabi (expected)",
+   "type": "s",
+   "emoji": "🕌",
+   "msg": "Mawlid an-Nabi: a day to remember the Prophet's birth with peace and gratitude. 🕌",
+   "est": true
   },
   {
    "date": "2027-09-21",
@@ -5897,6 +5949,102 @@ setInterval(()=>{if(st.stage!=='app'||document.hidden||D.adult!==true)return;con
 if(location.search.includes('dbg=1'))Object.assign(window,{planFresh,prepFor,classesOn,t12,dIdx,calItems,prepMsg});
 if(location.search.includes('dbg=1'))Object.assign(window,{salahTimes,prayerBusy});
 
+/* ===================== Festive looks =====================
+   StudyFlow dresses up for the occasion, then goes back to normal by itself when it's over:
+   Christmas (trees, gifts and snow; Donxy in a Santa hat), New Year (fireworks; party hat), Valentine's and
+   Chocolate Day (hearts), Ghana's Independence, Republic and Founders' Days (red, gold and green; a Ghana flag),
+   Easter (spring flowers) and Eid (crescent and lanterns). Dates for Easter and Eid come from holidays.json.
+   Students can switch it off in Me. */
+const FEST_DEF={
+  christmas:{emo:['🎄','🎁','⭐','🔔','❄️','🎄','✨','🎁'],snow:1,hat:'santa',hi:'Merry Christmas',tag:'🎄 Merry Christmas from StudyFlow'},
+  newyear:{emo:['🎆','✨','🎉','🎇','🥂','🎊'],spark:1,hat:'party',hi:'Happy New Year',tag:'🎆 Happy New Year from StudyFlow'},
+  valentine:{emo:['💜','💗','🍫','🌹','💕'],hat:'heart',hi:'Happy Valentine\'s Day',tag:'💜 Happy Valentine\'s & Chocolate Day'},
+  ghana:{emo:['🇬🇭','⭐','🇬🇭','✨'],ribbon:1,hat:'flag',hi:'Happy Ghana day',tag:'🇬🇭 Happy Ghana day'},
+  easter:{emo:['🐣','🌸','🌷','🥚','✝️','🌼'],hat:'flower',hi:'Happy Easter',tag:'🐣 Happy Easter from StudyFlow'},
+  palm:{emo:['🌿','🌴','✝️','🌿'],hat:'flower',hi:'Happy Palm Sunday',tag:'🌿 Happy Palm Sunday'},
+  ramadan:{emo:['🌙','🏮','⭐','✨'],hat:'moon',hi:'Ramadan Kareem',tag:'🌙 Ramadan Kareem from StudyFlow',soft:1},
+  eid:{emo:['🌙','⭐','🏮','✨','🌙','🎉'],spark:1,hat:'moon',hi:'Eid Mubarak',tag:'🌙 Eid Mubarak from StudyFlow'},
+  hijri:{emo:['🌙','✨','⭐'],hat:'moon',hi:'Happy Islamic New Year',tag:'🌙 Happy Islamic New Year'},
+  mawlid:{emo:['🌙','🕌','✨'],hat:'moon',hi:'Mawlid Mubarak',tag:'🕌 Mawlid an-Nabi Mubarak'},
+  farmers:{emo:['🌽','🌾','🍍','🥭','🌱'],hat:'leaf',hi:'Happy Farmers\' Day',tag:'🌾 Happy Farmers\' Day, Ghana'},
+  mothers:{emo:['💐','🌷','💖','🌸'],hat:'flower',hi:'Happy Mother\'s Day',tag:'💐 Happy Mother\'s Day'},
+  fathers:{emo:['👔','💙','⭐','🎉'],hat:'party',hi:'Happy Father\'s Day',tag:'💙 Happy Father\'s Day'},
+  womens:{emo:['💜','🌸','✨','💐'],hat:'flower',hi:'Happy Women\'s Day',tag:'💜 Happy International Women\'s Day'},
+  teachers:{emo:['🍎','📚','✏️','⭐'],hat:'party',hi:'Happy Teachers\' Day',tag:'🍎 Happy World Teachers\' Day'}};
+// Which look today: fixed seasons, then the holidays file (so new dates arrive with every update of holidays.json).
+// [name pattern, look, days before, days after]
+const FEST_RULES=[[/Independence Day|Republic Day|Founders' Day|Kwame Nkrumah|Constitution Day|African Union/i,'ghana',0,0],[/Farmers' Day/i,'farmers',0,0],
+  [/Eid al-(Fitr|Adha)/i,'eid',1,2],[/Islamic New Year/i,'hijri',0,1],[/Mawlid/i,'mawlid',0,0],[/Palm Sunday/i,'palm',0,0],[/Good Friday/i,'easter',0,3],
+  [/Mother's Day/i,'mothers',0,0],[/Father's Day/i,'fathers',0,0],[/Women's Day/i,'womens',0,0],[/Teachers' Day/i,'teachers',0,0]];
+function festNow(d0){if(typeof D!=='undefined'&&D&&D.festive===false)return null;const d=d0||new Date(),m=d.getMonth()+1,day=d.getDate(),iso=todayStr(d);
+  const items=(typeof calItems==='function'?calItems():(typeof CAL0!=='undefined'?CAL0.items:[]))||[];
+  const diff=x=>(new Date(iso+'T12:00')-new Date(x.date+'T12:00'))/864e5;
+  if(m===12&&day>=18&&day<=26)return {k:'christmas',...FEST_DEF.christmas};
+  if((m===12&&day>=30)||(m===1&&day<=2))return {k:'newyear',...FEST_DEF.newyear};
+  if(m===2&&(day===13||day===14))return {k:'valentine',...FEST_DEF.valentine};
+  for(const [re,k,b,a] of FEST_RULES){const x=items.find(x=>re.test(x.name)&&diff(x)>=-b&&diff(x)<=a);
+    if(x){const f={k,...FEST_DEF[k]};if(k==='ghana'){const n=x.name.replace(/\s*\(.*\)/,'');f.hi='Happy '+n;f.tag='🇬🇭 Happy '+n}return f}}
+  // Ramadan: from the day it begins until the day before Eid al-Fitr.
+  const r=items.find(x=>/Ramadan begins/i.test(x.name)&&diff(x)>=0&&diff(x)<=31),e=r&&items.find(x=>/Eid al-Fitr/i.test(x.name)&&x.date>r.date);
+  if(r&&(!e||iso<e.date))return {k:'ramadan',...FEST_DEF.ramadan};
+  return null}
+// Accessories for Donxy's face (drawn in the same 64×64 space as the logo).
+function festHat(k){return ({
+  santa:'<g class="fx-hat"><path d="M12 19C14 6 26-1 39 1c6 1 10 5 12 10l-4 2c-2-3-5-5-8-5-9 0-17 5-21 13z" fill="#E5394B"/><rect x="8" y="14" width="48" height="8" rx="4" fill="#fff"/><circle cx="50" cy="12" r="4.5" fill="#fff"/></g>',
+  party:'<g class="fx-hat"><path d="M24 17L34-6 44 17z" fill="#FFC64D"/><path d="M27 10l12-4M25.5 14l16-5M30 3l7-2" stroke="#E64FB0" stroke-width="2.4" stroke-linecap="round"/><circle cx="34" cy="-6" r="3.5" fill="#6FE7FF"/></g>',
+  heart:'<g class="fx-hat"><path d="M32 13s-9-5.5-9-11a4.6 4.6 0 0 1 9-1.6A4.6 4.6 0 0 1 41 2c0 5.5-9 11-9 11z" fill="#FF4F8B"/></g>',
+  flag:'<g class="fx-hat"><path d="M32 15V-2" stroke="#7C5CFF" stroke-width="2.4" stroke-linecap="round"/><rect x="33" y="-2" width="16" height="4" fill="#CE1126"/><rect x="33" y="2" width="16" height="4" fill="#FCD116"/><rect x="33" y="6" width="16" height="4" fill="#006B3F"/><path d="M41 2.6l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z" fill="#000"/></g>',
+  flower:'<g class="fx-hat">'+[0,72,144,216,288].map(a=>`<circle cx="${32+5*Math.cos(a*Math.PI/180)}" cy="${4+5*Math.sin(a*Math.PI/180)}" r="3.6" fill="#FF9EC7"/>`).join('')+'<circle cx="32" cy="4" r="3" fill="#FFC64D"/></g>',
+  leaf:'<g class="fx-hat"><path d="M32 14C26 8 27 0 36-3c2 7 0 13-4 17z" fill="#3CB371"/><path d="M32 14c1-6 2-10 4-14" stroke="#1E7A45" stroke-width="1.6" fill="none"/></g>',
+  moon:'<g class="fx-hat"><path d="M36-2a8 8 0 1 0 4 14 6.5 6.5 0 1 1-4-14z" fill="#FFC64D"/><path d="M44 1l.8 1.7 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3z" fill="#FFE29A"/></g>'}[k]||'')}
+var FEST=null,FEST_DAY='';
+function festRefresh(){const ds=todayStr();if(FEST_DAY===ds)return FEST;FEST_DAY=ds;FEST=festNow();window.FEST=FEST;festPaint();return FEST}
+// The floating layer: a few emoji drifting around the edges (and snow at Christmas), behind the content, never in the way.
+function festPaint(){let L=document.getElementById('festfx');const f=FEST;document.documentElement.dataset.fest=f?f.k:'';
+  if(!f){L?.remove();festIcon();return}
+  if(!L){L=document.createElement('div');L.id='festfx';L.setAttribute('aria-hidden','true');(document.getElementById('screen')||document.body).prepend(L)}
+  const rnd=(a,b)=>a+Math.random()*(b-a),side=i=>i%2?rnd(78,96):rnd(0,16);
+  let h=f.emo.concat(f.emo).slice(0,12).map((e,i)=>`<span class="fe" style="left:${side(i)}%;top:${rnd(4,92)}%;font-size:${rnd(16,28)}px;animation-delay:${-rnd(0,14)}s;animation-duration:${rnd(10,18)}s">${e}</span>`).join('');
+  if(f.snow)h+=Array.from({length:26},()=>`<i class="fsnow" style="left:${rnd(0,100)}%;width:${rnd(3,7)}px;height:${0}px;animation-delay:${-rnd(0,14)}s;animation-duration:${rnd(9,16)}s"></i>`).join('');
+  if(f.spark)h+=Array.from({length:6},(_,i)=>`<i class="fspark" style="left:${rnd(8,92)}%;top:${rnd(6,40)}%;animation-delay:${-rnd(0,5)}s"></i>`).join('');
+  if(f.ribbon)h+='<i class="fribbon"></i>';
+  L.innerHTML=h;festIcon()}
+// The browser tab icon wears the same accessory.
+function festIcon(){try{let l=document.querySelector('link[rel="icon"]');if(!l)return;l.dataset.base=l.dataset.base||l.href;
+  if(!FEST){l.href=l.dataset.base;return}const svg=DONXY().replace('class="dxm"','xmlns="http://www.w3.org/2000/svg"');l.href='data:image/svg+xml,'+encodeURIComponent(svg)}catch(e){}}
+window.festHat=festHat;
+setInterval(()=>{const before=FEST&&FEST.k;FEST_DAY='';festRefresh();if((FEST&&FEST.k)!==before&&typeof render==='function')render()},10*60*1000);
+
+// The intro pages: the same decorations inside their own background, plus a small greeting at the top.
+function festIntro(){const f=festRefresh();if(!f)return '';const r=(a,b)=>a+Math.random()*(b-a);
+  return f.emo.slice(0,8).map((e,i)=>`<span class="fe ob" style="left:${i%2?r(70,92):r(4,24)}%;top:${r(8,88)}%;font-size:${r(18,30)}px;animation-delay:${-r(0,12)}s">${e}</span>`).join('')
+    +(f.snow?Array.from({length:20},()=>`<i class="fsnow" style="left:${r(0,100)}%;width:${r(3,7)}px;animation-delay:${-r(0,14)}s;animation-duration:${r(9,16)}s"></i>`).join(''):'')
+    +`<span class="ob2-fest">${esc(f.tag)}</span>`}
+
+/* ===================== Phone clock check =====================
+   StudyFlow plans by date and time, so a wrong phone clock or time zone breaks reminders, plans and holidays.
+   During setup we compare the phone's clock with the server's and, if it's off by more than 3 minutes or the time
+   zone isn't Ghana time, ask the student to fix it before going on. In the app we check again once a day. */
+const CLK={done:0,day:''};
+async function clockSkew(){try{const t0=Date.now(),r=await fetch(location.origin+location.pathname.replace(/[^/]*$/,'')+'sw.js?clk='+t0,{method:'HEAD',cache:'no-store'}),t1=Date.now(),h=r.headers.get('date');
+  if(!h)return null;const server=new Date(h).getTime()+(t1-t0)/2;return Math.round(((t0+t1)/2-server)/60000)}catch(e){return null}}
+async function clockCheck(blocking){if(!navigator.onLine)return false;const skew=await clockSkew(),tz=new Date().getTimezoneOffset();
+  const badClock=skew!=null&&Math.abs(skew)>3,badTz=tz!==0&&!D.tzOk;if(!badClock&&!badTz)return false;
+  const ios=IOS,real=skew!=null?new Date(Date.now()-skew*60000):null;
+  const zone=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return ''}})();
+  sheet(`<div class="clk"><span class="clki">🕒</span><b style="font-size:19px">${badClock?'Your phone\'s time looks wrong':'Your phone is on a different time zone'}</b>
+   <p class="mute" style="font-size:13.5px;margin:6px 0 12px">${badClock?`Your phone shows <b>${t12(new Date().getHours()*60+new Date().getMinutes())}</b>, but it's about <b>${t12(real.getHours()*60+real.getMinutes())}</b> in Ghana. `:`Your phone is set to <b>${esc(zone||'another zone')}</b>. `}StudyFlow plans your classes, study sessions and reminders by the clock, so please fix it first.</p>
+   <div class="clks"><b>How to fix it</b><ol>${ios?'<li>Open <b>Settings</b> › <b>General</b> › <b>Date & Time</b></li><li>Turn on <b>Set Automatically</b></li><li>Make sure the time zone is <b>Accra</b> (GMT)</li>':'<li>Open <b>Settings</b> › <b>System</b> › <b>Date & time</b></li><li>Turn on <b>Set time automatically</b> and <b>Set time zone automatically</b></li><li>The time zone should be <b>GMT (Accra)</b></li>'}</ol></div>
+   <button class="pill full" style="margin-top:14px" data-act="clkagain">I've fixed it, check again</button>
+   ${!badClock?`<button class="pill soft full" style="margin-top:8px" data-act="clkok">I'm not in Ghana, continue</button>`:blocking?'':`<button class="pill soft full" style="margin-top:8px" data-act="closesheet">Remind me later</button>`}</div>`);
+  if(blocking){const s=document.getElementById('sheet');s?.classList.add('lock')}
+  return true}
+function clockGate(){const stg=st.stage;
+  if(['welcome','name','setup','adult'].includes(stg)&&!CLK.done){CLK.done=1;clockCheck(true)}
+  else if(stg==='app'&&CLK.day!==todayStr()){CLK.day=todayStr();setTimeout(()=>clockCheck(false),2500)}}
+function clockClick(d){if(d.act==='clkagain'){document.getElementById('sheet')?.classList.remove('lock');closeSheet();setTimeout(async()=>{const bad=await clockCheck(st.stage!=='app');if(!bad){toast('Your phone\'s time is right ✓');D.tzOk=0;save();FEST_DAY='';render()}},250);return true}
+  if(d.act==='clkok'){document.getElementById('sheet')?.classList.remove('lock');closeSheet();D.tzOk=1;save();return true}return false}
+
 /* =====================================================================
    RENDER + DOCK
    ===================================================================== */
@@ -5923,7 +6071,7 @@ const DOODLEBG=`<div class="doodles" aria-hidden="true">${DOODLES.map(([k,x,y,s,
 // Intro: bigger, clearer doodles (like the splash) that draw themselves in, then float.
 const OBDOOD=[['cap',8,9,40],['book',78,16,36],['atom',82,45,32],['pencil',5,40,30],['bulb',87,63,28],['globe',6,62,30],['flask',72,79,28],['calc',13,82,28],['clock',44,4,26],['ruler',34,77,30],['star',62,10,16],['star',22,26,12],['star',90,32,13],['star',10,74,11],['star',56,73,12]];
 function obDoodles(){const fresh=!st.obDrawn;st.obDrawn=1;return `<div class="obdd ${fresh?'fresh':''}" aria-hidden="true">${OBDOOD.map(([k,x,y,z],i)=>`<svg class="od ${k}" viewBox="0 0 64 64" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;--d:${7+(i*5)%6}s;--dl:${-(i*1.3)%6}s;--r:${i%2?-1:1};--w:${.2+i*.12}s">${DOODLE[k]}</svg>`).join('')}</div>`}
-function render(){if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('left');return}
+function render(){try{festRefresh()}catch(e){}try{setTimeout(clockGate,0)}catch(e){}if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('left');return}
  if(!$('#screen .doodles'))$('#screen').insertAdjacentHTML('afterbegin',DOODLEBG);renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
  if(['setup','building','app','focus'].includes(st.stage)&&D.name&&D.adult!==true)h=ageScreen();
@@ -5948,7 +6096,7 @@ document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.datase
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,[data-act],[data-tab],[data-ptab],[data-scat]');if(!t)return;const d=t.dataset;
  if(e.target===$('#sheet')){closeSheet();return}
- if(tourClick(d)||lpClick(d)||notesClick(d)||remClick(d)||nListenClick(d)||slidesClick(d,t)||dxClick(d))return;
+ if(tourClick(d)||clockClick(d)||lpClick(d)||notesClick(d)||remClick(d)||nListenClick(d)||slidesClick(d,t)||dxClick(d))return;
  if(d.tab){go(d.tab);return}
  if(d.sub){const n=d.sub;D.subs.includes(n)?D.subs=D.subs.filter(x=>x!==n):D.subs.push(n);replan();save();render();return}
  if(d.addall){const l=d.addall==='jhs'?CAT.jhs:d.addall==='core'?SHSCORE:PROG[st.prog]||[];l.forEach(addSub);render();notify('Courses added','Tap any to remove it');return}
@@ -6053,6 +6201,7 @@ document.addEventListener('click',e=>{
   case 'fexit':clearInterval(ftimer);ftimer=null;st.focus=null;st.stage='app';render();break;
   case 'addcls':st.addcls=true;st.ptab='time';render();view.scrollTop=0;break;
   case 'newsem':newSemSheet();break;
+  case 'festtog':D.festive=D.festive===false;save();FEST_DAY='';render();toast(D.festive===false?'Festive looks off':'Festive looks on: StudyFlow dresses up for holidays');break;
   case 'salrem':D.salahRem=D.salahRem===false;save();render();if(D.salahRem!==false)toast('Prayer reminders on: 10 minutes before each prayer');break;
   case 'salics':salahIcs();closeSheet();toast('Tap Add All in Calendar');break;
   case 'newsemgo':newSemGo();break;

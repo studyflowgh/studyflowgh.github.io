@@ -1,6 +1,6 @@
 {
- "version": "2026-12-05",
- "note": "Ghana public holidays (type h) and special days (type s). Edit this file to update every StudyFlow app; est = date not yet announced.",
+ "version": "2026-12-06",
+ "note": "Ghana public holidays (type h) and special days (type s). Edit this file to update every StudyFlow app; est = date not yet announced. Festive looks in the app follow these names and dates.",
  "items": [
   {
    "date": "2026-12-24",
@@ -53,6 +53,13 @@
    "est": true
   },
   {
+   "date": "2027-02-10",
+   "name": "Ash Wednesday",
+   "type": "s",
+   "emoji": "✝️",
+   "msg": "Ash Wednesday: Lent begins today. A good season for focus, discipline and kindness. 💜"
+  },
+  {
    "date": "2027-02-14",
    "name": "Valentine's Day · National Chocolate Day",
    "type": "s",
@@ -80,6 +87,13 @@
    "emoji": "🌙",
    "msg": "Eid Mubarak! 🌙 Wishing you and your family joy and blessings. Enjoy the celebration.",
    "est": true
+  },
+  {
+   "date": "2027-03-21",
+   "name": "Palm Sunday",
+   "type": "s",
+   "emoji": "🌿",
+   "msg": "Happy Palm Sunday! Holy Week begins. Take a calm, prayerful week. 🌿"
   },
   {
    "date": "2027-03-26",
@@ -132,6 +146,14 @@
    "msg": "Happy African Union Day! 🌍 Proudly African. Your education is part of Africa's rise."
   },
   {
+   "date": "2027-06-06",
+   "name": "Islamic New Year (expected)",
+   "type": "s",
+   "emoji": "🌙",
+   "msg": "Happy Islamic New Year! Wishing you a blessed and successful year ahead. 🌙",
+   "est": true
+  },
+  {
    "date": "2027-06-20",
    "name": "Father's Day",
    "type": "s",
@@ -158,6 +180,14 @@
    "type": "s",
    "emoji": "🙌",
    "msg": "Happy International Youth Day! 🙌 The future belongs to young people who learn. That's you."
+  },
+  {
+   "date": "2027-08-15",
+   "name": "Mawlid an-Nabi (expected)",
+   "type": "s",
+   "emoji": "🕌",
+   "msg": "Mawlid an-Nabi: a day to remember the Prophet's birth with peace and gratitude. 🕌",
+   "est": true
   },
   {
    "date": "2027-09-21",
