@@ -2616,6 +2616,11 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nrb-t{min-width:0}.nrb-t b{display:block;font-size:13.5px;font-variant-numeric:tabular-nums}.nrb-t small{display:block;font-size:11.5px;color:#B9B4EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nrb-btn{flex:none;width:38px;height:38px;border-radius:50%;border:0;color:#fff;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}
 .nrb-btn.go{background:linear-gradient(140deg,#7E8BFF,#B467F0);font-size:16px}
+/* Floating, draggable recording bar */
+#nrecbar{transform:translate(-50%,var(--y,0px));touch-action:none;transition:box-shadow .2s;cursor:grab}
+#nrecbar.drag{cursor:grabbing;box-shadow:0 24px 44px -12px rgba(15,10,60,.9),inset 0 0 0 1px rgba(255,255,255,.14)}
+@keyframes nrbin{from{opacity:0;transform:translate(-50%,calc(var(--y,0px) + 16px))}}
+.nrb-grip{display:flex;flex-direction:column;gap:3px;padding:0 2px 0 8px;flex:none}.nrb-grip i{display:block;width:14px;height:2px;border-radius:2px;background:rgba(255,255,255,.35)}
 </style>
 </head>
 <body>
@@ -5372,8 +5377,19 @@ setInterval(()=>{if(NSP.on&&!(st.nv&&st.nv.id===NSP.id&&!st.nv.write)){NSP.on=fa
 function nBar(){const b0=document.getElementById('nrecbar');const show=NREC.rec&&!(st.nv&&st.nv.rec);
   if(!show){b0?.remove();return}
   const who=NREC.kind==='church'?(NREC.course||'Church service'):(NREC.course||NK[NREC.kind][1]);
-  const html=`<button class="nrb-main" data-act="nrecopen"><span class="nrb-dot ${NREC.paused?'p':''}"></span><span class="nrb-t"><b>${NREC.paused?'Paused':'Recording'} · ${nClock(nElapsed())}</b><small>${esc(who)}</small></span></button><button class="nrb-btn" data-act="${NREC.paused?'nrecresume':'nrecpause'}" aria-label="${NREC.paused?'Resume':'Pause'}">${NREC.paused?'▶':'❚❚'}</button><button class="nrb-btn go" data-act="nrecstop" aria-label="Stop and make notes">✓</button>`;
-  if(b0){b0.innerHTML=html;return}const b=document.createElement('div');b.id='nrecbar';b.innerHTML=html;document.body.appendChild(b)}
+  const html=`<span class="nrb-grip" aria-hidden="true"><i></i><i></i></span><button class="nrb-main" data-act="nrecopen"><span class="nrb-dot ${NREC.paused?'p':''}"></span><span class="nrb-t"><b>${NREC.paused?'Paused':'Recording'} · ${nClock(nElapsed())}</b><small>${esc(who)}</small></span></button><button class="nrb-btn" data-act="${NREC.paused?'nrecresume':'nrecpause'}" aria-label="${NREC.paused?'Resume':'Pause'}">${NREC.paused?'▶':'❚❚'}</button><button class="nrb-btn go" data-act="nrecstop" aria-label="Stop and make notes">✓</button>`;
+  if(b0){b0.innerHTML=html;return}const b=document.createElement('div');b.id='nrecbar';b.innerHTML=html;document.body.appendChild(b);nBarDrag(b)}
+// Drag the bar up or down so it never covers what the student is doing. Where it was left is remembered.
+function nBarDrag(b){const lim=()=>{const h=innerHeight;return [-(h-260),0]};
+  const put=y=>{const [lo,hi]=lim();y=Math.max(lo,Math.min(hi,y));b.style.setProperty('--y',y+'px');return y};
+  let y=put(+(localStorage.getItem('sf-nbar-y')||0)),start=0,from=0,moved=false,id=null;
+  b.addEventListener('pointerdown',e=>{id=e.pointerId;start=e.clientY;from=y;moved=false;b.classList.add('drag')});
+  b.addEventListener('pointermove',e=>{if(id!==e.pointerId)return;const d=e.clientY-start;if(!moved&&Math.abs(d)>6){moved=true;try{b.setPointerCapture(id)}catch(_){}}if(moved){y=put(from+d);e.preventDefault()}});
+  const end=e=>{if(id!==e.pointerId)return;id=null;b.classList.remove('drag');if(moved){localStorage.setItem('sf-nbar-y',String(Math.round(y)));b.dataset.dragged='1';setTimeout(()=>delete b.dataset.dragged,250)}};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  // A drag must not count as a tap on the bar's buttons.
+  b.addEventListener('click',e=>{if(b.dataset.dragged){e.stopPropagation();e.preventDefault()}},true);
+  addEventListener('resize',()=>{y=put(y)})}
 
 /* ===================== Smart reminders from notes =====================
    When a note is saved (typed) or made (from a recording), Donxy reads it and finds anything that needs a reminder:
