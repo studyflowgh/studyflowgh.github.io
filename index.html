@@ -2258,6 +2258,10 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .blk.sm .btag{display:none}
 .btag u{text-decoration:none}.blk.sm .btag{display:inline;margin-right:5px}.blk.sm .btag u{display:none}.blk.sm>div{display:flex;align-items:center;gap:4px;min-width:0}.blk.sm b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hcard p{margin:6px 0 0;font-size:13px;line-height:1.45;font-weight:600;opacity:.95}
+.blk.prep{border:1.5px dashed #F2A93B!important}.btag.prep{color:#B4610E}
+.plegend .lp{background:#FFE9CC;border:1.5px dashed #F2A93B}
+.plegend{flex-wrap:wrap;gap:6px 14px}
+.blk.sm>div>span{display:none}
 </style>
 </head>
 <body>
@@ -2377,23 +2381,33 @@ function freeSlots(d){
 // Today's plan is kept as it was this morning, so finishing a session doesn't reshuffle the rest of the day.
 function planDay(d){
   const ds=todayStrOf(d),t=todayStr();
-  if(ds<=t&&D.snap?.[ds])return D.snap[ds];
+  if(ds<=t&&D.snapV===2&&D.snap?.[ds])return D.snap[ds];
   const p=planFresh(d);
-  if(ds===t){D.snap={[t]:p};save()}
+  if(ds===t){D.snap={[t]:p};D.snapV=2;save()}
   return p;
 }
 const replan=()=>{D.snap={}};
+// Class prep: the evening before a class day, 30 minutes for each course taught tomorrow (latest first),
+// so students go to class ready to answer questions on last week's lesson.
+function prepFor(d){const nd=(d+1)%7,[a,b]=d<5?D.hours.wd:D.hours.we,busy=classesOn(d).map(c=>[toM(c.s)-10,toM(c.e)+10]);
+  const tom=[...new Map(classesOn(nd).map(c=>[c.sub,c])).values()].slice(0,3),out=[];let end=b;
+  for(const c of tom){let ok=false;while(end-30>=a){const st=end-30,cl=busy.find(([x,y])=>st<y&&end>x);if(cl){end=Math.min(end-5,cl[0]);continue}
+      out.push({s:st,m:30,sub:c.sub,p:1,at:c.s});end=st-10;ok=true;break}if(!ok)break}
+  return out.reverse()}
 function planFresh(d){
   if(!D.subs.length)return [];
+  const prep=prepFor(d);
   // weaker subjects appear more often
   const pool=[];D.subs.slice().sort((x,y)=>mast(x)-mast(y)).forEach(s=>{const w=1+Math.round((100-mast(s))/40);for(let i=0;i<w;i++)pool.push(s)});
-  const max=d<5?3:4,len=D.sessLen,out=[];let k=d*2;
-  for(const [s,e] of freeSlots(d)){let t=s;
+  const max=Math.max(1,(d<5?3:4)-prep.length),len=D.sessLen,out=[];let k=d*2;
+  // free time minus the prep blocks
+  const slots=[];freeSlots(d).forEach(([s,e])=>{let cur=s;prep.forEach(x=>{if(x.s<e&&x.s+x.m>cur){if(x.s-10>cur)slots.push([cur,x.s-10]);cur=Math.max(cur,x.s+x.m+10)}});if(e>cur)slots.push([cur,e])});
+  for(const [s,e] of slots.filter(([s,e])=>e-s>=30)){let t=s;
     while(t+Math.min(len,30)<=e&&out.length<max){const m=Math.min(len,e-t);let sub=pool[k%pool.length];
       if(out.length&&out[out.length-1].sub===sub)sub=pool[(++k)%pool.length];
       out.push({s:t,m,sub});k++;t+=m+15}
     if(out.length>=max)break}
-  return out;
+  return [...out,...prep].sort((x,y)=>x.s-y.s);
 }
 const classesOn=d=>D.classes.filter(c=>c.d===d).sort((a,b)=>toM(a.s)-toM(b.s));
 function nextSession(){
@@ -2673,11 +2687,11 @@ function planScreen(){
  ${qtOn()?`<button class="qtrow in" data-act="qtopen"><i class="qs"></i><span><b>${D.qt.on?'Quiet time · '+t12s(D.qt.time)+' every day':'Quiet time'}</b><small>${D.qt.on?"Today's verse is ready":'Set a time for a daily '+(isMus()?'Qur\'an':'Bible')+' verse'}</small></span><em>${D.qt.on?'Open':'Set up'}</em></button>`:''}
  <div class="pdates" id="pdates">${Array.from({length:42},(_,k)=>{const dt=new Date(T0.getTime()+k*864e5),ds=todayStr(dt),w=dIdx(dt),h=calOn(ds),m=dt.getDate()===1||k===0?dt.toLocaleDateString('en-GB',{month:'short'}):'';return `<button data-pd="${k}" class="${st.pd===k?'on':''} ${h.some(x=>x.type==='h')?'hol':h.length?'spc':''}">${m?`<i class="pm">${m}</i>`:''}${k===0?'Today':DAYS[w].slice(0,3)}<b>${dt.getDate()}</b>${h.length?`<span class="he">${h[0].emoji}</span>`:classesOn(w).length?'<span class="dt"></span>':'<span class="dt off"></span>'}</button>`}).join('')}</div>
  ${hol.map(x=>`<div class="hcard ${x.type==='h'?'h':'s'} in"><span class="hce">${x.emoji}</span><span><b>${esc(x.name)}</b><small>${x.type==='h'?'Public holiday'+(x.est?' · date to be confirmed':'')+' · lectures may not hold':'Special day'}</small><p>${esc(x.msg)}</p></span></div>`).join('')}
- ${items.length?`<div class="plegend"><span><i class="lc"></i>School class</span><span><i class="ls"></i>Personal study</span></div>`:''}
+ ${items.length?`<div class="plegend"><span><i class="lc"></i>School class</span><span><i class="ls"></i>Personal study</span><span><i class="lp"></i>Class prep</span></div>`:''}
  ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${(h+6)%12||12} ${h+6<12?'AM':'PM'}</div>`).join('')}
   ${today&&nowM>=start&&nowM<=end?`<div class="nowline" style="top:${(nowM-start)*px+8}px"><span>${t12(nowM)}</span></div>`:''}
   ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(40,b.m*px-4),sm=h<50?' sm':'',c=col(b.sub),dn=D.done[selS+'|'+b.s],cur=today&&nowM>=b.s&&nowM<b.s+b.m,past=today&&nowM>=b.s+b.m,st2=(cur?' cur':'')+(past?' past':''),pr=cur?Math.round((nowM-b.s)/b.m*100):0;return b.k==='cls'?`<div class="blk cls${sm}${st2}${isHol?' holc':''}" style="top:${top}px;height:${h}px;--p:${pr};--i:${n}"><div><em class="btag">🎓<u> CLASS</u></em><b>${esc(b.sub)}</b><span>${t12(b.s)} – ${t12(b.s+b.m)}${b.room?' · '+esc(b.room):''}${isHol?' · may not hold':''}</span></div></div>`
-   :`<button class="blk${sm}${st2}" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${c[0]};color:${c[1]};--p:${pr};--i:${n}"><div><em class="btag stu">📖<u> PERSONAL STUDY</u></em><b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>${t12(b.s)} – ${t12(b.s+b.m)}</span></div><span style="font-size:11px;font-weight:800">${cur?`<em class="nowtag">${b.s+b.m-nowM} min left</em>`:b.m+' min'}</span></button>`}).join('')}</div>`
+   :`<button class="blk${sm}${st2}${b.p?' prep':''}" data-focus="${esc(b.sub)}|${b.s}|${b.m}" style="top:${top}px;height:${h}px;background:${b.p?'#FFE9CC':c[0]};color:${b.p?'#A3560C':c[1]};--p:${pr};--i:${n}"><div>${b.p?`<em class="btag prep">📝<u> CLASS PREP · FOR TOMORROW</u></em>`:`<em class="btag stu">📖<u> PERSONAL STUDY</u></em>`}<b style="color:#251D3A">${esc(b.sub)}${dn?' ✓':''}</b><span>${t12(b.s)} – ${t12(b.s+b.m)}${b.p?` · before tomorrow's ${t12(toM(b.at))} class`:''}</span></div><span style="font-size:11px;font-weight:800">${cur?`<em class="nowtag">${b.s+b.m-nowM} min left</em>`:b.m+' min'}</span></button>`}).join('')}</div>`
   :`<div class="card in" style="padding:16px;margin-top:10px"><b>Free day</b><div class="mute" style="font-size:13px">${D.subs.length?'No classes or study planned. Check your study hours in Me.':'Add subjects in Me to get study sessions.'}</div></div>`}`}`}
 setInterval(()=>{if(st.stage==='app'&&st.tab==='plan'&&!st.addcls&&!$('#sheet')?.classList.contains('show')&&!document.hidden){const y=view.scrollTop;render();view.scrollTop=y}},60000);
 function dateOf(d){const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()+(d-dIdx(t)));return t}
@@ -3483,7 +3497,7 @@ function ics(){
   const al=(m)=>L.push('BEGIN:VALARM','ACTION:AUDIO','TRIGGER:'+(m?'-PT'+m+'M':'PT0S'),'END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+title.replace(/[,;]/g,' '),'TRIGGER:'+(m?'-PT'+m+'M':'PT0S'),'END:VALARM');
   al(alarm||5);if(alarm)al(0);else al(0);L.push('END:VEVENT')};
  D.classes.forEach(c=>ev('c'+c.id,c.sub+' (class)',c.d,toM(c.s),toM(c.e),'FREQ=WEEKLY;BYDAY='+BY[c.d],10,c.room?'Room '+c.room:''));
- for(let d=0;d<7;d++)planDay(d).forEach((x,i)=>ev('s'+d+'-'+i+'-'+x.s,'Study: '+x.sub,d,x.s,x.s+x.m,'FREQ=WEEKLY;BYDAY='+BY[d],0,'Open StudyFlow and start focus'));
+ for(let d=0;d<7;d++)planDay(d).forEach((x,i)=>ev('s'+d+'-'+i+'-'+x.s,x.p?'📝 Prep for tomorrow: '+x.sub:'Study: '+x.sub,d,x.s,x.s+x.m,'FREQ=WEEKLY;BYDAY='+BY[d],0,x.p?'30 min revision of last week s lesson so you are ready to answer questions in class':'Open StudyFlow and start focus'));
  // Quiet time: today's verse in the alert itself, for the next 3 weeks.
  if(D.qt.on&&qtOn()){const q=toM(D.qt.time),base=new Date();base.setHours(0,0,0,0);
   for(let k=0;k<21;k++){const day=new Date(base.getTime()+k*864e5),ds=day.getFullYear()+pad(day.getMonth()+1)+pad(day.getDate()),v=QV()[qtIndexFor(Math.floor(Date.UTC(day.getFullYear(),day.getMonth(),day.getDate())/864e5))],tx=(v[1].replace(/[“”]/g,'')+' ('+v[0]+')').replace(/[,;]/g,' ');
@@ -4749,6 +4763,7 @@ function calGreet(){if(st.stage!=='app'||D.adult!==true)return;const ds=todayStr
   Object.keys(D.calG).forEach(k=>{if(k.slice(0,10)<ds.slice(0,8)+'01')delete D.calG[k]})}
 setTimeout(()=>{calRefresh().finally(calGreet)},3000);addEventListener('online',()=>setTimeout(calRefresh,5000));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{calRefresh().finally(calGreet)},1500)});
+if(location.search.includes('dbg=1'))Object.assign(window,{planFresh,prepFor,classesOn,t12,dIdx,calItems});
 
 /* =====================================================================
    RENDER + DOCK
