@@ -2467,9 +2467,9 @@ function freeSlots(d){
 // Today's plan is kept as it was this morning, so finishing a session doesn't reshuffle the rest of the day.
 function planDay(d){
   const ds=todayStrOf(d),t=todayStr();
-  if(ds<=t&&D.snapV===3&&D.snap?.[ds])return D.snap[ds];
+  if(ds<=t&&D.snapV===4&&D.snap?.[ds])return D.snap[ds];
   const p=planFresh(d);
-  if(ds===t){D.snap={[t]:p};D.snapV=3;save()}
+  if(ds===t){D.snap={[t]:p};D.snapV=4;save()}
   return p;
 }
 const replan=()=>{D.snap={}};
