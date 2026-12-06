@@ -2362,6 +2362,28 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nmaking{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .screen.dk .nwrb,.screen.dk .nlist,.screen.dk .nstage,.screen.dk .ntext{background:rgba(255,255,255,.06);box-shadow:none}.screen.dk .ncard+.ncard{border-color:rgba(255,255,255,.07)}
 .nrecb,.nrecb *{text-shadow:none!important}
+/* recording orb: soft blobs that breathe, morph and swell with the voice */
+.norb{--lv:0;position:relative;width:200px;height:200px;display:grid;place-items:center;animation:nfloat 5s ease-in-out infinite alternate}
+@keyframes nfloat{to{transform:translateY(-8px)}}
+.norb>i{position:absolute;pointer-events:none}
+.norb .ob1,.norb .ob2,.norb .ob3{inset:24px;filter:blur(2px);opacity:.85;transform:scale(calc(.92 + var(--lv)*.42));transition:transform .12s linear}
+.norb .ob1{background:linear-gradient(135deg,#7B55F0,#B98BFF);border-radius:58% 42% 55% 45%/45% 55% 45% 55%;animation:nmorph1 7s ease-in-out infinite}
+.norb .ob2{background:linear-gradient(135deg,#E58BF0,#FF9F8A);border-radius:42% 58% 45% 55%/55% 45% 55% 45%;opacity:.55;mix-blend-mode:multiply;animation:nmorph2 9s ease-in-out infinite}
+.norb .ob3{background:linear-gradient(135deg,#4FA3FF,#8E6BFF);border-radius:50% 50% 40% 60%/60% 40% 60% 40%;opacity:.45;mix-blend-mode:screen;animation:nmorph3 11s ease-in-out infinite}
+@keyframes nmorph1{0%,100%{border-radius:58% 42% 55% 45%/45% 55% 45% 55%;rotate:0deg}50%{border-radius:40% 60% 45% 55%/60% 40% 60% 40%;rotate:180deg}}
+@keyframes nmorph2{0%,100%{border-radius:42% 58% 45% 55%/55% 45% 55% 45%;rotate:0deg}50%{border-radius:60% 40% 58% 42%/40% 60% 40% 60%;rotate:-160deg}}
+@keyframes nmorph3{0%,100%{border-radius:50% 50% 40% 60%/60% 40% 60% 40%;rotate:30deg}50%{border-radius:38% 62% 60% 40%/50% 50% 40% 60%;rotate:250deg}}
+.norb .ohalo{inset:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(185,139,255,.45),transparent);filter:blur(10px);transform:scale(calc(1 + var(--lv)*.5));transition:transform .12s linear}
+.norb .odot{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#C9B8FF;box-shadow:0 0 8px #B98BFF;opacity:0;transform:rotate(var(--a)) translateX(70px)}
+.nstage.live .norb .odot{animation:norbit var(--d) linear infinite}
+@keyframes norbit{0%{opacity:0;transform:rotate(var(--a)) translateX(64px) scale(.6)}20%{opacity:.9}100%{opacity:0;transform:rotate(calc(var(--a) + 120deg)) translateX(98px) scale(1)}}
+.nstage:not(.live) .norb .ob1,.nstage:not(.live) .norb .ob2,.nstage:not(.live) .norb .ob3{animation-duration:14s,18s,22s}
+.nstage.paused .norb{animation-play-state:paused}.nstage.paused .norb>i{animation-play-state:paused;opacity:.4}
+.norb .nbig{position:relative;z-index:2;background:rgba(255,255,255,.22)!important;border:1.5px solid rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 10px 24px -10px rgba(60,20,160,.6)!important}
+.nstage.live .norb .nbig{background:rgba(255,255,255,.28)!important}
+.nring{display:none}
+.nlevel{gap:2.5px}.nlevel i{width:3.5px}
+.nstage{padding-top:36px;overflow:visible}.norb{margin:6px 0}
 </style>
 </head>
 <body>
@@ -4726,10 +4748,11 @@ function notesRecorder(){const on=!!NREC.rec,sec=nElapsed();
   return `<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="${on?'nrecstop':'nrecback'}" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">${on?'Recording…':'Record a lesson'}</b><div class="mute" style="font-size:12px">${on?esc(NREC.kind==='church'?(NREC.course||'Church service'):NREC.course||NK[NREC.kind][1]):'Choose what you\'re recording'}</div></div></div>
   ${on?'':`<h2>What is it?</h2>${nChips()}`}
   <div class="nstage in ${on?'live':''} ${NREC.paused?'paused':''}">
-   <div class="nring"><i></i><i></i><i></i><button class="nbig" data-act="${on?(NREC.paused?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(NREC.paused?'Resume':'Pause'):'Start recording'}">${on?(NREC.paused?'▶':'❚❚'):'🎙️'}</button></div>
+   <div class="norb" id="norb"><i class="ob1"></i><i class="ob2"></i><i class="ob3"></i><i class="ohalo"></i>${Array.from({length:8},(_,i)=>`<i class="odot" style="--a:${i*45}deg;--d:${3+i%3}s"></i>`).join('')}
+    <button class="nbig" data-act="${on?(NREC.paused?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(NREC.paused?'Resume':'Pause'):'Start recording'}">${on?(NREC.paused?'▶':'❚❚'):'🎙️'}</button></div>
    <b class="ntime" id="ntime">${on?nClock(sec):'Tap to start'}</b>
-   <div class="nlevel" id="nlevel">${Array.from({length:24},()=>'<i></i>').join('')}</div>
-   <small class="mute">${on?(NREC.paused?'Paused':'Keep StudyFlow open. You can dim the screen, but don\'t lock the phone or switch apps.'):'Put the phone near the speaker. Long lessons are fine.'}</small>
+   <div class="nlevel" id="nlevel">${Array.from({length:28},()=>'<i></i>').join('')}</div>
+   <small class="mute">${on?(NREC.paused?'Paused':IOS?'On iPhone, keep StudyFlow open with the screen on (the screen stays awake for you). Locking the phone pauses the recording.':'Keep StudyFlow open. For screen-off recording, use the StudyFlow Android app.'):'Put the phone near the speaker, face up. Quiet voices are boosted automatically.'}</small>
   </div>
   ${on?`<div class="row" style="gap:8px;margin-top:14px"><button class="pill soft" style="flex:1" data-act="nreccancel">Discard</button><button class="pill" style="flex:2" data-act="nrecstop">✨ Stop and make notes</button></div>`:''}`}
 const nElapsed=()=>NREC.rec?Math.round((NREC.acc+(NREC.paused?0:Date.now()-NREC.t0))/1000):0;
@@ -4738,15 +4761,25 @@ function nMime(){for(const m of ['audio/mp4','audio/ogg;codecs=opus','audio/webm
 async function nStart(){
   if(NREC.kind!=='church'&&!NREC.course){toast('Pick the course first');return}
   if(!navigator.mediaDevices||!window.MediaRecorder){notify('Recording isn\'t available','Update your phone\'s browser, or type your notes instead.');return}
-  try{NREC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch(e){notify('Microphone not allowed','Allow StudyFlow to use the microphone in your phone settings, then try again.');return}
+  try{NREC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000}})}catch(e){notify('Microphone not allowed','Allow StudyFlow to use the microphone in your phone settings, then try again.');return}
   if(NREC.kind==='church')NREC.course=($('#ntitle')?.value||'').trim();
   NREC.id=Date.now();NREC.parts=[];NREC.acc=0;NREC.paused=false;NREC.t0=Date.now();
   try{NREC.lock=await navigator.wakeLock?.request('screen')}catch(e){}
-  try{const ac=new (window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(NREC.stream),an=ac.createAnalyser();an.fftSize=64;src.connect(an);NREC.an={ac,an}}catch(e){}
+  // Quiet or far voices: a gentle boost and a compressor even out the sound before it's saved, so soft speech is still clear.
+  NREC.rstream=NREC.stream;
+  try{const ac=new (window.AudioContext||window.webkitAudioContext)(),src=ac.createMediaStreamSource(NREC.stream),an=ac.createAnalyser();an.fftSize=64;
+    const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=85;
+    const pre=ac.createGain();pre.gain.value=1.8;
+    const comp=ac.createDynamicsCompressor();comp.threshold.value=-46;comp.knee.value=30;comp.ratio.value=8;comp.attack.value=.005;comp.release.value=.25;
+    const post=ac.createGain();post.gain.value=1.6;const dest=ac.createMediaStreamDestination();
+    src.connect(hp);hp.connect(pre);pre.connect(comp);comp.connect(post);post.connect(dest);post.connect(an);
+    if(ac.state==='suspended')await ac.resume();NREC.rstream=dest.stream;NREC.an={ac,an}}catch(e){}
   nPiece();render();
-  NREC.timer=setInterval(()=>{const t=$('#ntime');if(t)t.textContent=nClock(nElapsed());const lv=$('#nlevel');if(lv&&NREC.an&&!NREC.paused){const a=new Uint8Array(NREC.an.an.frequencyBinCount);NREC.an.an.getByteFrequencyData(a);[...lv.children].forEach((b,i)=>{b.style.transform=`scaleY(${.15+Math.min(1,(a[i%a.length]||0)/170)})`})}},120)}
+  NREC.timer=setInterval(()=>{const t=$('#ntime');if(t)t.textContent=nClock(nElapsed());const lv=$('#nlevel'),orb=$('#norb');if(NREC.an&&!NREC.paused){const a=new Uint8Array(NREC.an.an.frequencyBinCount);NREC.an.an.getByteFrequencyData(a);
+    const avg=a.reduce((x,y)=>x+y,0)/a.length/140;NREC.lv=(NREC.lv||0)*.6+Math.min(1,avg)*.4;if(orb)orb.style.setProperty('--lv',NREC.lv.toFixed(3));
+    if(lv)[...lv.children].forEach((b,i)=>{b.style.transform=`scaleY(${.12+Math.min(1,(a[(i*3)%a.length]||0)/160)})`})}else if(orb)orb.style.setProperty('--lv','0')},90)}
 // One recorder per 20-minute piece; each piece is saved as soon as it ends.
-function nPiece(){const mime=nMime(),r=new MediaRecorder(NREC.stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000}),bits=[],k=NREC.parts.length;
+function nPiece(){const mime=nMime(),r=new MediaRecorder(NREC.rstream||NREC.stream,mime?{mimeType:mime,audioBitsPerSecond:64000}:{audioBitsPerSecond:64000}),bits=[],k=NREC.parts.length;
   r.ondataavailable=e=>{if(e.data&&e.data.size)bits.push(e.data)};
   r.onstop=async()=>{if(!bits.length)return;const b=new Blob(bits,{type:(r.mimeType||mime||'audio/mp4').split(';')[0]}),key='nrec-'+NREC.id+'-'+k;await slPut(key,b);NREC.parts[k]=key;if(NREC.done&&NREC.parts.filter(Boolean).length===NREC.want)nFinish()};
   r.start(10000);NREC.rec=r;clearTimeout(NREC.chunk);NREC.chunk=setTimeout(()=>{if(NREC.rec===r&&!NREC.paused){NREC.parts.length=k+1;r.stop();nPiece()}},NCHUNK)}
@@ -4802,7 +4835,7 @@ ${x.kind==='church'?`Use these Markdown headings, only when they have content:
 ## Announcements (venue or time changes, things to bring, reading)
 ## Exam hints (anything said like "this will come in the exam" or stressed many times)
 ## Questions asked in class`}
-Rules: accurate and specific; plain English; maths in Unicode (x², √, π), no LaTeX. If part of it is unclear, write "(unclear in the recording)". Ghanaian English and local words are fine: keep their meaning.
+Listen very carefully: the speaker may be far from the phone, speak softly or have a strong accent, and there may be background noise. Use the course topic to work out technical words and names correctly. Rules: accurate and specific; plain English; maths in Unicode (x², √, π), no LaTeX. If part of it is unclear, write "(unclear in the recording)". Ghanaian English and local words are fine: keep their meaning.
 If there is no real speech (silence, music only, noise), reply only: NO_LESSON
 At the very end add this block (use [] when there are none). Today is ${today}; turn words like "next Monday" into a date:
 \`\`\`tasks
