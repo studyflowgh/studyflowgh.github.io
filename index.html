@@ -2604,6 +2604,18 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .nlbar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}.nlbar i{display:block;height:100%;background:linear-gradient(90deg,#6FE7FF,#B467F0);transition:width .4s}
 .nlctl{display:flex;gap:4px;flex:none}.nlctl button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#DCD8FF;font-size:12px;font-family:inherit}
 .nlctl .nlr{width:auto;padding:0 9px;font-weight:800;font-size:12px}
+/* Leave the recorder while it records */
+.nmin{position:absolute!important;top:14px;left:14px;z-index:3!important;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;color:#E9E6FF;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.nstage.live{margin-bottom:110px}
+#nrecbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:60;width:min(420px,calc(100% - 28px));display:flex;align-items:center;gap:6px;padding:6px;border-radius:99px;
+  background:radial-gradient(140% 200% at 0% 0%,#2A2980 0%,#0F0E33 70%);box-shadow:0 16px 34px -12px rgba(15,10,60,.8),inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;animation:nrbin .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes nrbin{from{opacity:0;transform:translate(-50%,16px)}}
+#nrecbar *{text-shadow:none!important}
+.nrb-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:none;color:#fff;text-align:left;padding:4px 6px;font-family:inherit}
+.nrb-dot{width:10px;height:10px;border-radius:50%;background:#FF5C7A;flex:none;margin-left:6px;animation:nrecdot 1.6s ease-out infinite}.nrb-dot.p{background:#FFC857;animation:none}
+.nrb-t{min-width:0}.nrb-t b{display:block;font-size:13.5px;font-variant-numeric:tabular-nums}.nrb-t small{display:block;font-size:11.5px;color:#B9B4EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nrb-btn{flex:none;width:38px;height:38px;border-radius:50%;border:0;color:#fff;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}
+.nrb-btn.go{background:linear-gradient(140deg,#7E8BFF,#B467F0);font-size:16px}
 </style>
 </head>
 <body>
@@ -5008,12 +5020,13 @@ function notesRecorder(){const on=!!NREC.rec,sec=nElapsed(),ps=NREC.paused;
   return `${on?'':`<div class="row" style="gap:12px;margin-top:4px"><button class="ibtn" data-act="nrecback" aria-label="Back">${ic('back',18)}</button><div style="flex:1"><b style="font-size:17px">Record a lesson</b><div class="mute" style="font-size:12px">Choose what it is, then tap Donxy</div></div></div><h2>What is it?</h2>${nChips()}`}
   <div class="nstage dark in ${on?'live':''} ${ps?'paused':''}">
    <i class="nau a1"></i><i class="nau a2"></i><i class="ngrain"></i>
+   ${on?'<button class="nmin" data-act="nrecmin" aria-label="Keep recording and use StudyFlow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>':''}
    <div class="ntop">${on?`<span class="nst"><i></i>${ps?'Paused':'Listening'}</span><span class="nwho">${who}</span>`:`<span class="nst idle"><i></i>Ready</span><span class="nwho">Donxy will listen and write your notes</span>`}</div>
    <div class="nsph" id="norb"><canvas id="nsph" aria-hidden="true"></canvas>
     <button class="nface" data-act="${on?(ps?'nrecresume':'nrecpause'):'nrecstart'}" aria-label="${on?(ps?'Resume':'Pause'):'Start recording'}"><span class="nring2"></span><span class="nfx">${DONXY()}</span></button></div>
    <span class="nfoc">🎯 Main-speaker focus on</span>
    <b class="ntime" id="ntime">${on?nClock(sec):'00:00'}</b>
-   <small class="nhint">${on?(ps?'Tap Donxy to carry on':IOS?'Keep StudyFlow open with the screen on. Locking the phone pauses the recording.':'Keep StudyFlow open. For screen-off recording, use the StudyFlow Android app.'):'Tap Donxy to start · put the phone near the main speaker, face up'}</small>
+   <small class="nhint">${on?(ps?'Tap Donxy to carry on':IOS?'Tap ⌄ to use StudyFlow while it records. Keep the screen on: locking the phone pauses it.':'Tap ⌄ to use StudyFlow while it records. For screen-off recording, use the Android app.'):'Tap Donxy to start · put the phone near the main speaker, face up'}</small>
    ${on?`<div class="nctl"><button data-act="nreccancel" aria-label="Discard"><span>${ic('close',18)}</span><em>Discard</em></button>
      <button class="mid" data-act="${ps?'nrecresume':'nrecpause'}" aria-label="${ps?'Resume':'Pause'}"><span>${ps?'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/></svg>'}</span><em>${ps?'Resume':'Pause'}</em></button>
      <button class="go" data-act="nrecstop" aria-label="Stop and make notes"><span><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><em>Make notes</em></button></div>`:''}
@@ -5052,7 +5065,7 @@ async function nStart(){
     tail.connect(pre);pre.connect(comp);comp.connect(post);post.connect(dest);post.connect(an);
     if(ac.state==='suspended')await ac.resume();NREC.rstream=dest.stream;NREC.an={ac,an}}catch(e){}
   nPiece();render();
-  NREC.timer=setInterval(()=>{const t=$('#ntime');if(t)t.textContent=nClock(nElapsed());const pb=document.querySelector('.npill.rec b');if(pb)pb.textContent=nClock(nElapsed());const lv=$('#nlevel'),orb=$('#norb');if(NREC.an&&!NREC.paused){const a=new Uint8Array(NREC.an.an.frequencyBinCount);NREC.an.an.getByteFrequencyData(a);
+  NREC.timer=setInterval(()=>{const t=$('#ntime');if(t)t.textContent=nClock(nElapsed());nBar();const pb=document.querySelector('.npill.rec b');if(pb)pb.textContent=nClock(nElapsed());const lv=$('#nlevel'),orb=$('#norb');if(NREC.an&&!NREC.paused){const a=new Uint8Array(NREC.an.an.frequencyBinCount);NREC.an.an.getByteFrequencyData(a);
     const avg=a.reduce((x,y)=>x+y,0)/a.length/140;NREC.lv=(NREC.lv||0)*.6+Math.min(1,avg)*.4;if(orb)orb.style.setProperty('--lv',NREC.lv.toFixed(3));
     if(lv)[...lv.children].forEach((b,i)=>{b.style.transform=`scaleY(${.12+Math.min(1,(a[(i*3)%a.length]||0)/160)})`})}else if(orb)orb.style.setProperty('--lv','0')},90)}
 // One recorder per 20-minute piece; each piece is saved as soon as it ends.
@@ -5060,7 +5073,7 @@ function nPiece(){const mime=nMime(),r=new MediaRecorder(NREC.rstream||NREC.stre
   r.ondataavailable=e=>{if(e.data&&e.data.size)bits.push(e.data)};
   r.onstop=async()=>{if(!bits.length)return;const b=new Blob(bits,{type:(r.mimeType||mime||'audio/mp4').split(';')[0]}),key='nrec-'+NREC.id+'-'+k;await slPut(key,b);NREC.parts[k]=key;if(NREC.done&&NREC.parts.filter(Boolean).length===NREC.want)nFinish()};
   r.start(10000);NREC.rec=r;clearTimeout(NREC.chunk);NREC.chunk=setTimeout(()=>{if(NREC.rec===r&&!NREC.paused){NREC.parts.length=k+1;r.stop();nPiece()}},NCHUNK)}
-function nStop(save){const r=NREC.rec;if(!r)return;clearTimeout(NREC.chunk);clearInterval(NREC.timer);const dur=nElapsed();
+function nStop(save){const r=NREC.rec;if(!r)return;clearTimeout(NREC.chunk);clearInterval(NREC.timer);document.getElementById('nrecbar')?.remove();const dur=nElapsed();
   NREC.done=save;NREC.dur=dur;NREC.want=NREC.parts.length+(r.state!=='inactive'?1:0);
   if(r.state!=='inactive')r.stop();else if(save)nFinish();
   NREC.stream&&NREC.stream.getTracks().forEach(t=>t.stop());try{NREC.an&&NREC.an.ac.close()}catch(e){}try{NREC.lock&&NREC.lock.release()}catch(e){}
@@ -5237,6 +5250,8 @@ function notesClick(d){
     case 'nrec':case 'nrec2':D.notesSeen=true;save();closeSheet();NREC.kind='class';NREC.course=nowClass()||'';st.nv={rec:true};st.tab='home';st.stage='app';render();view.scrollTop=0;return true;
     case 'nwrite':NREC.kind='class';NREC.course=nowClass()||'';st.nv={write:true};render();return true;
     case 'nrecback':st.nv={};render();return true;
+    case 'nrecmin':st.nv=null;st.tab='home';render();nBar();view.scrollTop=0;toast('Still recording. Tap the bar to come back.');return true;
+    case 'nrecopen':st.nv={rec:true};st.tab='home';st.stage='app';render();nBar();view.scrollTop=0;return true;
     case 'nrecstart':nStart();return true;
     case 'nrecpause':if(NREC.rec&&NREC.rec.state==='recording'){NREC.rec.pause();NREC.acc+=Date.now()-NREC.t0;NREC.paused=true;render()}return true;
     case 'nrecresume':if(NREC.rec&&NREC.rec.state==='paused'){NREC.rec.resume();NREC.t0=Date.now();NREC.paused=false;render()}return true;
@@ -5351,6 +5366,14 @@ function nListenClick(d){const x=st.nv&&D.notes.find(n=>n.id===st.nv.id);if(!x)r
   return false}
 // Stop reading when leaving the note.
 setInterval(()=>{if(NSP.on&&!(st.nv&&st.nv.id===NSP.id&&!st.nv.write)){NSP.on=false;speechSynthesis.cancel()}},800);
+
+/* While recording, students can leave the recorder and use StudyFlow: a small floating bar shows the time,
+   lets them pause, and opens the recorder again with one tap. */
+function nBar(){const b0=document.getElementById('nrecbar');const show=NREC.rec&&!(st.nv&&st.nv.rec);
+  if(!show){b0?.remove();return}
+  const who=NREC.kind==='church'?(NREC.course||'Church service'):(NREC.course||NK[NREC.kind][1]);
+  const html=`<button class="nrb-main" data-act="nrecopen"><span class="nrb-dot ${NREC.paused?'p':''}"></span><span class="nrb-t"><b>${NREC.paused?'Paused':'Recording'} · ${nClock(nElapsed())}</b><small>${esc(who)}</small></span></button><button class="nrb-btn" data-act="${NREC.paused?'nrecresume':'nrecpause'}" aria-label="${NREC.paused?'Resume':'Pause'}">${NREC.paused?'▶':'❚❚'}</button><button class="nrb-btn go" data-act="nrecstop" aria-label="Stop and make notes">✓</button>`;
+  if(b0){b0.innerHTML=html;return}const b=document.createElement('div');b.id='nrecbar';b.innerHTML=html;document.body.appendChild(b)}
 
 /* ===================== Smart reminders from notes =====================
    When a note is saved (typed) or made (from a recording), Donxy reads it and finds anything that needs a reminder:
@@ -5746,7 +5769,7 @@ function render(){if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('l
  view.innerHTML=(st.stage==='focus'||st.stage==='intro')?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'');
  if(st.meSheet&&MESHEET[st.meSheet]&&$('#sheet').classList.contains('show'))$('#sheetBody').innerHTML='<div class="grab"></div>'+MESHEET[st.meSheet]();countUp(view)}
 function go(t,...r){if(t!=='donxy'&&st.pf)pfSet(null);return go0(t,...r)}
-function go0(tab){st.sv=null;if(!NREC.rec)st.nv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
+function go0(tab){st.sv=null;st.nv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
 
 /* =====================================================================
    EVENTS
