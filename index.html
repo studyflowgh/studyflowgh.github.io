@@ -2664,6 +2664,10 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .rring.sal{background:linear-gradient(140deg,#3CC79A,#2E8BD8);box-shadow:0 14px 30px -10px rgba(40,160,140,.7)}
 .rring.sal::before,.rring.sal::after{border-color:rgba(60,200,160,.5)}
 .rring.sal+small{color:#1E9E78!important}
+.salrow{display:flex;align-items:center;gap:4px;margin:10px 0 2px;padding:8px 10px;border-radius:16px;background:linear-gradient(135deg,rgba(60,199,154,.10),rgba(46,139,216,.08));overflow-x:auto;scrollbar-width:none}
+.salrow::-webkit-scrollbar{display:none}.salrow>span:first-child{font-size:16px;margin-right:4px}
+.salrow>span:not(:first-child){flex:1;min-width:56px;text-align:center;font-size:11.5px;color:var(--mute);font-weight:600;line-height:1.25;padding:4px 2px;border-radius:10px}
+.salrow b{display:block;font-size:12px;color:var(--ink)}.salrow .nx{background:rgba(60,199,154,.16)}.salrow .nx b{color:#1E9E78}
 </style>
 </head>
 <body>
@@ -3123,7 +3127,7 @@ function planScreen(){
  if(st.pd==null)st.pd=0;const T0=new Date();T0.setHours(0,0,0,0);const sel=new Date(T0.getTime()+st.pd*864e5),d=dIdx(sel),selS=todayStr(sel),start=6*60,end=23*60,px=1.1;
  const items=[...classesOn(d).map(c=>({k:'cls',s:toM(c.s),m:toM(c.e)-toM(c.s),sub:c.sub,room:c.room})),...(st.pd===0?planDay(d):planFresh(d)).map(x=>({k:'stu',...x}))];
  const today=st.pd===0,nowM=new Date().getHours()*60+new Date().getMinutes(),hol=calOn(selS),isHol=hol.some(x=>x.type==='h');
- const pray=D.faith==='muslim'&&(D.salah||'all')==='all'?Object.entries(salahTimes(sel)).filter(([,v])=>v>=start&&v<end):[];
+ const all5=D.faith==='muslim'?Object.entries(salahTimes(sel)):[],pray=(D.salah||'all')==='all'?all5.filter(([,v])=>v>=start&&v<end):[];
  return `<div class="row" style="justify-content:space-between;margin-top:4px"><div><div class="mute" style="font-weight:700">${st.pd===0?'Today':sel.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div><h1>Plan</h1></div><div class="row" style="gap:8px"><button class="pill sm pfocus" data-act="quickfocus" aria-label="Start a focus session"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 1.6M9.5 2.5h5"/></svg> Focus</button><button class="pill sm" data-act="${st.ptab==='tasks'?'addtask':'addcls'}">${ic('plus',14)} ${st.ptab==='tasks'?'Task':'Class'}</button></div></div>
  <div class="seg" style="margin:10px 0 2px">${[['time','Timetable'],['tasks','Tasks and deadlines']].map(([k,n])=>`<span class="${st.ptab===k?'on':''}" data-ptab="${k}" role="button" tabindex="0">${n}</span>`).join('')}</div>
  ${st.ptab==='tasks'?tasksView():`
@@ -3132,6 +3136,7 @@ function planScreen(){
  <div class="pdates" id="pdates">${Array.from({length:42},(_,k)=>{const dt=new Date(T0.getTime()+k*864e5),ds=todayStr(dt),w=dIdx(dt),h=calOn(ds),m=dt.getDate()===1||k===0?dt.toLocaleDateString('en-GB',{month:'short'}):'';return `<button data-pd="${k}" class="${st.pd===k?'on':''} ${h.some(x=>x.type==='h')?'hol':h.length?'spc':''}">${m?`<i class="pm">${m}</i>`:''}${k===0?'Today':DAYS[w].slice(0,3)}<b>${dt.getDate()}</b>${h.length?`<span class="he">${h[0].emoji}</span>`:classesOn(w).length?'<span class="dt"></span>':'<span class="dt off"></span>'}</button>`}).join('')}</div>
  ${hol.map(x=>`<div class="hcard ${x.type==='h'?'h':'s'} in"><span class="hce">${x.emoji}</span><span><b>${esc(x.name)}</b><small>${x.type==='h'?'Public holiday'+(x.est?' · date to be confirmed':'')+' · lectures may not hold':'Special day'}</small><p>${esc(x.msg)}</p></span></div>`).join('')}
  ${items.length?`<div class="plegend"><span><i class="lc"></i>School class</span><span><i class="ls"></i>Personal study</span><span><i class="lp"></i>Class prep</span></div>`:''}
+ ${all5.length?`<div class="salrow in"><span>🕌</span>${all5.map(([k,v])=>`<span class="${nowM<v&&today?'nx':''}"><b>${SALAH_N[k]}</b>${t12(v)}</span>`).join('')}</div>`:''}
  ${items.length?`<div class="tl" style="height:${(end-start)*px+10}px">${Array.from({length:17},(_,h)=>`<div class="hr" style="top:${h*60*px}px">${(h+6)%12||12} ${h+6<12?'AM':'PM'}</div>`).join('')}${pray.map(([k,v])=>`<div class="pband" style="top:${(v-5-start)*px+8}px;height:${30*px}px"><span>🕌 ${SALAH_N[k]} · ${t12(v)}</span></div>`).join('')}
   ${today&&nowM>=start&&nowM<=end?`<div class="nowline" style="top:${(nowM-start)*px+8}px"><span>${t12(nowM)}</span></div>`:''}
   ${items.map((b,n)=>{const top=(b.s-start)*px+8,h=Math.max(40,b.m*px-4),sm=h<50?' sm':'',c=col(b.sub),dn=D.done[selS+'|'+b.s],cur=today&&nowM>=b.s&&nowM<b.s+b.m,past=today&&nowM>=b.s+b.m,st2=(cur?' cur':'')+(past?' past':''),pr=cur?Math.round((nowM-b.s)/b.m*100):0;return b.k==='cls'?`<div class="blk cls${sm}${st2}${isHol?' holc':''}" style="top:${top}px;height:${h}px;--p:${pr};--i:${n}"><div><em class="btag">🎓<u> CLASS</u></em><b>${esc(b.sub)}</b><span>${t12(b.s)} – ${t12(b.s+b.m)}${b.room?' · '+esc(b.room):''}${isHol?' · may not hold':''}</span></div></div>`
