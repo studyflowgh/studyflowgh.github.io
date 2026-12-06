@@ -5035,15 +5035,16 @@ const NA={id:0,urls:null};
 function nPrompt(x,k,n){const when=nWhen(x),today=todayStr();
   const what=x.kind==='church'?'a church service or sermon':x.kind==='other'?'a talk or meeting':`a university ${x.kind==='study'?'study session':'lecture'} for the course "${x.course}"`;
   return `You are Donxy, a study assistant for university students in Ghana. Listen to this recording of ${what}, recorded ${when}.${n>1?` This is part ${k+1} of ${n}.`:''}
-Write clear notes the student can revise from. Do NOT transcribe word for word: capture what matters.
+Write DETAILED, complete study notes the student can revise from without the recording. Do NOT transcribe word for word, but do NOT summarise briefly either: cover EVERYTHING that was taught, in the order it was taught.
+Depth: explain every point in full sentences (what it is, why it matters, how it works), not just a few words. Keep every sub-topic, every definition, formula, step, list, example, story or illustration the speaker used, and any numbers, names and dates. Work through examples step by step as they were explained. Add short clarifying words where the speaker was unclear, without inventing facts. As a guide, aim for roughly 350 to 600 words for every 10 minutes of real teaching; long, rich lessons should give long notes.
 ${x.kind==='church'?`Use these Markdown headings, only when they have content:
 ## In short (2 or 3 sentences: the main message)
 ## Scriptures read (book chapter:verse, as said)
-## Key points
+## Key points (each point explained fully, with the illustrations and stories used)
 ## How to apply it
 ## Announcements (events, dates, meetings)`:`Use these Markdown headings, only when they have content:
 ## In short (2 or 3 sentences: what the lesson was about)
-## Key points (grouped under ### sub-topics; explain each point in a short line or two)
+## Key points (grouped under ### sub-topics in lesson order; explain each point fully in 2 to 5 sentences or detailed bullets)
 ## Definitions and formulas
 ## Examples given
 ## Assignments and deadlines (homework, projects, tests, quizzes, exams; with the due date as said)
@@ -5058,7 +5059,7 @@ At the very end add this block (use [] when there are none). Today is ${today}; 
 \`\`\``}
 async function nAsk(parts,sys){await dxSdk();let last=null;
   for(const name of SL_MODELS){if(DX_COOL[name]>Date.now())continue;
-    try{const gc={temperature:0.2,maxOutputTokens:12000};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
+    try{const gc={temperature:0.2,maxOutputTokens:24000};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
       const t=(await DX.sdk.getGenerativeModel(DX.ai,{model:name,systemInstruction:sys,generationConfig:gc},{timeout:240000}).generateContent(parts)).response.text();if(t&&t.trim())return t.trim()}
     catch(e){last=e;if(/quota|429|resource_exhausted/i.test(String(e.message)))DX_COOL[name]=Date.now()+jitter(60000);if(!DX.noThink&&/thinking/i.test(String(e.message)))DX.noThink=true}}
   throw last||new Error('Donxy is very busy right now.')}
@@ -5075,7 +5076,7 @@ async function notesMake(){if(nBusy||!navigator.onLine)return;const x=D.notes.fi
     if(!real.length){x.status='empty';save();nRefresh();return}
     let out=real.length===1?nSplit(real[0]):null;
     if(!out){const all=real.map(p=>nSplit(p));
-      const merged=await nAsk([{text:all.map((p,i)=>`--- PART ${i+1} ---\n${p.md}`).join('\n\n')}],`You join notes written from parts of one ${x.kind==='church'?'church service':'lecture'} into ONE clean set of notes with the same Markdown headings. Keep every key point, assignment, deadline, announcement and exam hint; remove repeats; keep the order of the lesson. Reply with the notes only.`);
+      const merged=await nAsk([{text:all.map((p,i)=>`--- PART ${i+1} ---\n${p.md}`).join('\n\n')}],`You join notes written from parts of one ${x.kind==='church'?'church service':'lecture'} into ONE clean set of notes with the same Markdown headings. Keep ALL the detail: every explanation, example, definition, assignment, deadline, announcement and exam hint. Only remove exact repeats where parts overlap; never shorten or summarise. Keep the order of the lesson. Reply with the notes only.`);
       out={md:merged.replace(/```tasks[\s\S]*?```/,'').trim(),tasks:all.flatMap(p=>p.tasks).filter((t,i,a)=>a.findIndex(y=>y.title.toLowerCase()===t.title.toLowerCase())===i)}}
     x.md=`# ${nTitle(x)}\n*${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}*\n\n`+out.md.replace(/^#\s+.*\n+/,'');x.tasks=out.tasks;x.status='ready';delete x.pieces;save();nRefresh();
     notify('📝 Your notes are ready',nTitle(x)+(x.tasks.length?` · ${x.tasks.length} assignment${x.tasks.length>1?'s':''} found`:''))}
