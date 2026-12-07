@@ -3685,6 +3685,22 @@ function pfSet(f){st.pf=f||null;let el=$('#dqprev');
   const img=f.type.startsWith('image/');el.innerHTML=`${img?`<img src="${URL.createObjectURL(f)}" alt="">`:`<span class="pfdoc">📄</span>`}<div><b>${esc(f.name||'Photo')}</b><small>Add a message, or just tap send</small></div><button data-act="pfclear" aria-label="Remove attachment">✕</button>`;
   const q=$('#dq');if(q){q.dataset.ph=q.placeholder;q.placeholder=img?'Add a message about this photo…':'Add a message about this file…'}}
 function dxSend(v){const f=st.pf;if(!f&&!String(v||'').trim())return;pfSet(null);dxAsk(v,f)}
+/* Instant answers for "who are you", "who made you", greetings and thanks: no internet or AI needed, so they work
+   even when Donxy is busy or offline, and they never name what powers Donxy. */
+const DXQ_DEV=/\bwho\s+(made|created|built|developed|designed|owns)\s+(you|u|this( app)?|studyflow|the app|donxy)\b|\bwho('?s| is)\s+(the|your|studyflow'?s?)\s+(developer|creator|maker|founder|owner)\b|\b(developer|creator) of (studyflow|this app|you)\b/i;
+const DXQ_WHO=/^(hey |hi |hello )?(donxy[, ]*)?(who|what)\s+(are|r)\s+(you|u)(\s+exactly)?[\s?!.]*$|\bwhat('?s| is)\s+your\s+name\b|\bare\s+(you|u)\s+(an?\s+)?(ai|a\.i\.?|robot|bot|human|real|person|chat\s*gpt|gpt|gemini|claude|bard|copilot|llama|grok|deepseek|google|openai|meta)\b|\b(which|what)\s+(ai|model|llm|language model|chatbot|bot)\s+(are|r)\s+(you|u)\b|\bwho\s+(trained|powers?|runs)\s+(you|u)\b|\bwhat\s+(powers|runs)\s+(you|u)\b|\bwhat\s+(model|ai)\s+(do you use|powers you|is behind you)\b|\bintroduce\s+yourself\b|\btell me about yourself\b/i;
+const DXQ_HI=/^(hi+|hello+|hey+|hiya|yo|howdy|good\s+(morning|afternoon|evening|day)|morning|evening|how\s+are\s+(you|u)(\s+doing)?(\s+today)?|how('?s| is)\s+it\s+going|what'?s\s+up|sup)(\s+donxy)?[\s!.?😊👋🙂]*$/i;
+const DXQ_TY=/^(thanks+|thank\s+(you|u)|thx|ty|tnx|thanks\s+a\s+lot|thank\s+you\s+so\s+much|thanks\s+so\s+much)(\s+donxy)?[\s!.🙏😊❤️]*$/i;
+function dxQuick(t){t=String(t||'').trim();if(t.length>90)return null;
+  const nm=(D.name||'').split(/\s+/)[0],hi=nm?`, ${nm}`:'';
+  const can='I can explain any topic step by step, quiz you, make flashcards, write detailed notes from your class recordings and slides, and help you plan your week.';
+  if(DXQ_DEV.test(t))return{t:'StudyFlow was created by Edward Arthur Frimpong, popularly known as Donxy, and yes, I carry his nickname 😊 He is an app developer, graphic designer and entrepreneur who builds apps that make student life easier. Here are his details if you\'d like to reach him.',dev:1};
+  if(DXQ_WHO.test(t)){const asked=/\b(ai|model|llm|gpt|chat\s*gpt|gemini|claude|bard|copilot|llama|grok|deepseek|google|openai|meta|trained|powers?|runs|bot|robot|human|real|person)\b/i.test(t);
+    return{t:(asked?`${nm?'Hi '+nm+'! ':''}I'm Donxy, StudyFlow's own AI study companion 🤖✨ I can't share the technical details of how I'm built, but I'm here for your studies.`:`${nm?'Hi '+nm+'! ':''}I'm Donxy, your AI study companion in StudyFlow 🤖✨`)+` ${can}\n\nWhat are we working on today?`}}
+  if(DXQ_HI.test(t)){const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+    return{t:/how/i.test(t)?`I'm doing great${hi}, thanks for asking! 😊 Ready when you are. What would you like to study?`:`${g}${hi}! 👋 What would you like to work on today? I can explain a topic, quiz you or make flashcards.`}}
+  if(DXQ_TY.test(t))return{t:`You're welcome${hi}! 😊 Anything else you'd like help with?`};
+  return null}
 async function dxAsk(text,file){
   text=(text||'').trim();{const r=redact(text);if(r.hid){text=r.t;setTimeout(()=>notify('Kept private','StudyFlow hid a password, PIN or card number before sending. Please never share those.'),300)}}if(file&&!text)text=file.type.startsWith('image/')?FILE_SAY_IMG:FILE_SAY_DOC;
   if(!text)return;
@@ -3692,13 +3708,14 @@ async function dxAsk(text,file){
   const att=file?{name:file.name||'Photo',type:file.type,url:file.type.startsWith('image/')?URL.createObjectURL(file):null}:null;
   const msg=['me',text];msg.att=att;msg.file=file||null;st.chat.push(msg);
   if(DX_CARE.test(text)){const r=['ai',esc(DX_CARE_REPLY)];r.sys=1;st.chat.push(r);render();scrollChat();return}
+  if(!file){const q=dxQuick(text);if(q){const r=['ai',q.t];if(q.dev)r.dev=1;r.q=text;st.chat.push(r);render();scrollChat();chatStore();return}}
   if(!navigator.onLine){msg.pending=1;const r=['ai','You\'re offline right now. I\'ve saved your question and I\'ll answer it as soon as you\'re back online.'];r.sys=1;st.chat.push(r);render();scrollChat();return}
   await dxAnswer(msg);
 }
 // When Donxy is busy (Google's shared allowance is full), wait quietly and try the same question again by itself.
 function dxBusyWait(){const now=Date.now(),c=DX_MODELS.map(m=>DX_COOL[m]||0).filter(t=>t>now);return c.length===DX_MODELS.length?Math.min(...c)-now:0}
 function dxAutoRetry(msg,i){if(msg.retried>=2)return false;msg.retried=(msg.retried||0)+1;const wait=Math.max(8000,dxBusyWait()||30000)+1500;
-  st.chat[i][1]=`Donxy has a lot of questions right now. I'll try again by myself in about ${Math.ceil(wait/1000)} seconds, so you don't need to ask again.`;st.chat[i].sys=1;st.chat[i].wait=1;
+  st.chat[i][1]=`I'm getting a lot of questions right now. I'll try again by myself in about ${Math.ceil(wait/1000)} seconds, so you don't need to ask again.`;st.chat[i].sys=1;st.chat[i].wait=1;
   setTimeout(()=>{const k=st.chat.indexOf(st.chat[i]);if(k<0||!st.chat[k].wait||st.chat[st.chat.length-1]!==st.chat[k])return;st.chat.splice(k,1);for(const x of DX_MODELS)if(DX_COOL[x]<=Date.now()+2000)delete DX_COOL[x];dxAnswer(msg)},wait);return true}
 async function dxFlush(){for(const m of st.chat.filter(x=>x.pending)){m.pending=0;await dxAnswer(m)}}
 async function dxAnswer(msg){
