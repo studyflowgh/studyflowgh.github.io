@@ -2756,6 +2756,16 @@ html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 .screen.dk .dxlinks a{background:rgba(255,255,255,.06)}
 .screen.dk .lki{background:rgba(255,255,255,.9)}
 .screen.dk .lkt b{color:#B7A8FF}.screen.dk .lkt i{color:#A9A3D6}
+
+/* No AI (Senior High School, or under 18): hide every Donxy entry point */
+.noai .fabw,.noai [data-tab="donxy"],.noai .askrow .ask,.noai .qzcard,.noai [data-act="qzpick"],.noai [data-mquiz],.noai .lx-qz,
+.noai [data-act="askdx"],.noai [data-act="nrec2"],.noai [data-act="nrec"],.noai .nch.rec,.noai [data-act="slup"],.noai [data-act="slopen2"],
+.noai [data-mes="dxs"],.noai [data-mes="mem"],.noai [data-act="ttup"],.noai .ttup,.noai [data-act="nask"],.noai [data-act="ntidy"],
+.noai [data-act="nundo"],.noai .nban,.noai [data-hq],.noai [data-dxcard]{display:none!important}
+.noai .askrow{justify-content:flex-start}
+.noai .nchoose{grid-template-columns:1fr!important}
+.lvl{width:100%;text-align:left;margin-top:12px;padding:18px;display:flex;gap:14px;align-items:center}
+.lvl .lvi{font-size:28px;flex:none}.lvl b{display:block;font-size:16px}.lvl small{display:block;color:var(--mute,#6B6790);font-size:13px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -2829,6 +2839,7 @@ function save(){if(WIPING)return;try{localStorage.setItem(KEY,JSON.stringify(D))
 try{navigator.storage?.persist?.()}catch(e){}
 
 /* ---------- screen state (not saved) ---------- */
+if(D.adult===true&&!D.level)D.level='uni';
 const st={stage:D.setupDone?'app':(D.name?'setup':(D.introSeen?'name':'intro')),ob:0,obDir:'fr',dmode:null,chat:[],typing:false,tab:'home',sstep:0,day:dIdx(new Date()),ptab:'time',
   scat:'shs',prog:null,ttDays:[0],focus:null,learnF:'All'};
 // iPhone in Safari, not set up yet: show the 2-minute setup video first (setup should happen in the Home Screen app,
@@ -3028,13 +3039,16 @@ function welcome(){
  <p class="mute in">StudyFlow builds a study timetable around your lectures, keeps you focused, and helps you grow, one day at a time.</p>
  ${[['plan','Smart study plan','Study sessions fitted into your free time, weaker subjects first.'],['donxy','Donxy, your tutor','Step-by-step answers, notes from your slides and real pictures.'],['play','Focus and alarms','Calm focus sessions, and reminders that ring like an alarm.'],['chart','See your progress','Mastery dots, streaks and levels for every course.'],['book','Quiet time','An optional daily Bible verse at the time you choose.']]
   .map(([i,h,b],k)=>`<div class="card in row" style="gap:14px;margin-top:10px;padding:14px 16px;animation-delay:${.1+k*.08}s"><span class="tile" style="background:#EFEAFF;color:#5B3BDB">${ic(i,20)}</span><div><b style="font-size:15px">${h}</b><div class="mute" style="font-size:13px">${b}</div></div></div>`).join('')}
- <p class="mute" style="font-size:12px;text-align:center;margin:18px 0 10px">Free, no ads. For university students aged 18 and over.</p>
+ <p class="mute" style="font-size:12px;text-align:center;margin:18px 0 10px">Free, no ads. For university and Senior High School students.</p>
  <button class="pill full" data-act="welcome">Get started</button></div>`}
 function ageScreen(){
- if(D.adult===false)return `<div style="padding-top:60px;text-align:center"><h1 class="in">StudyFlow is for students aged 18 and over</h1>
-  <p class="mute in">StudyFlow is made for university students. Please come back when you're 18. Keep up the good work at school!</p>
-  <button class="pill soft" style="margin-top:28px" data-act="agereset">I chose the wrong answer</button></div>`;
- return `<div style="padding-top:20px"><h1 class="in">Are you 18 or older${D.name?', '+esc(D.name):''}?</h1><p class="mute in">StudyFlow is for university students aged 18 and over.</p>
+ if(!D.level)return `<div style="padding-top:20px"><h1 class="in">Where do you study${D.name?', '+esc(D.name):''}?</h1><p class="mute in">StudyFlow sets itself up for your school.</p>
+  <button class="card in lvl" data-act="lvluni"><span class="lvi">🎓</span><span><b>University or college</b><small>Lectures, semesters and Donxy, your AI tutor (18 and over)</small></span></button>
+  <button class="card in lvl" data-act="lvlshs"><span class="lvi">🏫</span><span><b>Senior High School</b><small>Classes, terms, study plans, focus and notes</small></span></button></div>`;
+ if(D.adult===false&&D.level==='uni')return `<div style="padding-top:60px;text-align:center"><h1 class="in">Welcome! 🎉</h1>
+  <p class="mute in">Donxy's AI is for students aged 18 and over, so it's switched off for you. Everything else in StudyFlow is yours to use.</p>
+  <button class="pill" style="margin-top:24px" data-act="agego">Continue</button><br><button class="pill soft" style="margin-top:10px" data-act="agereset">I chose the wrong answer</button></div>`;
+ return `<div style="padding-top:20px"><h1 class="in">Are you 18 or older${D.name?', '+esc(D.name):''}?</h1><p class="mute in">Donxy, the AI tutor, is for students aged 18 and over.</p>
   <button class="card in" style="width:100%;text-align:left;margin-top:16px;padding:18px" data-act="age18"><b>Yes, I'm 18 or older</b></button>
   <button class="card in" style="width:100%;text-align:left;margin-top:10px;padding:18px" data-act="ageunder"><b>No, I'm under 18</b></button></div>`}
 function nameScreen(){
@@ -3044,12 +3058,30 @@ function nameScreen(){
 
 const SHSCORE=['Core Mathematics','English Language','Integrated Science','Social Studies'];
 Object.assign(PROG,D.customProgs||{});
-const ALLSUBS=[...new Set([...Object.values(PROG).flat(),...CORE])].sort();
+/* Senior High School: core subjects plus each programme's electives (Ghana's SHS programmes). */
+const SHS_CORE=['English Language','Core Mathematics','Integrated Science','Social Studies'];
+const SHS_PROG={
+ 'General Science':[...SHS_CORE,'Elective Mathematics','Physics','Chemistry','Biology','ICT'],
+ 'General Arts':[...SHS_CORE,'Literature-in-English','Government','History','Economics','Geography','Christian Religious Studies','Islamic Religious Studies','French','Ghanaian Language','Elective Mathematics','ICT'],
+ 'Business':[...SHS_CORE,'Business Management','Financial Accounting','Cost Accounting','Economics','Elective Mathematics','ICT'],
+ 'Visual Arts':[...SHS_CORE,'General Knowledge in Art','Graphic Design','Picture Making','Sculpture','Textiles','Ceramics','Leatherwork','Basketry','ICT'],
+ 'Home Economics':[...SHS_CORE,'Management in Living','Food and Nutrition','Clothing and Textiles','General Knowledge in Art','Biology','Economics','ICT'],
+ 'Agricultural Science':[...SHS_CORE,'General Agriculture','Animal Husbandry','Crop Husbandry and Horticulture','Chemistry','Physics','Elective Mathematics','ICT'],
+ 'Technical':[...SHS_CORE,'Technical Drawing','Building Construction','Woodwork','Metalwork','Applied Electricity','Electronics','Auto Mechanics','Physics','Elective Mathematics','ICT']};
+Object.keys(SHS_PROG).forEach(k=>{if(!PROG[k])PROG[k]=SHS_PROG[k]});
+const SHS_ICON={'General Science':'🔬','General Arts':'📜','Business':'💼','Visual Arts':'🎨','Home Economics':'🍲','Agricultural Science':'🌱','Technical':'🛠️'};
+/* Who gets Donxy's AI: university students aged 18 and over. Senior High School students (and anyone under 18)
+   use everything else: planner, timetable, focus, tasks, reminders, written notes, lessons, faith and quiet time. */
+const isSHS=()=>D.level==='shs';
+const aiOK=()=>D.adult===true&&!isSHS();
+const canUse=()=>isSHS()||D.adult===true||D.adult===false&&D.level==='uni';
+const termW=()=>isSHS()?'term':'semester';
+const ALLSUBS=[...new Set([...Object.values(PROG).flat(),...CORE,...Object.values(SHS_PROG).flat()])].sort();
 // Short names students type, so search finds the programme.
 const PROG_ALIAS={'Computer Science':'cs comp sci compsci','Information Technology':'it ict','Electrical Engineering':'eee elect','Computer Engineering':'comp eng ce','Business Administration':'bba admin','Medicine':'mbchb doctor medical','Medical Laboratory Science':'mls lab','Physician Assistantship':'pa','Procurement and Supply Chain Management':'purchasing scm','Mass Communication':'journalism media','Human Resource Management':'hrm','Banking and Finance':'finance','Medical Imaging (Radiography)':'radiology xray','Electrical/Electronic Engineering (HND)':'electrical electronic','Mechanical Engineering (HND)':'mechanical','Fashion Design and Textiles':'fashion clothing','Hospitality Management':'hotel catering','Secretaryship and Management Studies':'sms secretary','Planning (Development/Urban)':'development planning urban','Geography and Regional Planning':'geography','Land Economy':'real estate','Information Studies':'library','Accounting':'accountancy','Agribusiness':'agric business','Agriculture':'agric','Nutrition and Dietetics':'dietetics','Theatre Arts':'drama'};
 // "BSc Nursing", "HND Accountancy", "B.Tech in Comp Eng": drop degree words so the programme still matches.
 const progKey=t=>' '+String(t).toLowerCase().replace(/[^a-z0-9&]+/g,' ').replace(/\b(bsc|b sc|ba|b a|btech|b tech|hnd|diploma|bachelor|bachelors|of|in|and|the|degree|programme|program|hons|mphil|msc|ma|level|100|200|300|400|year)\b/g,' ').replace(/\s+/g,' ').trim()+' ';
-function progGroups(){const mine=Object.keys(D.customProgs||{});return (mine.length?[['Added by you',mine]]:[]).concat(PROG_GROUPS)}
+function progGroups(){const mine=Object.keys(D.customProgs||{});return (mine.length?[['Added by you',mine]]:[]).concat(isSHS()?[['Senior High School programmes',Object.keys(SHS_PROG)]]:PROG_GROUPS)}
 function progFilter(v){const ws=progKey(v).trim().split(' ').filter(Boolean);let n=0;
   document.querySelectorAll('.plist .prow[data-prog]').forEach(b=>{const ok=!ws.length||ws.every(w=>b.dataset.name.includes(' '+w)||b.dataset.name.includes(w.length>3?w:' '+w+' '));b.style.display=ok?'':'none';if(ok)n++});
   document.querySelectorAll('.plist .pgh').forEach(h=>{let e=h.nextElementSibling,any=false;while(e&&!e.classList.contains('pgh')){if(e.dataset.prog&&e.style.display!=='none')any=true;e=e.nextElementSibling}h.style.display=any?'':'none'});
@@ -3088,27 +3120,27 @@ function setup(){
  const nav=st.editing?`<button class="pill full" style="margin-top:20px" data-act="editdone">Done</button>`:`<div class="row" style="gap:8px;margin-top:20px">${k?`<button class="pill soft" data-act="sback">Back</button>`:''}<button class="pill" style="flex:1" data-act="${k<3?(k===1&&!D.classes.length?'ttlater':'snext'):'build'}">${k<3?(k===1&&!D.classes.length?'Skip for now':'Continue'):'Build my study plan'}</button></div>`;
  if(k===0){const has=n=>D.subs.includes(n),pg=st.prog;
   const row=(n,extra='')=>`<button class="crow ${has(n)?'on':''}" data-sub="${esc(n)}"><i>${has(n)?'✓':''}</i><span>${esc(n)}</span>${extra}</button>`;
-  const addBox=`<div class="glass row" style="margin-top:12px;padding:6px 6px 6px 14px;border-radius:99px;gap:8px">${ic('plus',18)}<input id="subq" placeholder="Type a course that isn't listed" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"><button class="pill sm" data-act="addsub">Add</button></div><div id="subres"></div>`;
+  const addBox=`<div class="glass row" style="margin-top:12px;padding:6px 6px 6px 14px;border-radius:99px;gap:8px">${ic('plus',18)}<input id="subq" placeholder="Type a ${isSHS()?'subject':'course'} that isn't listed" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"><button class="pill sm" data-act="addsub">Add</button></div><div id="subres"></div>`;
   const cnt=D.subs.length;
   // Step A: what do you study? One tap on a programme (or "not listed").
   if(((!pg&&!st.progOther&&!cnt)||st.progPick)&&!st.progBusy){
-   return bar+`<h1>What do you study?</h1><p class="mute">Pick your programme. You'll tick your courses next.</p>
+   return bar+`<h1>What do you study?</h1><p class="mute">Pick your programme. You'll tick your ${isSHS()?'subjects':'courses'} next.</p>
    <div class="glass row" style="margin-top:14px;padding:8px 14px;border-radius:99px;gap:8px">${ic('search',18)}<input id="progq" placeholder="Search programmes" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"></div>
-   <div class="plist">${progGroups().map(([g,ns])=>`<div class="pgh">${esc(g)}</div>`+ns.map(n=>`<button class="prow" data-prog="${esc(n)}" data-name="${esc(progKey(n+' '+(PROG_ALIAS[n]||'')))}"><span class="pe">${PROG_ICON[n]||'🎓'}</span><span><b>${esc(n)}</b><small>${PROG[n].length} courses${D.customProgs&&D.customProgs[n]?' · added by you':''}</small></span><em>›</em></button>`).join('')).join('')}
+   <div class="plist">${progGroups().map(([g,ns])=>`<div class="pgh">${esc(g)}</div>`+ns.map(n=>`<button class="prow" data-prog="${esc(n)}" data-name="${esc(progKey(n+' '+(PROG_ALIAS[n]||'')))}"><span class="pe">${PROG_ICON[n]||SHS_ICON[n]||'🎓'}</span><span><b>${esc(n)}</b><small>${PROG[n].length} courses${D.customProgs&&D.customProgs[n]?' · added by you':''}</small></span><em>›</em></button>`).join('')).join('')}
    <div class="pnone mute" hidden>No programme matches that yet.</div>
    <button class="prow other" id="progaddb" data-act="progother" data-name="other not listed"><span class="pe">✏️</span><span><b>My programme isn't listed</b><small>Type its name in the search box to add it</small></span><em>›</em></button></div>`+nav}
   // Step B: tick your courses (checklist), add any that are missing.
-  if(st.progBusy)return bar+`<h1>Tick your courses</h1><p class="mute">${esc(st.progBusy)}</p><div class="card in pbusy"><span class="spin"></span><div><b>Donxy is finding the courses</b><small class="mute">Usually takes a few seconds.</small></div></div>`;
+  if(st.progBusy)return bar+`<h1>Tick your ${isSHS()?'subjects':'courses'}</h1><p class="mute">${esc(st.progBusy)}</p><div class="card in pbusy"><span class="spin"></span><div><b>Donxy is finding the courses</b><small class="mute">Usually takes a few seconds.</small></div></div>`;
   const list=pg?PROG[pg]||[]:[],extra=D.subs.filter(n=>!list.includes(n));
   const core=CORE.filter(x=>!list.includes(x)&&!extra.includes(x));
-  return bar+`<h1>Tick your courses</h1><p class="mute">${pg?`${esc(pg)} · tap each course you're taking this semester.`:'Add the courses you\'re taking this semester.'}</p>${pg&&D.customProgs&&D.customProgs[pg]?`<div class="pnote">${st.progGuess?'Offline, so these come from similar programmes.':'Donxy suggested these courses.'} Tick the ones you take and type any that are missing.</div>`:''}
+  return bar+`<h1>Tick your ${isSHS()?'subjects':'courses'}</h1><p class="mute">${pg?`${esc(pg)} · tap each ${isSHS()?'subject':'course'} you're taking this ${termW()}.`:`Add the ${isSHS()?'subjects':'courses'} you're taking this ${termW()}.`}</p>${pg&&D.customProgs&&D.customProgs[pg]?`<div class="pnote">${st.progGuess?'Offline, so these come from similar programmes.':'Donxy suggested these courses.'} Tick the ones you take and type any that are missing.</div>`:''}
    <div class="row" style="justify-content:space-between;margin:10px 0 2px"><button class="lnk" data-act="progchange">${pg?'Change programme':'Pick a programme instead'}</button>${pg?`<button class="lnk" data-addall="prog">Select all</button>`:''}</div>
    ${list.length?`<div class="clist">${list.map(n=>row(n)).join('')}</div>`:''}
    ${extra.length?`<h2>${pg?'Also added':'Your courses'}</h2><div class="clist">${extra.map(n=>row(n,'<em>✕</em>')).join('')}</div>`:''}
    ${addBox}
-   ${core.length?`<details class="cmore"><summary>University-wide courses (Communication Skills and more)</summary><div class="clist">${core.map(n=>row(n)).join('')}</div></details>`:''}
+   ${core.length&&!isSHS()?`<details class="cmore"><summary>University-wide courses (Communication Skills and more)</summary><div class="clist">${core.map(n=>row(n)).join('')}</div></details>`:''}
    ${nav.replace('>Continue<',`>${cnt?`Continue with ${cnt} course${cnt>1?'s':''}`:'Continue'}<`)}`}
- if(k===1)return bar+`<h1>Your lecture timetable</h1><p class="mute">Upload your timetable and Donxy reads it for you, or add each class below.</p>${ttUpCard()}${classForm()}
+ if(k===1)return bar+(aiOK()?`<h1>Your lecture timetable</h1><p class="mute">Upload your timetable and Donxy reads it for you, or add each class below.</p>${ttUpCard()}`:`<h1>Your class timetable</h1><p class="mute">Add each class below. Pick the days, then the times.</p>`)+`${classForm()}
   ${D.classes.length?`<h2>Added (${D.classes.length})</h2>${classList()}`:`<button class="card row in" style="text-align:left;margin-top:14px;width:100%;gap:12px" data-act="ttlater"><span class="tile" style="background:#FFE6D6;color:#B5531B">${ic('clock',20)}</span><div><b>Add it later</b><div class="mute" style="font-size:13px">Skip for now. Add classes any time from Plan.</div></div></button>`}`+nav;
  if(k===2)return bar+`<h1>When do you study?</h1><p class="mute">Set each day your own way, or keep a day free. StudyFlow only plans study inside these hours.</p>
   <h2>Faith and quiet time</h2><p class="mute" style="font-size:13px;margin:-4px 0 8px">A short verse each day from your faith's holy book, and study time planned around church or prayer. Skip it if you prefer.</p>
@@ -3144,10 +3176,10 @@ const greetWord=d=>{if(window.FEST)return window.FEST.hi;const h=d.getHours();re
 // The + beside the profile picture: the things students add most, in one place.
 function quickAdd(){sheet(`<b class="shtt">Add</b><div class="set qadd">${[
  ['qzpick','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/></svg>','','Quiz me','15 timed questions on a course'],
- ...(D.adult===true?[['nrec2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>','#FFE4EC','Record a lesson','Donxy writes the key notes for you']]:[]),
+ ...(aiOK()?[['nrec2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>','#FFE4EC','Record a lesson','Donxy writes the key notes for you']]:[]),
  ['addtask','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg>','','Task or deadline','Homework, a test or an exam'],
  ['addcls2','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg>','','Class','Add a lecture to your timetable'],
- ...(D.adult===true?[['slup','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg>','','Course slides','Donxy turns them into notes']]:[]),
+ ...(aiOK()?[['slup','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg>','','Course slides','Donxy turns them into notes']]:[]),
  ['quickfocus','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M10 2.5h4M12 2.5V6"/></svg>','','Focus session','Start studying now'],
  ['askdx','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg>','','Ask Donxy','A question, a quiz or flashcards']
 ].map(([a,e,bg,t,d])=>`<button data-act="${a}"><span class="mi">${e}</span><span class="ml"><b>${t}</b><small>${d}</small></span><span class="v"><span class="chev">›</span></span></button>`).join('')}</div>`)}
@@ -3183,7 +3215,7 @@ function reminderCard(){if(!IOS&&!/android/i.test(navigator.userAgent))return ''
    can be set up. Notes, slides, Donxy chats, progress, XP and streaks are kept; the old timetable is saved in history. */
 function semName(t){const d=new Date(t||Date.now()),y=d.getFullYear(),m=d.getMonth();return (m>=7?'First':m<=4?'Second':'Second')+' semester '+(m>=7?y+'/'+String(y+1).slice(2):(y-1)+'/'+String(y).slice(2))}
 function newSemSheet(){const done=D.tasks.filter(t=>t.done).length;
-  sheet(`<div class="nsem"><span class="nsemi">🎓</span><b style="font-size:19px">Start a new semester?</b><p class="mute" style="font-size:13px;margin:6px 0 14px">This clears your school timetable and study plan so you can set up the new one. Your notes, slides, Donxy chats, progress and streak stay.</p>
+  sheet(`<div class="nsem"><span class="nsemi">🎓</span><b style="font-size:19px">Start a new ${termW()}?</b><p class="mute" style="font-size:13px;margin:6px 0 14px">This clears your school timetable and study plan so you can set up the new one. Your notes, slides, Donxy chats, progress and streak stay.</p>
    <label class="nsemo"><input type="checkbox" id="nsSubs" checked><span><b>Remove this semester's courses</b><small>${D.subs.length} course${D.subs.length===1?'':'s'}: new ones come from your new timetable</small></span></label>
    <label class="nsemo"><input type="checkbox" id="nsDone" ${done?'checked':''}><span><b>Clear finished tasks</b><small>${done} done · unfinished tasks stay</small></span></label>
    <p class="mute" style="font-size:12px;margin:10px 2px 14px">Your old timetable is saved as "${semName(D.semAt)}" in case you need it.</p>
@@ -3343,7 +3375,7 @@ function learn(){
   const TYPES=[['start','Start here','introduction lesson'],['core','Core lesson','full lesson'],['ex','Examples','worked examples'],['past','Past questions','past questions solved']];
   const GR=['linear-gradient(140deg,#6A44EE,#9B6BF5 55%,#E58BF0)','linear-gradient(140deg,#7B55F0,#C77BEA 55%,#FFB07A)','linear-gradient(140deg,#5B2EE6,#7B55F0 50%,#4FA3FF)'];
   const up=subs.slice(0,3),open=st.lxOpen!=null?st.lxOpen:w;
-  const links=[D.adult===true&&D.decks.length?`<button data-act="slopen2">📑 My slides</button>`:'',D.savedVids.length?`<button data-act="lvsaved">♥ Saved · ${D.savedVids.length}</button>`:'',w?`<button data-mquiz="${esc(w)}">🧠 Quiz me</button>`:''].filter(Boolean);
+  const links=[aiOK()&&D.decks.length?`<button data-act="slopen2">📑 My slides</button>`:'',D.savedVids.length?`<button data-act="lvsaved">♥ Saved · ${D.savedVids.length}</button>`:'',w?`<button data-mquiz="${esc(w)}">🧠 Quiz me</button>`:''].filter(Boolean);
   return `<div class="lx"><div class="lx-top in"><small>Picked for you</small><h1>Learn</h1></div>
  <label class="lx-search in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lxs" placeholder="Search any topic, e.g. recursion" enterkeyhint="search" autocomplete="off"></label>
  ${up.length?`<div class="lx-car in">${up.map((x,k)=>`<div class="lx-sl" style="background:${GR[k%3]}"><i class="lx-shine"></i>
@@ -3353,7 +3385,7 @@ function learn(){
   :`<div class="card in" style="padding:16px"><b>Add your courses first</b><div class="mute" style="font-size:13px">Go to Me › Your courses.</div></div>`}
  ${notesLearnCard()}
  ${links.length?`<div class="lx-links in">${links.join('<span>·</span>')}</div>`:''}
- ${subs.length?`<div class="lx-sec"><b>Your courses</b><small>Tap one to choose a lesson</small></div>
+ ${subs.length?`<div class="lx-sec"><b>Your ${isSHS()?'subjects':'courses'}</b><small>Tap one to choose a lesson</small></div>
  <div class="lx-list in">${subs.map(x=>{const c=col(x),m=mast(x),on=x===open;return `<div class="lx-row ${on?'open':''}">
    <button class="lx-rh" data-lxrow="${esc(x)}"><span class="lx-dot" style="background:${c[0]};color:${c[1]}">${esc(abbr(x))}</span><span class="lx-rn"><b>${esc(x)}</b><span class="lx-pr2" style="background:${c[0]}"><i style="width:${m}%;background:${c[1]}"></i></span></span><em>${m}%</em><svg class="lx-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
    <div class="lx-more"><div class="lx-mi">${TYPES.map(([k2,l,q])=>`<button data-lsub="${esc(x)}" data-lq="${q}" data-ll="${l}"><span style="color:${c[1]};background:${c[0]}">${lxi(k2)}</span>${l}</button>`).join('')}</div>
@@ -3499,7 +3531,7 @@ function lkHtml(m){if(!m.links||!m.links.length)return '';
   return `<div class="dxlinks"><small>📚 Read more</small>${m.links.map(l=>{let h='';try{h=new URL(l.u).hostname.replace(/^www\./,'')}catch(e){}
     const ic=l.k==='paper'?'📄':l.k==='wiki'?'W':'🔗';return `<a href="${esc(l.u)}" target="_blank" rel="noopener"><span class="lki${l.k==='wiki'?' w':''}">${ic}</span><span class="lkt"><b>${esc(l.t||h)}</b><i>${esc(l.d?l.d:h)}</i></span></a>`}).join('')}</div>`}
 const dxTrim=t=>{t=String(t||'');return t.length>2500?t.slice(0,2500)+' …':t};
-async function bkAsk(sys,hist,ask,hard,meta){
+async function bkAsk(sys,hist,ask,hard,meta){if(!aiOK())throw new Error('ai off');
   const messages=hist.map(h=>({role:h.role==='model'?'assistant':'user',content:h.parts.map(x=>x.text||'').join('\n')})).concat([{role:'user',content:ask}]);
   const r=await fetch(BK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:sys,messages,hard,search:!!(meta&&meta.search)}),signal:AbortSignal.timeout(hard?60000:35000)});
   const j=await r.json().catch(()=>({}));
@@ -3508,7 +3540,7 @@ async function bkAsk(sys,hist,ask,hard,meta){
   return j.text}
 const DX_FIRST=9000; // ms to wait for the first words (×2 for maths, code and files, which think first)
 const DX={state:navigator.onLine?'ready':'offline',ai:null,sdk:null,mi:0};
-async function dxSdk(){
+async function dxSdk(){if(!aiOK())throw new Error('Donxy is for university students aged 18 and over.');
   if(DX.ai)return DX;
   const {initializeApp}=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-app.js`);
   DX.sdk=await import(`https://www.gstatic.com/firebasejs/${FB_V}/firebase-ai.js`);
@@ -3771,7 +3803,7 @@ function dxQuick(t){t=String(t||'').trim();if(t.length>90)return null;
   const sch=dxSchedule(t,nm);if(sch)return{t:sch};
   if(DXQ_TY.test(t))return{t:`You're welcome${hi}! 😊 Anything else you'd like help with?`};
   return null}
-async function dxAsk(text,file){
+async function dxAsk(text,file){if(!aiOK())return;
   text=(text||'').trim();{const r=redact(text);if(r.hid){text=r.t;setTimeout(()=>notify('Kept private','StudyFlow hid a password, PIN or card number before sending. Please never share those.'),300)}}if(file&&!text)text=file.type.startsWith('image/')?FILE_SAY_IMG:FILE_SAY_DOC;
   if(!text)return;
   if(st.typing){st.dq=[text,file];toast('Got it. I\'ll answer that next.');return}
@@ -4077,7 +4109,7 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  return `<div class="card in meprof"><button class="avedit" data-mes="av" aria-label="Change your picture">${avHtml()}<i>✎</i></button><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div>
   <div class="mestats">${[['🔥',stk,'day streak'],['⏱️',Object.keys(D.done).length,'sessions'],['✅',D.tasks.filter(t=>t.done).length,'tasks done']].map(([e,v,l])=>`<div><b>${e} ${v}</b><span>${l}</span></div>`).join('')}</div></div>
  ${masteryCard()}
- <h2>Your study</h2><div class="set in meset"><button data-act="notesopen"><span class="mi">🎙️</span><span class="ml">My notes</span><span class="v"><span class="chev">›</span></span></button><button data-act="editsubs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7"/></svg></span><span class="ml">Subjects</span><span class="v"><span class="vc">${D.subs.length}</span><span class="chev">›</span></span></button><button data-act="addcls2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg></span><span class="ml">School timetable</span><span class="v"><span class="vc">${D.classes.length} classes</span><span class="chev">›</span></span></button>${D.classes.length||D.subs.length?`<button data-act="newsem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg></span><span class="ml">Start a new semester</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="festtog"><span class="mi">🎉</span><span class="ml">Festive looks</span><span class="v"><span class="vc">${D.festive===false?'Off':'On'}</span><span class="chev">›</span></span></button><button data-act="hours"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4 2.8 6.2M19 4l2.2 2.2"/></svg></span><span class="ml">Study hours</span><span class="v"><span class="vc">${t12(D.hours.wd[0])}–${t12(D.hours.wd[1])}</span><span class="chev">›</span></span></button><button data-act="faithask"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><span class="ml">Faith &amp; daily verse</span><span class="v"><span class="vc">${D.faith==='christian'?'Bible':D.faith==='muslim'?'Qur\'an':'None'}</span><span class="chev">›</span></span></button><button data-act="qtopen"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 3.5-12.5 9.5L4 20"/><path d="M20 4c0 7-4.5 12-11.5 12.5"/><path d="M13 9.5 8 14.5"/></svg></span><span class="ml">Quiet time</span><span class="v"><span class="vc">${qtOn()?(D.qt.on?t12s(D.qt.time):'Off'):'Not set'}</span><span class="chev">›</span></span></button><button data-act="slopen2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg></span><span class="ml">My slides &amp; summaries</span><span class="v"><span class="vc">${D.decks.length}</span><span class="chev">›</span></span></button></div>
+ <h2>Your study</h2><div class="set in meset"><button data-act="notesopen"><span class="mi">🎙️</span><span class="ml">My notes</span><span class="v"><span class="chev">›</span></span></button><button data-act="editsubs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7"/></svg></span><span class="ml">Subjects</span><span class="v"><span class="vc">${D.subs.length}</span><span class="chev">›</span></span></button><button data-act="addcls2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg></span><span class="ml">School timetable</span><span class="v"><span class="vc">${D.classes.length} classes</span><span class="chev">›</span></span></button>${D.classes.length||D.subs.length?`<button data-act="newsem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg></span><span class="ml">Start a new ${termW()}</span><span class="v"><span class="chev">›</span></span></button><button data-act="lvlchange"><span class="mi">🏫</span><span class="ml">School level</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="festtog"><span class="mi">🎉</span><span class="ml">Festive looks</span><span class="v"><span class="vc">${D.festive===false?'Off':'On'}</span><span class="chev">›</span></span></button><button data-act="hours"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4 2.8 6.2M19 4l2.2 2.2"/></svg></span><span class="ml">Study hours</span><span class="v"><span class="vc">${t12(D.hours.wd[0])}–${t12(D.hours.wd[1])}</span><span class="chev">›</span></span></button><button data-act="faithask"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><span class="ml">Faith &amp; daily verse</span><span class="v"><span class="vc">${D.faith==='christian'?'Bible':D.faith==='muslim'?'Qur\'an':'None'}</span><span class="chev">›</span></span></button><button data-act="qtopen"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 3.5-12.5 9.5L4 20"/><path d="M20 4c0 7-4.5 12-11.5 12.5"/><path d="M13 9.5 8 14.5"/></svg></span><span class="ml">Quiet time</span><span class="v"><span class="vc">${qtOn()?(D.qt.on?t12s(D.qt.time):'Off'):'Not set'}</span><span class="chev">›</span></span></button><button data-act="slopen2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg></span><span class="ml">My slides &amp; summaries</span><span class="v"><span class="vc">${D.decks.length}</span><span class="chev">›</span></span></button></div>
  <h2>Settings</h2><div class="set in meset"><button data-mes="rem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="ml">Reminders and alarms</span><span class="v"><span class="chev">›</span></span></button><button data-mes="look"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.7-1.5-.7-2.5S14 15 15.5 15H18a3 3 0 0 0 3-3c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.3" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/></svg></span><span class="ml">Appearance</span><span class="v"><span class="vc">${STYLES.find(x=>x[0]===D.mode)?.[1]||''}</span><span class="chev">›</span></span></button><button data-mes="dxs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 14a3.5 3.5 0 0 0 5 0"/></svg></span><span class="ml">Donxy's personality</span><span class="v"><span class="vc">${dxSty()?dxSty()[1]+' '+dxSty()[2]:'Not set'}</span><span class="chev">›</span></span></button><button data-mes="mem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></span><span class="ml">Donxy's memory</span><span class="v"><span class="vc">${D.memOn?D.memory.length+' saved':'Off'}</span><span class="chev">›</span></span></button><button data-mes="data"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="ml">Your data and privacy</span><span class="v"><span class="chev">›</span></span></button></div>
  <h2>Help</h2><div class="set in meset">${IOS||!navigator.userAgent.includes('Android')?`<button data-act="howto"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></span><span class="ml">Watch the setup video</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="tour"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="ml">Replay the app tour</span><span class="v"><span class="chev">›</span></span></button><button data-mes="dev"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><span class="ml">Contact the developer</span><span class="v"><span class="chev">›</span></span></button></div>
  <button class="meout" data-act="reset">Start over</button>
@@ -4315,12 +4347,12 @@ async function slidesSave(){const typed=($('#slcx')?.value||'').trim(),course=ty
   slRefresh();slidesMake()}
 
 /* Home card: the big, easy-to-find button. */
-function slidesCard(){if(D.adult!==true)return '';const n=D.decks.length,r=D.decks.filter(x=>x.status==='ready').length,mk=D.decks.some(x=>x.status==='making'||x.status==='waiting');
+function slidesCard(){if(!aiOK())return '';const n=D.decks.length,r=D.decks.filter(x=>x.status==='ready').length,mk=D.decks.some(x=>x.status==='making'||x.status==='waiting');
   return `<div class="slidesc in"><div class="row" style="gap:12px"><span class="slic">📑</span><div style="flex:1;min-width:0"><b style="font-size:16px">Course slides</b>
   <div class="mute" style="font-size:12.5px">${n?`${r} of ${n} ready${mk?' · Donxy is writing notes…':''}`:'Upload your lecture slides. Donxy turns them into clear notes for each study session.'}</div></div></div>
   <div class="row" style="gap:8px;margin-top:12px"><button class="pill" style="flex:1;justify-content:center" data-act="slup">${ic('plus',16)} Upload slides</button></div>${n?`<button class="slmine" data-act="slopen"><span>📂</span><span class="t"><b>My slides &amp; summaries</b><small>${n} file${n>1?'s':''} · open, read or download as PDF or Word</small></span><i>›</i></button>`:''}</div>`}
 /* Easy to find from anywhere: Learn, Me and Plan all link here. */
-function slidesLink(){const n=D.decks.length;if(D.adult!==true||!n)return '';return `<button class="slmine solo in" data-act="slopen2"><span>📂</span><span class="t"><b>My slides &amp; summaries</b><small>${n} file${n>1?'s':''} · open, read or download as PDF or Word</small></span><i>›</i></button>`}
+function slidesLink(){const n=D.decks.length;if(!aiOK()||!n)return '';return `<button class="slmine solo in" data-act="slopen2"><span>📂</span><span class="t"><b>My slides &amp; summaries</b><small>${n} file${n>1?'s':''} · open, read or download as PDF or Word</small></span><i>›</i></button>`}
 function upNextNotes(course){const r=readyDeck(course);if(r)return `<button class="unotes" data-deck="${r.id}"><span>📑</span><span style="flex:1;text-align:left"><b>Your notes for this session</b><small>From ${esc(r.name)}</small></span><span>›</span></button>`;
   const m=makingDeck(course);if(m)return `<div class="unotes"><span>⏳</span><span style="flex:1"><b>Donxy is preparing your notes…</b><small>From ${esc(m.name)}</small></span></div>`;
   return `<button class="unotes ghost" data-act="slup" data-slfor="${esc(course)}"><span>📑</span><span style="flex:1;text-align:left"><b>Add slides for ${esc(course)}</b><small>Donxy will explain them for this session</small></span><span>+</span></button>`}
@@ -4384,33 +4416,34 @@ setTimeout(slidesMake,1500);
    ===================================================================== */
 const TOUR=[
  {sel:'.next',k:'Home',t:'Your next study session',p:'StudyFlow plans study time around your classes, with a short prep session for the next day\'s classes right after. Tap Start focus for a timer, then a quick quiz. Every session grows your mastery from 0%.'},
- {sel:'.npill',k:'Home › Notes',t:'Notes: record or write',p:'Record a class, study session or church service and Donxy writes detailed notes: key points, definitions, examples, assignments and exam hints. Main-speaker focus turns down background voices. Or write your own with simple tools. While a class is on, Home shows a Record button too.'},
- {sel:'.npill',k:'Notes',t:'Keep using StudyFlow while it records',p:'Tap ⌄ on the recorder and a small bar follows you around the app with the time, Pause and Make notes. Drag it up or down so it\'s never in the way. When your notes are ready, tap Listen and Donxy reads them aloud.'},
+ {sel:'.npill',k:'Home › Notes',t:'Your notes',shs:1,p:'Write your class notes with simple tools: headings, key points, to-dos and checklists. Any date you write down, like a test or an assignment, becomes a reminder by itself.'},
+ {sel:'.npill',k:'Home › Notes',t:'Notes: record or write',ai:1,p:'Record a class, study session or church service and Donxy writes detailed notes: key points, definitions, examples, assignments and exam hints. Main-speaker focus turns down background voices. Or write your own with simple tools. While a class is on, Home shows a Record button too.'},
+ {sel:'.npill',k:'Notes',t:'Keep using StudyFlow while it records',ai:1,p:'Tap ⌄ on the recorder and a small bar follows you around the app with the time, Pause and Make notes. Drag it up or down so it\'s never in the way. When your notes are ready, tap Listen and Donxy reads them aloud.'},
  {sel:'.ask',k:'Home',t:'Ask Donxy anything',p:'Stuck on a topic? Ask here. Snap a worksheet and add a message, and Donxy solves every question step by step.'},
  {sel:'.qzcard',k:'Home',t:'Quiz me, your way',p:'Choose multiple choice or written answers, any course, with a timer. Correct or not, it moves on by itself and explains the answer. A set of questions is saved so you can practise offline too.'},
  {sel:'.slidesc',k:'Home',t:'Upload your course slides',p:'Add your lecture slides for any course. Donxy writes a clear summary, ready when that course is on your study timetable. Downloads are named with the course and date so they\'re easy to find.'},
  {sel:'.qtmini,.faithcard',k:'Home',t:'Your quiet time',p:'Choose your faith for a short daily verse: a Bible verse for Christians, a Qur\'an verse for Muslims, or skip it. The verse can come as a reminder at your chosen time, with a calm timer to reflect.'},
  {sel:'.pdates',tab:'plan',k:'Plan',t:'Six weeks ahead',p:'Tap any day to see its classes, study and prep sessions. Ghana\'s public holidays and special days show here with a greeting, and your plan works around church, Sabbath and prayer times.'},
- {sel:'[data-ptab=tasks]',tab:'plan',k:'Plan › Tasks',t:'Smart reminders',p:'When you write or record notes, Donxy spots anything that needs a reminder: deadlines, tests, exams, meetings, events and things to bring. It adds them for you and reminds you before time, even offline.'},
+ {sel:'[data-ptab=tasks]',tab:'plan',k:'Plan › Tasks',t:'Smart reminders',ps:'When you write notes, StudyFlow spots dates that need a reminder: tests, exams, assignments, events and things to bring. They show here and on Home, and they work offline.',p:'When you write or record notes, Donxy spots anything that needs a reminder: deadlines, tests, exams, meetings, events and things to bring. It adds them for you and reminds you before time, even offline.'},
  {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor and companion',p:'Ask about your courses or anything else, or just chat about your day. Donxy remembers what matters to you, checks its answers, writes documents you save as Word or PDF, and finds accurate pictures with their sources.'},
  {sel:'.lxnotes',tab:'learn',k:'Learn',t:'Lessons and notes',p:'Short videos for each course, starting with the one you need most. Your notes are right here too: Record a lesson or open My notes.'},
- {sel:'[data-act=newsem]',tab:'me',k:'Me',t:'New semester? Start fresh',p:'At the end of a semester, clear your timetable and set up the new one in a few taps. Your notes, slides, progress and streak stay.'},
+ {sel:'[data-act=newsem]',tab:'me',k:'Me',t:'New semester? Start fresh',ts:'New term? Start fresh',ps:'At the end of a term, clear your timetable and set up the new one in a few taps. Your notes, progress and streak stay.',p:'At the end of a semester, clear your timetable and set up the new one in a few taps. Your notes, slides, progress and streak stay.'},
  {sel:'[data-act=ics]',tab:'me',k:'Me › Reminders',t:'Set up your reminders and alarms',p:'Tap here, then Open in Calendar and Add All. Classes, study sessions and the reminders Donxy found in your notes ring with sound, even when your phone is locked. Add them again if your plan changes.'},
- {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and memory',p:'Mastery and streaks live here. Change your look, see or erase what Donxy remembers, read the privacy policy, and replay this tour any time.'},
+ {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and memory',ts:'Your progress',ps:'Mastery and streaks live here. Change your look, switch your school level, read the privacy policy, and replay this tour any time.',p:'Mastery and streaks live here. Change your look, see or erase what Donxy remembers, read the privacy policy, and replay this tour any time.'},
 ];
 function startTour(){st.sv=null;go('home');st.tourI=0;setTimeout(showTour,400)}
 function endTour(done){$('#tour')?.remove();D.tourDone=true;save();if(done){confetti();notify("You're all set!","Replay the tour any time from Me")}if(IOS&&!STANDALONE&&!D.installSeen)setTimeout(installSheet,2200)}
 function showTour(){
  const i=st.tourI,step=TOUR[i],scr=$('#screen');if(!step){endTour(true);return}
  if(step.tab&&st.tab!==step.tab){$('#tour')?.remove();go(step.tab);setTimeout(showTour,450);return}
- const el=scr.querySelector(step.sel);if(!el){st.tourI++;showTour();return}
+ const el=scr.querySelector(step.sel);if(!el||!el.getClientRects().length||(step.ai&&!aiOK())||(step.shs&&aiOK())){st.tourI++;showTour();return}
  if(!step.sel.startsWith('#dock')){const r0=el.getBoundingClientRect(),v=view.getBoundingClientRect();if(r0.top<v.top+60||r0.bottom>v.bottom-200)view.scrollTop+=r0.top-v.top-110}
  let t=$('#tour');if(!t){scr.insertAdjacentHTML('beforeend','<div class="tour" id="tour"><div class="hole"></div><div class="tip"></div></div>');t=$('#tour')}
  const sr=scr.getBoundingClientRect(),r=el.getBoundingClientRect(),pad=8,hole=t.querySelector('.hole'),tip=t.querySelector('.tip');
  const top=r.top-sr.top-pad,left=r.left-sr.left-pad,w=r.width+pad*2,h=r.height+pad*2;
  Object.assign(hole.style,{top:top+'px',left:left+'px',width:w+'px',height:h+'px',borderRadius:step.sel.includes('fabw')?'50%':'22px'});
  const last=i===TOUR.length-1;
- tip.innerHTML=`${step.sel.includes('fabw')?`<span class="dx">${DONXY()}</span>`:''}<div class="k">${step.k} · ${i+1} of ${TOUR.length}</div><b>${step.t}</b><p>${step.p}</p><div class="row2"><div class="tdots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>${last?'':'<button class="skip" data-act="tourskip">Skip</button>'}<button class="go" data-act="tournext">${last?"Let's go":'Next'}</button></div>`;
+ tip.innerHTML=`${step.sel.includes('fabw')?`<span class="dx">${DONXY()}</span>`:''}<div class="k">${step.k} · ${i+1} of ${TOUR.length}</div><b>${!aiOK()&&step.ts||step.t}</b><p>${!aiOK()&&step.ps||step.p}</p><div class="row2"><div class="tdots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>${last?'':'<button class="skip" data-act="tourskip">Skip</button>'}<button class="go" data-act="tournext">${last?"Let's go":'Next'}</button></div>`;
  const below=top+h+12,tipH=tip.offsetHeight||190;
  tip.style.top=(below+tipH<sr.height-10?below:Math.max(14,top-tipH-12))+'px';
 }
@@ -5024,7 +5057,7 @@ function qzBegin(sub,topic,qs,offline,retry,type){const now=Date.now(),w=type===
 /* Offline set: after setup (and whenever courses change), Donxy prepares at least 100 questions across the student's courses,
    with a reason for every option, kept on the phone for quizzes without internet. */
 let qzBankBusy=false;
-async function qzBankFill(){if(qzBankBusy||!navigator.onLine||!D.subs.length||D.adult!==true)return;qzBankBusy=true;
+async function qzBankFill(){if(qzBankBusy||!navigator.onLine||!D.subs.length||!aiOK())return;qzBankBusy=true;
   try{const per=Math.max(25,Math.ceil(110/D.subs.length));
     for(const c of D.subs){if((D.qzBank[c]||[]).length>=per)continue;
       try{const qs=await qzMake(c,'',Math.min(30,per-(D.qzBank[c]||[]).length),true);D.qzBank[c]=(D.qzBank[c]||[]).concat(qs).slice(-80);save()}catch(e){if(/429|quota|busy/i.test(String(e&&e.message)))break}}
@@ -5223,20 +5256,20 @@ const NK={class:['🎓','Class'],study:['📖','Study'],church:['⛪','Church'],
 const NREC={rec:null,parts:[],t0:0,acc:0,paused:false,timer:null,chunk:null,stream:null,an:null,lock:null,kind:'class',course:'',id:0};
 const NCHUNK=20*60*1000;   // a new file every 20 minutes, so long lessons stay easy to send
 function nowClass(){const now=new Date(),d=dIdx(now),m=now.getHours()*60+now.getMinutes();const c=classesOn(d).find(c=>m>=toM(c.s)-15&&m<=toM(c.e)+10);return c?c.sub:''}
-function notesLink(){return D.adult===true?`<button class="slmine solo in" data-act="notesopen"><span>🎙️</span><span class="t"><b>My notes</b><small>${D.notes.length?D.notes.length+' note'+(D.notes.length>1?'s':'')+' · ':''}Record a lesson and Donxy writes the notes</small></span><i>›</i></button>`:''}
+function notesLink(){return canUse()&&!aiOK()?`<button class="slmine solo in" data-act="notesopen"><span>✍️</span><span class="t"><b>My notes</b><small>${D.notes.length?D.notes.length+' note'+(D.notes.length>1?'s':'')+' · ':''}Write and organise your class notes</small></span></button>`:aiOK()?`<button class="slmine solo in" data-act="notesopen"><span>🎙️</span><span class="t"><b>My notes</b><small>${D.notes.length?D.notes.length+' note'+(D.notes.length>1?'s':'')+' · ':''}Record a lesson and Donxy writes the notes</small></span><i>›</i></button>`:''}
 /* Making Notes easy to find:
    - on Home, while a class is on: "<course> is on now · Record it" (one tap starts the recorder with that course)
    - for students who haven't tried Notes yet: a small "New" banner until they open it or close it
    - in Learn: a dark card with a glowing orb, right under the lessons */
-function notesBanner(){if(D.adult!==true||NREC.rec)return '';
+function notesBanner(){if(!aiOK()||NREC.rec)return '';
   const c=nowClass(),k='cls|'+todayStr()+'|'+c;
   const orb='<span class="nbo"><i></i><span>'+DONXY()+'</span></span>';
   if(c&&D.nbanX!==k)return `<div class="nban in"><button class="nbm" data-act="nrec2">${orb}<span class="nbt"><small><i class="nbdot"></i><span class="nbc">On now · ${esc(c)}</span></small><b>Record this class</b></span><span class="nbg">Record</span></button><button class="nbx" data-act="nbanx" data-nbk="${esc(k)}" aria-label="Not now">${ic('close',14)}</button></div>`;
   return ''}
 // Home: a small dark "Notes" pill beside Ask Donxy. A red dot pulses while recording, a NEW dot shows until first opened.
-function notesPill(){if(D.adult!==true)return '';const r=!!NREC.rec,busy=D.notes.some(x=>x.status==='making');
+function notesPill(){if(!canUse())return '';if(!aiOK())return `<button class="npill" data-act="notesopen" aria-label="My notes"><span class="npo"><i></i>✍️</span><span>Notes</span></button>`;const r=!!NREC.rec,busy=D.notes.some(x=>x.status==='making');
   return `<button class="npill ${r?'rec':''}" data-act="${r?'nrec2':'notesopen'}" aria-label="${r?'Recording, open':'Notes: record a lesson'}"><span class="npo"><i></i><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><b>${r?nClock(nElapsed()):'Notes'}</b>${!D.notesSeen&&!r?'<em>NEW</em>':busy?'<em class="b">✨</em>':''}</button>`}
-function notesLearnCard(){if(D.adult!==true)return '';const n=D.notes.length,w=D.notes.filter(x=>x.status==='making'||x.status==='waiting').length;
+function notesLearnCard(){if(!canUse())return '';if(!aiOK())return `<div class="lxnotes in"><span class="nbo big"><i></i><span style="font-size:26px">✍️</span></span><div class="lxn-t"><small>✍️ Notes</small><b>Write your class notes.<br>Keep them neat.</b><span>Headings, key points, to-dos and reminders, all saved on your phone.</span><div class="lxn-b"><button class="lxn-go" data-act="nwrite">✍️ Write</button><button class="lxn-my" data-act="notesopen">My notes${D.notes.length?` · ${D.notes.length}`:''}</button></div></div></div>`;const n=D.notes.length,w=D.notes.filter(x=>x.status==='making'||x.status==='waiting').length;
   return `<div class="lxnotes in"><span class="nbo big"><i></i><span>${DONXY()}</span></span><div class="lxn-t"><small>🎙️ Notes</small><b>Record a lesson.<br>Donxy writes the notes.</b><span>Key points, assignments and exam hints from your class, study or church.</span>
    <div class="lxn-b"><button class="lxn-go" data-act="nrec2">● Record</button><button class="lxn-my" data-act="notesopen">My notes${n?` · ${n}`:''}${w?' ⏳':''}</button></div></div></div>`}
 const nWhen=x=>{const d=new Date(x.at);return `${DAYL[dIdx(d)]} ${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})} · ${t12(d.getHours()*60+d.getMinutes())}`};
@@ -5254,8 +5287,8 @@ function notesScreen(){const nv=st.nv;
   ${list.length>3?`<label class="lx-search in" style="margin-top:12px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="nq" placeholder="Search your notes" value="${esc(nv.q||'')}" autocomplete="off"></label>`:''}
   ${nv.sel?`<div class="nselbar in"><button data-act="nselx" aria-label="Cancel">${ic('close',16)}</button><b>${nv.sel.length} selected</b><button class="all" data-act="nselall">${nv.sel.length===f.length?'Clear':'Select all'}</button><button class="del" data-act="nseldel" ${nv.sel.length?'':'disabled'}>🗑 Delete</button></div>`:''}
   ${f.length?`<div class="nlist">${f.map((x,i)=>`<button class="ncard in ${nv.sel?'selm':''} ${nv.sel&&nv.sel.includes(x.id)?'picked':''}" style="animation-delay:${Math.min(i,8)*40}ms" data-note="${x.id}" data-lp="note" data-lpid="${x.id}">${nv.sel?`<span class="nchk">${nv.sel.includes(x.id)?'✓':''}</span>`:''}<span class="nk">${NK[x.kind][0]}</span><span class="nt"><b>${esc(x.topic?x.topic+' · '+nTitle(x):nTitle(x))}</b><small>${nWhen(x)}${x.dur?' · '+nDur(x.dur):''}</small><em class="ns ${x.status}">${{ready:x.typed?'Written by you':'✨ Notes ready',making:'Donxy is writing…',waiting:navigator.onLine?'Waiting for Donxy…':'Waiting for internet…',failed:'Couldn\'t make notes · tap to retry',empty:'No lesson heard'}[x.status]||''}</em></span><i>›</i></button>`).join('')}</div>`
-   :`<div class="card in" style="margin-top:14px;padding:16px"><b>${q?'No notes match that':'No notes yet'}</b><div class="mute" style="font-size:13px">${q?'Try another word.':'Tap Record when your lecture starts. Put your phone near the lecturer and keep StudyFlow open. Donxy will pull out the key points, assignments and anything important.'}</div></div>`}
-  <p class="mute" style="font-size:11.5px;margin:12px 4px 0">Recordings stay on this phone. Donxy listens to them online to write your notes. Ask your lecturer if recording is allowed.</p>`}
+   :`<div class="card in" style="margin-top:14px;padding:16px"><b>${q?'No notes match that':'No notes yet'}</b><div class="mute" style="font-size:13px">${q?'Try another word.':!aiOK()?'Tap New note to write your first one. Add headings, key points and to-dos, and StudyFlow reminds you of any dates you write down.':'Tap Record when your lecture starts. Put your phone near the lecturer and keep StudyFlow open. Donxy will pull out the key points, assignments and anything important.'}</div></div>`}
+  ${aiOK()?'':'<!--'}<p class="mute" style="font-size:11.5px;margin:12px 4px 0">Recordings stay on this phone. Donxy listens to them online to write your notes. Ask your lecturer if recording is allowed.</p>${aiOK()?'':'-->'}`}
 
 function nChips(){const kind=NREC.kind;return `<div class="chips nkind">${Object.entries(NK).map(([k,[e,l]])=>`<button class="chip ${kind===k?'on':''}" data-nkind="${k}">${e} ${l}</button>`).join('')}</div>
   ${kind==='church'||kind==='other'?`<label class="fld" style="margin-top:8px"><span style="flex:1"><small>${kind==='church'?'Title (optional)':'What is it? (optional)'}</small><input id="ntitle" value="${esc(NREC.course)}" placeholder="${kind==='church'?'Sunday service':'e.g. SRC meeting, career fair, workshop'}" autocomplete="off" style="width:100%;border:0;background:none;font-weight:600;font-size:15px;font-family:inherit;color:var(--ink);outline:none"></span></label>
@@ -5821,7 +5854,7 @@ function remClick(d){switch(d.act){
   case 'remdone':{const r=D.rems.find(x=>x.id===+d.rid);if(r){r.done=true;const t=D.tasks.find(x=>x.id===r.tid);if(t)t.done=true;save()}closeSheet();render();toast('Nice work! Marked as done');return true}
   case 'remnote':closeSheet();st.nv={id:+d.nid};st.tab='home';render();return true}
   return false}
-if(location.search.includes('dbg=1'))Object.assign(window,{dxLinks,dxWantsLinks,nRecoverNow:()=>{nRecovered=false;return nRecover()},slPut,festNow:typeof festNow!=='undefined'?festNow:null,rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd,applyLook:typeof applyLook!=='undefined'?applyLook:null,salahCheck});
+if(location.search.includes('dbg=1'))Object.assign(window,{dxLinks,dxWantsLinks,aiOK,canUse,isSHS,SHS_PROG,nRecoverNow:()=>{nRecovered=false;return nRecover()},slPut,festNow:typeof festNow!=='undefined'?festNow:null,rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd,applyLook:typeof applyLook!=='undefined'?applyLook:null,salahCheck});
 
 /* ===================== Prayer reminders (Muslim students) =====================
    10 minutes before each of the five daily prayers (Accra times, updated every day): an alert in the app, and,
@@ -6106,7 +6139,7 @@ const calOn=ds=>calItems().filter(x=>x.date===ds);
 async function calRefresh(){if(!navigator.onLine)return;const today=todayStr();if(D.calChecked===today)return;
   try{const r=await fetch('holidays.json?d='+today,{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(Array.isArray(j.items)){D.calR={version:j.version,items:j.items};D.calChecked=today;save();if(st.tab==='plan'&&st.stage==='app'){const y=view.scrollTop;render();view.scrollTop=y}}}catch(e){}}
 // On a holiday or special day: a friendly greeting when StudyFlow opens (once a day).
-function calGreet(){if(st.stage!=='app'||D.adult!==true)return;const ds=todayStr();if(!D.calG)D.calG={};const h=calOn(ds).filter(x=>!D.calG[ds+x.name]);
+function calGreet(){if(st.stage!=='app'||!canUse())return;const ds=todayStr();if(!D.calG)D.calG={};const h=calOn(ds).filter(x=>!D.calG[ds+x.name]);
   h.forEach((x,i)=>setTimeout(()=>{notify(x.emoji+' '+x.name,x.msg+(D.name?'':''));D.calG[ds+x.name]=1;save()},1200+i*4500));
   Object.keys(D.calG).forEach(k=>{if(k.slice(0,10)<ds.slice(0,8)+'01')delete D.calG[k]})}
 setTimeout(()=>{calRefresh().finally(calGreet)},3000);addEventListener('online',()=>setTimeout(calRefresh,5000));
@@ -6119,7 +6152,7 @@ function prepMsg(sub,d){const L=[
   [`🧠 Warm up for tomorrow's ${sub}`,`Go over last week's notes for 30 minutes. Your lecturer might just call on you!`],
   [`🔥 Walk in ready tomorrow`,`30 minutes of ${sub} revision tonight beats panic in class.`]];return L[((d||0)+sub.length)%L.length]}
 /* While StudyFlow is open: a reminder when a study session or class prep starts. */
-setInterval(()=>{if(st.stage!=='app'||document.hidden||D.adult!==true)return;const now=new Date(),m=now.getHours()*60+now.getMinutes(),ds=todayStr();if(!D.remSeen||D.remSeen.d!==ds)D.remSeen={d:ds,k:[]};
+setInterval(()=>{if(st.stage!=='app'||document.hidden||!canUse())return;const now=new Date(),m=now.getHours()*60+now.getMinutes(),ds=todayStr();if(!D.remSeen||D.remSeen.d!==ds)D.remSeen={d:ds,k:[]};
   planDay(dIdx(now)).forEach(x=>{if(x.s===m&&!D.remSeen.k.includes(x.s)){D.remSeen.k.push(x.s);save();const [t,b]=x.p?prepMsg(x.sub,dIdx(now)):[`⏰ Time to study ${x.sub}`,`${x.m} min focus session, then a quick quiz.`];notify(t,b)}})},20000);
 if(location.search.includes('dbg=1'))Object.assign(window,{planFresh,prepFor,classesOn,t12,dIdx,calItems,prepMsg});
 if(location.search.includes('dbg=1'))Object.assign(window,{salahTimes,prayerBusy});
@@ -6280,7 +6313,7 @@ function festScene(k){const top=(inner,h=70)=>`<svg class="fsc top" viewBox="0 0
    RENDER + DOCK
    ===================================================================== */
 const TABS=[['home','Home','home'],['plan','Plan','plan'],['donxy','Donxy','spark'],['learn','Learn','video'],['me','Me','me']];
-function renderDock(){const inApp=st.stage==='app';dock.classList.toggle('away',!inApp||!!st.play);
+function renderDock(){const inApp=st.stage==='app';dock.classList.toggle('away',!inApp||!!st.play);document.documentElement.classList.toggle('noai',!aiOK());if(!aiOK()&&st.tab==='donxy')st.tab='home';
  if(!dock.firstChild)dock.innerHTML='<span class="dind" id="dind"></span>'+TABS.map(([k,l,i])=>k==='donxy'?`<button class="fabw" data-tab="donxy" aria-label="Ask Donxy, your AI tutor"><span class="fab"><svg class="ring" viewBox="0 0 66 66"><defs><linearGradient id="fabg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BFF"/><stop offset="1" stop-color="#FF4FA0"/></linearGradient></defs><circle cx="33" cy="33" r="31" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none"/><circle id="fabarc" cx="33" cy="33" r="31" stroke="var(--violet)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${2*Math.PI*31}" stroke-dashoffset="${2*Math.PI*31*.4}"/></svg><span class="forb dx">${DONXY()}</span></span><span class="lbl2">Donxy</span></button>`:`<button data-tab="${k}">${ic(i,24)}<span class="lbl">${l}</span></button>`).join('');
  dock.querySelectorAll('[data-tab]:not(.fabw)').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));dxDock();
  const on=dock.querySelector('button.on'),ind=$('#dind');if(on){ind.style.opacity=1;requestAnimationFrame(()=>ind.style.transform=`translateX(${on.offsetLeft+(on.offsetWidth-48)/2}px)`)}else ind.style.opacity=0}
@@ -6305,7 +6338,7 @@ function obDoodles(){const fresh=!st.obDrawn;st.obDrawn=1;return `<div class="ob
 function render(){try{festRefresh()}catch(e){}try{setTimeout(clockGate,0)}catch(e){}if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('left');return}
  if(!$('#screen .doodles'))$('#screen').insertAdjacentHTML('afterbegin',DOODLEBG);renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
- if(['setup','building','app','focus'].includes(st.stage)&&D.name&&D.adult!==true)h=ageScreen();
+ if(['setup','building','app','focus'].includes(st.stage)&&D.name&&(!canUse()||st.ageNote))h=ageScreen();
  else if(st.stage==='iosstart')h=iosStart();else if(st.stage==='intro')h=intro();else if(st.stage==='welcome')h=welcome();else if(st.stage==='name')h=nameScreen();else if(st.stage==='setup')h=setup();else if(st.stage==='building')h=building();
  else if(st.stage==='focus')h=focusScreen();else if(st.stage==='quiet')h=quiet();else if(st.stage==='quiz')h=quizScreen();else if(st.stage==='quizres')h=quizResults();
  else h={home,plan:planScreen,learn,me,donxy:donxyScreen}[st.tab]();
@@ -6399,9 +6432,15 @@ document.addEventListener('click',e=>{
   case 'vsavecur':toggleSaveVid(st.play);break;
   case 'dxretry':DX.state='check';render();dxCheck().then(()=>{render();dxDock()});break;
   case 'dxget':go('donxy');break;
-  case 'age18':D.adult=true;save();render();view.scrollTop=0;break;
-  case 'ageunder':D.adult=false;save();render();break;
-  case 'agereset':delete D.adult;save();render();break;
+  case 'age18':D.adult=true;D.level='uni';save();dock.innerHTML='';render();view.scrollTop=0;break;
+  case 'ageunder':D.adult=false;D.level='uni';st.ageNote=1;save();dock.innerHTML='';render();break;
+  case 'agego':st.ageNote=0;render();view.scrollTop=0;break;
+  case 'agereset':delete D.adult;st.ageNote=0;save();render();break;
+  case 'lvluni':D.level='uni';save();render();view.scrollTop=0;break;
+  case 'lvlshs':D.level='shs';delete D.adult;st.prog=null;save();dock.innerHTML='';render();view.scrollTop=0;break;
+  case 'lvlchange':closeSheet();sheet(`<b class="shtt">School level</b><p class="mute" style="font-size:13px;margin:4px 0 12px">You're set up for <b>${isSHS()?'Senior High School':'university'}</b>. Your plan, timetable, tasks and notes stay as they are.</p>
+   <div class="set in"><button data-act="lvlpick" data-lv="uni"><span class="ml">🎓 University or college</span><span class="v">${isSHS()?'':'✓'}</span></button><button data-act="lvlpick" data-lv="shs"><span class="ml">🏫 Senior High School</span><span class="v">${isSHS()?'✓':''}</span></button></div>`);break;
+  case 'lvlpick':{const lv=e.target.closest('[data-lv]').dataset.lv;closeSheet();if(lv==='shs'){D.level='shs';delete D.adult}else{D.level='uni';delete D.adult}save();dock.innerHTML='';if(st.tab==='donxy')st.tab='home';render();break}
   case 'dxattach':$('#dqf').click();break;
   case 'dxsend':{const q=$('#dq');const v=q.value;q.value='';dxSend(v);q.blur();break}
   case 'pfclear':pfSet(null);break;
