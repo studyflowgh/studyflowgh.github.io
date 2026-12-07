@@ -2758,7 +2758,7 @@ html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 .screen.dk .lkt b{color:#B7A8FF}.screen.dk .lkt i{color:#A9A3D6}
 
 /* No AI (Senior High School, or under 18): hide every Donxy entry point */
-.noai .fabw,.noai [data-tab="donxy"],.noai .askrow .ask,.noai .qzcard,.noai [data-act="qzpick"],.noai [data-mquiz],.noai .lx-qz,
+.noai [data-tab="donxy"],.noai .askrow .ask,
 .noai [data-act="askdx"],.noai [data-act="nrec2"],.noai [data-act="nrec"],.noai .nch.rec,.noai [data-act="slup"],.noai [data-act="slopen2"],
 .noai [data-mes="dxs"],.noai [data-mes="mem"],.noai [data-act="ttup"],.noai .ttup,.noai [data-act="nask"],.noai [data-act="ntidy"],
 .noai [data-act="nundo"],.noai .nban,.noai [data-hq],.noai [data-dxcard]{display:none!important}
@@ -2766,6 +2766,13 @@ html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 .noai .nchoose{grid-template-columns:1fr!important}
 .lvl{width:100%;text-align:left;margin-top:12px;padding:18px;display:flex;gap:14px;align-items:center}
 .lvl .lvi{font-size:28px;flex:none}.lvl b{display:block;font-size:16px}.lvl small{display:block;color:var(--mute,#6B6790);font-size:13px;margin-top:2px}
+
+.fabw.qzfab .fab{width:66px;height:66px;flex:none}
+.fabw.qzfab .fab .ring{position:absolute;inset:0;width:66px;height:66px}
+.fabw.qzfab .forb.qzo{top:5px;left:5px;right:auto;bottom:auto;width:56px;height:56px;margin:0;display:grid;place-items:center;background:radial-gradient(120% 120% at 30% 20%,#8C6BFF 0%,#6A44EE 45%,#C04FD8 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),inset 0 -6px 14px rgba(60,20,140,.35),0 12px 22px -8px rgba(110,70,240,.8),0 0 0 5px #fff}
+.screen.dk .fabw.qzfab .forb.qzo{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -6px 14px rgba(40,10,110,.45),0 12px 22px -8px rgba(110,70,240,.8),0 0 0 5px #1D1A28}
+.fabw.qzfab .forb.qzo svg{filter:drop-shadow(0 1px 1px rgba(40,10,110,.35))}
+.fabw.qzfab:active .forb.qzo{filter:brightness(1.08)}
 </style>
 </head>
 <body>
@@ -4999,9 +5006,12 @@ document.addEventListener('click',e=>{const img=e.target.closest&&e.target.close
    - No chatting during a quiz. Leaving the app ends the quiz: on return the student sees results and the answers.
    ===================================================================== */
 if(!D.qzHist)D.qzHist={};if(!Array.isArray(D.qzLog))D.qzLog=[];if(!D.qzBank)D.qzBank={};if(!D.qzBankW)D.qzBankW={};
+/* Senior High School (and under 18): no AI, so quizzes come from StudyFlow's own question bank (shs-quiz.json, works offline). */
+let SHS_BANK=null;
+async function shsBank(){if(SHS_BANK)return SHS_BANK;try{SHS_BANK=await (await fetch('shs-quiz.json')).json()}catch(e){SHS_BANK=null}return SHS_BANK}
 const QZ_SEC=60; // seconds per multiple-choice question
 const QZW_SEC=120; // written questions get twice as long, since students type
-const qzW=()=>(st.qzType||D.qzType)==='w';
+const qzW=()=>aiOK()&&(st.qzType||D.qzType)==='w';
 const qzBankOf=w=>w?D.qzBankW:D.qzBank;
 /* Written answers: a flexible marker. Accepts other wordings, small spelling slips, numbers within 2%,
    and answers that hold the key words. Online, Donxy re-checks anything not fully right at the end. */
@@ -5020,24 +5030,29 @@ const qzCred=(z,i)=>z.type==='w'?((z.mark&&z.mark[i]&&z.mark[i].s)||0):(z.ans[i]
 const qzSec=z=>z.sec||QZ_SEC;
 const QZ_L=['A','B','C','D'];
 const qzKey=q=>String(q||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().slice(0,90);
-function qzPick(sub){
+function qzPick(sub){if(!aiOK()&&!SHS_BANK)shsBank().then(()=>{if($('.qzp'))sheet(qzPickHtml())});
   if(!D.subs.length){notify('Add your courses first','Go to Me › Your courses.');return}
   st.qzSub=sub&&D.subs.includes(sub)?sub:(st.qzSub&&D.subs.includes(st.qzSub)?st.qzSub:(D.subs.slice().sort((a,b)=>mast(a)-mast(b))[0]));if(!st.qzN)st.qzN=15;
   sheet(qzPickHtml())}
 function qzPickHtml(){const n=st.qzN||15,past=D.qzLog.filter(x=>x.sub===st.qzSub);const best=past.length?Math.max(...past.map(x=>Math.round(x.score/x.total*100))):null;
   const w=qzW(),mins=n*(w?QZW_SEC:QZ_SEC)/60,bc=qzBankCount(w);
   return `<div class="qzp"><div class="qzp-h"><span class="qzp-ic">🧠</span><div><b>Quiz me</b><small>${n} ${w?'written':'multiple-choice'} questions · ${mins} minutes</small></div></div>
-  <small class="qzp-l">How do you want to answer?</small><div class="qzp-src qzp-type"><button class="${!w?'on':''}" data-qztype="mcq"><b>🔘 Multiple choice</b><small>Tap A, B, C or D · 1 min each</small></button><button class="${w?'on':''}" data-qztype="w"><b>✍️ Written</b><small>Type short answers · 2 min each</small></button></div>
-  <small class="qzp-l">Course</small><div class="qzp-c">${D.subs.map(s=>`<button class="${s===st.qzSub?'on':''}" data-qzsub="${esc(s)}">${esc(s)}<i>${mast(s)}%</i></button>`).join('')}</div>
-  <small class="qzp-l">Topic <em>(optional)</em></small><input id="qztopic" class="qzp-in" placeholder="e.g. Linked lists, or leave blank for the whole course" maxlength="80" value="${esc(st.qzTopic||'')}">
-  <small class="qzp-l">Length</small><div class="qzp-n">${[15,20,30].map(k=>`<button class="${k===n?'on':''}" data-qzn="${k}"><b>${k}</b><small>questions</small></button>`).join('')}</div>
-  <small class="qzp-l">Questions</small><div class="qzp-src"><button class="${!st.qzOff&&navigator.onLine?'on':''}" data-qzoff="0" ${navigator.onLine?'':'disabled'}><b>✨ Fresh from Donxy</b><small>${navigator.onLine?'New questions every time':'Needs internet'}</small></button><button class="${st.qzOff||!navigator.onLine?'on':''}" data-qzoff="1"><b>📦 Offline set</b><small>${bc?bc+' questions ready':'Getting ready…'}</small></button></div>
+  ${!aiOK()?'<!--':''}<small class="qzp-l">How do you want to answer?</small><div class="qzp-src qzp-type"><button class="${!w?'on':''}" data-qztype="mcq"><b>🔘 Multiple choice</b><small>Tap A, B, C or D · 1 min each</small></button><button class="${w?'on':''}" data-qztype="w"><b>✍️ Written</b><small>Type short answers · 2 min each</small></button></div>
+  ${!aiOK()?'-->':''}  <small class="qzp-l">${isSHS()?'Subject':'Course'}</small><div class="qzp-c">${D.subs.map(s=>`<button class="${s===st.qzSub?'on':''}" data-qzsub="${esc(s)}"${!aiOK()&&SHS_BANK&&!SHS_BANK[s]?' style="opacity:.5"':''}>${esc(s)}<i>${!aiOK()&&SHS_BANK&&!SHS_BANK[s]?'soon':mast(s)+'%'}</i></button>`).join('')}</div>
+  ${aiOK()?`<small class="qzp-l">Topic <em>(optional)</em></small><input id="qztopic" class="qzp-in" placeholder="e.g. Linked lists, or leave blank for the whole course" maxlength="80" value="${esc(st.qzTopic||'')}">`:''}
+  <small class="qzp-l">Length</small><div class="qzp-n">${(aiOK()?[15,20,30]:[10,15]).map(k=>`<button class="${k===n?'on':''}" data-qzn="${k}"><b>${k}</b><small>questions</small></button>`).join('')}</div>
+  ${!aiOK()?'<!--':''}<small class="qzp-l">Questions</small><div class="qzp-src"><button class="${!st.qzOff&&navigator.onLine?'on':''}" data-qzoff="0" ${navigator.onLine?'':'disabled'}><b>✨ Fresh from Donxy</b><small>${navigator.onLine?'New questions every time':'Needs internet'}</small></button><button class="${st.qzOff||!navigator.onLine?'on':''}" data-qzoff="1"><b>📦 Offline set</b><small>${bc?bc+' questions ready':'Getting ready…'}</small></button></div>${!aiOK()?'-->':''}
   <div class="qzp-rules"><span>⏱ ${mins} min timer</span><span>✅ ${w?'Marked fairly, explained at the end':'Answers explained'}</span><span>🔒 No chatting during the quiz</span></div>
   ${best!=null&&st.qzSub?`<div class="qzp-best">Your best in ${esc(st.qzSub)}: <b>${best}%</b> · ${past.length} quiz${past.length>1?'zes':''} taken</div>`:''}
   <button class="pill full qzp-go" data-act="qzstart">Start quiz</button>
   <p class="qzp-note">Leaving StudyFlow during the quiz ends it, and you'll see your results.</p></div>`}
 
 async function qzStart(){if(!st.qzSub){toast('Choose a course first');return}const sub=st.qzSub,n=st.qzN||15,topic=(($('#qztopic')||{}).value||'').trim().slice(0,80);st.qzTopic=topic;
+  if(!aiOK()){const bank=await shsBank();const pool=(bank&&bank[sub])||[];
+    if(pool.length<5){notify('No questions for '+sub+' yet','Quizzes are ready for '+Object.keys(bank||{}).filter(k=>D.subs.includes(k)).slice(0,3).join(', ')+(bank?'':'. Connect to the internet once to download them.'));return}
+    const used=new Set(D.qzBankUsed||[]),fresh=pool.filter(x=>!used.has(qzKey(x.q))),pick=(fresh.length>=Math.min(n,pool.length)?fresh:pool).slice().sort(()=>Math.random()-.5).slice(0,n);
+    D.qzBankUsed=[...(D.qzBankUsed||[]),...pick.map(x=>qzKey(x.q))].slice(-300);
+    closeSheet();qzBegin(sub,'',pick.map(x=>{const idx=[0,1,2,3].sort(()=>Math.random()-.5);return {q:x.q,o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a),e:x.e,w:null}}),true,false,'mcq');return}
   const off=st.qzOff||!navigator.onLine,w=qzW();D.qzType=w?'w':'mcq';
   if(off){const all=Object.entries(qzBankOf(w)).flatMap(([c,l])=>l.map(q=>({...q,c})));const pool=all.filter(q=>q.c===sub);const src=pool.length>=n?pool:all;
     if(src.length<5){notify('Offline quiz not ready yet','Connect to the internet once so Donxy can prepare your offline questions.');return}
@@ -6314,7 +6329,7 @@ function festScene(k){const top=(inner,h=70)=>`<svg class="fsc top" viewBox="0 0
    ===================================================================== */
 const TABS=[['home','Home','home'],['plan','Plan','plan'],['donxy','Donxy','spark'],['learn','Learn','video'],['me','Me','me']];
 function renderDock(){const inApp=st.stage==='app';dock.classList.toggle('away',!inApp||!!st.play);document.documentElement.classList.toggle('noai',!aiOK());if(!aiOK()&&st.tab==='donxy')st.tab='home';
- if(!dock.firstChild)dock.innerHTML='<span class="dind" id="dind"></span>'+TABS.map(([k,l,i])=>k==='donxy'?`<button class="fabw" data-tab="donxy" aria-label="Ask Donxy, your AI tutor"><span class="fab"><svg class="ring" viewBox="0 0 66 66"><defs><linearGradient id="fabg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BFF"/><stop offset="1" stop-color="#FF4FA0"/></linearGradient></defs><circle cx="33" cy="33" r="31" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none"/><circle id="fabarc" cx="33" cy="33" r="31" stroke="var(--violet)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${2*Math.PI*31}" stroke-dashoffset="${2*Math.PI*31*.4}"/></svg><span class="forb dx">${DONXY()}</span></span><span class="lbl2">Donxy</span></button>`:`<button data-tab="${k}">${ic(i,24)}<span class="lbl">${l}</span></button>`).join('');
+ if(!dock.firstChild)dock.innerHTML='<span class="dind" id="dind"></span>'+TABS.map(([k,l,i])=>k==='donxy'&&!aiOK()?`<button class="fabw qzfab" data-act="qzpick" aria-label="Quiz me"><span class="fab"><svg class="ring" viewBox="0 0 66 66" aria-hidden="true"><defs><linearGradient id="qzg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BFF"/><stop offset="1" stop-color="#FF4FA0"/></linearGradient></defs><circle cx="33" cy="33" r="31" stroke="url(#qzg)" stroke-width="3" fill="none" opacity=".35"/></svg><span class="forb qzo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1.1-1.3 2v.6"/><circle cx="12" cy="17.6" r=".6" fill="#fff"/><path d="M18.6 3.6l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#fff" stroke-width="1"/></svg></span></span><span class="lbl2">Quiz</span></button>`:k==='donxy'?`<button class="fabw" data-tab="donxy" aria-label="Ask Donxy, your AI tutor"><span class="fab"><svg class="ring" viewBox="0 0 66 66"><defs><linearGradient id="fabg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BFF"/><stop offset="1" stop-color="#FF4FA0"/></linearGradient></defs><circle cx="33" cy="33" r="31" stroke="rgba(255,255,255,.18)" stroke-width="3" fill="none"/><circle id="fabarc" cx="33" cy="33" r="31" stroke="var(--violet)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="${2*Math.PI*31}" stroke-dashoffset="${2*Math.PI*31*.4}"/></svg><span class="forb dx">${DONXY()}</span></span><span class="lbl2">Donxy</span></button>`:`<button data-tab="${k}">${ic(i,24)}<span class="lbl">${l}</span></button>`).join('');
  dock.querySelectorAll('[data-tab]:not(.fabw)').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));dxDock();
  const on=dock.querySelector('button.on'),ind=$('#dind');if(on){ind.style.opacity=1;requestAnimationFrame(()=>ind.style.transform=`translateX(${on.offsetLeft+(on.offsetWidth-48)/2}px)`)}else ind.style.opacity=0}
 // Calm floating study doodles behind the main screens (graduation cap, open book and friends).
