@@ -2742,6 +2742,20 @@ html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 .nhold.holding span{transform:scale(.94)}
 .nhold em{font-size:10.5px!important;opacity:.8}
 .nhold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+
+/* Donxy "Read more" links */
+.dxlinks{margin-top:12px;padding-top:10px;border-top:1px solid var(--line,rgba(0,0,0,.08));display:flex;flex-direction:column;gap:6px}
+.dxlinks small{font-size:11.5px;font-weight:800;color:var(--violet,#6A4BE3);letter-spacing:.02em}
+.dxlinks a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(106,75,227,.06);text-decoration:none;color:inherit;min-width:0}
+.dxlinks a:active{transform:scale(.98)}
+.lki{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#fff;font-size:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lki.w{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:15px;color:#202122}
+.lkt{display:flex;flex-direction:column;min-width:0}
+.lkt b{font-size:13px;font-weight:700;color:var(--violet,#6A4BE3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lkt i{font-style:normal;font-size:11.5px;color:var(--mute,#6B6790);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen.dk .dxlinks a{background:rgba(255,255,255,.06)}
+.screen.dk .lki{background:rgba(255,255,255,.9)}
+.screen.dk .lkt b{color:#B7A8FF}.screen.dk .lkt i{color:#A9A3D6}
 </style>
 </head>
 <body>
@@ -3471,12 +3485,26 @@ function dxModel(mdl,cfg,opt){if(mdl!=='BK')return DX.sdk.getGenerativeModel(DX.
   return{generateContent:async p=>{const q=typeof p==='string'?p:(Array.isArray(p)?p:[p]).map(x=>typeof x==='string'?x:x.text||'').join('\n');
     const t=await bkAsk(BK_JOB+(cfg&&cfg.systemInstruction?'\n\n'+cfg.systemInstruction:''),[],q,true);
     return{response:{text:()=>t.replace(/^\s*```(json)?\s*|\s*```\s*$/g,'')}}}}}
+// Which answers get "Read more" links: real study questions (not greetings, chit-chat or quick replies), or any ask for a link.
+const DX_LINKASK=/\b(link|links|website|site|source|sources|reference|references|where (can|do|could) i (find|read|get|learn)|read more|learn more|article|journal|paper)\b/i;
+function dxWantsLinks(q,ans){q=String(q||'');if(DX_LINKASK.test(q))return true;if(q.length<12||DX_CARE.test(q))return false;
+  if(/^(hi|hello|hey|thanks|thank you|ok|okay|good (morning|afternoon|evening|night)|how are you|lol|bye)\b/i.test(q.trim()))return false;
+  if(/\b(i feel|i'm (sad|tired|stressed|bored)|my (day|mood)|joke|story|poem|motivat|cv|resume|cover letter|email|message to)\b/i.test(q))return false;
+  return ans==null||String(ans).length>220}
+async function dxLinks(i,q){if(!BK_URL||!navigator.onLine)return;const m=st.chat[i];
+  try{const r=await fetch(BK_URL+'links?q='+encodeURIComponent(String(q).slice(0,300)),{signal:AbortSignal.timeout(9000)});const j=await r.json();
+    const l=(j.links||[]).filter(x=>x&&/^https:\/\//.test(x.u)).slice(0,4);if(!l.length||st.chat[i]!==m)return;m.links=l;chatStore();
+    const el=[...document.querySelectorAll('.msgs .msg.ai')][st.chat.filter(x=>x[0]==='ai').indexOf(m)];if(el&&!el.querySelector('.dxlinks'))el.insertAdjacentHTML('beforeend',lkHtml(m));}catch(e){}}
+function lkHtml(m){if(!m.links||!m.links.length)return '';
+  return `<div class="dxlinks"><small>📚 Read more</small>${m.links.map(l=>{let h='';try{h=new URL(l.u).hostname.replace(/^www\./,'')}catch(e){}
+    const ic=l.k==='paper'?'📄':l.k==='wiki'?'W':'🔗';return `<a href="${esc(l.u)}" target="_blank" rel="noopener"><span class="lki${l.k==='wiki'?' w':''}">${ic}</span><span class="lkt"><b>${esc(l.t||h)}</b><i>${esc(l.d?l.d:h)}</i></span></a>`}).join('')}</div>`}
 const dxTrim=t=>{t=String(t||'');return t.length>2500?t.slice(0,2500)+' …':t};
-async function bkAsk(sys,hist,ask,hard){
+async function bkAsk(sys,hist,ask,hard,meta){
   const messages=hist.map(h=>({role:h.role==='model'?'assistant':'user',content:h.parts.map(x=>x.text||'').join('\n')})).concat([{role:'user',content:ask}]);
-  const r=await fetch(BK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:sys,messages,hard}),signal:AbortSignal.timeout(hard?60000:35000)});
+  const r=await fetch(BK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:sys,messages,hard,search:!!(meta&&meta.search)}),signal:AbortSignal.timeout(hard?60000:35000)});
   const j=await r.json().catch(()=>({}));
   if(!r.ok||!j.text)throw new Error((r.status===429||r.status===503?'429 backup busy':'backup '+r.status)+(j.retry?', retry in '+j.retry+'s':''));
+  if(meta&&Array.isArray(j.sources))meta.sources=j.sources;
   return j.text}
 const DX_FIRST=9000; // ms to wait for the first words (×2 for maths, code and files, which think first)
 const DX={state:navigator.onLine?'ready':'offline',ai:null,sdk:null,mi:0};
@@ -3538,6 +3566,9 @@ Privacy (follow StudyFlow\'s privacy policy, studyflowgh.github.io/privacy.html,
 - Who you are: you are Donxy, StudyFlow\'s own AI study companion. Never name or hint at the company, model or technology behind you
   (no model names, no AI companies). If asked what powers you, which AI you are, or who trained you, say kindly that you\'re Donxy,
   StudyFlow\'s AI, and that you can\'t share the technical details, then offer to help with their studies.
+- Links: never write web addresses or links yourself, and never invent a source. The app checks the web and shows real "Read more"
+  links under your study answers. When a student asks where to read more or find a source, answer the question, then tell them the
+  links are just below your answer.
 - Don\'t collect or remember information about other people.
 
 Being a companion:
@@ -3815,10 +3846,10 @@ async function dxAnswer(msg){
       if(worthErr(e))DX_COOL[DX_MODELS[k]]=Date.now()+jitter(20000);
       if(!worthErr(e))break}
   }
-  let byBk=false;
+  let byBk=false,bkSrc=null;
   if(!acc&&bkOK&&err&&navigator.onLine&&(err.__sdk||/quota|429|resource_exhausted|all busy|rate|timed out|timeout|slow start|overloaded|503|unavailable|\b500\b|internal|empty answer/i.test(String(err.message)))){
     if(i<0){st.typing=true;render();scrollChat()}
-    try{acc=await bkAsk(DX_PROMPT()+BK_NOTE,hist,ask,hard);err=null;byBk=true}catch(e){if(!/429|busy/i.test(String(e.message)))console.warn('backup',e)}}
+    try{const meta={search:dxWantsLinks(msg[1])};acc=await bkAsk(DX_PROMPT()+BK_NOTE,hist,ask,hard,meta);err=null;byBk=true;if(meta.sources&&meta.sources.length)bkSrc=meta.sources}catch(e){if(!/429|busy/i.test(String(e.message)))console.warn('backup',e)}}
   st.typing=false;
   if(i<0){st.chat.push(['ai','']);i=st.chat.length-1}
   const res=(acc||'').split('\n').map(l=>l.match(RES_LINE)).find(Boolean);
@@ -3834,6 +3865,9 @@ async function dxAnswer(msg){
   else if(!acc&&err){st.chat[i][1]=dxFriendly(err)+(/quota|429|resource_exhausted/i.test(String(err.message))?'':'\n('+dxCode(err)+')');st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];
   if(byBk)st.chat[i].bk=1;
+  if(bkSrc&&!st.chat[i].sys)st.chat[i].links=bkSrc.slice(0,4);
+  // Checked "Read more" links for study answers that Google Search didn't already source.
+  else if(!st.chat[i].sys&&!st.chat[i].gsrc&&acc&&dxWantsLinks(msg[1],acc))dxLinks(i,msg[1]);
   const chk=!byBk&&!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE));
   const il=!st.chat[i].sys&&(acc||'').split('\n').map(l=>l.trim().replace(/^\*+|\*+$/g,'')).find(l=>l.toUpperCase().startsWith(IMG_LINE));
   if(il){st.chat[i].body=tidyAnswer((acc||'').split('\n').filter(l=>!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n').trim())||'';dxImage(i,il.slice(IMG_LINE.length).trim()||msg[1],msg[1]);if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
@@ -3927,7 +3961,7 @@ function donxyScreen(){
       <button data-speak="${i}" aria-label="${DX.speaking===i?'Stop reading':'Read aloud'}" class="${DX.speaking===i?'on':''}">${dxi(DX.speaking===i?'stop':'speak',15)}</button>
       ${looksLikeDoc(t)?`<button class="wide" data-docx="${i}">${dxi('doc',15)}Word</button><button class="wide" data-pdf="${i}">${dxi('doc',15)}PDF</button>`:''}
       <button data-rep="${i}" aria-label="Report this answer">${dxi('flag',15)}</button></div>`:'';
-    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg&&!m.gsrc&&!m.dev&&!m.qk?picHtml(m,i):''}${gsHtml(m)}${m.dev?devProfile():''}</div>${acts}</div></div>`}).join('');
+    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg&&!m.gsrc&&!m.dev&&!m.qk?picHtml(m,i):''}${gsHtml(m)}${lkHtml(m)}${m.dev?devProfile():''}</div>${acts}</div></div>`}).join('');
   return head+modes+`<div class="msgs">${msgs}${st.typing?`<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="msg ai typing"><i></i><i></i><i></i><span>Donxy is thinking</span></div></div>`:''}</div>`;
 }
 function dxClick(d){
@@ -5787,7 +5821,7 @@ function remClick(d){switch(d.act){
   case 'remdone':{const r=D.rems.find(x=>x.id===+d.rid);if(r){r.done=true;const t=D.tasks.find(x=>x.id===r.tid);if(t)t.done=true;save()}closeSheet();render();toast('Nice work! Marked as done');return true}
   case 'remnote':closeSheet();st.nv={id:+d.nid};st.tab='home';render();return true}
   return false}
-if(location.search.includes('dbg=1'))Object.assign(window,{nRecoverNow:()=>{nRecovered=false;return nRecover()},slPut,festNow:typeof festNow!=='undefined'?festNow:null,rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd,applyLook:typeof applyLook!=='undefined'?applyLook:null,salahCheck});
+if(location.search.includes('dbg=1'))Object.assign(window,{dxLinks,dxWantsLinks,nRecoverNow:()=>{nRecovered=false;return nRecover()},slPut,festNow:typeof festNow!=='undefined'?festNow:null,rLocal,rDate,rScan,rCheck,rStages,remIcs,nFileName,nDocMd,applyLook:typeof applyLook!=='undefined'?applyLook:null,salahCheck});
 
 /* ===================== Prayer reminders (Muslim students) =====================
    10 minutes before each of the five daily prayers (Accra times, updated every day): an alert in the app, and,
