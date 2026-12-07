@@ -5054,19 +5054,41 @@ async function qzStart(){if(!st.qzSub){toast('Choose a course first');return}con
     D.qzBankUsed=[...(D.qzBankUsed||[]),...pick.map(x=>qzKey(x.q))].slice(-300);
     closeSheet();qzBegin(sub,'',pick.map(x=>{const idx=[0,1,2,3].sort(()=>Math.random()-.5);return {q:x.q,o:idx.map(i=>x.o[i]),a:idx.indexOf(x.a),e:x.e,w:null}}),true,false,'mcq');return}
   const off=st.qzOff||!navigator.onLine,w=qzW();D.qzType=w?'w':'mcq';
-  if(off){const all=Object.entries(qzBankOf(w)).flatMap(([c,l])=>l.map(q=>({...q,c})));const pool=all.filter(q=>q.c===sub);const src=pool.length>=n?pool:all;
-    if(src.length<5){notify('Offline quiz not ready yet','Connect to the internet once so Donxy can prepare your offline questions.');return}
-    const used=new Set(D.qzBankUsed||[]);const fresh=src.filter(q=>!used.has(qzKey(q.q))),pick=(fresh.length>=n?fresh:src).sort(()=>Math.random()-.5).slice(0,n);
-    D.qzBankUsed=[...(D.qzBankUsed||[]),...pick.map(q=>qzKey(q.q))].slice(-300);
-    if(w){closeSheet();qzBegin(sub,'',pick.map(({c,...q})=>q),true,false,'w');return}
-    closeSheet();qzBegin(sub,'',pick.map(q=>{const idx=[0,1,2,3].sort(()=>Math.random()-.5);return {q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a),e:q.e,w:q.w?idx.map(i=>q.w[i]):null}}),true);return}
-  closeSheet();st.qzGen={sub,topic,n,w,at:Date.now()};st.stage='quiz';render();
-  let qs=null,err=null;try{qs=await (w?qzMakeW(sub,topic,n):qzMake(sub,topic,n))}catch(e){err=e}
-  if(st.stage!=='quiz'||!st.qzGen)return; // cancelled while writing
+  if(off){if(!qzGoOffline(sub,n,w))notify('Offline quiz not ready yet','Connect to the internet once so Donxy can prepare your offline questions.');return}
+  closeSheet();const gen=st.qzGen={sub,topic,n,w,at:Date.now()};st.stage='quiz';render();
+  // Fresh questions from Donxy, but if they take too long (or Donxy is busy) the offline set starts instead,
+  // and the fresh questions, when they arrive, top up the offline set for next time.
+  let qs=null,err=null,late=false;
+  const make=(w?qzMakeW(sub,topic,n):qzMake(sub,topic,n)).then(r=>{qs=r;return r},e=>{err=e;return null});
+  const winner=await Promise.race([make.then(()=>'made'),new Promise(r=>setTimeout(()=>r('slow'),QZ_WAIT))]);
+  if(winner==='slow'&&st.qzGen===gen&&qzOffCount(sub,w)>=Math.min(5,n)){
+    late=true;st.qzGen=null;qzGoOffline(sub,n,w,true);
+    make.then(r=>{if(r&&r.length){qzBankAdd(sub,r,w);save()}});return}
+  if(winner==='slow')await make;
+  if(st.stage!=='quiz'||st.qzGen!==gen)return; // cancelled while writing
   st.qzGen=null;
-  if(!qs||qs.length<Math.min(12,n)){st.stage='app';render();notify('Couldn\'t make the quiz',err&&/429|quota|busy/i.test(String(err.message||err))?'Donxy is very busy. Try again in a minute.':'Please try again.');return}
+  if(!qs||qs.length<Math.min(12,n)){
+    if(qzOffCount(sub,w)>=Math.min(5,n)){qzGoOffline(sub,n,w,true);return}
+    st.stage='app';render();notify('Couldn\'t make the quiz',err&&/429|quota|busy/i.test(String(err.message||err))?'Donxy is very busy. Try again in a minute.':'Please try again.');return}
   const h=D.qzHist[sub]=(D.qzHist[sub]||[]).concat(qs.map(q=>qzKey(q.q)));if(h.length>240)D.qzHist[sub]=h.slice(-240);
   qzBegin(sub,topic,qs,false,false,w?'w':'mcq')}
+/* Offline set helpers. Questions used in an offline quiz are taken OUT of the set (never repeated), and the set is
+   topped up with new ones from Donxy whenever the phone is online. */
+const QZ_WAIT=20000;
+function qzOffCount(sub,w){const b=qzBankOf(w),mine=(b[sub]||[]).length;return mine>=8?mine:Object.values(b).reduce((t,l)=>t+l.length,0)}
+function qzBankAdd(sub,qs,w){const b=w?D.qzBankW:D.qzBank;const have=new Set((b[sub]||[]).map(q=>qzKey(q.q)));b[sub]=(b[sub]||[]).concat(qs.filter(q=>!have.has(qzKey(q.q)))).slice(-80)}
+function qzGoOffline(sub,n,w,slow){const b=w?D.qzBankW:D.qzBank;const all=Object.entries(b).flatMap(([c,l])=>l.map(q=>({...q,c})));
+  const pool=all.filter(q=>q.c===sub);const src=pool.length>=Math.min(n,8)?pool:all;
+  if(src.length<5)return false;
+  const pick=src.slice().sort(()=>Math.random()-.5).slice(0,n);
+  // Take the chosen questions out of the offline set, so the next offline quiz is all new.
+  const gone=new Set(pick.map(q=>q.c+'|'+qzKey(q.q)));Object.keys(b).forEach(c=>{b[c]=b[c].filter(q=>!gone.has(c+'|'+qzKey(q.q)))});
+  save();setTimeout(()=>qzBankFill(),3000);
+  if(slow)toast('Donxy is slow right now, so here\'s your offline set ⚡');
+  closeSheet();
+  if(w){qzBegin(sub,'',pick.map(({c,...q})=>q),true,false,'w');return true}
+  qzBegin(sub,'',pick.map(q=>{const idx=[0,1,2,3].sort(()=>Math.random()-.5);return {q:q.q,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a),e:q.e,w:q.w?idx.map(i=>q.w[i]):null}}),true);return true}
+window.addEventListener('online',()=>setTimeout(()=>{try{qzBankFill()}catch(e){}},5000));
 function qzBegin(sub,topic,qs,offline,retry,type){const now=Date.now(),w=type==='w',sec=w?QZW_SEC:QZ_SEC;D.qz={sub,topic,qs,type:w?'w':'mcq',sec,ans:qs.map(()=>null),mark:qs.map(()=>null),cur:0,startedAt:now,endsAt:now+qs.length*sec*1000,streak:0,best:0,offline:!!offline,retry:!!retry};
   save();st.qzLive=true;st.stage='quiz';qzTimer();render();view.scrollTop=0}
 /* Offline set: after setup (and whenever courses change), Donxy prepares at least 100 questions across the student's courses,
