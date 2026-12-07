@@ -3462,7 +3462,7 @@ const DX_HARD=/\d\s*[-+×x*/^=<>]\s*\(?[\d a-z]|\b(solve|calculate|compute|evalu
 const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
-const BK_URL='';
+const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
 const BK_NOTE=`\n\nFor this reply you have no internet search and can't see files. Follow every instruction above exactly: the same warm tone, the same structure (a short opening line, Markdown headings, bullet points, **bold** key terms, numbered worked steps and a clear **Answer:** line for calculations) and the same special lines. Be accurate: think it through and check your working before you answer. If the question depends on news or facts that may have changed recently, give what you know and say it may have changed. Never name the company, model or technology behind you.`;
 // Text-only jobs (quizzes, marking, course lists) try Gemini first, then the backup brain as one more "model" called 'BK'.
 const dxPlus=()=>BK_URL?[...DX_MODELS,'BK']:DX_MODELS;
