@@ -3053,9 +3053,9 @@ async function progAdd(q){
   D.customProgs=Object.assign(D.customProgs||{},{[name]:courses});PROG[name]=courses;save();st.prog=name;render()}
 async function progCourses(name){
   if(navigator.onLine)try{await dxSdk();
-    for(const mdl of DX_MODELS){if(DX_COOL[mdl]>Date.now())continue;
+    for(const mdl of dxPlus()){if(DX_COOL[mdl]>Date.now())continue;
       try{const gc={temperature:0.2,maxOutputTokens:2048,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'MINIMAL'};
-        const md=DX.sdk.getGenerativeModel(DX.ai,{model:mdl,generationConfig:gc},{timeout:20000});
+        const md=dxModel(mdl,{generationConfig:gc},{timeout:20000});
         const t=(await md.generateContent(`A student at a university or technical university in Ghana typed this as their programme of study: "${name.replace(/"/g,'')}".
 Reply with JSON only: {"programme":"<the programme's usual full name in English, without BSc/BA/BTech/HND, Title Case>","courses":["<8 to 12 core courses students of this programme take in their first years at Ghanaian universities, short official-style course titles>"]}
 If it is not a real programme of study, reply {"programme":"","courses":[]}.`)).response.text();
@@ -3460,6 +3460,24 @@ const dxThink=(m,hard)=>hard?'LOW':(/lite/.test(m)?'MINIMAL':'LOW');
 const DX_HARD=/\d\s*[-+×x*/^=<>]\s*\(?[\d a-z]|\b(solve|calculate|compute|evaluate|differentiat|derivative|integrat|prove|show that|simplify|factori[sz]e|equation|inequalit|probability|matrix|matrices|vector|limit|logarithm|trigonometr|physics|velocity|acceleration|force|energy|circuit|chemistry|balance the|mole|molar|stoichiometr|ph of|code|program|algorithm|debug|error in|sql|python|java|javascript|c\+\+|excel formula|accounting|journal entr|ledger|balance sheet|depreciation|interest|npv|irr|elasticity|statistic|standard deviation|variance|regression|hypothesis|grammar|translate)\b/i;
 // Give up on a model that hasn't answered in time and try the next one, instead of waiting for ever.
 const DX_TIMEOUT=30000;
+// Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
+// The AI keys live only on that server. Empty = backups off.
+const BK_URL='';
+const BK_NOTE=`\n\nFor this reply you have no internet search and can't see files. Follow every instruction above exactly: the same warm tone, the same structure (a short opening line, Markdown headings, bullet points, **bold** key terms, numbered worked steps and a clear **Answer:** line for calculations) and the same special lines. Be accurate: think it through and check your working before you answer. If the question depends on news or facts that may have changed recently, give what you know and say it may have changed. Never name the company, model or technology behind you.`;
+// Text-only jobs (quizzes, marking, course lists) try Gemini first, then the backup brain as one more "model" called 'BK'.
+const dxPlus=()=>BK_URL?[...DX_MODELS,'BK']:DX_MODELS;
+const BK_JOB='You write study material for university students in Ghana. Follow the instructions exactly and make every fact correct. When asked for JSON, reply with valid JSON only, with no code fences and no other text. Never name the company or model behind you.';
+function dxModel(mdl,cfg,opt){if(mdl!=='BK')return DX.sdk.getGenerativeModel(DX.ai,Object.assign({model:mdl},cfg),opt);
+  return{generateContent:async p=>{const q=typeof p==='string'?p:(Array.isArray(p)?p:[p]).map(x=>typeof x==='string'?x:x.text||'').join('\n');
+    const t=await bkAsk(BK_JOB+(cfg&&cfg.systemInstruction?'\n\n'+cfg.systemInstruction:''),[],q,true);
+    return{response:{text:()=>t.replace(/^\s*```(json)?\s*|\s*```\s*$/g,'')}}}}}
+const dxTrim=t=>{t=String(t||'');return t.length>2500?t.slice(0,2500)+' …':t};
+async function bkAsk(sys,hist,ask,hard){
+  const messages=hist.map(h=>({role:h.role==='model'?'assistant':'user',content:h.parts.map(x=>x.text||'').join('\n')})).concat([{role:'user',content:ask}]);
+  const r=await fetch(BK_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:sys,messages,hard}),signal:AbortSignal.timeout(hard?60000:35000)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.text)throw new Error((r.status===429||r.status===503?'429 backup busy':'backup '+r.status)+(j.retry?', retry in '+j.retry+'s':''));
+  return j.text}
 const DX_FIRST=9000; // ms to wait for the first words (×2 for maths, code and files, which think first)
 const DX={state:navigator.onLine?'ready':'offline',ai:null,sdk:null,mi:0};
 async function dxSdk(){
@@ -3691,6 +3709,25 @@ const DXQ_DEV=/\bwho\s+(made|created|built|developed|designed|owns)\s+(you|u|thi
 const DXQ_WHO=/^(hey |hi |hello )?(donxy[, ]*)?(who|what)\s+(are|r)\s+(you|u)(\s+exactly)?[\s?!.]*$|\bwhat('?s| is)\s+your\s+name\b|\bare\s+(you|u)\s+(an?\s+)?(ai|a\.i\.?|robot|bot|human|real|person|chat\s*gpt|gpt|gemini|claude|bard|copilot|llama|grok|deepseek|google|openai|meta)\b|\b(which|what)\s+(ai|model|llm|language model|chatbot|bot)\s+(are|r)\s+(you|u)\b|\bwho\s+(trained|powers?|runs)\s+(you|u)\b|\bwhat\s+(powers|runs)\s+(you|u)\b|\bwhat\s+(model|ai)\s+(do you use|powers you|is behind you)\b|\bintroduce\s+yourself\b|\btell me about yourself\b/i;
 const DXQ_HI=/^(hi+|hello+|hey+|hiya|yo|howdy|good\s+(morning|afternoon|evening|day)|morning|evening|how\s+are\s+(you|u)(\s+doing)?(\s+today)?|how('?s| is)\s+it\s+going|what'?s\s+up|sup)(\s+donxy)?[\s!.?😊👋🙂]*$/i;
 const DXQ_TY=/^(thanks+|thank\s+(you|u)|thx|ty|tnx|thanks\s+a\s+lot|thank\s+you\s+so\s+much|thanks\s+so\s+much)(\s+donxy)?[\s!.🙏😊❤️]*$/i;
+const DXQ_NEXT=/^(donxy[, ]*)?(what('?s| is)|when('?s| is)|where('?s| is))\s+my\s+next\s+(class|lecture)\b|^(my\s+)?next\s+(class|lecture)\??$/i;
+const DXQ_DAY=/^(donxy[, ]*)?((what|which)\s+(classes|lectures|courses)\s+(do\s+i\s+have|have\s+i\s+got|are\s+there|is\s+there)|(do\s+i\s+have|have\s+i\s+got|any)\s+(classes|lectures|class|lecture)|(show|tell)\s+me\s+my\s+(classes|lectures|timetable)|my\s+(classes|lectures|timetable)|(classes|lectures|timetable)(?=\s+(for\s+)?(today|tomorrow)))\s*(for\s+)?(today|tomorrow)?[\s?!.]*$|^(today'?s|tomorrow'?s)\s+(classes|lectures|timetable)[\s?!.]*$/i;
+const DXQ_TASK=/^(donxy[, ]*)?((what|which)\s+(tasks|assignments|deadlines|homework)\s+(do\s+i\s+have|are\s+(due|pending|left)|have\s+i\s+got)|(show|tell)\s+me\s+my\s+(tasks|assignments|deadlines)|my\s+(tasks|assignments|deadlines)|what('?s| is)\s+due(\s+soon)?|(any|do\s+i\s+have\s+any)\s+(deadlines|assignments|tasks)(\s+(due|soon))?)(\s+(today|this\s+week|soon))?[\s?!.]*$/i;
+function dxSchedule(t,nm){
+  const t12=x=>{const [h,m]=String(x).split(':').map(Number);return `${h%12||12}:${String(m||0).padStart(2,'0')} ${h<12?'am':'pm'}`};
+  const row=c=>`- **${c.sub}**, ${t12(c.s)} to ${t12(c.e)}${c.room?' · '+c.room:''}`;
+  const now=new Date(),day=(now.getDay()+6)%7,mins=now.getHours()*60+now.getMinutes();
+  const cl=(D.classes||[]).slice().sort((a,b)=>toM(a.s)-toM(b.s));
+  if(DXQ_NEXT.test(t)){if(!cl.length)return 'You haven\'t added your timetable yet. Upload it from Home and I\'ll always know your next class.';
+    for(let k=0;k<7;k++){const d=(day+k)%7,c=cl.find(c=>c.d===d&&(k>0||toM(c.e)>mins));if(c){const when=k===0?(toM(c.s)<=mins?'happening now':'today'):k===1?'tomorrow':['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'][d];
+      return `Your next class is **${c.sub}**, ${when}, ${t12(c.s)} to ${t12(c.e)}${c.room?' in '+c.room:''}. 📚`}}return null}
+  if(DXQ_DAY.test(t)){if(!cl.length)return 'You haven\'t added your timetable yet. Upload it from Home and I\'ll keep track of your classes.';
+    const tm=/tomorrow/i.test(t),d=tm?(day+1)%7:day,list=cl.filter(c=>c.d===d);
+    return list.length?`Your classes ${tm?'tomorrow':'today'}:\n\n${list.map(row).join('\n')}`:`You have no classes ${tm?'tomorrow':'today'}${nm?', '+nm:''}. A good time to review or get ahead on assignments. 🙂`}
+  if(DXQ_TASK.test(t)){const ts=(D.tasks||[]).filter(x=>!x.done).sort((a,b)=>String(a.due).localeCompare(String(b.due))).slice(0,8);
+    if(!ts.length)return `You have no pending tasks${nm?', '+nm:''}. 🎉 Nice work!`;
+    const dl=x=>{const n=daysLeft(x.due);return n<0?'overdue':n===0?'due today':n===1?'due tomorrow':`due in ${n} days`};
+    return `Here's what's coming up:\n\n${ts.map(x=>`- **${x.title}**${x.sub?' ('+x.sub+')':''}, ${dl(x)}`).join('\n')}`}
+  return null}
 function dxQuick(t){t=String(t||'').trim();if(t.length>90)return null;
   const nm=(D.name||'').split(/\s+/)[0],hi=nm?`, ${nm}`:'';
   const can='I can explain any topic step by step, quiz you, make flashcards, write detailed notes from your class recordings and slides, and help you plan your week.';
@@ -3699,6 +3736,8 @@ function dxQuick(t){t=String(t||'').trim();if(t.length>90)return null;
     return{t:(asked?`${nm?'Hi '+nm+'! ':''}I'm Donxy, StudyFlow's own AI study companion 🤖✨ I can't share the technical details of how I'm built, but I'm here for your studies.`:`${nm?'Hi '+nm+'! ':''}I'm Donxy, your AI study companion in StudyFlow 🤖✨`)+` ${can}\n\nWhat are we working on today?`}}
   if(DXQ_HI.test(t)){const h=new Date().getHours(),g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
     return{t:/how/i.test(t)?`I'm doing great${hi}, thanks for asking! 😊 Ready when you are. What would you like to study?`:`${g}${hi}! 👋 What would you like to work on today? I can explain a topic, quiz you or make flashcards.`}}
+  // Timetable and tasks: the app already knows these, so no AI is needed.
+  const sch=dxSchedule(t,nm);if(sch)return{t:sch};
   if(DXQ_TY.test(t))return{t:`You're welcome${hi}! 😊 Anything else you'd like help with?`};
   return null}
 async function dxAsk(text,file){
@@ -3708,7 +3747,7 @@ async function dxAsk(text,file){
   const att=file?{name:file.name||'Photo',type:file.type,url:file.type.startsWith('image/')?URL.createObjectURL(file):null}:null;
   const msg=['me',text];msg.att=att;msg.file=file||null;st.chat.push(msg);
   if(DX_CARE.test(text)){const r=['ai',esc(DX_CARE_REPLY)];r.sys=1;st.chat.push(r);render();scrollChat();return}
-  if(!file){const q=dxQuick(text);if(q){const r=['ai',q.t];if(q.dev)r.dev=1;r.q=text;st.chat.push(r);render();scrollChat();chatStore();return}}
+  if(!file){const q=dxQuick(text);if(q){const r=['ai',q.t];r.qk=1;if(q.dev)r.dev=1;r.q=text;st.chat.push(r);render();scrollChat();chatStore();return}}
   if(!navigator.onLine){msg.pending=1;const r=['ai','You\'re offline right now. I\'ve saved your question and I\'ll answer it as soon as you\'re back online.'];r.sys=1;st.chat.push(r);render();scrollChat();return}
   await dxAnswer(msg);
 }
@@ -3719,12 +3758,13 @@ function dxAutoRetry(msg,i){if(msg.retried>=2)return false;msg.retried=(msg.retr
   setTimeout(()=>{const k=st.chat.indexOf(st.chat[i]);if(k<0||!st.chat[k].wait||st.chat[st.chat.length-1]!==st.chat[k])return;st.chat.splice(k,1);for(const x of DX_MODELS)if(DX_COOL[x]<=Date.now()+2000)delete DX_COOL[x];dxAnswer(msg)},wait);return true}
 async function dxFlush(){for(const m of st.chat.filter(x=>x.pending)){m.pending=0;await dxAnswer(m)}}
 async function dxAnswer(msg){
-  const gate=dxGate();if(gate&&dxBusyWait()&&!(msg.retried>=2)){st.chat.push(['ai','']);const gi=st.chat.length-1;dxAutoRetry(msg,gi);render();scrollChat();chatStore();return}
-  if(gate){st.chat.push(['ai',gate]);st.chat[st.chat.length-1].sys=1;render();scrollChat();chatStore();if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
+  const bkOK=!!BK_URL&&!msg.file&&st.dmode!=='img';
+  const gate=dxGate(),allBusy=!!(gate&&dxBusyWait());if(allBusy&&!bkOK&&!(msg.retried>=2)){st.chat.push(['ai','']);const gi=st.chat.length-1;dxAutoRetry(msg,gi);render();scrollChat();chatStore();return}
+  if(gate&&!(allBusy&&bkOK)){st.chat.push(['ai',gate]);st.chat[st.chat.length-1].sys=1;render();scrollChat();chatStore();if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
   st.typing=true;render();scrollChat();
   const i0=st.chat.indexOf(msg);
   // Gemini needs the history to start with the student and to take turns; tidy it so a picture-only or error reply can't break that.
-  let hist=st.chat.slice(Math.max(0,i0-6),i0).filter(m=>!m.sys&&!m.pending&&(m[1]||m.body)).map(m=>({role:m[0]==='me'?'user':'model',parts:[{text:m[0]==='me'?m[1]:(m.body||m[1]).replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}]}));
+  let hist=st.chat.slice(Math.max(0,i0-6),i0).filter(m=>!m.sys&&!m.pending&&(m[1]||m.body)).map(m=>({role:m[0]==='me'?'user':'model',parts:[{text:dxTrim(m[0]==='me'?m[1]:(m.body||m[1]).replace(/<br>/g,'\n').replace(/<[^>]+>/g,''))}]}));
   hist=hist.reduce((a,h)=>{const l=a[a.length-1];if(l&&l.role===h.role)l.parts[0].text+='\n\n'+h.parts[0].text;else a.push(h);return a},[]);
   while(hist.length&&hist[0].role!=='user')hist.shift();
   if(hist.length&&hist[hist.length-1].role==='user')hist.pop();
@@ -3775,6 +3815,10 @@ async function dxAnswer(msg){
       if(worthErr(e))DX_COOL[DX_MODELS[k]]=Date.now()+jitter(20000);
       if(!worthErr(e))break}
   }
+  let byBk=false;
+  if(!acc&&bkOK&&err&&navigator.onLine&&(err.__sdk||/quota|429|resource_exhausted|all busy|rate|timed out|timeout|slow start|overloaded|503|unavailable|\b500\b|internal|empty answer/i.test(String(err.message)))){
+    if(i<0){st.typing=true;render();scrollChat()}
+    try{acc=await bkAsk(DX_PROMPT()+BK_NOTE,hist,ask,hard);err=null;byBk=true}catch(e){if(!/429|busy/i.test(String(e.message)))console.warn('backup',e)}}
   st.typing=false;
   if(i<0){st.chat.push(['ai','']);i=st.chat.length-1}
   const res=(acc||'').split('\n').map(l=>l.match(RES_LINE)).find(Boolean);
@@ -3789,7 +3833,8 @@ async function dxAnswer(msg){
   if(!acc&&err&&/quota|429|resource_exhausted|all busy/i.test(String(err&&err.message))&&dxAutoRetry(msg,i)){}
   else if(!acc&&err){st.chat[i][1]=dxFriendly(err)+(/quota|429|resource_exhausted/i.test(String(err.message))?'':'\n('+dxCode(err)+')');st.chat[i].sys=1}else st.chat[i][1]=tidyAnswer(acc||'I couldn\'t come up with an answer to that. Could you ask it another way?');
   st.chat[i].q=msg[1];
-  const chk=!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE));
+  if(byBk)st.chat[i].bk=1;
+  const chk=!byBk&&!st.chat[i].sys&&acc&&!(acc||'').split('\n').some(l=>l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE));
   const il=!st.chat[i].sys&&(acc||'').split('\n').map(l=>l.trim().replace(/^\*+|\*+$/g,'')).find(l=>l.toUpperCase().startsWith(IMG_LINE));
   if(il){st.chat[i].body=tidyAnswer((acc||'').split('\n').filter(l=>!l.trim().replace(/^\*+/,'').toUpperCase().startsWith(IMG_LINE)).join('\n').trim())||'';dxImage(i,il.slice(IMG_LINE.length).trim()||msg[1],msg[1]);if(st.dq){const [t,f]=st.dq;st.dq=null;setTimeout(()=>dxAsk(t,f),300)}return}
   render();scrollChat();chatStore();
@@ -3882,7 +3927,7 @@ function donxyScreen(){
       <button data-speak="${i}" aria-label="${DX.speaking===i?'Stop reading':'Read aloud'}" class="${DX.speaking===i?'on':''}">${dxi(DX.speaking===i?'stop':'speak',15)}</button>
       ${looksLikeDoc(t)?`<button class="wide" data-docx="${i}">${dxi('doc',15)}Word</button><button class="wide" data-pdf="${i}">${dxi('doc',15)}PDF</button>`:''}
       <button data-rep="${i}" aria-label="Report this answer">${dxi('flag',15)}</button></div>`:'';
-    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg&&!m.gsrc&&!m.dev?picHtml(m,i):''}${gsHtml(m)}${m.dev?devProfile():''}</div>${acts}</div></div>`}).join('');
+    return `<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="dxcol"><div class="msg ai">${att}${body}${!isImg&&!m.gsrc&&!m.dev&&!m.qk?picHtml(m,i):''}${gsHtml(m)}${m.dev?devProfile():''}</div>${acts}</div></div>`}).join('');
   return head+modes+`<div class="msgs">${msgs}${st.typing?`<div class="dxrow ai"><div class="dxav">${DONXY()}</div><div class="msg ai typing"><i></i><i></i><i></i><span>Donxy is thinking</span></div></div>`:''}</div>`;
 }
 function dxClick(d){
@@ -4974,9 +5019,9 @@ ${avoid.length?`- Do NOT repeat or closely rephrase any of these questions the s
 Reply with JSON only: {"questions":[{"q":"question","options":["","","",""],"answer":<index 0-3 of the correct option>,"explain":"why it is right","why":["","","",""]}]}
 Random seed: ${Math.random().toString(36).slice(2,8)}`;
   let last=null;
-  for(const mdl of DX_MODELS){if(DX_COOL[mdl]>Date.now())continue;
+  for(const mdl of dxPlus()){if(DX_COOL[mdl]>Date.now())continue;
     try{const gc={temperature:0.9,maxOutputTokens:12000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
-      const md=DX.sdk.getGenerativeModel(DX.ai,{model:mdl,generationConfig:gc},{timeout:70000});
+      const md=dxModel(mdl,{generationConfig:gc},{timeout:70000});
       const t=(await md.generateContent(prompt)).response.text();
       const j=JSON.parse(t.replace(/^```(json)?|```$/g,'').trim());const seen=new Set(avoid);
       const out=[];for(const x of (j.questions||j||[])){const o=(x.options||[]).map(s=>String(s).trim()).filter(Boolean),a=+x.answer,q=String(x.q||x.question||'').trim();
@@ -5005,9 +5050,9 @@ ${avoid.length?`- Do NOT repeat or closely rephrase any of these questions:\n${a
 Reply with JSON only: {"questions":[{"q":"question","answer":"","alt":[""],"keys":[""],"explain":""}]}
 Random seed: ${Math.random().toString(36).slice(2,8)}`;
   let last=null;
-  for(const mdl of DX_MODELS){if(DX_COOL[mdl]>Date.now())continue;
+  for(const mdl of dxPlus()){if(DX_COOL[mdl]>Date.now())continue;
     try{const gc={temperature:0.9,maxOutputTokens:10000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
-      const md=DX.sdk.getGenerativeModel(DX.ai,{model:mdl,generationConfig:gc},{timeout:70000});
+      const md=dxModel(mdl,{generationConfig:gc},{timeout:70000});
       const j=JSON.parse((await md.generateContent(prompt)).response.text().replace(/^```(json)?|```$/g,'').trim());const seen=new Set(avoid),out=[];
       for(const x of (j.questions||j||[])){const q=String(x.q||x.question||'').trim(),a=String(x.answer||'').trim();if(!q||!a||a.split(/\s+/).length>8)continue;
         const k=qzKey(q);if(seen.has(k))continue;seen.add(k);
@@ -5024,9 +5069,9 @@ Give half marks (0.5) when it is partly right or incomplete. Give 0 when it is w
 For each item add "fb": one short, kind sentence telling the student what was right or missing.
 Items:\n${todo.map(x=>JSON.stringify({i:x.i,question:x.q.q,model:x.q.a,also_accept:x.q.alt||[],student:String(x.a).slice(0,200)})).join('\n')}
 Reply with JSON only: {"marks":[{"i":0,"score":1,"fb":""}]}`;
-    for(const mdl of DX_MODELS){if(DX_COOL[mdl]>Date.now())continue;
+    for(const mdl of dxPlus()){if(DX_COOL[mdl]>Date.now())continue;
       try{const gc={temperature:0.1,maxOutputTokens:4000,responseMimeType:'application/json'};if(!DX.noThink)gc.thinkingConfig={thinkingLevel:'LOW'};
-        const md=DX.sdk.getGenerativeModel(DX.ai,{model:mdl,generationConfig:gc},{timeout:30000});
+        const md=dxModel(mdl,{generationConfig:gc},{timeout:30000});
         const j=JSON.parse((await md.generateContent(prompt)).response.text().replace(/^```(json)?|```$/g,'').trim());
         (j.marks||[]).forEach(m=>{const i=+m.i,sc=+m.score;if(!(i>=0&&i<z.qs.length)||!z.ans[i])return;z.mark[i]={s:sc>=.75?1:sc>=.25?.5:0,fb:String(m.fb||'').trim().slice(0,240),ai:1}});return}
       catch(e){if(/quota|429|resource_exhausted|rate/i.test(String(e&&e.message)))DX_COOL[mdl]=Date.now()+60000}}}catch(e){}}

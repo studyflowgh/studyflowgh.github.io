@@ -30,13 +30,13 @@
 <body>
 <main>
 <header><img src="icon-192.png" alt="StudyFlow logo"><h1>StudyFlow Privacy Policy</h1></header>
-<p class="date">Last updated: 4 December 2026 · Applies to the StudyFlow Android app and the StudyFlow web app (studyflowgh.github.io)</p>
+<p class="date">Last updated: 7 December 2026 · Applies to the StudyFlow Android app and the StudyFlow web app (studyflowgh.github.io)</p>
 
 <div class="sum">
 <b>In short</b>
 <ul>
   <li>Your study plan, timetable, tasks, progress, chats with Donxy and Donxy's memory are kept <b>on your phone</b>.</li>
-  <li>What you ask Donxy (and any photo or file you attach) is sent to <b>Google's Gemini AI</b> so it can answer.</li>
+  <li>What you ask Donxy (and any photo or file you attach) is sent to <b>Google's Gemini AI</b> so it can answer. When Gemini is busy, a text question (never photos, files or recordings) may instead be answered by one of our <b>backup AI services</b>.</li>
   <li>If you sign in with Google on Android, a backup is kept <b>in your own Google account's space</b> so you can restore it on a new phone.</li>
   <li>No ads. We never sell your information or use it for advertising. StudyFlow is for adults (18+).</li>
   <li>You can erase your chats, Donxy's memory and your backup at any time.</li>
@@ -62,6 +62,7 @@
 <table>
 <tr><th>What</th><th>Sent to</th><th>Why</th></tr>
 <tr><td>Your questions to Donxy, the last few messages of the conversation for context, attached photos and files, your first name, your course names, the date and time, and Donxy's memory notes (if memory is on)</td><td>Google, through Firebase AI Logic (Gemini models)</td><td>So Donxy can answer you. StudyFlow uses Gemini's free tier, under which <b>Google may use what you send to improve its products</b> and may have it reviewed by people. Please don't share private details you wouldn't want Google to see.</td></tr>
+<tr><td>When Gemini is busy: your text question, the last few messages for context, your first name, your course names and Donxy's memory notes (never photos, files or recordings)</td><td>StudyFlow's own backup server on Cloudflare, which passes it to one of: Cerebras, Mistral AI, Groq or OpenRouter</td><td>So Donxy can still answer you when Gemini is busy. These are free services: <b>some of them (for example Mistral AI on its free plan) may use what you send to improve their AI</b>. The backup server keeps nothing; it only passes the question on and returns the answer.</td></tr>
 <tr><td>Uploaded timetables and course slides (their text, or the pictures)</td><td>Google Gemini (as above)</td><td>To read your timetable or write study notes.</td></tr>
 <tr><td>Your Google name and email address (Android, only if you sign in)</td><td>Google Firebase Authentication</td><td>To sign you in. Signing in is optional.</td></tr>
 <tr><td>Your backup: plan, timetable, tasks, progress, settings, Donxy's memory and recent chats (without photos or files)</td><td>Google Cloud Firestore, stored under your account's ID</td><td>So you can restore everything on a new phone. Only your signed-in account can read it. Made automatically while you are signed in.</td></tr>
