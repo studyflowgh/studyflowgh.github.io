@@ -2794,6 +2794,9 @@ html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 .olrow.on em{background:rgba(22,163,74,.12);color:#16A34A}
 .lx-yr{display:flex;gap:4px}.lx-yr button{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;color:var(--mute);background:rgba(124,92,240,.07)}
 .lx-yr button.on{background:linear-gradient(135deg,#6A44EE,#9B6BF5);color:#fff}
+button.olcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px}
+.olc-t{flex:1;min-width:0}.olc-t b{display:block;font-size:14.5px}.olc-t small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+#sheetBody .olrows{max-height:58vh;overflow:auto;margin:0 -4px;padding:0 4px}
 </style>
 </head>
 <body>
@@ -4597,7 +4600,7 @@ function olSheet(c){const o=outline(c);
   <textarea id="oltx" rows="7" placeholder="Arrays and strings&#10;Pointers&#10;Classes and objects" style="width:100%;font:inherit;font-size:15px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surf);color:var(--ink)">${o?esc(o.t.join('\n')):''}</textarea>
   <button class="pill full" style="margin-top:10px" data-olsave="${esc(c)}">Save topics</button>
   ${o?`<button class="pill soft full" style="margin-top:8px" data-oldel="${esc(c)}">Remove outline</button>`:''}`)}
-function olSet(c,t,src){if(!t.length){toast('No topics found. Type them in, one per line.');return}D.outlines=D.outlines||{};D.outlines[c]={t,at:Date.now(),src:src||'typed'};save();closeSheet();st.lxOpen=c;render();toast(t.length+' topics saved. Lessons now follow your outline')}
+function olSet(c,t,src){if(!t.length){toast('No topics found. Type them in, one per line.');return}D.outlines=D.outlines||{};D.outlines[c]={t,at:Date.now(),src:src||'typed'};save();closeSheet();st.lxOpen=c;render();toast(t.length+' topics saved. Lessons now follow your outline');if(st.olList)setTimeout(olList,380)}
 function olUpload(c){let inp=$('#olf');if(!inp){inp=document.createElement('input');inp.type='file';inp.id='olf';inp.hidden=true;document.body.appendChild(inp)}
   inp.accept=TT_ACCEPT;inp.value='';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)olRead(c,f)};inp.click()}
 async function olRead(c,f){
@@ -4628,9 +4631,10 @@ function ytRank(items){const tag=v=>{const s=v.title+' '+v.ch+' '+(v.d||'');retu
   return out.concat(ind.slice(0,Math.min(3,room))).map(({d,...v})=>v)}
 // Course outlines list: in setup, on Plan and in Learn, so students find it fast. University only (SHS follows the GES syllabus).
 function olRows(){return D.subs.map(c=>{const o=outline(c);return `<button class="olrow ${o?'on':''}" data-olopen="${esc(c)}"><span>${esc(c)}</span><em>${o?'✓ '+o.t.length+' topics':'Add'}</em></button>`}).join('')}
-function olCard(where){if(isSHS()||!D.subs.length)return '';const n=D.subs.filter(c=>outline(c)).length;if(where!=='setup'&&n===D.subs.length&&where!=='plan')return '';
-  return `<div class="card in olcard"><div class="row" style="gap:12px;align-items:flex-start"><span class="slic">📄</span><div style="flex:1;min-width:0"><b style="font-size:15px">Course outlines${where==='setup'?' (optional)':''}</b><small class="mute" style="display:block;font-size:12.5px">${n?`${n} of ${D.subs.length} added. `:''}Add the outline your lecturer gave you, and Learn shows videos for those topics only.</small></div></div>
-  <div class="olrows">${olRows()}</div></div>`}
+function olCard(where){if(isSHS()||!D.subs.length)return '';const n=D.subs.filter(c=>outline(c)).length,all=n===D.subs.length;if(where==='learn'&&all)return '';
+  // One compact button (a student may have 25+ courses); the full list opens on its own page.
+  return `<button class="card in olcard" data-act="ollist"><span class="slic">📄</span><span class="olc-t"><b>Course outlines${where==='setup'?' (optional)':''}</b><small>${n} of ${D.subs.length} added · Learn shows videos for your lecturer's topics</small></span><span class="pill sm">${all?'View':'Add'} ›</span></button>`}
+function olList(){st.olList=true;sheet(`<b class="shtt">Course outlines</b><p class="mute" style="font-size:13px;margin:-4px 0 10px">Tap a course to add the outline your lecturer gave you. Learn then plays a video for each topic on it.</p><div class="olrows">${olRows()}</div>`)}
 
 /* SHS: lessons follow the official GES (NaCCA) syllabus, kept on StudyFlow's site so updates reach students by themselves. */
 let SHS_SYL=null;
@@ -6535,10 +6539,10 @@ document.addEventListener('click',e=>{
  if(d.lf){st.lf=d.lf;const y=view.scrollTop;render();view.scrollTop=y;return}
  if(d.lsub){openLessons(d.lsub,d.lq,d.ll,d.lauto==='1');return}
  if(d.shsyr){D.shsYear=+d.shsyr;save();const y=view.scrollTop;render();view.scrollTop=y;return}
- if(d.olopen){olSheet(d.olopen);return}
+ if(d.olopen){if(!t.closest('.olrows'))st.olList=false;olSheet(d.olopen);return}
  if(d.olup){olUpload(d.olup);return}
  if(d.olsave){olSet(d.olsave,olFromText($('#oltx')?.value||''));return}
- if(d.oldel){delete D.outlines[d.oldel];save();closeSheet();render();toast('Outline removed');return}
+ if(d.oldel){delete D.outlines[d.oldel];save();closeSheet();render();toast('Outline removed');if(st.olList)setTimeout(olList,380);return}
  if(d.vplay!==undefined){const L=st.lv;playVideo((L.saved?D.savedVids:L.items)[+d.vplay]);return}
  if(d.vsave!==undefined){const L=st.lv,v=(L.saved?D.savedVids:L.items)[+d.vsave];toggleSaveVid(v);return}
  if(d.hq){st.dmode=d.hq;go('donxy');setTimeout(()=>$('#dq')?.focus(),200);return}
@@ -6626,6 +6630,7 @@ document.addEventListener('click',e=>{
   case 'addcls2':st.tab='plan';st.addcls=true;st.stage='app';render();view.scrollTop=0;break;
   case 'closeadd':st.addcls=false;render();break;
   case 'quickadd':quickAdd();break;
+  case 'ollist':olList();break;
   case 'askdx':closeSheet();go('donxy');setTimeout(()=>$('#dq')?.focus(),250);break;
   case 'addtask':taskSheet();break;
   case 'savetask':{const tt=$('#tt').value.trim();if(!tt){$('#tt').focus();return}D.tasks.push({id:Date.now(),title:tt,sub:$('#tsub')?.value||'',due:$('#tdue').value||todayStr(),done:false});save();closeSheet();render();notify('Task added',tt);break}
