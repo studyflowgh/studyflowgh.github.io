@@ -2773,6 +2773,22 @@ html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 .screen.dk .fabw.qzfab .forb.qzo{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -6px 14px rgba(40,10,110,.45),0 12px 22px -8px rgba(110,70,240,.8),0 0 0 5px #1D1A28}
 .fabw.qzfab .forb.qzo svg{filter:drop-shadow(0 1px 1px rgba(40,10,110,.35))}
 .fabw.qzfab:active .forb.qzo{filter:brightness(1.08)}
+/* Learn: one inner wrapper so the open/close glide works whatever is inside */
+.lx-row .lx-more,.lx-row.open .lx-more{grid-template-rows:0fr}.lx-row.open .lx-more{grid-template-rows:1fr}
+.lx-in{overflow:hidden;min-height:0}
+.lx-row.open .lx-qz{padding:4px 16px 14px}
+/* Course outline in Learn */
+.lx-oladd{display:flex;align-items:center;gap:10px;width:calc(100% - 20px);margin:2px 10px 10px;padding:10px 12px;border-radius:16px;border:1.5px dashed rgba(124,92,240,.35);text-align:left;color:var(--ink)}
+.lx-oladd>span:first-child{font-size:20px}.lx-oladd b{display:block;font-size:13.5px}.lx-oladd small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.lx-ol{padding:0 10px 6px}.lx-olh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px}.lx-olh b{font-size:12.5px;letter-spacing:.3px;color:var(--mute);text-transform:uppercase}
+.lx-ol>button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 6px;text-align:left;font-size:13.5px;font-weight:700;color:var(--ink);border-top:1px solid rgba(124,92,240,.08)}
+.lx-ol>button i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11.5px;font-weight:800;background:rgba(124,92,240,.1);color:#6A4BE3}
+.lx-ol>button span{flex:1;min-width:0}.lx-ol>button svg{flex:none;color:#6A4BE3;opacity:.7}
+.lx-olm{display:block;padding:6px 14px 4px;font-size:12px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.3px}
+.screen.dk .lx-ol>button i{background:rgba(185,166,255,.14);color:#CDBEFF}.screen.dk .lx-oladd{border-color:rgba(185,166,255,.3)}
+/* Me: plain rows, no icons */
+.meset button{padding-top:15px;padding-bottom:15px}
+.vdl{display:flex;justify-content:center;align-items:center;margin:4px 20px 10px;width:auto;text-decoration:none}
 </style>
 </head>
 <body>
@@ -3341,14 +3357,20 @@ function ytSearch(q){ // one request per query at a time, even if tapped twice
 async function ytFetch(q){
   const hit=LC.get(['yt',q],7*864e5);if(hit)return YT.cache[q]=hit.v;
   // 1. The shared catalog on StudyFlow's own site: no YouTube allowance used.
-  try{const r=await fetch('lessons/'+lessonSlug(q)+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j.items&&j.items.length){LC.put(['yt',q],j.items,60);return YT.cache[q]=j.items}}}catch(e){}
+  try{const r=await fetch('lessons/'+lessonSlug(q)+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();if(j.items&&j.items.length){const it=ytRank(j.items);LC.put(['yt',q],it,60);return YT.cache[q]=it}}}catch(e){}
   // 2. Search YouTube directly (only for courses not in the catalog).
   const u='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=15&safeSearch=strict&videoEmbeddable=true&videoSyndicated=true&relevanceLanguage=en&regionCode=GH&q='+encodeURIComponent(q)+'&key='+YT_WEB_KEY;
   let r;try{const c=new AbortController();setTimeout(()=>c.abort(),12000);r=await fetch(u,{signal:c.signal})}catch(e){r=null}
   if(!r||!r.ok){const old=LC.getStale(['yt',q]);if(old)return YT.cache[q]=old.v; // an older saved list beats an error
     if(!r)throw new Error('network');throw new Error(r.status===403?'Lessons have reached today\'s limit. Try again tomorrow.':'Couldn\'t load lessons ('+r.status+').')}
   const j=await r.json();const t=document.createElement('textarea');const dec=x=>{t.innerHTML=x;return t.value};
-  const items=(j.items||[]).filter(o=>o.id&&o.id.videoId).map(o=>({id:o.id.videoId,title:dec(o.snippet.title),ch:dec(o.snippet.channelTitle),th:o.snippet.thumbnails.medium.url}));
+  const map=j2=>(j2.items||[]).filter(o=>o.id&&o.id.videoId).map(o=>({id:o.id.videoId,title:dec(o.snippet.title),ch:dec(o.snippet.channelTitle),d:dec(o.snippet.description||''),th:o.snippet.thumbnails.medium.url}));
+  let raw=map(j);
+  // Few African lecturers in the results? Ask once more for Ghanaian lessons on the same topic, and put them first.
+  if(raw.filter(v=>AFR_RX.test(v.title+' '+v.ch+' '+v.d)).length<3){try{const c2=new AbortController();setTimeout(()=>c2.abort(),10000);
+    const r2=await fetch(u.replace('maxResults=15','maxResults=10').replace('&q='+encodeURIComponent(q),'&q='+encodeURIComponent(q+' Ghana lecture')),{signal:c2.signal});
+    if(r2.ok){const more=map(await r2.json()).filter(v=>AFR_RX.test(v.title+' '+v.ch+' '+v.d)&&!raw.some(x=>x.id===v.id));raw=more.concat(raw)}}catch(e){}}
+  const items=ytRank(raw);
   LC.put(['yt',q],items,60);return YT.cache[q]=items;
 }
 async function openLessons(sub,q,label){
@@ -3370,7 +3392,8 @@ function player(){const v=st.play;
   return `<div class="vplayer"><div class="vbar"><button class="ibtn" data-act="vclose" aria-label="Close video">${ic('back',18)}</button><b>${esc(v.title)}</b></div>
   <div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?playsinline=1&rel=0&autoplay=1&modestbranding=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <div class="vmeta"><span class="mute">${esc(v.ch)}</span><button class="pill soft" data-act="vsavecur">${D.savedVids.some(x=>x.id===v.id)?'♥ Saved':'♡ Save for later'}</button></div>
-  <p class="mute" style="font-size:12px;padding:0 20px">Tip: turn your phone sideways or tap ⛶ for full screen.</p></div>`}
+  <a class="pill full vdl" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">⬇ Watch offline in the YouTube app</a>
+  <p class="mute" style="font-size:12px;padding:0 20px">Opens this lesson in YouTube. Tap <b>Download</b> under the video there to watch it later without data. Tip: turn your phone sideways or tap ⛶ for full screen.</p></div>`}
 const short=x=>({'Core Mathematics':'Maths','Elective Mathematics':'E-Maths','English Language':'English','Integrated Science':'Science','Social Studies':'Social','Literature in English':'Literature','Business Management':'Business','Financial Accounting':'Accounting'}[x]||x);
 /* Learn: one lit recommendation, quick links, then a clean card per course with four lesson types. */
 const LXI={start:'<path d="M8 5.5v13l10-6.5z"/>',core:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5v13c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13"/>',ex:'<path d="M5 19l1.2-4.2L15.5 5.5l3 3-9.3 9.3z"/><path d="M13.5 7.5l3 3"/>',past:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'};
@@ -3386,8 +3409,8 @@ function learn(){
   return `<div class="lx"><div class="lx-top in"><small>Picked for you</small><h1>Learn</h1></div>
  <label class="lx-search in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lxs" placeholder="Search any topic, e.g. recursion" enterkeyhint="search" autocomplete="off"></label>
  ${up.length?`<div class="lx-car in">${up.map((x,k)=>`<div class="lx-sl" style="background:${GR[k%3]}"><i class="lx-shine"></i>
-   <span class="lx-k">${k?'Up next':'✨ Recommended'}</span><b>${esc(x)}</b><div class="lx-pr"><i style="width:${Math.max(3,mast(x))}%"></i></div><small>${mast(x)?`Mastery ${mast(x)}%`:'Not started yet'} · start with the basics</small>
-   <button class="lx-go" data-lsub="${esc(x)}" data-lq="introduction lesson" data-ll="Start here">${lxi('start')} Start lesson${ext}</button></div>`).join('')}</div>
+   <span class="lx-k">${k?'Up next':'✨ Recommended'}</span><b>${esc(x)}</b><div class="lx-pr"><i style="width:${Math.max(3,mast(x))}%"></i></div><small>${mast(x)?`Mastery ${mast(x)}%`:'Not started yet'} · ${outline(x)?'from your course outline':'start with the basics'}</small>
+   <button class="lx-go" data-lsub="${esc(x)}" data-lq="${outline(x)?esc(outline(x).t[0])+' lecture':'introduction lesson'}" data-ll="${outline(x)?esc(outline(x).t[0]):'Start here'}">${lxi('start')} Start lesson${ext}</button></div>`).join('')}</div>
    ${up.length>1?`<div class="lx-dots">${up.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}`
   :`<div class="card in" style="padding:16px"><b>Add your courses first</b><div class="mute" style="font-size:13px">Go to Me › Your courses.</div></div>`}
  ${notesLearnCard()}
@@ -3395,8 +3418,8 @@ function learn(){
  ${subs.length?`<div class="lx-sec"><b>Your ${isSHS()?'subjects':'courses'}</b><small>Tap one to choose a lesson</small></div>
  <div class="lx-list in">${subs.map(x=>{const c=col(x),m=mast(x),on=x===open;return `<div class="lx-row ${on?'open':''}">
    <button class="lx-rh" data-lxrow="${esc(x)}"><span class="lx-dot" style="background:${c[0]};color:${c[1]}">${esc(abbr(x))}</span><span class="lx-rn"><b>${esc(x)}</b><span class="lx-pr2" style="background:${c[0]}"><i style="width:${m}%;background:${c[1]}"></i></span></span><em>${m}%</em><svg class="lx-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
-   <div class="lx-more"><div class="lx-mi">${TYPES.map(([k2,l,q])=>`<button data-lsub="${esc(x)}" data-lq="${q}" data-ll="${l}"><span style="color:${c[1]};background:${c[0]}">${lxi(k2)}</span>${l}</button>`).join('')}</div>
-   <button class="lx-qz" data-mquiz="${esc(x)}">🧠 Quiz me on ${esc(short(x))} ›</button></div></div>`}).join('')}</div>`:''}
+   <div class="lx-more"><div class="lx-in">${outline(x)?`<div class="lx-ol"><div class="lx-olh"><b>Your course outline</b><button class="lnk" data-olopen="${esc(x)}">Edit</button></div>${outline(x).t.map((tp,k)=>`<button data-lsub="${esc(x)}" data-lq="${esc(tp)} lecture" data-ll="${esc(tp)}"><i>${k+1}</i><span>${esc(tp)}</span>${lxi('start')}</button>`).join('')}</div><small class="lx-olm">More lessons</small>`:`<button class="lx-oladd" data-olopen="${esc(x)}"><span>📄</span><span><b>Add your course outline</b><small>Lessons will follow only what your lecturer teaches</small></span></button>`}<div class="lx-mi">${TYPES.map(([k2,l,q])=>`<button data-lsub="${esc(x)}" data-lq="${q}" data-ll="${l}"><span style="color:${c[1]};background:${c[0]}">${lxi(k2)}</span>${l}</button>`).join('')}</div>
+   <button class="lx-qz" data-mquiz="${esc(x)}">🧠 Quiz me on ${esc(short(x))} ›</button></div></div></div>`}).join('')}</div>`:''}
  <p class="lx-note">${YT_WEB_KEY?'Lessons play right here in StudyFlow.':'Lessons open in YouTube.'} Your mastery grows with every focus session and quiz.</p></div>`}
 // Learn: open one course at a time (no re-render, so it glides), search on Enter, carousel dots follow the swipe.
 function lxToggle(name){st.lxOpen=name;document.querySelectorAll('.lx-row').forEach(r=>{const b=r.querySelector('[data-lxrow]');const on=b&&b.dataset.lxrow===name&&!r.classList.contains('open');r.classList.toggle('open',on);if(!on&&b&&b.dataset.lxrow===name)st.lxOpen=''})}
@@ -4112,13 +4135,15 @@ function avPhoto(f){if(!f||!/^image\//.test(f.type)){toast('Please choose a phot
  const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const n=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;
   c.getContext('2d').drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,256,256);URL.revokeObjectURL(url);
   D.avatar={k:'p',v:c.toDataURL('image/jpeg',.85)};save();render();toast('Picture updated')};im.onerror=()=>{URL.revokeObjectURL(url);toast("That photo couldn't be opened. Try another.")};im.src=url}
+// Me lists: plain rows (label, value, chevron), no icons.
+function meList(h,rows){return `<h2>${h}</h2><div class="set in meset">${rows.filter(Boolean).map(([a,l,v])=>`<button ${a}><span class="ml">${l}</span><span class="v">${v!==undefined&&v!==''?`<span class="vc">${v}</span>`:''}<span class="chev">›</span></span></button>`).join('')}</div>`}
 function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  return `<div class="card in meprof"><button class="avedit" data-mes="av" aria-label="Change your picture">${avHtml()}<i>✎</i></button><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div>
   <div class="mestats">${[['🔥',stk,'day streak'],['⏱️',Object.keys(D.done).length,'sessions'],['✅',D.tasks.filter(t=>t.done).length,'tasks done']].map(([e,v,l])=>`<div><b>${e} ${v}</b><span>${l}</span></div>`).join('')}</div></div>
  ${masteryCard()}
- <h2>Your study</h2><div class="set in meset"><button data-act="notesopen"><span class="mi">🎙️</span><span class="ml">My notes</span><span class="v"><span class="chev">›</span></span></button><button data-act="editsubs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7h7"/></svg></span><span class="ml">Subjects</span><span class="v"><span class="vc">${D.subs.length}</span><span class="chev">›</span></span></button><button data-act="addcls2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M8 17h2"/></svg></span><span class="ml">School timetable</span><span class="v"><span class="vc">${D.classes.length} classes</span><span class="chev">›</span></span></button>${D.classes.length||D.subs.length?`<button data-act="newsem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5"/></svg></span><span class="ml">Start a new ${termW()}</span><span class="v"><span class="chev">›</span></span></button><button data-act="lvlchange"><span class="mi">🏫</span><span class="ml">School level</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="festtog"><span class="mi">🎉</span><span class="ml">Festive looks</span><span class="v"><span class="vc">${D.festive===false?'Off':'On'}</span><span class="chev">›</span></span></button><button data-act="hours"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M5 4 2.8 6.2M19 4l2.2 2.2"/></svg></span><span class="ml">Study hours</span><span class="v"><span class="vc">${t12(D.hours.wd[0])}–${t12(D.hours.wd[1])}</span><span class="chev">›</span></span></button><button data-act="faithask"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></span><span class="ml">Faith &amp; daily verse</span><span class="v"><span class="vc">${D.faith==='christian'?'Bible':D.faith==='muslim'?'Qur\'an':'None'}</span><span class="chev">›</span></span></button><button data-act="qtopen"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4c-6 0-11 3.5-12.5 9.5L4 20"/><path d="M20 4c0 7-4.5 12-11.5 12.5"/><path d="M13 9.5 8 14.5"/></svg></span><span class="ml">Quiet time</span><span class="v"><span class="vc">${qtOn()?(D.qt.on?t12s(D.qt.time):'Off'):'Not set'}</span><span class="chev">›</span></span></button><button data-act="slopen2"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2.5"/><path d="M12 16.5V21M8.5 21h7M7.5 9h5M7.5 12h8"/></svg></span><span class="ml">My slides &amp; summaries</span><span class="v"><span class="vc">${D.decks.length}</span><span class="chev">›</span></span></button></div>
- <h2>Settings</h2><div class="set in meset"><button data-mes="rem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="ml">Reminders and alarms</span><span class="v"><span class="chev">›</span></span></button><button data-mes="look"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2s-.7-1.5-.7-2.5S14 15 15.5 15H18a3 3 0 0 0 3-3c0-5-4-9-9-9z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.3" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/></svg></span><span class="ml">Appearance</span><span class="v"><span class="vc">${STYLES.find(x=>x[0]===D.mode)?.[1]||''}</span><span class="chev">›</span></span></button><button data-mes="dxs"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><path d="M9 10.5h.01M15 10.5h.01M9.5 14a3.5 3.5 0 0 0 5 0"/></svg></span><span class="ml">Donxy's personality</span><span class="v"><span class="vc">${dxSty()?dxSty()[1]+' '+dxSty()[2]:'Not set'}</span><span class="chev">›</span></span></button><button data-mes="mem"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg></span><span class="ml">Donxy's memory</span><span class="v"><span class="vc">${D.memOn?D.memory.length+' saved':'Off'}</span><span class="chev">›</span></span></button><button data-mes="data"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="ml">Your data and privacy</span><span class="v"><span class="chev">›</span></span></button></div>
- <h2>Help</h2><div class="set in meset">${IOS||!navigator.userAgent.includes('Android')?`<button data-act="howto"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></span><span class="ml">Watch the setup video</span><span class="v"><span class="chev">›</span></span></button>`:''}<button data-act="tour"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="ml">Replay the app tour</span><span class="v"><span class="chev">›</span></span></button><button data-mes="dev"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 20.5 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></svg></span><span class="ml">Contact the developer</span><span class="v"><span class="chev">›</span></span></button></div>
+ ${meList('Your study',[['data-act="notesopen"','My notes'],['data-act="slopen2"','My slides &amp; summaries',D.decks.length||''],['data-act="editsubs"','Subjects',D.subs.length],['data-act="addcls2"','School timetable',D.classes.length+' classes'],['data-act="hours"','Study hours',t12(D.hours.wd[0])+'–'+t12(D.hours.wd[1])],(D.classes.length||D.subs.length)&&['data-act="newsem"','Start a new '+termW()]])}
+ ${meList('Settings',[['data-mes="rem"','Reminders and alarms'],['data-mes="look"','Appearance',STYLES.find(x=>x[0]===D.mode)?.[1]||''],['data-act="qtopen"','Faith &amp; quiet time',!qtOn()?'None':D.qt.on?(isMus()?'Qur\'an':'Bible')+' · '+t12s(D.qt.time):(isMus()?'Qur\'an':'Bible')],aiOK()&&['data-mes="dxm"','Donxy',dxSty()?dxSty()[2]:''],['data-act="lvlchange"','School level',isSHS()?'Senior High':'University'],['data-mes="data"','Your data and privacy']])}
+ ${meList('Help',[(IOS||!navigator.userAgent.includes('Android'))&&['data-act="howto"','Watch the setup video'],['data-act="tour"','Replay the app tour'],['data-mes="dev"','Contact the developer']])}
  <button class="meout" data-act="reset">Start over</button>
  <p class="mute" style="text-align:center;font-size:11px;margin-top:14px">StudyFlow for iPhone (web version) · Developed by Donxy</p>`}
 const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time${D.nudges!==false?', plus a short encouraging message each morning and evening for the next 3 weeks':''}. Add them again if your plan changes.</div>
@@ -4127,7 +4152,7 @@ const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card
    <div class="mute" style="font-size:12px;margin-top:10px"><b>Make them loud like an alarm:</b> on iPhone, open Settings › Sounds &amp; Haptics › Calendar Alerts and pick a loud tone (for example Radar). Calendar alerts stay quiet when the iPhone is on silent; only the Clock app's alarms ring then, so set a Clock alarm for anything you must not miss.</div></div>`,
  look:()=>`<b class="shtt">Appearance</b><b class="shh">Style</b><div class="styles">${STYLES.map(([k,n,d,bg,card,dot])=>`<button class="card ${D.mode===k?'on':''}" data-mode="${k}"><div class="sw" style="${bg}"><i style="${card}"></i><b style="${dot}"></b></div><b>${n}</b><span class="mute" style="font-size:12px">${d}</span></button>`).join('')}</div>
 <b class="shh">Light or dark</b><div class="chips">${[[1,'Light'],[2,'Dark'],[0,'Follow phone']].map(([i,l])=>`<button class="chip ${D.dm===i?'on':''}" data-dm="${i}">${l}</button>`).join('')}</div>
- <div class="set in" style="margin-top:10px"><button data-act="ambtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Moving background<small class="mute" style="font-size:12px;font-weight:600">Soft colours that follow your finger</small></span><span class="tog ${D.calm?'':'on'}"></span></button></div>`,
+ <div class="set in" style="margin-top:10px"><button data-act="ambtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Moving background<small class="mute" style="font-size:12px;font-weight:600">Soft colours that follow your finger</small></span><span class="tog ${D.calm?'':'on'}"></span></button><button data-act="festtog"><span style="display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px">Festive looks<small class="mute" style="font-size:12px;font-weight:600">StudyFlow dresses up for Christmas, Eid, Easter and Ghana's holidays</small></span><span class="tog ${D.festive===false?'':'on'}"></span></button></div>`,
  mem:()=>`<b class="shtt">Donxy's memory</b><div class="card in" style="padding:14px 16px">
    <div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:14px">Let Donxy remember things</b><div class="mute" style="font-size:12px">Things you tell Donxy (exams, goals, interests) so chats feel personal. Kept only on this phone.</div></div>
    <button class="memsw${D.memOn?' on':''}" data-act="memtoggle" aria-label="Let Donxy remember things"><i></i></button></div>
@@ -4136,6 +4161,7 @@ const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card
  data:()=>`<b class="shtt">Your data and privacy</b><div class="set in"><button data-act="backup">Save a backup file<span class="v">${ic('dl',16)}</span></button><button data-act="restore">Restore from a backup<span class="v">${ic('reset',16)}</span></button>${IOS&&!STANDALONE?`<button data-act="install">Add to Home Screen<span class="v">${ic('plus',16)}</span></button>`:''}</div>
  <p class="mute" style="font-size:12px;margin:8px 4px 0">Your plan, chats and Donxy's memory are saved on this phone only. Questions to Donxy are answered online by Donxy's AI service. Save a backup now and then, especially before changing phones.</p>
  <div class="set in" style="margin-top:10px"><a href="privacy.html" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:inherit;text-decoration:none;font-weight:700">Privacy policy<span class="v"><span class="chev">›</span></span></a></div>`,
+ dxm:()=>dxStyleSheet()+'<div style="height:14px"></div>'+MESHEET.mem(),
  dev:()=>devCard(),av:()=>avSheet(),dxs:()=>dxStyleSheet()};
 function meSheet(k){st.meSheet=k;sheet(MESHEET[k]())}
 function hoursSheet(){sheet(`<b style="font-size:18px">Study hours</b>
@@ -4423,25 +4449,26 @@ setTimeout(slidesMake,1500);
    ===================================================================== */
 const TOUR=[
  {sel:'.next',k:'Home',t:'Your next study session',p:'StudyFlow plans study time around your classes, with a short prep session for the next day\'s classes right after. Tap Start focus for a timer, then a quick quiz. Every session grows your mastery from 0%.'},
+ {sel:'.npill',k:'Home › Notes',t:'Notes: record or write',ai:1,p:'Record a class, study session or church service and Donxy writes detailed notes: key points, definitions, examples, assignments and exam hints. A small bar follows you around the app while it records. Or write your own with simple tools.'},
  {sel:'.npill',k:'Home › Notes',t:'Your notes',shs:1,p:'Write your class notes with simple tools: headings, key points, to-dos and checklists. Any date you write down, like a test or an assignment, becomes a reminder by itself.'},
- {sel:'.npill',k:'Home › Notes',t:'Notes: record or write',ai:1,p:'Record a class, study session or church service and Donxy writes detailed notes: key points, definitions, examples, assignments and exam hints. Main-speaker focus turns down background voices. Or write your own with simple tools. While a class is on, Home shows a Record button too.'},
- {sel:'.npill',k:'Notes',t:'Keep using StudyFlow while it records',ai:1,p:'Tap ⌄ on the recorder and a small bar follows you around the app with the time, Pause and Make notes. Drag it up or down so it\'s never in the way. When your notes are ready, tap Listen and Donxy reads them aloud.'},
- {sel:'.ask',k:'Home',t:'Ask Donxy anything',p:'Stuck on a topic? Ask here. Snap a worksheet and add a message, and Donxy solves every question step by step.'},
- {sel:'.qzcard',k:'Home',t:'Quiz me, your way',p:'Choose multiple choice or written answers, any course, with a timer. Correct or not, it moves on by itself and explains the answer. A set of questions is saved so you can practise offline too.'},
- {sel:'.slidesc',k:'Home',t:'Upload your course slides',p:'Add your lecture slides for any course. Donxy writes a clear summary, ready when that course is on your study timetable. Downloads are named with the course and date so they\'re easy to find.'},
+ {sel:'.ask',k:'Home',t:'Ask Donxy anything',ai:1,p:'Stuck on a topic? Ask here. Snap a worksheet and add a message, and Donxy solves every question step by step.'},
+ {sel:'.qzcard',k:'Home',t:'Quiz me, your way',ai:1,p:'Choose multiple choice or written answers, any course, with a timer. Correct or not, it moves on by itself and explains the answer. A set of questions is saved so you can practise offline too.'},
+ {sel:'.slidesc',k:'Home',t:'Upload your course slides',ai:1,p:'Add your lecture slides for any course. Donxy writes a clear summary, ready when that course is on your study timetable. Downloads are named with the course and date so they\'re easy to find.'},
  {sel:'.qtmini,.faithcard',k:'Home',t:'Your quiet time',p:'Choose your faith for a short daily verse: a Bible verse for Christians, a Qur\'an verse for Muslims, or skip it. The verse can come as a reminder at your chosen time, with a calm timer to reflect.'},
  {sel:'.pdates',tab:'plan',k:'Plan',t:'Six weeks ahead',p:'Tap any day to see its classes, study and prep sessions. Ghana\'s public holidays and special days show here with a greeting, and your plan works around church, Sabbath and prayer times.'},
- {sel:'[data-ptab=tasks]',tab:'plan',k:'Plan › Tasks',t:'Smart reminders',ps:'When you write notes, StudyFlow spots dates that need a reminder: tests, exams, assignments, events and things to bring. They show here and on Home, and they work offline.',p:'When you write or record notes, Donxy spots anything that needs a reminder: deadlines, tests, exams, meetings, events and things to bring. It adds them for you and reminds you before time, even offline.'},
- {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor and companion',p:'Ask about your courses or anything else, or just chat about your day. Donxy remembers what matters to you, checks its answers, writes documents you save as Word or PDF, and finds accurate pictures with their sources.'},
- {sel:'.lxnotes',tab:'learn',k:'Learn',t:'Lessons and notes',p:'Short videos for each course, starting with the one you need most. Your notes are right here too: Record a lesson or open My notes.'},
+ {sel:'[data-ptab=tasks]',tab:'plan',k:'Plan › Tasks',t:'Smart reminders',ps:'When you write notes, StudyFlow spots dates that need a reminder: tests, exams, assignments, events and things to bring. They show here and on Home, and they work offline.',p:'When you write or record notes, Donxy spots anything that needs a reminder: deadlines, tests, exams, meetings, events and things to bring. It adds them for you and rings before time, even offline.'},
+ {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor and companion',ai:1,p:'Ask about your courses or anything else, or just chat about your day. Donxy remembers what matters to you, checks its answers, writes documents you save as Word or PDF, and finds accurate pictures with their sources.'},
+ {sel:'#dock .fabw',k:'Quiz',t:'Quiz yourself any time',shs:1,p:'Tap here for a timed quiz on any subject, with every answer explained. A fresh set is saved on your phone so it works offline too.'},
+ {sel:'.lx-sec,.lx-list,.lx-car',tab:'learn',k:'Learn',t:'Lessons that follow your course outline',ps:'Short videos for each subject, from Ghanaian and African teachers first. Add your course outline and the lessons follow only the topics your teacher teaches. Your notes are here too.',p:'Short videos for each course, from Ghanaian and African teachers first. Add your course outline and the lessons follow only the topics your lecturer teaches. Your notes are here too.'},
  {sel:'[data-act=newsem]',tab:'me',k:'Me',t:'New semester? Start fresh',ts:'New term? Start fresh',ps:'At the end of a term, clear your timetable and set up the new one in a few taps. Your notes, progress and streak stay.',p:'At the end of a semester, clear your timetable and set up the new one in a few taps. Your notes, slides, progress and streak stay.'},
- {sel:'[data-act=ics]',tab:'me',k:'Me › Reminders',t:'Set up your reminders and alarms',p:'Tap here, then Open in Calendar and Add All. Classes, study sessions and the reminders Donxy found in your notes ring with sound, even when your phone is locked. Add them again if your plan changes.'},
- {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and memory',ts:'Your progress',ps:'Mastery and streaks live here. Change your look, switch your school level, read the privacy policy, and replay this tour any time.',p:'Mastery and streaks live here. Change your look, see or erase what Donxy remembers, read the privacy policy, and replay this tour any time.'},
+ {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and settings',p:'Mastery and streaks live here. Set up Reminders and alarms so classes and study sessions ring with sound, change your look, and replay this tour any time.'},
 ];
+// Steps that apply to this student (Donxy or not), so the counter says "3 of 12", not "3 of 15".
+const tourSteps=()=>TOUR.filter(x=>!(x.ai&&!aiOK())&&!(x.shs&&aiOK()));
 function startTour(){st.sv=null;go('home');st.tourI=0;setTimeout(showTour,400)}
 function endTour(done){$('#tour')?.remove();D.tourDone=true;save();if(done){confetti();notify("You're all set!","Replay the tour any time from Me")}if(IOS&&!STANDALONE&&!D.installSeen)setTimeout(installSheet,2200)}
 function showTour(){
- const i=st.tourI,step=TOUR[i],scr=$('#screen');if(!step){endTour(true);return}
+ const TS=tourSteps(),i=st.tourI,step=TS[i],scr=$('#screen');if(!step){endTour(true);return}
  if(step.tab&&st.tab!==step.tab){$('#tour')?.remove();go(step.tab);setTimeout(showTour,450);return}
  const el=scr.querySelector(step.sel);if(!el||!el.getClientRects().length||(step.ai&&!aiOK())||(step.shs&&aiOK())){st.tourI++;showTour();return}
  if(!step.sel.startsWith('#dock')){const r0=el.getBoundingClientRect(),v=view.getBoundingClientRect();if(r0.top<v.top+60||r0.bottom>v.bottom-200)view.scrollTop+=r0.top-v.top-110}
@@ -4449,8 +4476,8 @@ function showTour(){
  const sr=scr.getBoundingClientRect(),r=el.getBoundingClientRect(),pad=8,hole=t.querySelector('.hole'),tip=t.querySelector('.tip');
  const top=r.top-sr.top-pad,left=r.left-sr.left-pad,w=r.width+pad*2,h=r.height+pad*2;
  Object.assign(hole.style,{top:top+'px',left:left+'px',width:w+'px',height:h+'px',borderRadius:step.sel.includes('fabw')?'50%':'22px'});
- const last=i===TOUR.length-1;
- tip.innerHTML=`${step.sel.includes('fabw')?`<span class="dx">${DONXY()}</span>`:''}<div class="k">${step.k} · ${i+1} of ${TOUR.length}</div><b>${!aiOK()&&step.ts||step.t}</b><p>${!aiOK()&&step.ps||step.p}</p><div class="row2"><div class="tdots">${TOUR.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>${last?'':'<button class="skip" data-act="tourskip">Skip</button>'}<button class="go" data-act="tournext">${last?"Let's go":'Next'}</button></div>`;
+ const last=i===TS.length-1;
+ tip.innerHTML=`${step.sel.includes('fabw')?`<span class="dx">${DONXY()}</span>`:''}<div class="k">${step.k} · ${i+1} of ${TS.length}</div><b>${!aiOK()&&step.ts||step.t}</b><p>${!aiOK()&&step.ps||step.p}</p><div class="row2"><div class="tdots">${TS.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>${last?'':'<button class="skip" data-act="tourskip">Skip</button>'}<button class="go" data-act="tournext">${last?"Let's go":'Next'}</button></div>`;
  const below=top+h+12,tipH=tip.offsetHeight||190;
  tip.style.top=(below+tipH<sr.height-10?below:Math.max(14,top-tipH-12))+'px';
 }
@@ -4534,6 +4561,64 @@ function ttClick(d){
   if(d.act==='ttmanual'){closeSheet();if(st.stage!=='setup'){st.tab='plan';st.addcls=true;st.stage='app';render()}return true}
   return false}
 if(location.search.includes('dbg=1'))window.ttReadDbg=ttRead;
+
+/* =====================================================================
+   COURSE OUTLINE: the student uploads the outline their lecturer gave them.
+   Donxy pulls out the topics, and Learn finds lessons for those topics only.
+   Students without Donxy (SHS, under 18) type or paste the topics instead.
+   ===================================================================== */
+const outline=c=>(D.outlines||{})[c];
+function olPrompt(c){return `You read course outlines (syllabus, course content, scheme of work) from university and senior high school lecturers.
+The course is "${c}". List the topics the lecturer will teach, in the order given.
+Reply with JSON only: {"t":["topic 1","topic 2"]}
+Rules:
+- Each topic is 2 to 7 words, in plain words a student would search on YouTube (for example "Pointers and references in C++", not "Week 5: Unit 3.2").
+- Leave out admin items: assessment, grading, attendance, reading lists, office hours, exams, lecturer details.
+- Merge tiny sub-points into their main topic. At most 25 topics.
+- If you can't find any topics, reply {"t":[]}. No other text.`}
+function olParse(txt){let j;try{j=JSON.parse(String(txt).replace(/^```(json)?|```$/g,'').trim())}catch(e){const m=String(txt).match(/\{[\s\S]*\}/);try{j=JSON.parse(m?m[0]:'{}')}catch(e2){j={}}}
+  return olClean(Array.isArray(j.t)?j.t:[])}
+function olClean(a){const seen=new Set();return a.map(x=>String(x||'').replace(/^\s*(week|wk|unit|topic|chapter|lecture|module)\s*\d+[a-z]?\s*[:.\-–)]*\s*/i,'').replace(/^\s*[\d.]+\s*[:.\-–)]*\s*/,'').replace(/^[•\-*·▪●○]\s*/,'').replace(/\s+/g,' ').trim().slice(0,70))
+  .filter(x=>x.length>=3&&!/^(assessment|grading|attendance|reading|references|office hours|exam|mid-?sem|quiz|course (code|title|lecturer)|lecturer|credit)/i.test(x)).filter(x=>{const k=x.toLowerCase();if(seen.has(k))return false;seen.add(k);return true}).slice(0,25)}
+// Typed or pasted topics (no Donxy): one per line, or separated by commas/semicolons.
+function olFromText(t){const lines=String(t).split(/\n|;|•/).flatMap(l=>l.length>90&&l.includes(',')?l.split(','):[l]);return olClean(lines)}
+function olSheet(c){const o=outline(c);
+  sheet(`<b class="shtt">${esc(c)} · course outline</b>
+  <p class="mute" style="font-size:13px;margin:-4px 0 12px">Lecturers don't teach the whole subject. Add your course outline and Learn will only find lessons for the topics on it${aiOK()?'':'. Type or paste the topics, one per line'}.</p>
+  ${aiOK()?`<button class="card row in ttup" data-olup="${esc(c)}"><span class="slic">📄</span><span style="flex:1;text-align:left"><b style="font-size:15px">Upload the course outline</b><small class="mute" style="display:block;font-size:12.5px">Photo, screenshot, PDF, Word or PowerPoint. Donxy picks out the topics.</small></span><span class="pill sm">Upload</span></button>
+  <b class="shh">Or type the topics</b>`:''}
+  <textarea id="oltx" rows="7" placeholder="Arrays and strings&#10;Pointers&#10;Classes and objects" style="width:100%;font:inherit;font-size:15px;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surf);color:var(--ink)">${o?esc(o.t.join('\n')):''}</textarea>
+  <button class="pill full" style="margin-top:10px" data-olsave="${esc(c)}">Save topics</button>
+  ${o?`<button class="pill soft full" style="margin-top:8px" data-oldel="${esc(c)}">Remove outline</button>`:''}`)}
+function olSet(c,t,src){if(!t.length){toast('No topics found. Type them in, one per line.');return}D.outlines=D.outlines||{};D.outlines[c]={t,at:Date.now(),src:src||'typed'};save();closeSheet();st.lxOpen=c;render();toast(t.length+' topics saved. Lessons now follow your outline')}
+function olUpload(c){let inp=$('#olf');if(!inp){inp=document.createElement('input');inp.type='file';inp.id='olf';inp.hidden=true;document.body.appendChild(inp)}
+  inp.accept=TT_ACCEPT;inp.value='';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f)olRead(c,f)};inp.click()}
+async function olRead(c,f){
+  if(!aiOK())return;
+  if(!navigator.onLine){notify('You\'re offline','Connect to the internet to read the outline, or type the topics.');return}
+  if(/\.xls$|\.doc$|\.ppt$/i.test(f.name)){notify('Old file type','Please save it as PDF (or .docx, .pptx) and upload again.');return}
+  sheet(`<div style="text-align:center;padding:18px 6px"><div class="tdots ttspin"><i></i><i></i><i></i></div><b style="display:block;margin-top:12px;font-size:17px">Donxy is reading your outline…</b><p class="mute" style="font-size:13px">${esc(f.name||'Photo')}</p></div>`);
+  try{const parts=[];let plain='';
+    if(/^image\//.test(f.type)||/\.pdf$/i.test(f.name)||f.type==='application/pdf'){const g=await ttShrink(f);if(g.size>18e6)throw new Error('This file is too big. Try a photo or a PDF under 18 MB.');parts.push({inlineData:{data:await fileB64(g),mimeType:g.type||'application/pdf'}})}
+    else{plain=/\.(txt|csv)$/i.test(f.name)?await f.text():(await officeText(f,f.name||'')).trim();if(plain.length<10)throw new Error('Donxy couldn\'t find any writing in this file. Try a photo or PDF of it.');parts.push({text:'COURSE OUTLINE ('+(f.name||'')+'):\n'+plain.replace(/[ \t]+/g,' ').slice(0,30000)})}
+    parts.push({text:'Here is my course outline. List the topics as JSON.'});
+    await dxSdk();let t=[],err=null;
+    for(const n of SL_MODELS.filter(n=>!(DX_COOL[n]>Date.now()))){
+      try{const gc={temperature:0,maxOutputTokens:2000,responseMimeType:'application/json'};
+        const r=await DX.sdk.getGenerativeModel(DX.ai,{model:n,systemInstruction:olPrompt(c),generationConfig:gc},{timeout:40000}).generateContent(parts);
+        t=olParse(r.response.text());if(t.length)break}catch(e){err=e;if(/quota|429|resource_exhausted/i.test(String(e.message)))DX_COOL[n]=Date.now()+jitter(60000)}}
+    if(!t.length&&plain)t=olFromText(plain); // Donxy busy: fall back to the file's own lines
+    if(!t.length)throw new Error(err?dxFriendly(err):'Donxy couldn\'t find any topics in this file. Try a clearer photo, or type them in.');
+    olSet(c,t,'file')}
+  catch(e){sheet(`<b style="font-size:17px">Couldn't read the outline</b><p class="mute" style="font-size:13px;margin:6px 0 14px">${esc(dxScrub(e.message)||'Something went wrong.')}</p><button class="pill full" data-olup="${esc(c)}">Try another file</button><button class="pill soft full" style="margin-top:8px" data-olopen="${esc(c)}">Type the topics instead</button>`)}}
+
+/* Lessons from African lecturers first (Ghana most of all). A few Indian channels are fine, but never most of the list. */
+const AFR_RX=/\b(ghana|ghanaian|knust|legon|ucc|uew|ashesi|gctu|upsa|uenr|uds|kstu|accra|kumasi|tamale|takoradi|cape coast|wassce|bece|waec|nacca|gtec|nigeria|nigerian|naija|lagos|unilag|abuja|jamb|kenya|kenyan|nairobi|uganda|makerere|tanzania|rwanda|zambia|zimbabwe|south africa|unisa|africa|african|kwame|kofi|kwabena|kwaku|kojo|kwesi|kweku|akosua|abena|adwoa|afia|efua|mensah|owusu|boateng|asante|osei|agyei|agyeman|appiah|ofori|addo|darko|amoah|acheampong|frimpong|opoku|sarpong|antwi|danquah|amponsah|asamoah|bonsu|nkrumah|quaye|tetteh|ansah|oluwa\w*|chukwu\w*|adebayo|emeka|ngozi|okafor|okonkwo|eze)\b/i;
+const IND_RX=/(gate smashers|apna college|code ?with ?harry|jenny'?s lectures|abdul bari|5 minutes engineering|neso academy|easy engineering classes|education ?4u|sudhakar atchala|knowledge gate|unacademy|telusko|simplilearn|edureka|great learning|physics ?wallah|ekeeda|tutorialspoint|love babbar|striver|take u forward|chai aur code|hitesh|saurabh shukla|ravindrababu|last moment tuitions|studytonight|geeksforgeeks|kunal kushwaha|durgasoft|naresh i ?technologies|mysirg|hindi|हिंदी|[ऀ-ॿ]|telugu|tamil|\bindia\b|\bindian\b|\bupsc\b|\bjee\b|\bneet\b|gate exam|gate cse)/i;
+function ytRank(items){const tag=v=>{const s=v.title+' '+v.ch+' '+(v.d||'');return AFR_RX.test(s)?0:IND_RX.test(s)?2:1};
+  const afr=items.filter(v=>tag(v)===0),mid=items.filter(v=>tag(v)===1),ind=items.filter(v=>tag(v)===2);
+  const out=afr.concat(mid);const room=Math.max(2,8-out.length); // Indian lessons only fill in, and at most 3
+  return out.concat(ind.slice(0,Math.min(3,room))).map(({d,...v})=>v)}
 
 /* =====================================================================
    CONVERSATIONS: every chat is saved on the phone. Opening the app (or coming back after
@@ -6428,6 +6513,10 @@ document.addEventListener('click',e=>{
  if(d.lxrow!=null){lxToggle(d.lxrow);return}
  if(d.lf){st.lf=d.lf;const y=view.scrollTop;render();view.scrollTop=y;return}
  if(d.lsub){openLessons(d.lsub,d.lq,d.ll);return}
+ if(d.olopen){olSheet(d.olopen);return}
+ if(d.olup){olUpload(d.olup);return}
+ if(d.olsave){olSet(d.olsave,olFromText($('#oltx')?.value||''));return}
+ if(d.oldel){delete D.outlines[d.oldel];save();closeSheet();render();toast('Outline removed');return}
  if(d.vplay!==undefined){const L=st.lv;playVideo((L.saved?D.savedVids:L.items)[+d.vplay]);return}
  if(d.vsave!==undefined){const L=st.lv,v=(L.saved?D.savedVids:L.items)[+d.vsave];toggleSaveVid(v);return}
  if(d.hq){st.dmode=d.hq;go('donxy');setTimeout(()=>$('#dq')?.focus(),200);return}
