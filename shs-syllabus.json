@@ -1,0 +1,772 @@
+{
+"updated": "2026-12-12",
+"source": "NaCCA SHS curriculum (Ministry of Education / GES), curriculumresources.edu.gh",
+"subjects": {
+"Mathematics": {
+"aka": [
+"Core Mathematics"
+],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Mathematics-Curriculum.pdf",
+"y": {
+"1": [
+"Real number system",
+"Converting fractions to percentages",
+"Percentage increase and decrease",
+"Simple and compound interest",
+"Discount, profit and loss",
+"Proportional reasoning: ratio and rate",
+"Simplifying algebraic expressions",
+"Factorising quadratic expressions",
+"Difference of two squares",
+"Algebraic fractions",
+"Changing the subject of a formula",
+"Solving linear equations",
+"Linear inequalities on a number line",
+"Relations and functions",
+"Linear and exponential mapping rules",
+"Drawing linear graphs",
+"Gradient and equation of a line",
+"Distance between two points",
+"Parallel and perpendicular lines",
+"Angles and parallel lines",
+"Exterior angle theorem of triangles",
+"Pythagoras theorem",
+"Interior angles of polygons",
+"Properties of quadrilaterals",
+"Vectors",
+"Trigonometric ratios",
+"Trig ratios of special angles",
+"Area of trapezium",
+"Volume of prisms",
+"Statistical reasoning: mean, median, mode",
+"Probability of independent events"
+],
+"2": [
+"Real numbers and numeration systems",
+"Applications of equations and inequalities",
+"Patterns and relations",
+"Spatial sense: geometry",
+"Measurement: mensuration",
+"Statistics and data",
+"Probability"
+],
+"3": [
+"Proportional reasoning",
+"Patterns and relationships",
+"Spatial sense: geometry",
+"Measurement: mensuration",
+"Statistics in real life",
+"Probability"
+]
+}
+},
+"English Language": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/English-Language-Curriculum.pdf",
+"y": {
+"1": [
+"English short vowel sounds",
+"English long vowel sounds",
+"Plosive, fricative and nasal consonants",
+"Listening for main ideas",
+"Main ideas and supporting details",
+"Formal and informal registers",
+"Speech acts in English",
+"Skimming and scanning",
+"Making predictions while reading",
+"KWL reading strategy",
+"How to summarise a passage",
+"Identifying main ideas in paragraphs",
+"Grammar usage",
+"Vocabulary building",
+"Punctuation and capitalisation",
+"Essay writing",
+"Literature: poetry, narrative and drama"
+],
+"2": [
+"English speech sounds",
+"Listening comprehension",
+"Conversation and communication",
+"Reading comprehension",
+"Summary writing",
+"Grammar usage",
+"Vocabulary",
+"Writing: production of text",
+"Text types and purposes",
+"Building and presenting knowledge",
+"Poetry, narrative and drama"
+],
+"3": [
+"English speech sounds",
+"Listening comprehension",
+"Conversation and communication",
+"Reading comprehension",
+"Summary writing",
+"Grammar",
+"Vocabulary",
+"Writing: production of text",
+"Text types and purposes",
+"Building and presenting knowledge",
+"Narrative, poetry and drama"
+]
+}
+},
+"General Science": {
+"aka": [
+"Integrated Science"
+],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/GENERAL-SCIENCE-Curriculum.pdf",
+"y": {
+"1": [
+"Characteristics of science",
+"Metals, semi-metals and non-metals",
+"Naming binary compounds",
+"Diffusion and osmosis",
+"Sexual and asexual reproduction in plants",
+"The menstrual cycle",
+"Adolescent reproductive health",
+"Electricity from solar panels",
+"Making a simple solar panel",
+"Distance, displacement, speed and velocity",
+"Acceleration",
+"Consumer electronics",
+"The human body and health",
+"Technology in local industries"
+],
+"2": [
+"Science and materials in nature",
+"Essentials for survival",
+"Energy forms",
+"Forces and mechanisms",
+"Consumer electronics",
+"The human body and health",
+"Technology in local industries"
+],
+"3": [
+"Science and materials in nature",
+"Essentials for survival",
+"Energy forms",
+"Forces and mechanisms",
+"Consumer electronics",
+"The human body and health",
+"Technology in local industries"
+]
+}
+},
+"Social Studies": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Social-Studies-Curriculum.pdf",
+"y": {
+"1": [
+"Geographic features of Africa",
+"Rivers, deserts and mountains of Africa",
+"Agriculture in early African societies",
+"Causes of road accidents in Ghana",
+"Road signs and markings",
+"Road safety institutions in Ghana",
+"Indigenous technology in ancient Africa",
+"Ancient African metalworking",
+"Ethics and ethical behaviour",
+"Consequences of unethical behaviour",
+"Ancient African civilisations",
+"Rise and fall of the Ghana Empire",
+"Western Sudanese empires",
+"Industrial Revolution and Africa",
+"Economic activities in Africa",
+"Entrepreneurship and productivity",
+"Consumer rights and responsibilities",
+"Financial literacy"
+],
+"2": [
+"Identity and national cohesion",
+"Environmental literacy and sustainability",
+"Law enforcement in Ghana",
+"Colonialism and neo-colonialism",
+"Nationalism and nation building",
+"Leisure and tourism",
+"Revolutions that changed the world",
+"Youth and national development",
+"Economic activities in Ghana",
+"Entrepreneurship and workplace culture",
+"Consumer rights and protection",
+"Financial literacy"
+],
+"3": [
+"Environmental policies and laws in Ghana",
+"Wars and conflicts",
+"Legal frameworks in Ghana",
+"Colonialism and neo-colonialism",
+"Nationalism and citizenship",
+"Ethics and human values",
+"Entrepreneurship and productivity",
+"Financial literacy",
+"Globalisation"
+]
+}
+},
+"Additional Mathematics": {
+"aka": [
+"Elective Mathematics"
+],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Additional-Mathematics-Curriculum.pdf",
+"y": {
+"1": [
+"Binary operations",
+"Sets and Venn diagrams",
+"Binomial expansion",
+"Surds",
+"Indices and logarithms",
+"Applications of algebra",
+"Coordinate geometry",
+"Measurement of triangles",
+"Principles of calculus",
+"Applications of calculus",
+"Organising and representing data",
+"Making predictions with data"
+],
+"2": [
+"Applications of algebra",
+"Spatial sense: coordinate geometry",
+"Trigonometry of triangles",
+"Differentiation",
+"Applications of differentiation",
+"Representing and interpreting data",
+"Probability"
+],
+"3": [
+"Applications of algebra",
+"Spatial reasoning",
+"Measuring triangles",
+"Integration",
+"Applications of calculus",
+"Statistics",
+"Probability distributions"
+]
+}
+},
+"Physics": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Physics-Curriculum.pdf",
+"y": {
+"1": [
+"Physics in everyday life",
+"Fundamental and derived quantities",
+"Scalars and vectors",
+"Vernier calliper and micrometer screw gauge",
+"Scientific notation and units",
+"States of matter",
+"Equations of motion",
+"Distance-time and velocity-time graphs",
+"Types of motion",
+"Newton's laws of motion",
+"Pressure in fluids",
+"Heat",
+"Waves",
+"Electrostatics",
+"Magnetostatics",
+"Analogue electronics",
+"Atomic physics",
+"Nuclear physics"
+],
+"2": [
+"Matter",
+"Kinematics",
+"Dynamics",
+"Heat",
+"Waves",
+"Electrostatics",
+"Electromagnetism",
+"Digital electronics",
+"Atomic physics",
+"Nuclear physics"
+],
+"3": [
+"Kinematics",
+"Dynamics",
+"Heat",
+"Waves",
+"Direct current",
+"Alternating current",
+"Electromagnetic induction",
+"Applications of electronics",
+"Atomic physics",
+"Nuclear physics"
+]
+}
+},
+"Chemistry": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Chemistry-Curriculum.pdf",
+"y": {
+"1": [
+"Structure of the atom",
+"Electron configuration",
+"The mole concept",
+"Stoichiometry and limiting reagents",
+"Radioactivity and half-life",
+"Kinetic theory of matter",
+"Solubility rules",
+"Qualitative analysis of ions",
+"Periodicity",
+"Chemical bonding",
+"Organic compounds",
+"Organic functional groups"
+],
+"2": [
+"Matter and its properties",
+"Chemical equilibrium",
+"Periodicity",
+"Chemical bonding",
+"Characterisation of organic compounds",
+"Functional group chemistry"
+],
+"3": [
+"Chemical equilibrium",
+"Periodicity",
+"Organic functional groups"
+]
+}
+},
+"Biology": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Biology-Curriculum.pdf",
+"y": {
+"1": [
+"Importance of biology",
+"Branches of biology",
+"The scientific method",
+"Body symmetry and orientation",
+"Biological drawings",
+"The light microscope",
+"Fish farming",
+"Osmosis and diffusion",
+"Movement across the cell membrane",
+"Biological keys",
+"Classification of lower organisms",
+"Ecology",
+"Diseases and infections",
+"Mammalian systems",
+"Plant systems"
+],
+"2": [
+"Biology and entrepreneurship",
+"Movement of substances",
+"Cell structure and functions",
+"Living organisms",
+"Ecology",
+"Diseases and infections",
+"Mammalian systems",
+"Plant systems"
+],
+"3": [
+"Biology and entrepreneurship",
+"Cell structure and functions",
+"Living organisms",
+"Ecology",
+"Diseases and infections",
+"Mammalian systems",
+"Plant systems"
+]
+}
+},
+"Economics": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Economics-Curriculum-Curriculum.pdf",
+"y": {
+"1": [
+"Meaning of economics",
+"Scarcity, choice and opportunity cost",
+"Tools of economic analysis",
+"Law of demand",
+"Demand curve and schedule",
+"Types of demand",
+"Utility and diminishing marginal utility",
+"Factors of production",
+"Location of industries",
+"Division of labour and specialisation",
+"Law of supply",
+"Types of markets",
+"Price and equilibrium",
+"Government economic policy and trade"
+],
+"2": [
+"Demand",
+"Consumer behaviour",
+"Production",
+"Supply",
+"Market analysis",
+"Price and equilibrium",
+"GDP, inflation and unemployment",
+"Money and financial institutions",
+"Public finance",
+"Agriculture, industry and trade"
+],
+"3": [
+"Demand",
+"Consumer behaviour",
+"Production",
+"Supply",
+"Market analysis",
+"Price and equilibrium",
+"Macroeconomic variables",
+"Money and banking",
+"Public finance",
+"International trade"
+]
+}
+},
+"Geography": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Geography-Curriculum.pdf",
+"y": {
+"1": [
+"Branches of geography",
+"The solar system",
+"Evidence that the earth is round",
+"Rotation and revolution of the earth",
+"Types of rocks",
+"Weathering",
+"Soil and mass wasting",
+"Structure of the atmosphere",
+"Weather and climate",
+"Calculating rainfall and temperature",
+"Types of maps",
+"Map scale",
+"Relief and contour lines",
+"Geospatial data",
+"Physical settings and people",
+"Economic activities",
+"Environmental degradation",
+"Environmental hazards"
+],
+"2": [
+"The earth and its features",
+"Rocks, weathering and soil",
+"The atmosphere",
+"Map reading",
+"Geospatial data",
+"Physical settings and people",
+"Economic activities",
+"Environmental degradation",
+"Environmental hazards"
+],
+"3": [
+"The earth and its features",
+"Rocks, weathering and soil",
+"The atmosphere",
+"Map reading",
+"Geospatial data",
+"Physical settings and people",
+"Economic activities",
+"Environmental degradation",
+"Environmental hazards"
+]
+}
+},
+"Government": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Government-Curriculum.pdf",
+"y": {
+"1": [
+"Meaning of government",
+"Basic concepts of government",
+"Indigenous systems of government in Ghana",
+"Traditional leaders and development",
+"Constitution and constitutionalism",
+"Types of constitution",
+"The executive",
+"The legislature",
+"The judiciary",
+"Public opinion and public policy",
+"Mass media",
+"Political parties and pressure groups",
+"Ghana in the community of nations"
+],
+"2": [
+"Basics of government",
+"Indigenous governance in Ghana",
+"Constitution and organs of government",
+"State and non-state actors",
+"Ghana in international relations",
+"Globalisation and development"
+],
+"3": [
+"Basics of government",
+"Indigenous governance in Ghana",
+"Organs of government",
+"State and non-state actors",
+"Ghana in international relations",
+"Globalisation and development"
+]
+}
+},
+"History": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/History-Curriculum.pdf",
+"y": {
+"1": [
+"Meaning of history",
+"Nature of history",
+"Why study history",
+"Earliest human culture in Ghana",
+"Pre-history of Ghana",
+"Migration of Ghana's ethnic groups",
+"Rise and decline of Ghanaian kingdoms",
+"Pre-colonial economy",
+"Religion and religious change"
+],
+"2": [
+"Sources of history",
+"Global connections",
+"Colonisation and colonial rule",
+"Response to colonial rule",
+"Ghana 1957 to 2007"
+],
+"3": [
+"Sources of history",
+"Complex states and societies",
+"Pre-colonial economy",
+"Religion and religious change",
+"Global connections",
+"Colonial rule in Ghana",
+"Response to colonial rule"
+]
+}
+},
+"Literature-in-English": {
+"aka": [
+"Literature in English"
+],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Literature-in-English-Curriculum.pdf",
+"y": {
+"1": [
+"Meaning of literature",
+"Oral and written literature",
+"Literary genres",
+"Literary devices",
+"Types of prose fiction",
+"Plot and setting",
+"Characterisation and themes",
+"Language and style",
+"Suspense and humour",
+"Writing a short story",
+"Dramatic elements",
+"Poetic devices",
+"Poetry appreciation"
+],
+"2": [
+"Prose: narrative elements",
+"Prose appreciation",
+"Dramatic elements",
+"Drama appreciation",
+"From script to stage",
+"Poetic elements",
+"Poetry appreciation",
+"Performing poetry"
+],
+"3": [
+"Prose: narrative elements",
+"Prose appreciation",
+"Dramatic elements",
+"Drama appreciation",
+"From script to stage",
+"Poetic elements",
+"Poetry appreciation",
+"Performing poetry"
+]
+}
+},
+"Business Management": {
+"aka": [],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2025/07/Business-Management-Curriculum.pdf",
+"y": {
+"1": [
+"Forms of business ownership",
+"Sole proprietorship",
+"Partnership deed",
+"How to register a company",
+"State-owned enterprises",
+"Business objectives",
+"Levels of management",
+"Management and administration",
+"Planning in management",
+"Organisational structures",
+"Centralisation and decentralisation",
+"Leadership styles"
+],
+"2": [
+"Functional areas of management",
+"Business law",
+"Risk management",
+"International business",
+"E-business"
+],
+"3": [
+"Functional areas of management",
+"International business",
+"E-business",
+"Business development"
+]
+}
+},
+"Accounting": {
+"aka": [
+"Financial Accounting",
+"Cost Accounting"
+],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2025/07/Accounting-Curriculum.pdf",
+"y": {
+"1": [
+"Purpose of accounting",
+"Users of accounting information",
+"Accounting standards",
+"The accounting equation",
+"Double entry",
+"Books of prime entry",
+"Trial balance",
+"Accruals and prepayments",
+"Depreciation",
+"Sole trader financial statements",
+"Cost accounting basics",
+"Cost classification",
+"Overheads",
+"Job and contract costing",
+"Process costing",
+"Marginal and absorption costing",
+"Break-even analysis",
+"Standard costing",
+"Budgets and budgetary control",
+"Variance analysis"
+],
+"2": [
+"Accounting concepts and conventions",
+"Financial data analysis",
+"Financial reporting",
+"Cost control",
+"Costing methods",
+"Decision-making with cost information"
+],
+"3": [
+"Accounting concepts and conventions",
+"Financial data analysis",
+"Financial reporting",
+"Cost control",
+"Costing methods",
+"Decision-making with cost information"
+]
+}
+},
+"ICT": {
+"aka": [
+"Information and Communication Technology"
+],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/ICT-Curriculum.pdf",
+"y": {
+"1": [
+"Formatting text in Microsoft Word",
+"Lists, page layout and borders",
+"Saving and printing documents",
+"Digital and social media",
+"Digital devices",
+"How the internet works",
+"IP addresses",
+"Email accounts",
+"Network topologies",
+"LAN, MAN and WAN",
+"Wired and wireless networks",
+"Fibre optic and coaxial cables",
+"Computer safety hazards"
+],
+"2": [
+"Productivity tools",
+"Emerging technologies",
+"Communicating online",
+"Computer networks",
+"Computer and information security"
+],
+"3": [
+"Productivity tools",
+"Emerging technologies",
+"Communicating online",
+"Computer networks",
+"Computer and information security"
+]
+}
+},
+"Christian Religious Studies": {
+"aka": [
+"Religious Studies (Christian)"
+],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2025/07/Christian-Religious-Studies-Curriculum.pdf",
+"y": {
+"1": [
+"Meaning of religion",
+"Why study religion",
+"Origins of Christianity",
+"The Protestant Reformation",
+"Christianity in Ghana",
+"Core Christian beliefs",
+"Christian denominations",
+"Religious communities",
+"Religion and the environment"
+],
+"2": [
+"Christianity background",
+"The nature of God and creation",
+"Worship and moral values",
+"Religious communities and gender",
+"Religion and sexual morality"
+],
+"3": [
+"The nature of God and creation",
+"Christian music and values",
+"Christian prayer and national development",
+"Religious communities and gender",
+"Religion and fraud"
+]
+}
+},
+"Agricultural Science": {
+"aka": [
+"General Agriculture",
+"Agriculture"
+],
+"src": "https://curriculumresources.edu.gh/wp-content/uploads/2024/11/Agricultural-Science-Curriculum.pdf",
+"y": {
+"1": [
+"Importance of agriculture",
+"Misconceptions about farming",
+"GMOs and tissue culture",
+"Hydroponics",
+"Greenhouse farming",
+"Drones in farming",
+"Irrigation methods",
+"Drip and sprinkler irrigation",
+"Farm tools and machinery",
+"Vegetable production",
+"Post-harvest practices",
+"Marketing farm produce",
+"Animal production",
+"Support systems in agriculture",
+"Climate change and agriculture"
+],
+"2": [
+"Emerging technologies in agriculture",
+"Agricultural machinery",
+"Crop production",
+"Small ruminant production",
+"Support systems in agriculture",
+"Climate variability and change"
+],
+"3": [
+"Emerging technologies in agriculture",
+"Agricultural machinery",
+"Crop production",
+"Pig and fish production",
+"Support systems in agriculture",
+"Climate variability and change"
+]
+}
+}
+}
+}

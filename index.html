@@ -2788,7 +2788,12 @@ html[data-fest] .pg{padding-top:calc(env(safe-area-inset-top,0px) + 30px)}
 .screen.dk .lx-ol>button i{background:rgba(185,166,255,.14);color:#CDBEFF}.screen.dk .lx-oladd{border-color:rgba(185,166,255,.3)}
 /* Me: plain rows, no icons */
 .meset button{padding-top:15px;padding-bottom:15px}
-.vdl{display:flex;justify-content:center;align-items:center;margin:4px 20px 10px;width:auto;text-decoration:none}
+.olcard{margin:10px 0 4px;padding:14px 16px}.olrows{display:flex;flex-direction:column;margin-top:10px}
+.olrow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid rgba(124,92,240,.1);text-align:left;font-weight:700;font-size:14px;color:var(--ink)}
+.olrow span{flex:1;min-width:0}.olrow em{font-style:normal;font-size:12.5px;font-weight:800;padding:4px 12px;border-radius:99px;background:linear-gradient(135deg,#6A44EE,#9B6BF5);color:#fff}
+.olrow.on em{background:rgba(22,163,74,.12);color:#16A34A}
+.lx-yr{display:flex;gap:4px}.lx-yr button{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800;color:var(--mute);background:rgba(124,92,240,.07)}
+.lx-yr button.on{background:linear-gradient(135deg,#6A44EE,#9B6BF5);color:#fff}
 </style>
 </head>
 <body>
@@ -3164,7 +3169,7 @@ function setup(){
    ${core.length&&!isSHS()?`<details class="cmore"><summary>University-wide courses (Communication Skills and more)</summary><div class="clist">${core.map(n=>row(n)).join('')}</div></details>`:''}
    ${nav.replace('>Continue<',`>${cnt?`Continue with ${cnt} course${cnt>1?'s':''}`:'Continue'}<`)}`}
  if(k===1)return bar+(aiOK()?`<h1>Your lecture timetable</h1><p class="mute">Upload your timetable and Donxy reads it for you, or add each class below.</p>${ttUpCard()}`:`<h1>Your class timetable</h1><p class="mute">Add each class below. Pick the days, then the times.</p>`)+`${classForm()}
-  ${D.classes.length?`<h2>Added (${D.classes.length})</h2>${classList()}`:`<button class="card row in" style="text-align:left;margin-top:14px;width:100%;gap:12px" data-act="ttlater"><span class="tile" style="background:#FFE6D6;color:#B5531B">${ic('clock',20)}</span><div><b>Add it later</b><div class="mute" style="font-size:13px">Skip for now. Add classes any time from Plan.</div></div></button>`}`+nav;
+  ${D.classes.length?`<h2>Added (${D.classes.length})</h2>${classList()}`:`<button class="card row in" style="text-align:left;margin-top:14px;width:100%;gap:12px" data-act="ttlater"><span class="tile" style="background:#FFE6D6;color:#B5531B">${ic('clock',20)}</span><div><b>Add it later</b><div class="mute" style="font-size:13px">Skip for now. Add classes any time from Plan.</div></div></button>`}${olCard('setup')}`+nav;
  if(k===2)return bar+`<h1>When do you study?</h1><p class="mute">Set each day your own way, or keep a day free. StudyFlow only plans study inside these hours.</p>
   <h2>Faith and quiet time</h2><p class="mute" style="font-size:13px;margin:-4px 0 8px">A short verse each day from your faith's holy book, and study time planned around church or prayer. Skip it if you prefer.</p>
   ${faithChips()}${qtOn()?`<div class="chips" style="flex-wrap:wrap;margin-top:8px">`:'<div hidden>'}<button class="chip ${D.qt.on?'':'on'}" data-qts="off">Not now</button>${['05:00','06:00','21:00'].map(t=>`<button class="chip ${D.qt.on&&D.qt.time===t?'on':''}" data-qts="${t}">${t12s(t)}</button>`).join('')}<button class="chip ${D.qt.on&&!['05:00','06:00','21:00'].includes(D.qt.time)?'on':''}" data-act="qtpick">${D.qt.on&&!['05:00','06:00','21:00'].includes(D.qt.time)?t12s(D.qt.time)+' ✎':'Other time'}</button></div>
@@ -3276,6 +3281,7 @@ function planScreen(){
  <div class="seg" style="margin:10px 0 2px">${[['time','Timetable'],['tasks','Tasks and deadlines']].map(([k,n])=>`<span class="${st.ptab===k?'on':''}" data-ptab="${k}" role="button" tabindex="0">${n}</span>`).join('')}</div>
  ${st.ptab==='tasks'?tasksView():`
  ${!D.classes.length?`<div class="card in" style="margin:10px 0 4px"><b style="font-size:14px">Add your lecture timetable</b><div class="mute" style="font-size:12px">StudyFlow then plans study time around your classes.</div><div class="row" style="gap:8px;margin-top:10px"><button class="pill" style="flex:1;justify-content:center" data-act="ttup">Upload timetable</button><button class="pill soft" data-act="addcls">Type it in</button></div></div>`:''}
+ ${olCard('plan')}
  ${qtOn()?`<button class="qtrow in" data-act="qtopen"><i class="qs"></i><span><b>${D.qt.on?'Quiet time · '+t12s(D.qt.time)+' every day':'Quiet time'}</b><small>${D.qt.on?"Today's verse is ready":'Set a time for a daily '+(isMus()?'Qur\'an':'Bible')+' verse'}</small></span><em>${D.qt.on?'Open':'Set up'}</em></button>`:''}
  <div class="pdates" id="pdates">${Array.from({length:42},(_,k)=>{const dt=new Date(T0.getTime()+k*864e5),ds=todayStr(dt),w=dIdx(dt),h=calOn(ds),m=dt.getDate()===1||k===0?dt.toLocaleDateString('en-GB',{month:'short'}):'';return `<button data-pd="${k}" class="${st.pd===k?'on':''} ${h.some(x=>x.type==='h')?'hol':h.length?'spc':''}">${m?`<i class="pm">${m}</i>`:''}${k===0?'Today':DAYS[w].slice(0,3)}<b>${dt.getDate()}</b>${h.length?`<span class="he">${h[0].emoji}</span>`:classesOn(w).length?'<span class="dt"></span>':'<span class="dt off"></span>'}</button>`}).join('')}</div>
  ${hol.map(x=>`<div class="hcard ${x.type==='h'?'h':'s'} in"><span class="hce">${x.emoji}</span><span><b>${esc(x.name)}</b><small>${x.type==='h'?'Public holiday'+(x.est?' · date to be confirmed':'')+' · lectures may not hold':'Special day'}</small><p>${esc(x.msg)}</p></span></div>`).join('')}
@@ -3341,7 +3347,6 @@ function finishFocus(rate){const f=st.focus;const ch={hard:2,okay:4,easy:6}[rate
    The web key only works on StudyFlow's own web address (website-restricted in Google Cloud). Empty = open YouTube instead. */
 let YT_WEB_KEY=location.hostname.endsWith('github.io')?'AIzaSyB9xeJekZMOI402v1CzWYwXHGRCYjzzZq0':'';
 const YT={cache:{}};
-const ytLink=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
 // Must match slug() in tools/build-lessons.mjs (the daily job that builds the shared lesson catalog).
 const lessonSlug=q=>q.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,120);
 // A small cache that survives restarts (localStorage), so a student re-opening lessons costs no YouTube searches.
@@ -3373,10 +3378,11 @@ async function ytFetch(q){
   const items=ytRank(raw);
   LC.put(['yt',q],items,60);return YT.cache[q]=items;
 }
-async function openLessons(sub,q,label){
-  if(!YT_WEB_KEY){window.open(ytLink(sub+' '+q),'_blank','noopener');return}
+async function openLessons(sub,q,label,auto){
   st.lv={sub,q:sub+' '+q,label,items:null,err:''};render();view.scrollTop=0;
   try{st.lv.items=await ytSearch(st.lv.q)}catch(e){st.lv.err=/fetch|network|load failed/i.test(String(e.message))?'Check your internet connection, then try again.':String(e.message||e)}
+  // A topic from the course outline: play the best video for it straight away (Back shows the other choices).
+  if(auto&&st.lv&&st.lv.items&&st.lv.items.length&&st.tab==='learn'){st.play=st.lv.items[0];render();return}
   if(st.lv&&st.tab==='learn')render();
 }
 function playVideo(v){st.play=v;render()}
@@ -3392,8 +3398,7 @@ function player(){const v=st.play;
   return `<div class="vplayer"><div class="vbar"><button class="ibtn" data-act="vclose" aria-label="Close video">${ic('back',18)}</button><b>${esc(v.title)}</b></div>
   <div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${v.id}?playsinline=1&rel=0&autoplay=1&modestbranding=1" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <div class="vmeta"><span class="mute">${esc(v.ch)}</span><button class="pill soft" data-act="vsavecur">${D.savedVids.some(x=>x.id===v.id)?'♥ Saved':'♡ Save for later'}</button></div>
-  <a class="pill full vdl" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">⬇ Watch offline in the YouTube app</a>
-  <p class="mute" style="font-size:12px;padding:0 20px">Opens this lesson in YouTube. Tap <b>Download</b> under the video there to watch it later without data. Tip: turn your phone sideways or tap ⛶ for full screen.</p></div>`}
+  <p class="mute" style="font-size:12px;padding:0 20px">Tip: turn your phone sideways or tap ⛶ for full screen. Save a lesson to find it again in Learn.</p></div>`}
 const short=x=>({'Core Mathematics':'Maths','Elective Mathematics':'E-Maths','English Language':'English','Integrated Science':'Science','Social Studies':'Social','Literature in English':'Literature','Business Management':'Business','Financial Accounting':'Accounting'}[x]||x);
 /* Learn: one lit recommendation, quick links, then a clean card per course with four lesson types. */
 const LXI={start:'<path d="M8 5.5v13l10-6.5z"/>',core:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5v13c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13"/>',ex:'<path d="M5 19l1.2-4.2L15.5 5.5l3 3-9.3 9.3z"/><path d="M13.5 7.5l3 3"/>',past:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'};
@@ -3401,7 +3406,8 @@ const lxi=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke
 function lxRing(m,c,sz=44){const r=sz/2-4,C=2*Math.PI*r;return `<svg class="lx-ring" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c[0]}" stroke-width="4"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c[1]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-m/100)}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" fill="currentColor" font-size="${sz*.26}" font-weight="800">${m}%</text></svg>`}
 function learn(){
   if(st.lv)return lessonList();
-  const subs=D.subs.slice().sort((a,b)=>mast(a)-mast(b));const w=subs[0];const ext=YT_WEB_KEY?'':' ↗';
+  if(isSHS()&&!SHS_SYL)shsSyl().then(()=>{if(st.tab==='learn'&&!st.lv)render()});
+  const subs=D.subs.slice().sort((a,b)=>mast(a)-mast(b));const w=subs[0];const ext='';
   const TYPES=[['start','Start here','introduction lesson'],['core','Core lesson','full lesson'],['ex','Examples','worked examples'],['past','Past questions','past questions solved']];
   const GR=['linear-gradient(140deg,#6A44EE,#9B6BF5 55%,#E58BF0)','linear-gradient(140deg,#7B55F0,#C77BEA 55%,#FFB07A)','linear-gradient(140deg,#5B2EE6,#7B55F0 50%,#4FA3FF)'];
   const up=subs.slice(0,3),open=st.lxOpen!=null?st.lxOpen:w;
@@ -3409,18 +3415,19 @@ function learn(){
   return `<div class="lx"><div class="lx-top in"><small>Picked for you</small><h1>Learn</h1></div>
  <label class="lx-search in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="lxs" placeholder="Search any topic, e.g. recursion" enterkeyhint="search" autocomplete="off"></label>
  ${up.length?`<div class="lx-car in">${up.map((x,k)=>`<div class="lx-sl" style="background:${GR[k%3]}"><i class="lx-shine"></i>
-   <span class="lx-k">${k?'Up next':'✨ Recommended'}</span><b>${esc(x)}</b><div class="lx-pr"><i style="width:${Math.max(3,mast(x))}%"></i></div><small>${mast(x)?`Mastery ${mast(x)}%`:'Not started yet'} · ${outline(x)?'from your course outline':'start with the basics'}</small>
-   <button class="lx-go" data-lsub="${esc(x)}" data-lq="${outline(x)?esc(outline(x).t[0])+' lecture':'introduction lesson'}" data-ll="${outline(x)?esc(outline(x).t[0]):'Start here'}">${lxi('start')} Start lesson${ext}</button></div>`).join('')}</div>
+   <span class="lx-k">${k?'Up next':'✨ Recommended'}</span><b>${esc(x)}</b><div class="lx-pr"><i style="width:${Math.max(3,mast(x))}%"></i></div><small>${mast(x)?`Mastery ${mast(x)}%`:'Not started yet'} · ${isSHS()&&sylTopics(x)?'from the GES syllabus':outline(x)?'from your course outline':'start with the basics'}</small>
+   ${(()=>{const ft=isSHS()?(sylTopics(x)||[])[0]:outline(x)?.t[0];return `<button class="lx-go" data-lsub="${esc(x)}" data-lq="${ft?esc(ft)+(isSHS()?' lesson':' lecture'):'introduction lesson'}" data-ll="${ft?esc(ft):'Start here'}" ${ft?'data-lauto="1"':''}>`})()}${lxi('start')} Start lesson${ext}</button></div>`).join('')}</div>
    ${up.length>1?`<div class="lx-dots">${up.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}`
   :`<div class="card in" style="padding:16px"><b>Add your courses first</b><div class="mute" style="font-size:13px">Go to Me › Your courses.</div></div>`}
+ ${olCard('learn')}
  ${notesLearnCard()}
  ${links.length?`<div class="lx-links in">${links.join('<span>·</span>')}</div>`:''}
  ${subs.length?`<div class="lx-sec"><b>Your ${isSHS()?'subjects':'courses'}</b><small>Tap one to choose a lesson</small></div>
  <div class="lx-list in">${subs.map(x=>{const c=col(x),m=mast(x),on=x===open;return `<div class="lx-row ${on?'open':''}">
    <button class="lx-rh" data-lxrow="${esc(x)}"><span class="lx-dot" style="background:${c[0]};color:${c[1]}">${esc(abbr(x))}</span><span class="lx-rn"><b>${esc(x)}</b><span class="lx-pr2" style="background:${c[0]}"><i style="width:${m}%;background:${c[1]}"></i></span></span><em>${m}%</em><svg class="lx-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
-   <div class="lx-more"><div class="lx-in">${outline(x)?`<div class="lx-ol"><div class="lx-olh"><b>Your course outline</b><button class="lnk" data-olopen="${esc(x)}">Edit</button></div>${outline(x).t.map((tp,k)=>`<button data-lsub="${esc(x)}" data-lq="${esc(tp)} lecture" data-ll="${esc(tp)}"><i>${k+1}</i><span>${esc(tp)}</span>${lxi('start')}</button>`).join('')}</div><small class="lx-olm">More lessons</small>`:`<button class="lx-oladd" data-olopen="${esc(x)}"><span>📄</span><span><b>Add your course outline</b><small>Lessons will follow only what your lecturer teaches</small></span></button>`}<div class="lx-mi">${TYPES.map(([k2,l,q])=>`<button data-lsub="${esc(x)}" data-lq="${q}" data-ll="${l}"><span style="color:${c[1]};background:${c[0]}">${lxi(k2)}</span>${l}</button>`).join('')}</div>
+   <div class="lx-more"><div class="lx-in">${isSHS()?(sylTopics(x)?`<div class="lx-ol"><div class="lx-olh"><b>GES syllabus</b><span class="lx-yr">${[1,2,3].map(y=>`<button class="${shsYear()===y?'on':''}" data-shsyr="${y}">SHS ${y}</button>`).join('')}</span></div>${sylTopics(x).map((tp,k)=>`<button data-lsub="${esc(x)}" data-lq="${esc(tp)} lesson" data-ll="${esc(tp)}" data-lauto="1"><i>${k+1}</i><span>${esc(tp)}</span>${lxi('start')}</button>`).join('')}</div><small class="lx-olm">More lessons</small>`:''):outline(x)?`<div class="lx-ol"><div class="lx-olh"><b>Your course outline</b><button class="lnk" data-olopen="${esc(x)}">Edit</button></div>${outline(x).t.map((tp,k)=>`<button data-lsub="${esc(x)}" data-lq="${esc(tp)} lecture" data-ll="${esc(tp)}" data-lauto="1"><i>${k+1}</i><span>${esc(tp)}</span>${lxi('start')}</button>`).join('')}</div><small class="lx-olm">More lessons</small>`:`<button class="lx-oladd" data-olopen="${esc(x)}"><span>📄</span><span><b>Add your course outline</b><small>Lessons will follow only what your lecturer teaches</small></span></button>`}<div class="lx-mi">${TYPES.map(([k2,l,q])=>`<button data-lsub="${esc(x)}" data-lq="${q}" data-ll="${l}"><span style="color:${c[1]};background:${c[0]}">${lxi(k2)}</span>${l}</button>`).join('')}</div>
    <button class="lx-qz" data-mquiz="${esc(x)}">🧠 Quiz me on ${esc(short(x))} ›</button></div></div></div>`}).join('')}</div>`:''}
- <p class="lx-note">${YT_WEB_KEY?'Lessons play right here in StudyFlow.':'Lessons open in YouTube.'} Your mastery grows with every focus session and quiz.</p></div>`}
+ <p class="lx-note">Lessons play right here in StudyFlow, from Ghanaian and African teachers first. Your mastery grows with every focus session and quiz.</p></div>`}
 // Learn: open one course at a time (no re-render, so it glides), search on Enter, carousel dots follow the swipe.
 function lxToggle(name){st.lxOpen=name;document.querySelectorAll('.lx-row').forEach(r=>{const b=r.querySelector('[data-lxrow]');const on=b&&b.dataset.lxrow===name&&!r.classList.contains('open');r.classList.toggle('open',on);if(!on&&b&&b.dataset.lxrow===name)st.lxOpen=''})}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='lxs'){const v=e.target.value.trim();if(v){e.preventDefault();e.target.blur();openLessons('',v,v)}}});
@@ -4141,7 +4148,7 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  return `<div class="card in meprof"><button class="avedit" data-mes="av" aria-label="Change your picture">${avHtml()}<i>✎</i></button><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div>
   <div class="mestats">${[['🔥',stk,'day streak'],['⏱️',Object.keys(D.done).length,'sessions'],['✅',D.tasks.filter(t=>t.done).length,'tasks done']].map(([e,v,l])=>`<div><b>${e} ${v}</b><span>${l}</span></div>`).join('')}</div></div>
  ${masteryCard()}
- ${meList('Your study',[['data-act="notesopen"','My notes'],['data-act="slopen2"','My slides &amp; summaries',D.decks.length||''],['data-act="editsubs"','Subjects',D.subs.length],['data-act="addcls2"','School timetable',D.classes.length+' classes'],['data-act="hours"','Study hours',t12(D.hours.wd[0])+'–'+t12(D.hours.wd[1])],(D.classes.length||D.subs.length)&&['data-act="newsem"','Start a new '+termW()]])}
+ ${meList('Your study',[['data-act="notesopen"','My notes'],aiOK()&&['data-act="slopen2"','My slides &amp; summaries',D.decks.length||''],['data-act="editsubs"',isSHS()?'Subjects':'Courses',D.subs.length],['data-act="addcls2"','School timetable',D.classes.length+' classes'],['data-act="hours"','Study hours',t12(D.hours.wd[0])+'–'+t12(D.hours.wd[1])],(D.classes.length||D.subs.length)&&['data-act="newsem"','Start a new '+termW()]])}
  ${meList('Settings',[['data-mes="rem"','Reminders and alarms'],['data-mes="look"','Appearance',STYLES.find(x=>x[0]===D.mode)?.[1]||''],['data-act="qtopen"','Faith &amp; quiet time',!qtOn()?'None':D.qt.on?(isMus()?'Qur\'an':'Bible')+' · '+t12s(D.qt.time):(isMus()?'Qur\'an':'Bible')],aiOK()&&['data-mes="dxm"','Donxy',dxSty()?dxSty()[2]:''],['data-act="lvlchange"','School level',isSHS()?'Senior High':'University'],['data-mes="data"','Your data and privacy']])}
  ${meList('Help',[(IOS||!navigator.userAgent.includes('Android'))&&['data-act="howto"','Watch the setup video'],['data-act="tour"','Replay the app tour'],['data-mes="dev"','Contact the developer']])}
  <button class="meout" data-act="reset">Start over</button>
@@ -4457,20 +4464,20 @@ const TOUR=[
  {sel:'.qtmini,.faithcard',k:'Home',t:'Your quiet time',p:'Choose your faith for a short daily verse: a Bible verse for Christians, a Qur\'an verse for Muslims, or skip it. The verse can come as a reminder at your chosen time, with a calm timer to reflect.'},
  {sel:'.pdates',tab:'plan',k:'Plan',t:'Six weeks ahead',p:'Tap any day to see its classes, study and prep sessions. Ghana\'s public holidays and special days show here with a greeting, and your plan works around church, Sabbath and prayer times.'},
  {sel:'[data-ptab=tasks]',tab:'plan',k:'Plan › Tasks',t:'Smart reminders',ps:'When you write notes, StudyFlow spots dates that need a reminder: tests, exams, assignments, events and things to bring. They show here and on Home, and they work offline.',p:'When you write or record notes, Donxy spots anything that needs a reminder: deadlines, tests, exams, meetings, events and things to bring. It adds them for you and rings before time, even offline.'},
+ {sel:'.olcard',tab:'plan',k:'Plan',t:'Add your course outlines',uni:1,p:'Lecturers don\'t teach the whole subject. Upload the course outline each lecturer gave you, or type its topics, and Learn finds a video for each topic on it.'},
  {sel:'#dock .fabw',k:'Donxy',t:'Meet Donxy, your tutor and companion',ai:1,p:'Ask about your courses or anything else, or just chat about your day. Donxy remembers what matters to you, checks its answers, writes documents you save as Word or PDF, and finds accurate pictures with their sources.'},
  {sel:'#dock .fabw',k:'Quiz',t:'Quiz yourself any time',shs:1,p:'Tap here for a timed quiz on any subject, with every answer explained. A fresh set is saved on your phone so it works offline too.'},
- {sel:'.lx-sec,.lx-list,.lx-car',tab:'learn',k:'Learn',t:'Lessons that follow your course outline',ps:'Short videos for each subject, from Ghanaian and African teachers first. Add your course outline and the lessons follow only the topics your teacher teaches. Your notes are here too.',p:'Short videos for each course, from Ghanaian and African teachers first. Add your course outline and the lessons follow only the topics your lecturer teaches. Your notes are here too.'},
- {sel:'[data-act=newsem]',tab:'me',k:'Me',t:'New semester? Start fresh',ts:'New term? Start fresh',ps:'At the end of a term, clear your timetable and set up the new one in a few taps. Your notes, progress and streak stay.',p:'At the end of a semester, clear your timetable and set up the new one in a few taps. Your notes, slides, progress and streak stay.'},
- {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and settings',p:'Mastery and streaks live here. Set up Reminders and alarms so classes and study sessions ring with sound, change your look, and replay this tour any time.'},
+ {sel:'.lx-sec,.lx-list,.lx-car',tab:'learn',k:'Learn',t:'Lessons that follow your course outline',ts:'Lessons that follow the GES syllabus',ps:'Each subject lists the topics in the GES syllabus for SHS 1, 2 and 3. Tap a topic and a video for it plays, from Ghanaian and African teachers first. Your notes are here too.',p:'Short videos for each course, from Ghanaian and African teachers first. Add your course outline and the lessons follow only the topics your lecturer teaches. Your notes are here too.'},
+ {sel:'#dock [data-tab=me]',k:'Me',t:'Your progress and settings',ps:'Mastery and streaks live here. At the end of a term, start a new one in a few taps. Set up Reminders and alarms, change your look, and replay this tour any time.',p:'Mastery and streaks live here. At the end of a semester, start a new one in a few taps. Set up Reminders and alarms, change your look, and replay this tour any time.'},
 ];
 // Steps that apply to this student (Donxy or not), so the counter says "3 of 12", not "3 of 15".
-const tourSteps=()=>TOUR.filter(x=>!(x.ai&&!aiOK())&&!(x.shs&&aiOK()));
+const tourSteps=()=>TOUR.filter(x=>!(x.ai&&!aiOK())&&!(x.shs&&aiOK())&&!(x.uni&&isSHS()));
 function startTour(){st.sv=null;go('home');st.tourI=0;setTimeout(showTour,400)}
 function endTour(done){$('#tour')?.remove();D.tourDone=true;save();if(done){confetti();notify("You're all set!","Replay the tour any time from Me")}if(IOS&&!STANDALONE&&!D.installSeen)setTimeout(installSheet,2200)}
 function showTour(){
  const TS=tourSteps(),i=st.tourI,step=TS[i],scr=$('#screen');if(!step){endTour(true);return}
  if(step.tab&&st.tab!==step.tab){$('#tour')?.remove();go(step.tab);setTimeout(showTour,450);return}
- const el=scr.querySelector(step.sel);if(!el||!el.getClientRects().length||(step.ai&&!aiOK())||(step.shs&&aiOK())){st.tourI++;showTour();return}
+ const el=scr.querySelector(step.sel);if(!el||!el.getClientRects().length||(step.ai&&!aiOK())||(step.shs&&aiOK())||(step.uni&&isSHS())){st.tourI++;showTour();return}
  if(!step.sel.startsWith('#dock')){const r0=el.getBoundingClientRect(),v=view.getBoundingClientRect();if(r0.top<v.top+60||r0.bottom>v.bottom-200)view.scrollTop+=r0.top-v.top-110}
  let t=$('#tour');if(!t){scr.insertAdjacentHTML('beforeend','<div class="tour" id="tour"><div class="hole"></div><div class="tip"></div></div>');t=$('#tour')}
  const sr=scr.getBoundingClientRect(),r=el.getBoundingClientRect(),pad=8,hole=t.querySelector('.hole'),tip=t.querySelector('.tip');
@@ -4619,6 +4626,20 @@ function ytRank(items){const tag=v=>{const s=v.title+' '+v.ch+' '+(v.d||'');retu
   const afr=items.filter(v=>tag(v)===0),mid=items.filter(v=>tag(v)===1),ind=items.filter(v=>tag(v)===2);
   const out=afr.concat(mid);const room=Math.max(2,8-out.length); // Indian lessons only fill in, and at most 3
   return out.concat(ind.slice(0,Math.min(3,room))).map(({d,...v})=>v)}
+// Course outlines list: in setup, on Plan and in Learn, so students find it fast. University only (SHS follows the GES syllabus).
+function olRows(){return D.subs.map(c=>{const o=outline(c);return `<button class="olrow ${o?'on':''}" data-olopen="${esc(c)}"><span>${esc(c)}</span><em>${o?'✓ '+o.t.length+' topics':'Add'}</em></button>`}).join('')}
+function olCard(where){if(isSHS()||!D.subs.length)return '';const n=D.subs.filter(c=>outline(c)).length;if(where!=='setup'&&n===D.subs.length&&where!=='plan')return '';
+  return `<div class="card in olcard"><div class="row" style="gap:12px;align-items:flex-start"><span class="slic">📄</span><div style="flex:1;min-width:0"><b style="font-size:15px">Course outlines${where==='setup'?' (optional)':''}</b><small class="mute" style="display:block;font-size:12.5px">${n?`${n} of ${D.subs.length} added. `:''}Add the outline your lecturer gave you, and Learn shows videos for those topics only.</small></div></div>
+  <div class="olrows">${olRows()}</div></div>`}
+
+/* SHS: lessons follow the official GES (NaCCA) syllabus, kept on StudyFlow's site so updates reach students by themselves. */
+let SHS_SYL=null;
+async function shsSyl(){if(SHS_SYL)return SHS_SYL;try{SHS_SYL=await (await fetch('shs-syllabus.json',{cache:'no-cache'})).json();try{localStorage.setItem('sf-syl',JSON.stringify(SHS_SYL))}catch(e){}}catch(e){try{SHS_SYL=JSON.parse(localStorage.getItem('sf-syl')||'null')}catch(e2){}}return SHS_SYL}
+function sylFor(c){const S=SHS_SYL&&SHS_SYL.subjects;if(!S)return null;const k=String(c).toLowerCase();
+  for(const [n,v] of Object.entries(S))if(n.toLowerCase()===k||(v.aka||[]).some(a=>a.toLowerCase()===k))return v;return null}
+const shsYear=()=>D.shsYear||1;
+function sylTopics(c){const v=sylFor(c);return v?(v.y[String(shsYear())]||[]):null}
+if(isSHS())shsSyl().then(()=>{if(st.tab==='learn')render()});
 
 /* =====================================================================
    CONVERSATIONS: every chat is saved on the phone. Opening the app (or coming back after
@@ -6512,7 +6533,8 @@ document.addEventListener('click',e=>{
  if(d.qtv!==undefined){QT.cur=+d.qtv;render();view.scrollTop=0;return}
  if(d.lxrow!=null){lxToggle(d.lxrow);return}
  if(d.lf){st.lf=d.lf;const y=view.scrollTop;render();view.scrollTop=y;return}
- if(d.lsub){openLessons(d.lsub,d.lq,d.ll);return}
+ if(d.lsub){openLessons(d.lsub,d.lq,d.ll,d.lauto==='1');return}
+ if(d.shsyr){D.shsYear=+d.shsyr;save();const y=view.scrollTop;render();view.scrollTop=y;return}
  if(d.olopen){olSheet(d.olopen);return}
  if(d.olup){olUpload(d.olup);return}
  if(d.olsave){olSet(d.olsave,olFromText($('#oltx')?.value||''));return}
