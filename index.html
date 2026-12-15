@@ -2801,6 +2801,12 @@ button.olcard{display:flex;align-items:center;gap:12px;width:100%;text-align:lef
 .dxnote{text-align:center;font-size:11.5px;color:var(--mute);margin:6px 20px 14px}
 .legal{font-size:12.5px;margin-top:18px;line-height:1.5}.legal a{color:inherit;font-weight:800;text-decoration:underline}
 a:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--violet,#6D4DE6);outline-offset:2px}
+/* Ad banner (web): sits just above the dock; the page leaves room for it. */
+.adbar{position:absolute;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;border-radius:14px;overflow:hidden;pointer-events:none}
+.adbar[hidden],.adbar:has(ins[data-ad-status="unfilled"]){display:none}
+/* Only takes space and shows a card once Google has actually filled it, so no empty white box. */
+.adbar:has(ins[data-ad-status="filled"]){background:#fff;box-shadow:0 6px 18px rgba(20,10,60,.12);pointer-events:auto}
+.screen.hasad .view{padding-bottom:180px}
 </style>
 </head>
 <body>
@@ -2809,6 +2815,7 @@ a:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-vis
   <div class="notif glass" id="notif" role="status" aria-live="polite"><div class="orb sm"><i></i><i></i><i></i></div><div><b id="nt" style="font-size:14px"></b><div class="mute" id="nb" style="font-size:13px"></div></div></div>
   <main class="view" id="view"></main>
   <div class="dxin glass" id="chatin" hidden><button class="clip" data-act="dxattach" aria-label="Attach a photo or PDF"></button><input type="file" id="dqf" accept="image/*,application/pdf" hidden><input id="dq" placeholder="Ask Donxy anything…" aria-label="Message to Donxy" autocomplete="off" enterkeyhint="send"><button class="send" data-act="dxsend" aria-label="Send"></button></div>
+  <aside class="adbar" id="adbar" aria-label="Advertisement" hidden></aside>
   <nav class="dock" id="dock" aria-label="Main"></nav>
   <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
   <div class="confetti" id="confetti"></div>
@@ -3074,7 +3081,7 @@ function welcome(){
  <p class="mute in">StudyFlow builds a study timetable around your lectures, keeps you focused, and helps you grow, one day at a time.</p>
  ${[['plan','Smart study plan','Study sessions fitted into your free time, weaker subjects first.'],['donxy','Donxy, your tutor','Step-by-step answers, notes from your slides and real pictures.'],['play','Focus and alarms','Calm focus sessions, and reminders that ring like an alarm.'],['chart','See your progress','Mastery dots, streaks and levels for every course.'],['book','Quiet time','An optional daily Bible verse at the time you choose.']]
   .map(([i,h,b],k)=>`<div class="card in row" style="gap:14px;margin-top:10px;padding:14px 16px;animation-delay:${.1+k*.08}s"><span class="tile" style="background:#EFEAFF;color:#5B3BDB">${ic(i,20)}</span><div><b style="font-size:15px">${h}</b><div class="mute" style="font-size:13px">${b}</div></div></div>`).join('')}
- <p class="mute" style="font-size:12px;text-align:center;margin:18px 0 10px">Free, no ads. For university and Senior High School students.</p>
+ <p class="mute" style="font-size:12px;text-align:center;margin:18px 0 10px">Free for university and Senior High School students.</p>
  <button class="pill full" data-act="welcome">Get started</button></div>`}
 function ageScreen(){
  if(!D.level)return `<div style="padding-top:20px"><h1 class="in">Where do you study${D.name?', '+esc(D.name):''}?</h1><p class="mute in">StudyFlow sets itself up for your school.</p>
@@ -3638,7 +3645,7 @@ Privacy (follow StudyFlow\'s privacy policy, studyflowgh.github.io/privacy.html,
   accounts or other students\' information, and never claim you can send messages, call, email, post or share anything for them.
 - Never promise more privacy than the policy gives. If asked about privacy, explain simply: questions to Donxy (and attached files) go online to
   Donxy\'s AI service to be answered, and the AI provider may use them to improve its products; plans, chats and memory stay on the
-  phone; on Android, students who sign in get a backup in their own Google account; StudyFlow has no ads and never sells data.
+  phone; on Android, students who sign in get a backup in their own Google account; StudyFlow is free, shows one small ad banner on some screens, and never sells data.
   Point them to Me > Privacy policy for the details.
 - Who you are: you are Donxy, StudyFlow\'s own AI study companion. Never name or hint at the company, model or technology behind you
   (no model names, no AI companies). If asked what powers you, which AI you are, or who trained you, say kindly that you\'re Donxy,
@@ -4159,7 +4166,7 @@ function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
  ${meList('Your study',[['data-act="notesopen"','My notes'],aiOK()&&['data-act="slopen2"','My slides &amp; summaries',D.decks.length||''],['data-act="editsubs"',isSHS()?'Subjects':'Courses',D.subs.length],['data-act="addcls2"','School timetable',D.classes.length+' classes'],['data-act="hours"','Study hours',t12(D.hours.wd[0])+'–'+t12(D.hours.wd[1])],(D.classes.length||D.subs.length)&&['data-act="newsem"','Start a new '+termW()]])}
  ${meList('Settings',[['data-mes="rem"','Reminders and alarms'],['data-mes="look"','Appearance',STYLES.find(x=>x[0]===D.mode)?.[1]||''],['data-act="qtopen"','Faith &amp; quiet time',!qtOn()?'None':D.qt.on?(isMus()?'Qur\'an':'Bible')+' · '+t12s(D.qt.time):(isMus()?'Qur\'an':'Bible')],aiOK()&&['data-mes="dxm"','Donxy',dxSty()?dxSty()[2]:''],['data-act="lvlchange"','School level',isSHS()?'Senior High':'University'],['data-mes="data"','Your data and privacy']])}
  ${meList('Help',[(IOS||!navigator.userAgent.includes('Android'))&&['data-act="howto"','Watch the setup video'],['data-act="tour"','Replay the app tour'],['data-mes="dev"','Contact the developer']])}
- <p class="mute" style="text-align:center;font-size:11px;margin-top:18px">StudyFlow web app · free, no ads · made by Donxy Technologies, Ghana<br><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p>`}
+ <p class="mute" style="text-align:center;font-size:11px;margin-top:18px">StudyFlow web app · free · made by Donxy Technologies, Ghana<br><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p>`}
 const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time${D.nudges!==false?', plus a short encouraging message each morning and evening for the next 3 weeks':''}. Add them again if your plan changes.</div>
    <div class="set" style="margin-top:10px"><button data-act="nudgetog"><span class="ml">💜 Encouraging messages</span><span class="v"><span class="vc">${D.nudges!==false?'On':'Off'}</span><span class="chev">›</span></span></button></div>
    <button class="pill full" style="margin-top:10px" data-act="ics">⏰ Add alarm reminders to Calendar</button>
@@ -6488,6 +6495,18 @@ const DOODLEBG=`<div class="doodles" aria-hidden="true">${DOODLES.map(([k,x,y,s,
 // Intro: bigger, clearer doodles (like the splash) that draw themselves in, then float.
 const OBDOOD=[['cap',8,9,40],['book',78,16,36],['atom',82,45,32],['pencil',5,40,30],['bulb',87,63,28],['globe',6,62,30],['flask',72,79,28],['calc',13,82,28],['clock',44,4,26],['ruler',34,77,30],['star',62,10,16],['star',22,26,12],['star',90,32,13],['star',10,74,11],['star',56,73,12]];
 function obDoodles(){const fresh=!st.obDrawn;st.obDrawn=1;return `<div class="obdd ${fresh?'fresh':''}" aria-hidden="true">${OBDOOD.map(([k,x,y,z],i)=>`<svg class="od ${k}" viewBox="0 0 64 64" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;--d:${7+(i*5)%6}s;--dl:${-(i*1.3)%6}s;--r:${i%2?-1:1};--w:${.2+i*.12}s">${DOODLE[k]}</svg>`).join('')}</div>`}
+/* ADS (web): one slim Google AdSense banner above the dock on Home, Plan and Learn.
+   Off until ADS.client and ADS.slot are filled in: AdSense needs StudyFlow on your own web address and an approved account.
+   Never during focus, quizzes, Donxy, notes, lessons playing or the tour. SHS students and under-18s get non-personalised ads only. */
+const ADS={client:'',slot:''};   // e.g. client:'ca-pub-1234567890123456', slot:'1234567890'
+let ADS_ON=false;
+function adSync(){const bar=$('#adbar');if(!bar)return;
+  const show=!!(ADS.client&&ADS.slot)&&navigator.onLine&&st.stage==='app'&&['home','plan','learn'].includes(st.tab)&&!st.play&&!document.getElementById('tour')&&!$('#sheet').classList.contains('show');
+  bar.hidden=!show;$('#screen').classList.toggle('hasad',show);if(!show||ADS_ON)return;ADS_ON=true;
+  window.adsbygoogle=window.adsbygoogle||[];if(!aiOK())window.adsbygoogle.requestNonPersonalizedAds=1;
+  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADS.client);document.head.appendChild(sc);
+  bar.innerHTML=`<ins class="adsbygoogle" style="display:block;width:100%;height:60px" data-ad-client="${ADS.client}" data-ad-slot="${ADS.slot}" data-ad-format="horizontal" data-full-width-responsive="false"></ins>`;
+  try{window.adsbygoogle.push({})}catch(e){}}
 function render(){try{festRefresh()}catch(e){}try{setTimeout(clockGate,0)}catch(e){}if(st.stage==='app'&&D.qz&&!D.qz.done&&!st.qzLive){qzFinish('left');return}
  if(!$('#screen .doodles'))$('#screen').insertAdjacentHTML('afterbegin',DOODLEBG);renderDock();const inApp=st.stage==='app';$('#screen').classList.toggle('onb',!inApp);view.classList.toggle('noDock',!inApp);
  let h='';
@@ -6500,7 +6519,7 @@ function render(){try{festRefresh()}catch(e){}try{setTimeout(clockGate,0)}catch(
  // Setup pages: the intro's floating doodles behind, and each page's parts glide in like the intro.
  if(st.stage==='setup'){const k=st.sstep+'|'+(st.prog||'')+(st.progPick?1:0);h=`<div class="sfx" aria-hidden="true">${OBDOOD.map(([n,x,y,z],i)=>`<svg class="od ${n}" viewBox="0 0 64 64" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;--d:${7+(i*5)%6}s;--dl:${-(i*1.3)%6}s;--r:${i%2?-1:1}">${DOODLE[n]}</svg>`).join('')}<i class="sfx-w"></i><i class="sfx-b"></i></div><div class="sfxc ${setup.k!==k?'go':''}">${h}</div>`;setup.k=k}
  view.innerHTML=(st.stage==='focus'||st.stage==='intro')?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'');
- if(st.meSheet&&MESHEET[st.meSheet]&&$('#sheet').classList.contains('show'))$('#sheetBody').innerHTML='<div class="grab"></div>'+MESHEET[st.meSheet]();countUp(view)}
+ if(st.meSheet&&MESHEET[st.meSheet]&&$('#sheet').classList.contains('show'))$('#sheetBody').innerHTML='<div class="grab"></div>'+MESHEET[st.meSheet]();countUp(view);adSync()}
 function go(t,...r){if(t!=='donxy'&&st.pf)pfSet(null);return go0(t,...r)}
 function go0(tab){st.sv=null;st.nv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
 
