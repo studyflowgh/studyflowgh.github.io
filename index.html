@@ -2903,6 +2903,28 @@ h1.hname{font-size:31px!important;line-height:1.05!important;letter-spacing:-.8p
 
 /* Content stops at the top edge of the bottom bar: nothing shows behind it, in its dip or below it. */
 .screen.dockon:not(.typing) .view{-webkit-clip-path:inset(0 0 var(--dockcut,0px) 0);clip-path:inset(0 0 var(--dockcut,0px) 0)}
+
+/* Glass bottom bar: frosted blur of the page background (content never sits behind it), a light tint,
+   a fine bright rim and a soft shadow that stays outside the shape. Playful Pop stays solid on purpose. */
+#screen .dock{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#screen{--dk0:rgba(255,255,255,.72);--dk1:rgba(255,255,255,.50);--dkr0:rgba(255,255,255,.98);--dkr1:rgba(255,255,255,.38);--dksh:rgba(76,52,170,.24)}
+#screen.dk{--dk0:rgba(40,35,58,.70);--dk1:rgba(26,23,37,.80);--dkr0:rgba(255,255,255,.16);--dkr1:rgba(255,255,255,.04);--dksh:rgba(0,0,0,.55)}
+#screen[data-style=vivid]{--dk0:rgba(40,34,76,.86);--dk1:rgba(22,19,43,.93);--dkr0:rgba(255,255,255,.18);--dkr1:rgba(255,255,255,.04);--dksh:rgba(40,20,110,.45)}
+#screen[data-style=blue]:not(.dk){--dksh:rgba(15,23,42,.22)}
+#screen.dk[data-style=blue]{--dk0:rgba(28,40,64,.72);--dk1:rgba(18,27,45,.84)}
+#screen[data-style=neon]{--dk0:rgba(28,32,58,.62);--dk1:rgba(16,18,36,.74);--dkr0:rgba(255,255,255,.18);--dkr1:rgba(255,255,255,.05);--dksh:rgba(0,0,0,.5)}
+.dkglass{position:absolute;inset:0;z-index:0;pointer-events:none;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+#screen .dkbg{filter:none}
+#screen .dkbg .dfill{fill:url(#dkf)!important;stroke:none!important}
+#screen .dkbg .drim{fill:none!important;stroke:url(#dkr)!important;stroke-width:1.2!important}
+#screen .dkbg .dsh{fill:#000!important;stroke:none!important}
+.dkbg .f0{stop-color:var(--dk0)}.dkbg .f1{stop-color:var(--dk1)}.dkbg .r0{stop-color:var(--dkr0)}.dkbg .r1{stop-color:var(--dkr1)}.dkbg .dsc{flood-color:var(--dksh)}
+#screen[data-style=pop] .dkglass,#screen[data-style=pop] .dkbg .dsh{display:none}
+#screen[data-style=pop] .dkbg{filter:drop-shadow(4px 4px 0 #111)}
+#screen[data-style=pop] .dkbg .dfill{fill:#fff!important}
+#screen.dk[data-style=pop] .dkbg .dfill{fill:#24211A!important}
+#screen[data-style=pop] .dkbg .drim{stroke:#111!important;stroke-width:2.5!important}
+#screen.dk[data-style=pop] .dkbg .drim{stroke:#FFF8E6!important}
 </style>
 </head>
 <body>
@@ -6578,16 +6600,18 @@ function festScene(k){const top=(inner,h=70)=>`<svg class="fsc top" viewBox="0 0
    ===================================================================== */
 const TABS=[['home','Home','home'],['plan','Plan','plan'],['donxy','Donxy','spark'],['learn','Learn','video'],['me','Me','me']];
 function renderDock(){const inApp=st.stage==='app';dock.classList.toggle('away',!inApp||!!st.play);document.documentElement.classList.toggle('noai',!aiOK());if(!aiOK()&&st.tab==='donxy')st.tab='home';
- if(!dock.firstChild)dock.innerHTML='<svg class="dkbg" aria-hidden="true"><path/></svg><span class="dind" id="dind"></span>'+TABS.map(([k,l,i])=>k==='donxy'&&!aiOK()?`<button class="fabw qzfab" data-act="qzpick" aria-label="Quiz me"><span class="fab"><svg class="ring" viewBox="0 0 66 66" aria-hidden="true"><defs><linearGradient id="qzg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BFF"/><stop offset="1" stop-color="#FF4FA0"/></linearGradient></defs><circle cx="33" cy="33" r="31" stroke="url(#qzg)" stroke-width="3" fill="none" opacity=".35"/></svg><span class="forb qzo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1.1-1.3 2v.6"/><circle cx="12" cy="17.6" r=".6" fill="#fff"/><path d="M18.6 3.6l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#fff" stroke-width="1"/></svg></span></span><span class="lbl2">Quiz</span></button>`:k==='donxy'?`<button class="fabw" data-tab="donxy" aria-label="Ask Donxy, your AI tutor"><span class="fab dxonly"><span class="forb dx">${DONXY()}</span></span><span class="lbl2">Donxy</span></button>`:`<button data-tab="${k}">${ic(i,24)}<span class="lbl">${l}</span></button>`).join('');
+ if(!dock.firstChild)dock.innerHTML='<div class="dkglass" aria-hidden="true"></div><svg class="dkbg" aria-hidden="true"><defs><linearGradient id="dkf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="f0"/><stop offset="1" class="f1"/></linearGradient><linearGradient id="dkr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="r0"/><stop offset="1" class="r1"/></linearGradient><filter id="dks" x="-12%" y="-45%" width="124%" height="230%"><feGaussianBlur in="SourceAlpha" stdDeviation="11"/><feOffset dy="10" result="o"/><feFlood class="dsc"/><feComposite in2="o" operator="in"/><feComposite in2="SourceAlpha" operator="out"/></filter></defs><path class="dsh" filter="url(#dks)"/><path class="dfill"/><path class="drim"/></svg><span class="dind" id="dind"></span>'+TABS.map(([k,l,i])=>k==='donxy'&&!aiOK()?`<button class="fabw qzfab" data-act="qzpick" aria-label="Quiz me"><span class="fab"><svg class="ring" viewBox="0 0 66 66" aria-hidden="true"><defs><linearGradient id="qzg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B4BFF"/><stop offset="1" stop-color="#FF4FA0"/></linearGradient></defs><circle cx="33" cy="33" r="31" stroke="url(#qzg)" stroke-width="3" fill="none" opacity=".35"/></svg><span class="forb qzo"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.3a2.9 2.9 0 1 1 4.1 2.6c-.8.4-1.3 1.1-1.3 2v.6"/><circle cx="12" cy="17.6" r=".6" fill="#fff"/><path d="M18.6 3.6l.5 1.3 1.3.5-1.3.5-.5 1.3-.5-1.3-1.3-.5 1.3-.5z" fill="#fff" stroke-width="1"/></svg></span></span><span class="lbl2">Quiz</span></button>`:k==='donxy'?`<button class="fabw" data-tab="donxy" aria-label="Ask Donxy, your AI tutor"><span class="fab dxonly"><span class="forb dx">${DONXY()}</span></span><span class="lbl2">Donxy</span></button>`:`<button data-tab="${k}">${ic(i,24)}<span class="lbl">${l}</span></button>`).join('');
  dock.querySelectorAll('[data-tab]:not(.fabw)').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));dxDock();
  dockShape();
  const on=dock.querySelector('button.on'),ind=$('#dind');if(on){ind.style.opacity=1;requestAnimationFrame(()=>ind.style.transform=`translateX(${on.offsetLeft+(on.offsetWidth-48)/2}px)`)}else ind.style.opacity=0}
 // The bar's outline: rounded ends and a smooth dip around the round centre button.
-function dockShape(){const p=dock.querySelector('.dkbg path');if(!p)return;const W=dock.clientWidth,H=dock.clientHeight||66;if(!W)return;
+function dockShape(){const p=dock.querySelector('.dkbg .dfill');if(!p)return;const W=dock.clientWidth,H=dock.clientHeight||66;if(!W)return;
  // Page content is cut off at the top edge of the bar, so nothing shows behind it, in its dip or below it.
  const sc=$('#screen');if(sc){const on=!dock.classList.contains('away');sc.classList.toggle('dockon',on);if(on)sc.style.setProperty('--dockcut',Math.max(0,sc.clientHeight-dock.offsetTop)+'px')}
  const R=28,c=W/2,a=66,d=42;
- p.setAttribute('d',`M${R} 0H${c-a}C${c-a+20} 0 ${c-42} ${d} ${c} ${d}C${c+42} ${d} ${c+a-20} 0 ${c+a} 0H${W-R}A${R} ${R} 0 0 1 ${W} ${R}V${H-R}A${R} ${R} 0 0 1 ${W-R} ${H}H${R}A${R} ${R} 0 0 1 0 ${H-R}V${R}A${R} ${R} 0 0 1 ${R} 0Z`)}
+ p.setAttribute('d',`M${R} 0H${c-a}C${c-a+20} 0 ${c-42} ${d} ${c} ${d}C${c+42} ${d} ${c+a-20} 0 ${c+a} 0H${W-R}A${R} ${R} 0 0 1 ${W} ${R}V${H-R}A${R} ${R} 0 0 1 ${W-R} ${H}H${R}A${R} ${R} 0 0 1 0 ${H-R}V${R}A${R} ${R} 0 0 1 ${R} 0Z`);
+ const dd=p.getAttribute('d');dock.querySelectorAll('.dsh,.drim').forEach(q=>q.setAttribute('d',dd));
+ const g=dock.querySelector('.dkglass');if(g){g.style.webkitClipPath=g.style.clipPath=`path("${dd}")`}}
 addEventListener('resize',()=>dockShape());
 // The name box drops emojis as they're typed.
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.id==='nm'){const v=t.value.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D|\p{Emoji_Modifier}|\p{Regional_Indicator}/gu,'');if(v!==t.value)t.value=v}});
