@@ -2875,6 +2875,8 @@ const FRESH=()=>({v:1,savedVids:[],introSeen:false,name:null,setupDone:false,sub
   hours:{wd:[16*60+30,21*60],we:[10*60,17*60]},mode:'clay',dm:1,calm:false,sessLen:45,
   qt:{on:false,set:false,time:'06:00',favs:[],streak:0,last:null},tourDone:false,installSeen:false});
 let D;try{D=Object.assign(FRESH(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){D=FRESH()}
+// A style that no longer exists (e.g. "clean" saved by the short-lived Dec 2026 redesign) goes back to the default look.
+if(!STYLES.some(x=>x[0]===D.mode))D.mode='clay';
 let WIPING=false;
 function save(){if(WIPING)return;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 /* ask the browser to keep our data (helps on iPhone) */
