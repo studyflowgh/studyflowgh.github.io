@@ -2988,6 +2988,28 @@ label.shh{display:block}
 .ob2.simple .ob2-stage:before{display:none}
 .ob2.simple .ob2-text{margin-top:22px}
 .obhd{min-height:44px}
+
+/* Intro, designed: a soft colour wash (no edges) behind frosted glass that holds each slide's demo */
+.ob2.simple{background:#F6F3FF}
+.ob2.simple .aur{position:absolute;border-radius:50%;filter:blur(64px);opacity:.75;pointer-events:none;animation:aurdrift 16s ease-in-out infinite alternate}
+.ob2.simple .aur.a1{width:78vw;height:78vw;max-width:420px;max-height:420px;left:-18%;top:8%;background:#C9B8FF}
+.ob2.simple .aur.a2{width:70vw;height:70vw;max-width:380px;max-height:380px;right:-22%;top:26%;background:#FFD6C2;animation-delay:-6s}
+.ob2.simple .aur.a3{width:60vw;height:60vw;max-width:340px;max-height:340px;left:10%;bottom:-14%;background:#E4D9FF;opacity:.6;animation-delay:-11s}
+@keyframes aurdrift{to{transform:translate(6%,4%) scale(1.08)}}
+.ob2.simple .ob2-frame{max-height:300px;margin:4px 2px 0}
+.ob2.simple .ob2-stage{
+  background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.30))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid rgba(255,255,255,.85);border-radius:30px;overflow:hidden;padding:22px 18px;
+  box-shadow:0 28px 50px -30px rgba(91,63,209,.45),0 2px 6px -2px rgba(91,63,209,.08),inset 0 1px 0 rgba(255,255,255,.9)!important}
+.ob2.simple .ob2-stage:before{display:block;content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 38%)}
+.ob2.simple .ob2-text h1{font-size:31px;line-height:1.08;letter-spacing:-.9px}
+.ob2.simple .ob2-text p{font-size:15.5px;line-height:1.5;color:#6A6488;max-width:310px;margin-left:auto;margin-right:auto}
+.ob2.simple .obdd{opacity:.55}
+.ob2.simple .ob2-dots{padding:8px 12px;border-radius:99px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8)}
+@media (prefers-reduced-motion:reduce){.ob2.simple .aur{animation:none}}
+.ob2.simple .ob2-frame{margin:auto 2px 0}.ob2.simple .ob2-nav{margin-top:auto;padding-top:28px}.ob2.simple .ob2-text{margin-top:26px}
 </style>
 </head>
 <body>
@@ -3254,7 +3276,7 @@ function autoOb(){clearTimeout(autoOb.h);if(st.stage==='intro'&&st.ob<OB.length-
  document.addEventListener('touchend',e=>{if(st.stage!=='intro'||x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){if(dx<0&&st.ob<OB.length-1){st.ob++;st.obDir='fr'}else if(dx>0&&st.ob>0){st.ob--;st.obDir='fl'}else return;render();autoOb()}},{passive:true})})();
 function intro(){const i=st.ob,[t,p,pic]=OB[i],C=2*Math.PI*25,last=i===OB.length-1;setTimeout(obLive,0);
- return `<div class="ob2 simple"><div class="ob2-bg">${obDoodles()}</div>
+ return `<div class="ob2 simple"><div class="ob2-bg"><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i>${obDoodles()}</div>
   ${obHead(i?'obback':'','intro'+i,`<button class="ob2-skip" data-act="skip">Skip</button>`)}
   <div class="ob2-frame ${st.obDir}" data-act="obnext"><div class="ob2-stage s${i}">${pic()}</div></div>
   <div class="ob2-text"><h1 key="${i}">${t}</h1><p key="${i}">${p}</p></div>
