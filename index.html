@@ -3016,6 +3016,120 @@ label.shh{display:block}
 .av.avemo em{font-style:normal;line-height:1;font-size:24px;font-size:60cqw;transform:translateY(2%)}
 .avgrid .avp{display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04),0 6px 14px -10px rgba(70,40,170,.45)}
 .avgrid .avp em{font-style:normal;line-height:1;font-size:30px}
+
+/* ===== Study hours, redesigned: preset cards, a timeline per day, clean times, segmented session length ===== */
+.hrs-pre{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 0!important}
+.hrs-pre button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 11px;border-radius:18px;text-align:left;
+  background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 10px 22px -18px rgba(70,40,170,.5);color:var(--ink);transition:transform .2s,box-shadow .2s,border-color .2s}
+.hrs-pre button b{font-size:13.5px;font-weight:800;letter-spacing:-.1px}
+.hrs-pre button small{font-size:11px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hrs-pre button.on{border-color:transparent;background:linear-gradient(140deg,#7B55F0,#A45BE6);box-shadow:0 14px 26px -16px rgba(106,75,227,.75)}
+.hrs-pre button.on b,.hrs-pre button.on small{color:#fff}
+.hrs-pre button:active{transform:scale(.96)}
+.hrs-hint{font-size:12px;font-weight:600;color:var(--mute);margin:8px 2px 12px}
+.hrs{border-radius:24px!important;background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 36px -26px rgba(70,40,170,.55)!important;padding:4px 0}
+.hax{display:grid;grid-template-columns:46px 1fr 52px;gap:12px;padding:10px 16px 2px}
+.haxl{position:relative;height:14px}
+.haxl i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:10px;font-weight:800;color:var(--mute);opacity:.75;white-space:nowrap;letter-spacing:.2px}
+.haxl i:last-child{transform:translateX(-100%)}
+.hrw{display:grid!important;grid-template-columns:46px 1fr 52px;align-items:center;gap:12px;padding:12px 16px!important;flex-wrap:nowrap!important}
+.hrw+.hrw{border-top:1px solid rgba(106,75,227,.07)!important}
+.hday{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:13.5px;font-weight:800;color:#5B3BDB;
+  background:linear-gradient(150deg,#F1ECFF,#E6DDFF);transition:opacity .25s,filter .25s}
+.hrw.we .hday{color:#B4560E;background:linear-gradient(150deg,#FFF3E6,#FFE4CC)}
+.hmid{min-width:0}
+.htrack{position:relative;height:6px;border-radius:99px;background:rgba(106,75,227,.09);overflow:hidden}
+.hbar{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#7B55F0,#B45BE0);transition:left .35s cubic-bezier(.2,.9,.3,1),width .35s cubic-bezier(.2,.9,.3,1)}
+.hrw.we .hbar{background:linear-gradient(90deg,#FF9A5A,#F06A8A)}
+.hti{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:26px}
+.ht{display:flex!important;align-items:center;gap:2px!important}
+.ht i{font-style:normal;color:var(--mute);font-weight:700;margin:0 2px}
+.ht input,.hrw .ht input{-webkit-appearance:none;appearance:none;width:auto!important;min-width:0;max-width:96px;padding:3px 6px!important;margin:0;border:0!important;
+  border-radius:9px!important;background:transparent!important;font:800 15px/1.2 Manrope,system-ui,sans-serif!important;color:var(--ink)!important;
+  font-variant-numeric:tabular-nums;letter-spacing:-.2px;text-align:left;cursor:pointer;transition:background .2s}
+.ht input:focus,.ht input:active{outline:none;background:rgba(106,75,227,.1)!important}
+.ht input::-webkit-calendar-picker-indicator{display:none}
+.ht input::-webkit-date-and-time-value{text-align:left}
+.hdur{margin-left:auto;font-size:11.5px;font-weight:800;color:#7B55F0;background:rgba(123,85,240,.09);padding:3px 8px;border-radius:99px;white-space:nowrap}
+.hrw.we .hdur{color:#C2581B;background:rgba(255,140,70,.12)}
+.hrw.bad .hdur{color:#D23B4E;background:rgba(210,59,78,.1)}
+.hoff{display:none;font-size:13px!important;font-weight:800;color:var(--mute);padding:0!important;background:none!important}
+.hrw.off .htrack,.hrw.off .ht,.hrw.off .hdur{display:none}.hrw.off .hoff{display:inline}
+.hrw.off .hday{filter:grayscale(1);opacity:.45}.hrw.off b{opacity:1}
+.hnote{display:block;padding-left:0!important;margin-top:6px!important;font-size:11.5px;font-weight:700;color:#B4610E}
+.hsw{justify-self:end;width:46px!important;height:28px!important}
+.hsw i:after{width:22px!important;height:22px!important}
+.hsw input:checked+i:after{transform:translateX(18px)!important}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:18px;background:rgba(106,75,227,.08);margin-top:8px}
+.seg3 button{padding:12px 6px;border-radius:14px;font-size:13px;font-weight:700;color:var(--mute);transition:background .25s,color .25s,box-shadow .25s}
+.seg3 button b{font-size:17px;font-weight:800;color:var(--ink);margin-right:1px}
+.seg3 button.on{background:#fff;color:var(--ink);box-shadow:0 8px 18px -12px rgba(70,40,170,.55),0 1px 2px rgba(70,40,170,.08)}
+.seg3 button.on b{color:#6A4BE3}
+.hsh{margin-top:18px}
+.navbk{width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.95);color:var(--ink);box-shadow:0 10px 22px -16px rgba(70,40,170,.5)}
+.navbk:active{transform:scale(.94)}
+/* faith choice: calm glass cards with a clear selected state */
+.faithc button{background:rgba(255,255,255,.66)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.9)!important;
+  box-shadow:0 10px 22px -18px rgba(70,40,170,.5);padding:14px 8px!important;border-radius:20px!important}
+.faithc button b{font-size:14px!important;font-weight:800}
+.faithc button.on{border-color:#7B55F0!important;background:rgba(123,85,240,.08)!important;box-shadow:0 0 0 3px rgba(123,85,240,.14)}
+/* dark */
+.screen.dk .hrs-pre button,.screen.dk .faithc button,.screen.dk .navbk{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.1)!important}
+.screen.dk .hrs{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)}
+.screen.dk .hday{background:rgba(185,166,255,.14);color:#CDBEFF}.screen.dk .hrw.we .hday{background:rgba(255,160,90,.14);color:#FFB27A}
+.screen.dk .seg3{background:rgba(255,255,255,.06)}.screen.dk .seg3 button.on{background:rgba(255,255,255,.14)}.screen.dk .seg3 button.on b{color:#CDBEFF}
+@media (max-width:360px){.hrs-pre{grid-template-columns:repeat(2,1fr)}}
+/* times as clean text; the phone's own time picker sits invisibly on top */
+.tbtn{position:relative;display:inline-flex;align-items:center;padding:3px 7px;border-radius:9px;cursor:pointer;transition:background .2s}
+.tbtn span{font:800 15px/1.2 Manrope,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.2px;white-space:nowrap}
+.tbtn input,.hrw .ht .tbtn input{position:absolute!important;inset:0;width:100%!important;max-width:none;height:100%;opacity:0;padding:0!important;margin:0;cursor:pointer;font-size:16px!important}
+.tbtn:active,.tbtn:focus-within{background:rgba(106,75,227,.1)}
+.hrw.off .htrack,.hrw.off .ht,.hrw.off .hdur,.hrw.off .hnote{display:none!important}
+.hrw .hoff{display:none!important}.hrw.off .hoff{display:inline!important}
+/* Notes button on Home: brand violet instead of near-black */
+.npill{background:linear-gradient(135deg,#7B55F0 0%,#965CEB 55%,#B964DD 100%)!important;box-shadow:0 14px 26px -14px rgba(106,75,227,.8),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.npo{background:rgba(255,255,255,.2)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.npill em{color:#fff!important;background:linear-gradient(135deg,#FF8A5B,#F0569A)!important}
+.npill.rec .npo{background:radial-gradient(circle,#FF5C7A,#D23B6E 75%)!important}
+.hline{display:flex;align-items:center;gap:10px}.hline .htrack{flex:1}
+.hline .hdur{margin-left:0;font-size:11px;padding:2px 7px}
+.hti{margin-top:6px}.ht i{margin:0 3px!important}
+.tbtn{padding:3px 5px}.tbtn span{font-size:15px}
+.hrw,.hax{grid-template-columns:42px 1fr 48px!important;gap:12px}
+.hday{width:42px;height:42px;border-radius:14px;font-size:13px}
+.hrw.off .hline{display:none}
+
+/* Building the plan: Donxy floating above a glass checklist with a progress bar */
+.bld{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:12vh}
+.bld-dx{width:118px;height:118px;animation:bldbob 3.2s ease-in-out infinite;filter:drop-shadow(0 16px 22px rgba(70,40,170,.25))}
+.bld-dx svg{width:100%;height:100%;display:block}
+.bld-dx.logo{width:120px;height:92px}.bld-dx.logo svg{fill:#6A51E3}.screen.dk .bld-dx.logo svg{fill:#B9A9FF}
+.bld-sh{width:70px;height:10px;border-radius:50%;background:rgba(91,63,209,.22);filter:blur(5px);margin:8px 0 22px;animation:bldsh 3.2s ease-in-out infinite}
+@keyframes bldbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes bldsh{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.78);opacity:.6}}
+.bld h1{margin:0;font-size:30px;letter-spacing:-.8px}
+.bld>p{margin:8px auto 0;max-width:290px;font-size:14.5px;line-height:1.5}
+.bld-card{width:100%;max-width:360px;margin-top:26px;padding:18px 18px 8px;border-radius:24px;text-align:left;
+  background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 22px 40px -28px rgba(70,40,170,.55)}
+.bld-bar{height:6px;border-radius:99px;background:rgba(106,75,227,.1);overflow:hidden;margin-bottom:10px}
+.bld-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#7B55F0,#B45BE0);animation:bldfill 2.3s .2s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes bldfill{to{width:100%}}
+.bld-card ul{list-style:none;margin:0;padding:0}
+.bld-card li{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:14.5px;font-weight:700;color:var(--mute);transition:color .3s}
+.bld-card li+li{border-top:1px solid rgba(106,75,227,.07)}
+.bs-d{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid rgba(106,75,227,.18);transition:background .3s,border-color .3s}
+.bld-card li.now{color:var(--ink)}
+.bld-card li.now .bs-d{border-color:rgba(106,75,227,.25);border-top-color:#7B55F0;animation:bspin .8s linear infinite}
+.bld-card li.done{color:var(--ink)}
+.bld-card li.done .bs-d{border-color:transparent;background:linear-gradient(140deg,#7B55F0,#A45BE6)}
+.bld-card li.done .bs-d i{width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg)}
+@keyframes bspin{to{transform:rotate(360deg)}}
+.screen.dk .bld-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+@media (prefers-reduced-motion:reduce){.bld-dx,.bld-sh,.bld-card li.now .bs-d{animation:none}.bld-bar i{animation:none;width:100%}}
 </style>
 </head>
 <body>
@@ -3385,7 +3499,7 @@ function progGuess(q){const ws=progKey(q).trim().split(' ').filter(w=>w.length>2
   return sc.length?[...new Set(sc.slice(0,2).flatMap(x=>PROG[x[0]]))].slice(0,12):[]}
 function setup(){
  const k=st.sstep,bar=`${obHead(st.editing?'editdone':k?'sback':'sback0','setup'+k+'|'+(st.prog||'')+(st.progPick?1:0))}<div class="row" style="gap:6px;margin:0 0 18px">${[0,1,2,3].map(i=>`<i style="flex:1;height:5px;border-radius:5px;background:${i<=k?'var(--violet)':'var(--line)'}"></i>`).join('')}</div>`;
- const nav=st.editing?`<button class="pill full" style="margin-top:20px" data-act="editdone">Done</button>`:`<div class="row" style="gap:8px;margin-top:20px">${k?`<button class="pill soft" data-act="sback">Back</button>`:''}<button class="pill" style="flex:1" data-act="${k<3?(k===1&&!D.classes.length?'ttlater':'snext'):'build'}">${k<3?(k===1&&!D.classes.length?'Skip for now':'Continue'):'Build my study plan'}</button></div>`;
+ const nav=st.editing?`<button class="pill full" style="margin-top:20px" data-act="editdone">Done</button>`:`<div class="row" style="gap:8px;margin-top:20px">${k?`<button class="navbk" data-act="sback" aria-label="Back">${ic('back',20)}</button>`:''}<button class="pill" style="flex:1" data-act="${k<3?(k===1&&!D.classes.length?'ttlater':'snext'):'build'}">${k<3?(k===1&&!D.classes.length?'Skip for now':'Continue'):'Build my study plan'}</button></div>`;
  if(k===0){const has=n=>D.subs.includes(n),pg=st.prog;
   const row=(n,extra='')=>`<button class="crow ${has(n)?'on':''}" data-sub="${esc(n)}"><i>${has(n)?'✓':''}</i><span>${esc(n)}</span>${extra}</button>`;
   const addBox=`<div class="glass row" style="margin-top:12px;padding:6px 6px 6px 14px;border-radius:99px;gap:8px">${ic('plus',18)}<input id="subq" placeholder="Type a ${isSHS()?'subject':'course'} that isn't listed" autocomplete="off" style="flex:1;border:0;background:none;font:16px Manrope,system-ui;color:var(--ink);outline:none"><button class="pill sm" data-act="addsub">Add</button></div><div id="subres"></div>`;
@@ -3415,7 +3529,7 @@ function setup(){
   ${faithChips()}${qtOn()?`<div class="chips" style="flex-wrap:wrap;margin-top:8px">`:'<div hidden>'}<button class="chip ${D.qt.on?'':'on'}" data-qts="off">Not now</button>${['05:00','06:00','21:00'].map(t=>`<button class="chip ${D.qt.on&&D.qt.time===t?'on':''}" data-qts="${t}">${t12s(t)}</button>`).join('')}<button class="chip ${D.qt.on&&!['05:00','06:00','21:00'].includes(D.qt.time)?'on':''}" data-act="qtpick">${D.qt.on&&!['05:00','06:00','21:00'].includes(D.qt.time)?t12s(D.qt.time)+' ✎':'Other time'}</button></div>
   <h2>Your study hours</h2>
   ${hoursEditor()}
-  <h2>Session length</h2><div class="chips">${[25,45,60].map(m=>`<button class="chip ${D.sessLen===m?'on':''}" data-len="${m}">${m} min</button>`).join('')}</div>`+nav;
+  <h2>Session length</h2>${sessSeg()}`+nav;
  // Step 4: make it yours. Light or dark, and a style. Changes show straight away.
  const dmo=[[1,'','Light','Bright and clean','linear-gradient(160deg,#FFFFFF,#EFE8FF)','#1C1530'],[2,'','Dark','Easy on the eyes at night','linear-gradient(160deg,#241B45,#120D24)','#F3EEFF'],[0,'','Follow phone','Switches with your phone','linear-gradient(135deg,#FFFFFF 50%,#1A1433 50%)','#7C5CF0']];
  return bar+`<h1>Make it yours</h1><p class="mute">Choose how StudyFlow looks. You can change this any time in Me › Appearance.</p>
@@ -3434,7 +3548,12 @@ function classForm(){
 function classList(){return DAYS.map((d,i)=>{const cs=classesOn(i);if(!cs.length)return '';
  return `<div class="mute" style="font-size:12px;font-weight:800;margin:10px 0 4px">${DAYL[i]}</div>`+cs.map(c=>`<div class="card row in" style="padding:10px 12px;margin-bottom:6px;gap:10px">${sico(c.sub)}<div style="flex:1"><b style="font-size:14px">${esc(c.sub)}</b><div class="mute" style="font-size:12px">${t12s(c.s)} to ${t12s(c.e)}${c.room?' · '+esc(c.room):''}</div></div><button class="ibtn" data-delclass="${c.id}" aria-label="Remove class">✕</button></div>`).join('')}).join('')}
 
-function building(){return `<div style="text-align:center;padding-top:22vh"><div style="width:120px;height:120px;margin:0 auto 26px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#C9B8FF 40%,#7C5CF0 85%);box-shadow:0 30px 60px -20px rgba(110,70,240,.7);animation:bob 3s ease-in-out infinite"></div><h1>Building your week…</h1><p class="mute" id="bstep">Reading your classes</p></div>`}
+// Building the plan: Donxy (or the StudyFlow logo when Donxy is off) above a glass card that ticks off each step.
+const BSTEPS=['Reading your classes','Finding your free time','Giving weaker subjects more time','Adding breaks and reminders'];
+function building(){const ai=aiOK();
+ return `<div class="bld"><div class="bld-dx ${ai?'':'logo'}">${ai?DONXY():OBL_SVG}</div><i class="bld-sh"></i>
+  <h1 id="bhd">Building your week</h1><p class="mute">${ai?'Donxy is planning':'StudyFlow is planning'} your study sessions around your classes and free time.</p>
+  <div class="bld-card"><div class="bld-bar"><i></i></div><ul>${BSTEPS.map((t,i)=>`<li class="${i?'':'now'}" data-bs="${i}"><span class="bs-d"><i></i></span>${t}</li>`).join('')}</ul></div></div>`}
 
 /* =====================================================================
    HOME
@@ -4422,15 +4541,33 @@ const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card
  dxm:()=>dxStyleSheet()+'<div style="height:14px"></div>'+MESHEET.mem(),
  dev:()=>devCard(),av:()=>avSheet(),dxs:()=>dxStyleSheet()};
 function meSheet(k){st.meSheet=k;sheet(MESHEET[k]())}
-function hoursSheet(){sheet(`<b style="font-size:18px">Study hours</b>
+function hoursSheet(){sheet(`<b class="shtt">Study hours</b>
  <p class="mute" style="font-size:13px;margin:2px 0 10px">Set each day your own way, or switch a day off. Church, prayer, work: plan around it.</p>${churchChips()}${hoursEditor()}
- <small class="mute" style="font-weight:700">Session length</small><div class="chips" style="margin:6px 0 12px">${[25,45,60].map(m=>`<button class="chip ${D.sessLen===m?'on':''}" data-len="${m}">${m} min</button>`).join('')}</div>
- <button class="pill full" data-act="savehours">Save</button>`)}
+ <h2 class="hsh">Session length</h2>${sessSeg()}
+ <button class="pill full" style="margin-top:16px" data-act="savehours">Save</button>`)}
 // Flexible study hours: each day its own times, or a day off. Quick presets fill weekdays in one tap.
+// Study hours editor: presets for Mon–Fri, then each day as a slim timeline (5 AM to midnight) with its times and length.
+const HAX=[300,1440],hpct=m=>Math.max(0,Math.min(100,(m-HAX[0])/(HAX[1]-HAX[0])*100));
+const hdur=(a,b)=>{const m=Math.max(0,b-a),h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+r+' m':''):r+' min'};
+const hap=m=>Math.floor(m/60)%24<12?'AM':'PM',htc=m=>{const h=Math.floor(m/60)%24,mm=m%60;return (h%12||12)+(mm?':'+pad(mm):'')};
+const hrange=(a,b)=>htc(a)+(hap(a)!==hap(b)?' '+hap(a):'')+'–'+htc(b)+' '+hap(b);
+const HPRE=[['Evenings',[990,1260]],['Mornings',[300,480]],['Afternoons',[780,1080]],['Late',[1140,1380]]];
+function hrUpdate(d){const a=$('#h'+d+'a'),b=$('#h'+d+'b');if(!a)return;const x=toM(a.value),y=toM(b.value),row=a.closest('.hrw');
+  a.previousElementSibling.textContent=t12(x);b.previousElementSibling.textContent=t12(y);const bar=row.querySelector('.hbar');bar.style.left=hpct(x)+'%';bar.style.width=Math.max(2,hpct(y)-hpct(x))+'%';
+  row.querySelector('.hdur').textContent=y-x>=30?hdur(x,y):'Too short';row.classList.toggle('bad',y-x<30)}
 function hoursEditor(){const H=hoursDays(),ch=D.faith==='christian',mu=D.faith==='muslim';
-  return `<div class="hrs-pre">${[['Evenings',[16*60+30,21*60]],['Mornings',[5*60,8*60]],['Afternoons',[13*60,18*60]],['Late',[19*60,23*60]]].map(([l,v])=>`<button class="chip" data-hpre="${v.join('-')}">${l}</button>`).join('')}<small>Tap to use on Mon–Fri</small></div>
-  <div class="hrs">${DAYS.map((n,d)=>{const h=H[d],on=!!h,v=h||(d<5?[16*60+30,21*60]:[10*60,17*60]);return `<div class="hrw ${on?'':'off'}" data-hrow="${d}"><label class="hsw"><input type="checkbox" id="h${d}on" ${on?'checked':''} data-hsw="${d}"><i></i></label>
-    <b>${n}</b><span class="ht"><input type="time" id="h${d}a" value="${hm(v[0])}"><i>–</i><input type="time" id="h${d}b" value="${hm(v[1])}"></span><span class="hoff">Free day</span>${(()=>{const t=d===6&&ch&&['sun','both'].includes(D.church||'sun')?'After church':d===5&&ch&&['sat','both'].includes(D.church)?'Sabbath: study after sunset':d===4&&ch&&['sat','both'].includes(D.church)?'Ends before sunset (Sabbath)':mu&&D.salah!=='none'?(d===4?'Jumu\'ah'+((D.salah||'all')==='all'?' and the 5 prayers':'')+' kept free':(D.salah||'all')==='all'?'Prayer times kept free':''):'';return t?`<small class="hnote">${t}</small>`:''})()}</div>`}).join('')}</div>`}
+  const cur=HPRE.findIndex(([l,v])=>H.slice(0,5).every(h=>h&&h[0]===v[0]&&h[1]===v[1]));
+  return `<div class="hrs-pre">${HPRE.map(([l,v],i)=>`<button class="${i===cur?'on':''}" data-hpre="${v.join('-')}"><b>${l}</b><small>${hrange(v[0],v[1])}</small></button>`).join('')}</div>
+  <p class="hrs-hint">A preset fills Monday to Friday. Then adjust any day, or switch it off.</p>
+  <div class="hrs"><div class="hax" aria-hidden="true"><span></span><span class="haxl">${[[360,'6 AM'],[720,'Noon'],[1080,'6 PM'],[1440,'12 AM']].map(([m,l])=>`<i style="left:${hpct(m)}%">${l}</i>`).join('')}</span><span></span></div>
+  ${DAYS.map((n,d)=>{const h=H[d],on=!!h,v=h||(d<5?[16*60+30,21*60]:[10*60,17*60]);
+    const note=(()=>{const t=d===6&&ch&&['sun','both'].includes(D.church||'sun')?'After church':d===5&&ch&&['sat','both'].includes(D.church)?'Sabbath: study after sunset':d===4&&ch&&['sat','both'].includes(D.church)?'Ends before sunset (Sabbath)':mu&&D.salah!=='none'?(d===4?'Jumu\'ah'+((D.salah||'all')==='all'?' and the 5 prayers':'')+' kept free':(D.salah||'all')==='all'?'Prayer times kept free':''):'';return t?`<small class="hnote">${t}</small>`:''})();
+    return `<div class="hrw ${on?'':'off'} ${d>4?'we':''}" data-hrow="${d}"><span class="hday">${n}</span>
+    <div class="hmid"><div class="hline"><div class="htrack"><i class="hbar" style="left:${hpct(v[0])}%;width:${Math.max(2,hpct(v[1])-hpct(v[0]))}%"></i></div><small class="hdur">${hdur(v[0],v[1])}</small></div>
+     <div class="hti"><span class="ht"><label class="tbtn"><span>${t12(v[0])}</span><input type="time" id="h${d}a" value="${hm(v[0])}" aria-label="${DAYL[d]} start"></label><i>–</i><label class="tbtn"><span>${t12(v[1])}</span><input type="time" id="h${d}b" value="${hm(v[1])}" aria-label="${DAYL[d]} end"></label></span><span class="hoff">Free day</span></div>${note}</div>
+    <label class="hsw" aria-label="Study on ${DAYL[d]}"><input type="checkbox" id="h${d}on" ${on?'checked':''} data-hsw="${d}"><i></i></label></div>`}).join('')}</div>`}
+// Session length as one segmented control.
+const sessSeg=()=>`<div class="seg3">${[25,45,60].map(m=>`<button class="${D.sessLen===m?'on':''}" data-len="${m}"><b>${m}</b> min</button>`).join('')}</div><p class="hrs-hint">${'Each study session, followed by a short quiz.'}</p>`;
 function readHours(){if(!$('#h0a'))return;replan();const days=[0,1,2,3,4,5,6].map(d=>{if(!$('#h'+d+'on').checked)return null;const a=toM($('#h'+d+'a').value),b=toM($('#h'+d+'b').value);return b-a>=30?[a,b]:null});
   D.hours.days=days;const w=days.slice(0,5).find(Boolean),e=days[5]||days[6];if(w)D.hours.wd=w.slice();if(e)D.hours.we=e.slice()}
 const HOWTO_VID=`<div class="hvid"><video src="media/setup-guide.mp4" poster="media/setup-guide.jpg" controls playsinline preload="none"></video></div>`;
@@ -6777,6 +6914,8 @@ function go0(tab){st.sv=null;st.nv=null;if(tab!=='donxy'&&DX.speaking!=null&&win
 function addSub(n){n=n.trim().replace(/\s+/g,' ');if(n.length<2)return;replan();if(!D.subs.some(x=>x.toLowerCase()===n.toLowerCase()))D.subs.push(n);save()}
 document.addEventListener('change',e=>{if(e.target.id==='avfile'){avPhoto(e.target.files[0]);e.target.value=''}});
 document.addEventListener('change',e=>{const d=e.target.dataset&&e.target.dataset.hsw;if(d!=null)e.target.closest('.hrw').classList.toggle('off',!e.target.checked)});
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.matches&&t.matches('.tbtn input')&&t.showPicker)try{t.showPicker()}catch(_){}});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const m=e.target.id&&/^h(\d)[ab]$/.exec(e.target.id);if(m){hrUpdate(+m[1]);if(+m[1]<5)document.querySelectorAll('.hrs-pre .on').forEach(q=>q.classList.remove('on'))}}));
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,a,[data-act],[data-tab],[data-ptab],[data-scat]');if(!t)return;const d=t.dataset;
  if(e.target===$('#sheet')){closeSheet();return}
@@ -6799,7 +6938,7 @@ document.addEventListener('click',e=>{
    if(inSheet&&ed)hoursSheet();else if(inSheet)faithAsk();else{const y=view.scrollTop;render();view.scrollTop=y}return}
  if(d.church){const ed=!!$('#h0a'),inSheet=$('#sheet')?.classList.contains('show');if(ed)readHours();applyChurch(d.church);replan();
    if(inSheet&&ed)hoursSheet();else if(inSheet)faithAsk();else{const y=view.scrollTop;render();view.scrollTop=y}return}
- if(d.hpre){const [a,b]=d.hpre.split('-').map(Number);for(let i=0;i<5;i++){const x=$('#h'+i+'a'),y=$('#h'+i+'b'),c=$('#h'+i+'on');if(x){x.value=hm(a);y.value=hm(b);c.checked=true;x.closest('.hrw').classList.remove('off')}}toast('Mon–Fri set to '+t12(a)+' – '+t12(b));return}
+ if(d.hpre){const [a,b]=d.hpre.split('-').map(Number);document.querySelectorAll('.hrs-pre [data-hpre]').forEach(q=>q.classList.toggle('on',q.dataset.hpre===d.hpre));for(let i=0;i<5;i++){const x=$('#h'+i+'a'),y=$('#h'+i+'b'),c=$('#h'+i+'on');if(x){x.value=hm(a);y.value=hm(b);c.checked=true;x.closest('.hrw').classList.remove('off');hrUpdate(i)}}toast('Mon–Fri set to '+t12(a)+' – '+t12(b));return}
  if(d.pd!=null){st.pd=+d.pd;const sx=($('#pdates')||{}).scrollLeft||0,y=view.scrollTop;render();const p=$('#pdates');if(p){p.scrollLeft=sx;const b=p.querySelector('.on');if(b&&(b.offsetLeft<p.scrollLeft||b.offsetLeft+b.offsetWidth>p.scrollLeft+p.clientWidth))p.scrollTo({left:b.offsetLeft-20,behavior:'smooth'})}view.scrollTop=y;return}
  if(d.ptab){st.ptab=d.ptab;render();return}
  if(d.taskdone){const x=D.tasks.find(x=>x.id==d.taskdone);if(x){x.done=!x.done;if(x.done){D.xp+=15;notify('Nice! +15 XP',x.title)}}save();render();return}
@@ -6892,7 +7031,7 @@ document.addEventListener('click',e=>{
   case 'ttlater':if(st.stage==='setup'){st.sstep=2;render();view.scrollTop=0}break;
   case 'addclass':{const sub=($('#csub').value||'').trim(),s=$('#cs').value,e2=$('#ce').value;if(!sub||!s||!e2||toM(e2)<=toM(s)){notify('Check the class','Pick a subject and an end time after the start.');return}
    if(!D.subs.includes(sub))addSub(sub);st.ttDays.forEach(dd=>D.classes.push({id:Date.now()+dd,d:dd,s,e:e2,sub,room:($('#croom').value||'').trim()}));st.lastEnd=e2;replan();save();render();notify('Class added',sub+' · '+st.ttDays.map(i=>DAYS[i]).join(', '));break}
-  case 'build':readHours();save();st.stage='building';render();{const L=['Finding your free time','Giving weaker subjects more time','Adding breaks between sessions','Your week is ready'];L.forEach((x,i)=>setTimeout(()=>{const b=$('#bstep');if(b)b.textContent=x},500+i*450))}
+  case 'build':readHours();save();st.stage='building';render();BSTEPS.forEach((x,i)=>setTimeout(()=>{const li=$(`[data-bs="${i}"]`);if(!li)return;li.classList.remove('now');li.classList.add('done');const nx=$(`[data-bs="${i+1}"]`);if(nx)nx.classList.add('now');else{const h=$('#bhd');if(h)h.textContent='Your week is ready'}},450+i*480));
    setTimeout(()=>{D.setupDone=true;setTimeout(()=>typeof qzBankFill==='function'&&qzBankFill(),15000);save();go('home');confetti();if(!D.tourDone)setTimeout(startTour,1200);else if(IOS&&!STANDALONE&&!D.installSeen)setTimeout(installSheet,900)},2600);break;
   case 'start':break;
   case 'quickfocus':if(!D.subs.length){notify('Add subjects first','Go to Me → Subjects.');go('me');return}
