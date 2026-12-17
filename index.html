@@ -699,7 +699,7 @@ h2 button{font-size:13px;color:var(--mute);font-weight:700}
 .screen.dk .seg{background:rgba(255,255,255,.07)}.screen.dk .seg .on{background:var(--surf);color:var(--ink)}
 .screen.dk .dates button.on{background:var(--surf);color:var(--ink)}
 .screen.dk .pat{opacity:.3}
-.screen.dk:not([data-style=pop]) .next .pill:not(.soft){background:#fff!important;color:#4B2FD6}
+.screen.dk:not([data-style=pop]) .next .pill:not(.soft){background:#fff!important;color:#4B2FD6}.screen:where(:not([data-style])).dk:not([data-style=pop]) .next .pill:not(.soft){background:#fff!important;color:#436693}
 .screen.dk:not([data-style=pop]) .next .pill.soft{background:rgba(255,255,255,.18)!important;color:#fff}
 .screen.dk[data-style=pop] .next .pill:not(.soft){background:#111!important;color:#fff!important}
 .screen.dk[data-style=pop] .next .pill.soft{background:#fff!important;color:#111!important}
@@ -880,7 +880,7 @@ h2 button{font-size:13px;color:var(--mute);font-weight:700}
 .screen.dk:not([data-style]) :is(.chip.on,.pill.sm){background:#6A4BE3!important;color:#fff!important}.screen.dk:not([data-style]) :is(.chip.on,.pill.sm){background:#4975AE!important;color:#fff!important}
 .screen[data-style=vivid] .chip.on{background:#5B3BEA!important;color:#fff!important}
 .screen:not(.dk) .left{color:#B42318!important}
-.screen:not(.dk):not([data-style=neon]) #view h2 button{color:#5B3BDB!important}
+.screen:not(.dk):not([data-style=neon]) #view h2 button{color:#5B3BDB!important}.screen:where(:not([data-style])):not(.dk):not([data-style=neon]) #view h2 button{color:#466C9E!important}
 .screen:not(.dk) .seg span:not(.on){color:var(--mute)!important}
 .screen .tl2 .ev small,.screen .ritem small{font-size:12px}
 
@@ -1551,8 +1551,8 @@ a.pill,a.chip{display:inline-flex;align-items:center;gap:6px}
 .nowline{left:44px!important;right:0;height:2px!important;background:linear-gradient(90deg,var(--violet),rgba(124,92,240,.35) 40%,rgba(124,92,240,0))!important;z-index:1!important;pointer-events:none;border:0;overflow:visible}:where(.screen:not([data-style])) .nowline{left:44px!important;right:0;height:2px!important;background:linear-gradient(90deg,var(--violet),rgba(81,129,191,.35) 40%,rgba(81,129,191,0))!important;z-index:1!important;pointer-events:none;border:0;overflow:visible}
 .nowline:before{display:block!important;content:'';position:absolute;top:-1px;left:0;width:70px;height:4px;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);filter:blur(1px);animation:glide 3.2s ease-in-out infinite}
 @keyframes glide{0%{transform:translateX(-80px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(330px);opacity:0}}
-.nowline span{position:absolute;left:-46px;top:-11px;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#8E6BFF,#5B2EE6);color:#fff;font-size:11px;font-weight:800;line-height:16px;animation:pillpulse 2.4s ease-out infinite}:where(.screen:not([data-style])) .nowline span{position:absolute;left:-46px;top:-11px;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#598CD0,#3F6BA3);color:#fff;font-size:11px;font-weight:800;line-height:16px;animation:pillpulse 2.4s ease-out infinite}
-@keyframes pillpulse{0%{box-shadow:0 0 0 0 rgba(124,92,240,.55),0 4px 10px -4px rgba(91,46,230,.6)}70%{box-shadow:0 0 0 9px rgba(124,92,240,0),0 4px 10px -4px rgba(91,46,230,.6)}100%{box-shadow:0 0 0 0 rgba(124,92,240,0),0 4px 10px -4px rgba(91,46,230,.6)}}
+.nowline span{position:absolute;left:-46px;top:-11px;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#8E6BFF,#5B2EE6);color:#fff;font-size:11px;font-weight:800;line-height:16px;animation:pillpulse 2.4s ease-out infinite}:where(.screen:not([data-style])) .nowline span{position:absolute;left:-46px;top:-11px;padding:3px 8px;border-radius:99px;background:linear-gradient(135deg,#598CD0,#3F6BA3);color:#fff;font-size:11px;font-weight:800;line-height:16px;animation:pillpulse--clay 2.4s ease-out infinite}
+@keyframes pillpulse{0%{box-shadow:0 0 0 0 rgba(124,92,240,.55),0 4px 10px -4px rgba(91,46,230,.6)}70%{box-shadow:0 0 0 9px rgba(124,92,240,0),0 4px 10px -4px rgba(91,46,230,.6)}100%{box-shadow:0 0 0 0 rgba(124,92,240,0),0 4px 10px -4px rgba(91,46,230,.6)}}@keyframes pillpulse--clay{0%{box-shadow:0 0 0 0 rgba(81,129,191,.55),0 4px 10px -4px rgba(63,107,163,.6)}70%{box-shadow:0 0 0 9px rgba(81,129,191,0),0 4px 10px -4px rgba(63,107,163,.6)}100%{box-shadow:0 0 0 0 rgba(81,129,191,0),0 4px 10px -4px rgba(63,107,163,.6)}}
 .nowline span:after{display:none}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 .blk.cur{overflow:hidden;box-shadow:0 12px 26px -12px rgba(91,46,230,.6)!important;animation:blkin .55s calc(var(--i,0)*60ms) cubic-bezier(.2,.9,.3,1.15) both,curlift 3s 1s ease-in-out infinite alternate}:where(.screen:not([data-style])) .blk.cur{overflow:hidden;box-shadow:0 12px 26px -12px rgba(63,107,163,.6)!important;animation:blkin .55s calc(var(--i,0)*60ms) cubic-bezier(.2,.9,.3,1.15) both,curlift 3s 1s ease-in-out infinite alternate}
@@ -2182,8 +2182,8 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 @keyframes obdot{50%{transform:translateY(-4px);opacity:.5}}
 .ob2-stage .obchip{animation:popin .5s cubic-bezier(.2,1.5,.4,1) forwards,obbob 3s 2s ease-in-out infinite alternate}
 @keyframes obbob{to{transform:translateY(-4px)}}
-.ob2-next:not(.go):after,.ob2-next.go:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(123,85,240,.45);animation:obpulse 2.2s 1s ease-out infinite;pointer-events:none}:where(.screen:not([data-style])) .ob2-next:not(.go):after,:where(.screen:not([data-style])) .ob2-next.go:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(76,126,190,.45);animation:obpulse 2.2s 1s ease-out infinite;pointer-events:none}
-@keyframes obpulse{to{box-shadow:0 0 0 16px rgba(123,85,240,0)}}
+.ob2-next:not(.go):after,.ob2-next.go:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(123,85,240,.45);animation:obpulse 2.2s 1s ease-out infinite;pointer-events:none}:where(.screen:not([data-style])) .ob2-next:not(.go):after,:where(.screen:not([data-style])) .ob2-next.go:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(76,126,190,.45);animation:obpulse--clay 2.2s 1s ease-out infinite;pointer-events:none}
+@keyframes obpulse{to{box-shadow:0 0 0 16px rgba(123,85,240,0)}}@keyframes obpulse--clay{to{box-shadow:0 0 0 16px rgba(76,126,190,0)}}
 .ob2-next.go{background-size:200% 100%!important;animation:obgrad 3s ease-in-out infinite alternate}
 @keyframes obgrad{to{background-position:100% 0}}
 .ob2-text .mk{background-size:200% 100%}
@@ -2636,8 +2636,8 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
   background:radial-gradient(130% 160% at 0% 0%,#314359 0%,#142031 65%);box-shadow:0 16px 30px -18px rgba(30,65,112,.9)}
 .nlisten *{text-shadow:none!important}
 .nlp{flex:none;width:50px;height:50px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#7E8BFF,#B467F0);box-shadow:0 8px 20px -8px rgba(160,100,255,.9)}:where(.screen:not([data-style])) .nlp{flex:none;width:50px;height:50px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#7E8BFF,#5886C1);box-shadow:0 8px 20px -8px rgba(84,137,207,.9)}
-.nlisten.on .nlp{animation:nlpulse 1.8s ease-in-out infinite}
-@keyframes nlpulse{50%{box-shadow:0 0 0 8px rgba(160,120,255,.15),0 8px 20px -8px rgba(160,100,255,.9)}}
+.nlisten.on .nlp{animation:nlpulse 1.8s ease-in-out infinite}:where(.screen:not([data-style])) .nlisten.on .nlp{animation:nlpulse--clay 1.8s ease-in-out infinite}
+@keyframes nlpulse{50%{box-shadow:0 0 0 8px rgba(160,120,255,.15),0 8px 20px -8px rgba(160,100,255,.9)}}@keyframes nlpulse--clay{50%{box-shadow:0 0 0 8px rgba(97,146,210,.15),0 8px 20px -8px rgba(84,137,207,.9)}}
 .nlt{flex:1;min-width:0}.nlt b{display:block;font-size:14.5px}.nlt small{display:block;font-size:12px;color:#B9B4EA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:where(.screen:not([data-style])) .nlt small{display:block;font-size:12px;color:#C4CDDA;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nlbar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}.nlbar i{display:block;height:100%;background:linear-gradient(90deg,#6FE7FF,#B467F0);transition:width .4s}:where(.screen:not([data-style])) .nlbar i{display:block;height:100%;background:linear-gradient(90deg,#6FE7FF,#5886C1);transition:width .4s}
 .nlctl{display:flex;gap:4px;flex:none}.nlctl button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#DCD8FF;font-size:12px;font-family:inherit}:where(.screen:not([data-style])) .nlctl button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#E3EAF4;font-size:12px;font-family:inherit}
@@ -2733,8 +2733,8 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .fsnow{position:absolute;top:-10px;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.85;box-shadow:0 0 6px rgba(160,190,255,.9);animation:fsnow 12s linear infinite}
 .screen:not(.dk) .fsnow{background:#C9D8FF;box-shadow:0 0 4px rgba(120,150,255,.6)}
 @keyframes fsnow{to{transform:translate(30px,110vh)}}
-.fspark{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFC64D;box-shadow:0 0 0 0 rgba(255,198,77,.7);animation:fspark 3.2s ease-out infinite}
-@keyframes fspark{0%{transform:scale(.2);box-shadow:0 0 0 0 rgba(255,198,77,.9),0 0 0 0 rgba(230,79,176,.8)}60%{opacity:1}100%{transform:scale(1);opacity:0;box-shadow:0 0 0 26px rgba(255,198,77,0),0 0 0 40px rgba(230,79,176,0)}}
+.fspark{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFC64D;box-shadow:0 0 0 0 rgba(255,198,77,.7);animation:fspark 3.2s ease-out infinite}:where(.screen:not([data-style])) .fspark{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFC64D;box-shadow:0 0 0 0 rgba(255,198,77,.7);animation:fspark--clay 3.2s ease-out infinite}
+@keyframes fspark{0%{transform:scale(.2);box-shadow:0 0 0 0 rgba(255,198,77,.9),0 0 0 0 rgba(230,79,176,.8)}60%{opacity:1}100%{transform:scale(1);opacity:0;box-shadow:0 0 0 26px rgba(255,198,77,0),0 0 0 40px rgba(230,79,176,0)}}@keyframes fspark--clay{0%{transform:scale(.2);box-shadow:0 0 0 0 rgba(255,198,77,.9),0 0 0 0 rgba(114,134,201,.8)}60%{opacity:1}100%{transform:scale(1);opacity:0;box-shadow:0 0 0 26px rgba(255,198,77,0),0 0 0 40px rgba(114,134,201,0)}}
 .fribbon{position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#CE1126 0 33.3%,#FCD116 33.3% 66.6%,#006B3F 66.6%)}
 .dxm{overflow:visible}
 .ob2-bg .fe.ob{opacity:.5;z-index:1}
@@ -3183,6 +3183,35 @@ label.shh{display:block}
 .screen.dk .bld-card{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
 @media (prefers-reduced-motion:reduce){.bld-dx,.bld-sh,.bld-card li.now .bs-d{animation:none}.bld-bar i{animation:none;width:100%}}
 
+/* Learn › course › lesson types: a 2×2 grid of clean tiles (icon in a rounded square, label, one-line description) */
+.lx-mi{grid-template-columns:repeat(2,1fr)!important;gap:8px!important;padding:4px 14px 8px!important}
+.lx-mi button{flex-direction:row!important;align-items:center!important;gap:10px!important;padding:10px!important;border-radius:16px;text-align:left!important;
+  background:rgba(255,255,255,.55);border:1px solid var(--line);transition:opacity .3s,transform .35s,background .2s,border-color .2s}
+.lx-mi button:active{background:rgba(59,103,166,.06)}
+.lx-mi button .lxi{width:38px!important;height:38px!important;flex:none;border-radius:12px!important;display:grid;place-items:center;
+  color:var(--violet);background:rgba(59,103,166,.10);background:color-mix(in srgb,var(--violet) 11%,transparent)}
+.lx-mi button .lxi svg{width:19px;height:19px}
+.lx-mi .lxt{min-width:0;display:flex;flex-direction:column;gap:1px}
+.lx-mi .lxt b{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-mi .lxt small{font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.25}
+.screen.dk .lx-mi button{background:rgba(255,255,255,.05)}
+.lx-mi button .lxt{width:auto!important;height:auto!important;display:flex!important;border-radius:0!important;place-items:initial;flex:1}
+.lx-mi .lxt b{white-space:normal!important;overflow:visible!important;line-height:1.15!important}
+
+/* Learn › Notes: one slim row */
+.lxn2{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:10px 10px 10px 12px;border-radius:20px;background:var(--surf);border:1px solid var(--line);
+  box-shadow:0 12px 26px -20px rgba(24,48,84,.45)}
+.lxn2-ic{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;color:var(--violet);background:rgba(59,103,166,.1);background:color-mix(in srgb,var(--violet) 11%,transparent)}
+.lxn2-t{flex:1;min-width:0}
+.lxn2-t b{display:block;font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.2}
+.lxn2-t small{display:block;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lxn2-go{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:var(--violet);color:#fff;font-size:13px;font-weight:800}
+.lxn2-go i{width:8px;height:8px;border-radius:50%;background:#FF7A86}
+.lxn2-go.rec i{animation:lxnpulse 1s ease-in-out infinite}@keyframes lxnpulse{50%{opacity:.3}}
+.lxn2-go:active,.lxn2-my:active{transform:scale(.95)}
+.lxn2-my{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);color:var(--ink)}
+.lxn2-t small{white-space:normal!important;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
 
 /* ===================== Clay 3D · Steel Glass (calm, light) =====================
    Soft blue-grey page, white frosted panels, steel-blue actions, one navy card (Up next),
@@ -3199,7 +3228,7 @@ label.shh{display:block}
 #screen:not([data-style]):not(.dk) .view *{text-shadow:none!important}
 
 /* white frosted panels */
-#screen:not([data-style]):not(.dk) :is(.card,.slidesc,.sumc,.olcard,.ms2,.meprof,.tl2 .ev,.hrs,.set,.qtrow,.qtc,.lx-search){
+#screen:not([data-style]):not(.dk) :is(.card,.slidesc,.sumc,.olcard,.ms2,.meprof,.tl2 .ev,.hrs,.set,.qtrow,.qtc,.lx-search,.lxn2){
   background:var(--sg-panel)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--sg-edge)!important;box-shadow:var(--sg-shadow)!important}
 
 /* the one strong card: Up next, navy glass like a bank card */
@@ -3238,7 +3267,7 @@ label.shh{display:block}
 #screen:not([data-style]).dk .doodles .dd{stroke:#A9C2E6;opacity:.12}
 #screen:not([data-style]).dk .doodles .dd .fill{fill:#F3C04F}
 #screen:not([data-style]).dk .view *{text-shadow:none!important}
-#screen:not([data-style]).dk :is(.card,.slidesc,.sumc,.olcard,.ms2,.meprof,.tl2 .ev,.hrs,.set,.qtrow,.qtc,.lx-search,.qzcard){
+#screen:not([data-style]).dk :is(.card,.slidesc,.sumc,.olcard,.ms2,.meprof,.tl2 .ev,.hrs,.set,.qtrow,.qtc,.lx-search,.qzcard,.lxn2){
   background:var(--sd-panel)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--sd-edge)!important;box-shadow:var(--sd-shadow)!important;color:var(--ink)!important}
 #screen:not([data-style]).dk .next,#screen:not([data-style]).dk .lx-sl{background:linear-gradient(150deg,#4A6F9F 0%,#33557F 55%,#2A4A73 100%)!important;border:1px solid rgba(255,255,255,.14)!important;
   box-shadow:0 22px 40px -24px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.14)!important}
@@ -3367,7 +3396,9 @@ function CLC(h){if(D.mode!=='clay')return h;const r=parseInt(h.slice(1,3),16)/25
  return '#'+[t(hh+1/3),t(hh),t(hh-1/3)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('').toUpperCase()}
 /* ---------- subject colours ---------- */
 const PAL=[['#DCD2FF','#5B3FD1'],['#CFE6FF','#1D63B8'],['#FFDFC6','#B4541A'],['#C8F4E1','#15805A'],['#FFD3E5','#B02A5E'],['#FFF0B8','#8A6A00'],['#D6F0FF','#0E7490'],['#EAD9FF','#7E22CE']];
-const col=s=>PAL[Math.max(0,D.subs.indexOf(s))%PAL.length];
+// Course colours. In Clay 3D (Steel Glass) the two purple ones become steel blue and teal, so icons match the palette.
+const PAL_CLAY={0:['#DCE6F3','#2E5288'],7:['#D3F1EE','#137A72']};
+const col=s=>{const i=Math.max(0,D.subs.indexOf(s))%PAL.length;return D.mode==='clay'&&PAL_CLAY[i]||PAL[i]};
 const abbr=s=>s.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'S';
 const sico=s=>`<span class="sico" style="background:${col(s)[0]};color:${col(s)[1]};font-size:12px;font-weight:800">${esc(abbr(s))}</span>`;
 const mast=s=>D.mastery[s]??0;
@@ -3894,14 +3925,18 @@ function player(){const v=st.play;
   <p class="mute" style="font-size:12px;padding:0 20px">Tip: turn your phone sideways or tap ⛶ for full screen. Save a lesson to find it again in Learn.</p></div>`}
 const short=x=>({'Core Mathematics':'Maths','Elective Mathematics':'E-Maths','English Language':'English','Integrated Science':'Science','Social Studies':'Social','Literature in English':'Literature','Business Management':'Business','Financial Accounting':'Accounting'}[x]||x);
 /* Learn: one lit recommendation, quick links, then a clean card per course with four lesson types. */
-const LXI={start:'<path d="M8 5.5v13l10-6.5z"/>',core:'<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5v13c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13"/>',ex:'<path d="M5 19l1.2-4.2L15.5 5.5l3 3-9.3 9.3z"/><path d="M13.5 7.5l3 3"/>',past:'<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>'};
+// Lesson-type icons: one consistent 24px line set (2px strokes, round ends).
+const LXI={start:'<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2z" fill="currentColor" stroke-width="1.4"/>',
+ core:'<path d="M3.5 6.2c2.6-1.5 5.6-1.5 8.5.6 2.9-2.1 5.9-2.1 8.5-.6v12.2c-2.6-1.4-5.6-1.4-8.5.6-2.9-2-5.9-2-8.5-.6z"/><path d="M12 6.8v12.3"/>',
+ ex:'<path d="M4.5 19.5l1-4.1L15.8 5.1a2 2 0 0 1 2.9 0l.2.2a2 2 0 0 1 0 2.9L8.6 18.5z"/><path d="M13.8 7.1l3.1 3.1M4.5 19.5h6"/>',
+ past:'<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M14 3.5v5h5"/><path d="M10.3 12.3a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.9.7-.9 1.3"/><path d="M12 17.6h.01" stroke-width="2.6"/>'};
 const lxi=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LXI[k]}</svg>`;
 function lxRing(m,c,sz=44){const r=sz/2-4,C=2*Math.PI*r;return `<svg class="lx-ring" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c[0]}" stroke-width="4"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c[1]}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-m/100)}" transform="rotate(-90 ${sz/2} ${sz/2})"/><text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" fill="currentColor" font-size="${sz*.26}" font-weight="800">${m}%</text></svg>`}
 function learn(){
   if(st.lv)return lessonList();
   if(isSHS()&&!SHS_SYL)shsSyl().then(()=>{if(st.tab==='learn'&&!st.lv)render()});
   const subs=D.subs.slice().sort((a,b)=>mast(a)-mast(b));const w=subs[0];const ext='';
-  const TYPES=[['start','Start here','introduction lesson'],['core','Core lesson','full lesson'],['ex','Examples','worked examples'],['past','Past questions','past questions solved']];
+  const TYPES=[['start','Start here','introduction lesson','A quick first look'],['core','Core lesson','full lesson','The full topic, step by step'],['ex','Examples','worked examples','Worked problems'],['past','Past questions','past questions solved','Exam questions, solved']];
   const GR=['linear-gradient(140deg,#6A44EE,#9B6BF5 55%,#E58BF0)','linear-gradient(140deg,#7B55F0,#C77BEA 55%,#FFB07A)','linear-gradient(140deg,#5B2EE6,#7B55F0 50%,#4FA3FF)'];
   const up=subs.slice(0,3),open=st.lxOpen!=null?st.lxOpen:w;
   const links=[aiOK()&&D.decks.length?`<button data-act="slopen2">My slides</button>`:'',D.savedVids.length?`<button data-act="lvsaved">♥ Saved · ${D.savedVids.length}</button>`:'',w?`<button data-mquiz="${esc(w)}">Quiz me</button>`:''].filter(Boolean);
@@ -3918,7 +3953,7 @@ function learn(){
  ${subs.length?`<div class="lx-sec"><b>Your ${isSHS()?'subjects':'courses'}</b><small>Tap one to choose a lesson</small></div>
  <div class="lx-list in">${subs.map(x=>{const c=col(x),m=mast(x),on=x===open;return `<div class="lx-row ${on?'open':''}">
    <button class="lx-rh" data-lxrow="${esc(x)}"><span class="lx-dot" style="background:${c[0]};color:${c[1]}">${esc(abbr(x))}</span><span class="lx-rn"><b>${esc(x)}</b><span class="lx-pr2" style="background:${c[0]}"><i style="width:${m}%;background:${c[1]}"></i></span></span><em>${m}%</em><svg class="lx-chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
-   <div class="lx-more"><div class="lx-in">${isSHS()?(sylTopics(x)?`<div class="lx-ol"><div class="lx-olh"><b>GES syllabus</b><span class="lx-yr">${[1,2,3].map(y=>`<button class="${shsYear()===y?'on':''}" data-shsyr="${y}">SHS ${y}</button>`).join('')}</span></div>${sylTopics(x).map((tp,k)=>`<button data-lsub="${esc(x)}" data-lq="${esc(tp)} lesson" data-ll="${esc(tp)}" data-lauto="1"><i>${k+1}</i><span>${esc(tp)}</span>${lxi('start')}</button>`).join('')}</div><small class="lx-olm">More lessons</small>`:''):outline(x)?`<div class="lx-ol"><div class="lx-olh"><b>Your course outline</b><button class="lnk" data-olopen="${esc(x)}">Edit</button></div>${outline(x).t.map((tp,k)=>`<button data-lsub="${esc(x)}" data-lq="${esc(tp)} lecture" data-ll="${esc(tp)}" data-lauto="1"><i>${k+1}</i><span>${esc(tp)}</span>${lxi('start')}</button>`).join('')}</div><small class="lx-olm">More lessons</small>`:`<button class="lx-oladd" data-olopen="${esc(x)}"><span>${ic('doc',20)}</span><span><b>Add your course outline</b><small>Lessons will follow only what your lecturer teaches</small></span></button>`}<div class="lx-mi">${TYPES.map(([k2,l,q])=>`<button data-lsub="${esc(x)}" data-lq="${q}" data-ll="${l}"><span style="color:${c[1]};background:${c[0]}">${lxi(k2)}</span>${l}</button>`).join('')}</div>
+   <div class="lx-more"><div class="lx-in">${isSHS()?(sylTopics(x)?`<div class="lx-ol"><div class="lx-olh"><b>GES syllabus</b><span class="lx-yr">${[1,2,3].map(y=>`<button class="${shsYear()===y?'on':''}" data-shsyr="${y}">SHS ${y}</button>`).join('')}</span></div>${sylTopics(x).map((tp,k)=>`<button data-lsub="${esc(x)}" data-lq="${esc(tp)} lesson" data-ll="${esc(tp)}" data-lauto="1"><i>${k+1}</i><span>${esc(tp)}</span>${lxi('start')}</button>`).join('')}</div><small class="lx-olm">More lessons</small>`:''):outline(x)?`<div class="lx-ol"><div class="lx-olh"><b>Your course outline</b><button class="lnk" data-olopen="${esc(x)}">Edit</button></div>${outline(x).t.map((tp,k)=>`<button data-lsub="${esc(x)}" data-lq="${esc(tp)} lecture" data-ll="${esc(tp)}" data-lauto="1"><i>${k+1}</i><span>${esc(tp)}</span>${lxi('start')}</button>`).join('')}</div><small class="lx-olm">More lessons</small>`:`<button class="lx-oladd" data-olopen="${esc(x)}"><span>${ic('doc',20)}</span><span><b>Add your course outline</b><small>Lessons will follow only what your lecturer teaches</small></span></button>`}<div class="lx-mi">${TYPES.map(([k2,l,q,dsc])=>`<button data-lsub="${esc(x)}" data-lq="${q}" data-ll="${l}"><span class="lxi">${lxi(k2)}</span><span class="lxt"><b>${l}</b><small>${dsc}</small></span></button>`).join('')}</div>
    <button class="lx-qz" data-mquiz="${esc(x)}">Quiz me on ${esc(short(x))} ›</button></div></div></div>`}).join('')}</div>`:''}
  <p class="lx-note">Lessons play right here in StudyFlow, from Ghanaian and African teachers first. Your mastery grows with every focus session and quiz.</p></div>`}
 // Learn: open one course at a time (no re-render, so it glides), search on Enter, carousel dots follow the swipe.
@@ -4510,7 +4545,8 @@ function donxyScreen(){
    <button class="dxib" data-act="chatnew" aria-label="New conversation">${dxi('edit',19)}</button></div>`;
   const modes=`<div class="dxmodes" role="toolbar" aria-label="Answer style">${DX_MODES.map(([k,l,ic])=>`<button class="dxmode ${st.dmode===k?'on':''}" data-dmode="${k}" aria-pressed="${st.dmode===k}">${dxi(ic,15)}${l}</button>`).join('')}</div>`;
   if(!st.chat.length){
-    const cards=[['explain','Explain a topic','Clear, step by step','explain','#7C5CFF'],['maths','Solve a problem','Maths with every step','maths','#2FA7E0'],['doc','Write a document','CV, letter, essay, notes','doc','#E64FB0'],['img','Make a picture','Diagrams and images','image','#FF9B57']];
+    const cl=D.mode==='clay';// Clay 3D (Steel Glass): Explain in steel blue, Write in warm amber, to match the palette
+    const cards=[['explain','Explain a topic','Clear, step by step','explain',cl?'#3B67A6':'#7C5CFF'],['maths','Solve a problem','Maths with every step','maths','#2FA7E0'],['doc','Write a document','CV, letter, essay, notes','doc',cl?'#D9A22E':'#E64FB0'],['img','Make a picture','Diagrams and images','image','#FF9B57']];
     const fn=esc((D.name||'there').split(' ')[0]);
     return head+`<div class="dxz"><div class="dxz-av">${DONXY()}</div><small>${dxGreet()}, ${fn}</small><h1>What are we learning today?</h1></div>
      ${D.dxStyle?`<div class="dxh-row"><div>${DX_MOODS.map(([e,l])=>`<button data-ask="${esc(DX_MOOD_SAY[l])}">${l}</button>`).join('')}</div></div>`
@@ -5935,9 +5971,12 @@ function notesBanner(){if(!aiOK()||NREC.rec)return '';
 // Home: a small dark "Notes" pill beside Ask Donxy. A red dot pulses while recording, a NEW dot shows until first opened.
 function notesPill(){if(!canUse())return '';if(!aiOK())return `<button class="npill" data-act="notesopen" aria-label="My notes"><span class="npo"><i></i></span><span>Notes</span></button>`;const r=!!NREC.rec,busy=D.notes.some(x=>x.status==='making');
   return `<button class="npill ${r?'rec':''}" data-act="${r?'nrec2':'notesopen'}" aria-label="${r?'Recording, open':'Notes: record a lesson'}"><span class="npo"><i></i><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><b>${r?nClock(nElapsed()):'Notes'}</b>${!D.notesSeen&&!r?'<em>NEW</em>':busy?'<em class="b"></em>':''}</button>`}
-function notesLearnCard(){if(!canUse())return '';if(!aiOK())return `<div class="lxnotes in"><span class="nbo big"><i></i><span style="font-size:26px"></span></span><div class="lxn-t"><small>Notes</small><b>Write your class notes.<br>Keep them neat.</b><span>Headings, key points, to-dos and reminders, all saved on your phone.</span><div class="lxn-b"><button class="lxn-go" data-act="nwrite">Write</button><button class="lxn-my" data-act="notesopen">My notes${D.notes.length?` · ${D.notes.length}`:''}</button></div></div></div>`;const n=D.notes.length,w=D.notes.filter(x=>x.status==='making'||x.status==='waiting').length;
-  return `<div class="lxnotes in"><span class="nbo big"><i></i><span>${DONXY()}</span></span><div class="lxn-t"><small>Notes</small><b>Record a lesson.<br>Donxy writes the notes.</b><span>Key points, assignments and exam hints from your class, study or church.</span>
-   <div class="lxn-b"><button class="lxn-go" data-act="nrec2">● Record</button><button class="lxn-my" data-act="notesopen">My notes${n?` · ${n}`:''}${w?'':''}</button></div></div></div>`}
+// Learn: a slim one-row Notes card (icon, title and line, Record, My notes). Compact so Learn doesn't feel crowded.
+function notesLearnCard(){if(!canUse())return '';const n=D.notes.length,ai=aiOK(),r=!!NREC.rec;
+  const mic='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+  const pen='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4.1L15.8 5.1a2 2 0 0 1 2.9 0l.2.2a2 2 0 0 1 0 2.9L8.6 18.5z"/><path d="M13.8 7.1l3.1 3.1"/></svg>';
+  return `<div class="lxn2 in"><span class="lxn2-ic">${ai?mic:pen}</span><div class="lxn2-t"><b>${ai?'Record a lesson':'Class notes'}</b><small>${ai?'Donxy writes the notes':'Write them, keep them neat'}${n?` · ${n} saved`:''}</small></div>
+   <button class="lxn2-go ${r?'rec':''}" data-act="${ai?'nrec2':'nwrite'}">${ai?`<i></i>${r?'Recording':'Record'}`:'Write'}</button><button class="lxn2-my" data-act="notesopen" aria-label="My notes">${ic('doc',18)}</button></div>`}
 const nWhen=x=>{const d=new Date(x.at);return `${DAYL[dIdx(d)]} ${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})} · ${t12(d.getHours()*60+d.getMinutes())}`};
 const nTitle=x=>x.kind==='church'?(x.course||'Church service'):(x.course||NK[x.kind][1]+' notes');
 const nDur=s=>s>=3600?Math.floor(s/3600)+' h '+Math.round(s%3600/60)+' min':Math.max(1,Math.round(s/60))+' min';
