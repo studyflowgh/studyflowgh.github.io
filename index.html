@@ -3367,6 +3367,14 @@ label.shh{display:block}
 .tour .tdots{display:none}
 .screen.dk .tour .tback{border-color:rgba(255,255,255,.14);color:#EAF0F8}
 
+/* Presets: a 2×2 grid, picture beside the name (same as Android) so long names like "Afternoons" fit */
+.hrs-pre{grid-template-columns:repeat(2,1fr)!important;gap:10px!important}
+.hrs-pre button{flex-direction:row!important;align-items:center!important;gap:11px!important;padding:11px 12px!important;min-width:0}
+.hrs-pre .hp-ic{margin:0!important;flex:none;width:36px;height:36px;border-radius:12px}
+.hrs-pre .hp-ic svg{width:20px;height:20px}
+.hp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hp-t b{font-size:14.5px!important;white-space:nowrap}
+
 
 /* ===================== Clay 3D · Steel Glass (calm, light) =====================
    Soft blue-grey page, white frosted panels, steel-blue actions, one navy card (Up next),
@@ -4920,7 +4928,7 @@ function hoursEditor(){const H=hoursDays(),ch=D.faith==='christian',mu=D.faith==
   const W=hweek(H);
   return `<div class="hwk"><div class="hwk-hd"><div><small>Your study week</small><b class="hwk-tot">${W.tot}</b><span class="hwk-sub">${W.sub}</span></div><span class="hwk-ic">${HSKY.sun}</span></div>
   <div class="hwk-ch"><div class="hwk-ax" aria-hidden="true"><i>${HSKY.rise}</i><i>${HSKY.moon}</i></div>${DAYS.map((n,d)=>{const h=H[d];return `<button class="hwc ${h?'':'off'} ${d>4?'we':''}" data-hjump="${d}" aria-label="${DAYL[d]}: ${h?t12(h[0])+' to '+t12(h[1]):'free day'}"><span class="hwc-t"><i class="hwc-b" style="${hcol(h)}"></i></span><small>${n.slice(0,2)}</small></button>`}).join('')}</div></div>
-  <div class="hrs-pre">${HPRE.map(([l,v],i)=>`<button class="${i===cur?'on':''}" data-hpre="${v.join('-')}"><span class="hp-ic">${HSKY[HPIC[i]]}</span><b>${l}</b><small>${hrange(v[0],v[1])}</small></button>`).join('')}</div>
+  <div class="hrs-pre">${HPRE.map(([l,v],i)=>`<button class="${i===cur?'on':''}" data-hpre="${v.join('-')}"><span class="hp-ic">${HSKY[HPIC[i]]}</span><span class="hp-t"><b>${l}</b><small>${hrange(v[0],v[1])}</small></span></button>`).join('')}</div>
   <p class="hrs-hint">A preset fills Monday to Friday. Tap any day to change its times, or switch it off.</p>
   <div class="hrs hx">
   ${DAYS.map((n,d)=>{const h=H[d],on=!!h,v=h||(d<5?[16*60+30,21*60]:[10*60,17*60]);
