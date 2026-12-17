@@ -4963,7 +4963,7 @@ function hoursEditor(){const H=hoursDays(),ch=D.faith==='christian',mu=D.faith==
 const sessSeg=()=>`<div class="seg3">${[25,45,60].map(m=>`<button class="${D.sessLen===m?'on':''}" data-len="${m}"><b>${m}</b> min</button>`).join('')}</div><p class="hrs-hint">${'Each study session, followed by a short quiz.'}</p>`;
 function readHours(){if(!$('#h0a'))return;replan();const days=[0,1,2,3,4,5,6].map(d=>{if(!$('#h'+d+'on').checked)return null;const a=toM($('#h'+d+'a').value),b=toM($('#h'+d+'b').value);return b-a>=30?[a,b]:null});
   D.hours.days=days;const w=days.slice(0,5).find(Boolean),e=days[5]||days[6];if(w)D.hours.wd=w.slice();if(e)D.hours.we=e.slice()}
-const HOWTO_VID=`<div class="hvid"><video src="media/setup-guide.mp4?v=2" poster="media/setup-guide.jpg?v=2" controls playsinline preload="none"></video></div>`;
+const HOWTO_VID=`<div class="hvid"><video src="media/setup-guide.mp4?v=3" poster="media/setup-guide.jpg?v=3" controls playsinline preload="none"></video></div>`;
 function iosStart(){
  if(st.iosDone)return `<div class="ios1 in" style="text-align:center;padding-top:60px"><img src="apple-touch-icon.png" alt="" style="width:92px;height:92px;border-radius:22px;box-shadow:0 20px 40px -18px rgba(34,64,106,.5)">
   <h1 style="margin-top:22px">Now open StudyFlow from your Home Screen</h1><p class="mute">Find the new StudyFlow icon and tap it. Set up there, and you can close this Safari tab.</p>
