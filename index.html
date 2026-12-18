@@ -3586,6 +3586,54 @@ label.shh{display:block}
 #screen[data-skin=glass]:not([data-style]).dk .lxn2-go{background:linear-gradient(135deg,#12A07E,#2A7BD0)!important;color:#fff!important}
 /* Quiz me: the question-mark icon stays white on its tile (the card's "all text dark" rule was reaching inside the icon) */
 #screen:not([data-style]) .qzcard.qzcard .qzcard-ic svg,#screen:not([data-style]) .qzcard.qzcard .qzcard-ic svg *{color:#fff!important}
+
+/* Donxy stands on his own everywhere: no circle, tile or box behind him (chat header and messages, the chat welcome,
+   quiz screens, Notes). A soft shadow under him keeps him lifted off the page. */
+.dxav,.dxav.lg,.screen.dk .dxav,.dxhero-av,.screen.dk .dxhero-av,.dxw-av,.dxz-av,.qzgen-orb,.nbo{background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.dxz-av::after,.dxz-av::before,.nbo>i,.nring2{display:none!important}
+.dxav .dxm,.dxhero-av .dxm,.dxw-av .dxm,.dxz-av .dxm,.nbo>span{width:100%!important;height:100%!important}
+.dxav .dxm,.dxz-av .dxm,.qzgen-orb .dxm,.dxhero-av .dxm,.dxw-av .dxm,.nbo .dxm{filter:drop-shadow(0 4px 6px rgba(40,20,110,.18))}
+.dxz-av{width:92px!important;height:92px!important}
+.qzgen-orb .dxm{width:92%;height:92%}
+.nface{background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.nface .nfx{width:100%!important;height:100%!important}
+
+/* The logo page follows the chosen style. Clay 3D and Liquid Glass get their colours from the colour swap; the other
+   styles (Vivid, Classic Blue, Playful Pop, Neon Night) use their own background and accent here. */
+.screen[data-style] .splash.v4{background:var(--bg)}
+.screen[data-style]:not(.dk):not([data-style=neon]) .v4 .s4bg{background:radial-gradient(120% 70% at 50% 40%,#fff 0%,var(--bg) 72%)}
+.screen[data-style].dk .v4 .s4bg{background:var(--bg)}
+.screen[data-style] .splash.v5 .s5logo svg{fill:var(--violet)}
+.screen[data-style] .splash.v5 .s5wm .st{color:var(--violet)}
+.screen[data-style] .splash.v5 .s5d{stroke:var(--violet);opacity:.4}
+.screen[data-style=pop] .splash.v5 .s5logo svg,.screen[data-style=pop] .splash.v5 .s5wm .st{fill:#111;color:#111}
+/* Neon Night is always dark: a deep night sky, a glowing cyan logo, white greeting, night snow */
+.screen[data-style=neon] .splash.v4{background:#090B18}
+.screen[data-style=neon] .v4 .s4bg{background:radial-gradient(120% 70% at 50% 40%,#1D1950 0%,#10123A 50%,#090B18 100%)}
+.screen[data-style=neon] .splash.v5 .s5logo svg{fill:#22D3EE;filter:drop-shadow(0 0 14px rgba(34,211,238,.55))}
+.screen[data-style=neon] .splash.v5 .s5wm .st{color:#22D3EE;text-shadow:0 0 18px rgba(34,211,238,.5)}
+.screen[data-style=neon] .splash.v5 .s5wm .fl{text-shadow:0 0 18px rgba(240,122,30,.45)}
+.screen[data-style=neon] .splash.v5 .s5d{stroke:#A855F7;opacity:.45}
+.screen[data-style=neon] .splash .s5hi{color:#fff}
+.screen[data-style=neon] .splash .s5fx .fflake{stroke:#fff;opacity:.5}
+.screen[data-style=neon] .splash .s5s1{fill:#2B2F63}.screen[data-style=neon] .splash .s5s2{fill:#C9D3EA}
+
+/* Neon Night: the Course slides card is a dark glass card like the others (its gradient border showed through) */
+.screen[data-style=neon] .slidesc{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 14px 30px -18px rgba(168,85,247,.5)!important}
+.screen[data-style=neon] .slidesc .slic{background:rgba(34,211,238,.14)!important;color:#22D3EE!important}
+/* Quiz: the right and wrong answers sit on light green and pink, so their words are always dark and crisp */
+.qzo button.ok,.qzo button.no,.qzo button.ok *,.qzo button.no *{text-shadow:none!important}
+.qzo button.ok em{color:#0F5A3D!important}.qzo button.no em{color:#7E1A2E!important}
+.qzex,.qzex *{text-shadow:none!important}
+/* Notes: the Record card uses StudyFlow's own colours (the Up next card's), not near-black */
+.nch.rec{background:linear-gradient(150deg,#3F628F 0%,#2B4C76 55%,#22406A 100%)!important;box-shadow:0 18px 32px -20px rgba(34,64,106,.75)!important}
+.nch.rec small{color:#CFDBEC!important}
+.screen[data-skin=glass]:not([data-style]) .nch.rec{background:radial-gradient(100% 60% at 20% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(140deg,#0D7C61,#1B5FA8)!important;box-shadow:0 18px 32px -20px rgba(13,90,80,.7)!important}
+.screen[data-skin=glass]:not([data-style]) .nch.rec small{color:#D6F0EA!important}
+.screen[data-style=vivid] .nch.rec{background:linear-gradient(120deg,#6D5BFF,#B14CFF)!important}
+.screen[data-style=blue] .nch.rec{background:linear-gradient(135deg,#1D4ED8,#3B82F6)!important}
+.screen[data-style=pop] .nch.rec{background:#4D7CFE!important;border:2.5px solid #111!important;box-shadow:3px 3px 0 #111!important}
+.screen[data-style=neon] .nch.rec{background:linear-gradient(140deg,#2A1F6E,#14123A)!important;border:1px solid rgba(34,211,238,.35)!important;box-shadow:0 0 22px rgba(168,85,247,.35)!important}
 </style>
 </head>
 <body>
