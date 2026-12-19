@@ -1,0 +1,25 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,service_workers='block');pg=await ctx.new_page()
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.goto('http://localhost:8765/?dbg=1');await pg.wait_for_timeout(1500)
+    await pg.evaluate("""()=>{const D=getD();Object.assign(D,{name:'Donxy',adult:true,level:'uni',setupDone:true,introSeen:true,tourDone:true,howtoSeen:true,mode:'clay',dm:1,xp:20,subs:['C++','Calculus'],hours:{wd:[990,1260],we:[600,840]},avatar:{k:'a',v:2}});save();location.reload()}""")
+    await pg.wait_for_timeout(3500)
+    await pg.evaluate("()=>{closeSheet&&closeSheet();go('me')}");await pg.wait_for_timeout(900)
+    await pg.screenshot(path='tests/shots/p1.png')
+    await pg.click('.pfedit');await pg.wait_for_timeout(800);await pg.screenshot(path='tests/shots/p2.png')
+    await pg.fill('#pfname','Ama 😊');await pg.wait_for_timeout(200)
+    await pg.click('[data-avset="a9"]');await pg.wait_for_timeout(600)
+    print('after pick, name box:',await pg.input_value('#pfname'))
+    await pg.click('[data-act=pfdone]');await pg.wait_for_timeout(800)
+    print('saved:',await pg.evaluate("()=>[getD().name,JSON.stringify(getD().avatar),document.getElementById('sheet').classList.contains('show')]"))
+    await pg.screenshot(path='tests/shots/p3.png')
+    await pg.click('.pfedit');await pg.wait_for_timeout(600);await pg.click('.avrm');await pg.wait_for_timeout(500)
+    await pg.click('[data-act=shback]');await pg.wait_for_timeout(600)
+    print('removed:',await pg.evaluate("()=>[getD().avatar,document.getElementById('sheet').classList.contains('show')]"))
+    await pg.evaluate("()=>meSheet('look')");await pg.wait_for_timeout(700);await pg.screenshot(path='tests/shots/p4.png')
+    await pg.goto('http://localhost:8765/privacy.html');await pg.wait_for_timeout(600);await pg.evaluate("()=>scrollTo(0,600)");await pg.wait_for_timeout(300);await pg.screenshot(path='tests/shots/p5.png')
+    print(errs);await b.close()
+asyncio.run(main())

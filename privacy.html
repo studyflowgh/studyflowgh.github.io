@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StudyFlow Privacy Policy</title>
 <meta name="description" content="How StudyFlow and its AI assistant Donxy handle your information.">
@@ -33,10 +34,10 @@
 </style>
 </head>
 <body>
-<nav class="topbar"><div><a class="back" href="./" onclick="if(history.length>1){history.back();return false}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to StudyFlow</a></div></nav>
+<nav class="topbar"><div><a class="back" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to StudyFlow</a></div></nav>
 <main>
 <header><img src="icon-192.png" alt="StudyFlow logo"><h1>StudyFlow Privacy Policy</h1></header>
-<p class="date">Last updated: 15 December 2026 (ads added; course outlines, recordings, cookies and data deletion) · Applies to the StudyFlow Android app and the StudyFlow web app (studyflowgh.github.io)</p>
+<p class="date">Last updated: 19 December 2026 (error reports, abuse protection, earlier backup versions, where information is processed) · Applies to the StudyFlow Android app and the StudyFlow web app (studyflowgh.github.io)</p>
 
 <div class="sum">
 <b>In short</b>
@@ -47,7 +48,7 @@
   <li>StudyFlow is free and shows <b>one small ad banner</b> on Home, Plan and Learn, from Google (AdMob on Android, AdSense on the web). Students under 18 and SHS students only see <b>family-safe, non-personalised</b> ads. We never sell your information, and your notes, chats and study data are never shared with advertisers.</li>
   <li>StudyFlow is for university students and Senior High School students. Donxy, the AI tutor, is only for students aged 18 and over.</li>
   <li>You can erase your chats, Donxy's memory and your backup at any time, or delete everything with <b>Me › Your data and privacy › Delete all my data</b> (<a href="#delete">how deletion works</a>).</li>
-  <li>No analytics tools and no marketing emails.</li>
+  <li>No analytics tools and no marketing emails. Anonymous error reports (never what you write) help us fix problems.</li>
 </ul>
 </div>
 
@@ -83,13 +84,14 @@
 <tr><td>Words from a question when Donxy suggests further reading</td><td>Wikipedia and OpenAlex, through StudyFlow's backup server</td><td>To find articles and papers to read. No name or account is sent.</td></tr>
 <tr><td>Your Google name and email address (Android, only if you sign in)</td><td>Google Firebase Authentication</td><td>To sign you in. Signing in is optional.</td></tr>
 <tr><td>Your backup: plan, timetable, tasks, progress, settings, Donxy's memory and recent chats (without photos or files)</td><td>Google Cloud Firestore, stored under your account's ID</td><td>So you can restore everything on a new phone. Only your signed-in account can read it. Made automatically while you are signed in.</td></tr>
-<tr><td>A reported answer: the answer, your question and the reason you chose</td><td>Google Cloud Firestore (no name or account attached)</td><td>To review and improve Donxy's answers, as Google Play requires.</td></tr>
+<tr><td>A reported answer: the answer, your question and the reason you chose</td><td>Google Cloud Firestore (no name or account attached). So that only the real app can send reports, Android signs the phone in anonymously with a random ID (no name or email); the ID is not saved with the report.</td><td>To review and improve Donxy's answers, as Google Play requires.</td></tr>
+<tr><td>When something goes wrong: the type of error, a short technical message (with any quoted text and links removed), the app version and the screen. On Android, a crash report: phone model, Android version and the part of the code that failed. Never your name, notes, chats, timetable or questions.</td><td>StudyFlow's own server on Cloudflare (web and Android) and Google Firebase Crashlytics (Android)</td><td>To find and fix problems quickly. Kept for up to 90 days.</td></tr>
 <tr><td>Picture search words (for example "African bush elephant")</td><td>Wikipedia, Wikidata, Wikimedia Commons, NASA, and StudyFlow's photo service (run on Cloudflare), which asks Unsplash, Pexels and Brave Search's image search</td><td>To find pictures you asked for. Only the search words are sent, not your question or name. Pictures from websites belong to their owners and are shown with a link to where they came from.</td></tr>
 <tr><td>Video lesson search words (a course or syllabus topic), and the video you play</td><td>YouTube (Google), played in YouTube's privacy-enhanced mode (youtube-nocookie.com); StudyFlow's shared lesson list and the SHS syllabus file on GitHub</td><td>To find and play lessons inside StudyFlow. YouTube's own terms and privacy policy apply to the videos.</td></tr>
 <tr><td>For the ad banner: your device's advertising ID (Android), IP address and the approximate location it shows, device and app information, and whether you see or tap an ad. On the web, Google's ad cookies.</td><td>Google (AdMob on Android, AdSense on the web)</td><td>To show the ad banner that keeps StudyFlow free, count views and stop ad fraud. For adults, Google may personalise ads; you can turn this off in your phone's settings (Android: Settings › Google › Ads › Delete or reset advertising ID / opt out) or in Google's consent message where one is shown. Students under 18 and SHS students get non-personalised, family-safe ads only. Nothing you write in StudyFlow (notes, chats, timetable, questions) is sent to advertisers. See <a href="https://policies.google.com/technologies/ads">how Google uses information in ads</a>.</td></tr>
-<tr><td>App and device checks</td><td>Google Play Integrity (Android) and reCAPTCHA (web), through Firebase App Check</td><td>To make sure requests to Donxy come from the real StudyFlow app and stop abuse.</td></tr>
+<tr><td>App and device checks</td><td>Google Play Integrity on Android, through Firebase App Check. On the web, Google reCAPTCHA may be used through Firebase App Check for the same purpose.</td><td>To make sure requests to Donxy come from the real StudyFlow app and stop abuse.</td></tr>
 </table>
-<p class="note">Like any website or online service, these providers also see technical information such as your IP address when your phone connects to them. The web app also loads its font from Google Fonts and its PDF maker from cdnjs (Cloudflare). On Android, reading text from a photo you choose is done on your phone by Google ML Kit, which may send Google basic, anonymous information about how the feature performs. Each provider handles that information under its own privacy policy, for example <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>.</p>
+<p class="note">Like any website or online service, these providers also see technical information such as your IP address when your phone connects to them. The web app also loads its font from Google Fonts; its PDF maker is kept on StudyFlow's own website. On Android, reading text from a photo you choose is done on your phone by Google ML Kit, which may send Google basic, anonymous information about how the feature performs. Each provider handles that information under its own privacy policy, for example <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>.</p>
 
 <h2>5. What we never do</h2>
 <ul>
@@ -108,7 +110,7 @@
 <ul>
   <li><b>Ads:</b> the ad banner comes from Google. On the web, Google AdSense uses cookies, and on Android, AdMob uses your device's advertising ID, to show and count ads and, for adults, to personalise them. Under-18s and SHS students get non-personalised ads.</li>
   <li>StudyFlow itself uses no analytics or tracking cookies.</li>
-  <li>Firebase App Check uses Google reCAPTCHA on the web to stop abuse of Donxy. reCAPTCHA may set a security cookie; it is strictly necessary for that protection.</li>
+  <li>Where Firebase App Check uses Google reCAPTCHA on the web to stop abuse of Donxy, reCAPTCHA may set a security cookie; it is strictly necessary for that protection.</li>
   <li>Videos play through YouTube's privacy-enhanced mode, which does not store YouTube cookies before you play a video.</li>
 </ul>
 <p>Where the law asks for consent to ad cookies or personalised ads (for example in the European Economic Area and the UK), Google's consent message is shown first, and you can change your choice later. You can clear stored data at any time in your browser settings, or with <b>Delete all my data</b>. You can also reset or delete your advertising ID in your phone's settings.</p>
@@ -116,7 +118,8 @@
 <h2>7. How long information is kept</h2>
 <ul>
   <li><b>On your phone:</b> until you delete it in the app, clear the app's data, or uninstall.</li>
-  <li><b>Your backup:</b> until you delete it (Me › Your data and privacy) or ask us to. Each new backup replaces the previous one.</li>
+  <li><b>Your backup:</b> until you delete it (Me › Your data and privacy) or ask us to. Each new backup replaces the previous one. If you choose to replace a backup with another phone's data, up to 3 earlier versions are kept so a mistake can be undone; they are deleted with your backup.</li>
+  <li><b>Error reports:</b> kept for up to 90 days, then deleted.</li>
   <li><b>Reported answers:</b> kept for up to 12 months, then deleted.</li>
   <li><b>What Google keeps</b> from Donxy questions is set by Google's terms for the Gemini API.</li>
 </ul>
@@ -130,15 +133,19 @@
 </ul>
 
 <h2 id="delete">9. Deleting your data</h2>
-<p><b>In the app:</b> open <b>Me › Your data and privacy › Delete all my data</b>. This removes everything StudyFlow keeps on that phone (subjects, timetable, notes and recordings, chats, Donxy's memory, slides, outlines and progress). On Android, if you signed in with Google, it also deletes your cloud backup and your StudyFlow sign-in record. It can't be undone.</p>
+<p><b>In the app:</b> open <b>Me › Your data and privacy › Delete all my data</b>. This removes everything StudyFlow keeps on that phone (subjects, timetable, notes and recordings, chats, Donxy's memory, slides, outlines and progress). On Android, if you signed in with Google, it also deletes your cloud backup (with its earlier versions) and your StudyFlow sign-in record. This needs an internet connection and may ask you to confirm your Google account. If any step can't finish, nothing is removed from the phone and the app tells you what to do. It can't be undone.</p>
 <p><b>Without the app:</b> if you no longer have the app or phone, message us on <a href="https://wa.me/233537436423">WhatsApp</a> with the words "Delete my StudyFlow data" and the Google account you signed in with. We will delete your cloud backup and sign-in record within 30 days and confirm when it's done. Information kept only on a phone can only be removed on that phone (uninstalling the app removes it).</p>
 <p>Reported answers carry no name or account, so they can't be linked back to you; they are deleted after 12 months. What AI providers keep from questions you sent is set by their own terms.</p>
 
-<h2>10. Security</h2>
-<p>Information sent from StudyFlow travels over encrypted connections (HTTPS). Backups are protected by Firebase security rules so that only your signed-in account can read or change them. Picture service keys are kept on the server, never in the app. No system is perfectly secure, so please don't put sensitive personal details into chats.</p>
+<h2>10. Where your information is processed</h2>
+<p>The services in section 4 (Google, Cloudflare and the backup AI services) run on servers outside Ghana, mainly in the United States and Europe. Information sent to them travels encrypted and is handled under their own privacy terms. Information that stays on your phone never leaves it.</p>
 
-<h2>11. Changes to this policy</h2>
+<h2>11. Security</h2>
+<p>Information sent from StudyFlow travels over encrypted connections (HTTPS). Backups are protected by Firebase security rules so that only your signed-in account can read or change them. AI and picture service keys are kept on StudyFlow's servers, never in the app, and those servers only answer the real StudyFlow app and website. The web app blocks any code that isn't its own (a Content Security Policy). No system is perfectly secure, so please don't put sensitive personal details into chats.</p>
+
+<h2>12. Changes to this policy</h2>
 <p>If we change how StudyFlow handles information, we will update this page and its date, and tell you in the app when the change is important.</p>
 </main>
+<script src="legal.js"></script>
 </body>
 </html>

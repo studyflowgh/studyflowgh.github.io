@@ -1,0 +1,28 @@
+import asyncio
+from playwright.async_api import async_playwright
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,service_workers='block');pg=await ctx.new_page()
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    await pg.goto('http://localhost:8765/?dbg=1');await pg.wait_for_timeout(1200)
+    await pg.evaluate("()=>{localStorage.clear();sessionStorage.clear()}");await pg.reload();await pg.wait_for_timeout(4200)
+    st=lambda: pg.evaluate("()=>[st.stage,st.ob,st.sstep,getD().level,getD().adult,st.prog,!!st.progPick]")
+    print('start',await st())
+    if (await st())[0]=='iosstart': await pg.evaluate("()=>{st.stage='intro';render()}")
+    await pg.evaluate("()=>{st.obPause=1;st.ob=1;render()}");await pg.wait_for_timeout(700);await pg.screenshot(path='tests/shots/o1.png')
+    await pg.click('[data-act=obback]');await pg.wait_for_timeout(400);print('after obback',await st())
+    await pg.click('[data-act=skip]');await pg.wait_for_timeout(500);print('name',await st())
+    await pg.click('[data-act=nameback]');await pg.wait_for_timeout(500);print('nameback',await st())
+    await pg.evaluate("()=>{st.stage='name';render()}");await pg.wait_for_timeout(300)
+    await pg.fill('#nm','Donxy');await pg.click('[data-act=name]');await pg.wait_for_timeout(700);print('level',await st())
+    await pg.screenshot(path='tests/shots/o2.png')
+    await pg.click('[data-act=lvlback]');await pg.wait_for_timeout(500);print('lvlback',await st(),await pg.input_value('#nm'))
+    await pg.click('[data-act=name]');await pg.wait_for_timeout(600)
+    await pg.click('[data-act=lvlshs]');await pg.wait_for_timeout(700);print('shs',await st());await pg.screenshot(path='tests/shots/o3.png')
+    await pg.click('.prow[data-prog]');await pg.wait_for_timeout(800);print('picked',await st())
+    await pg.click('[data-act=sback0]');await pg.wait_for_timeout(600);print('back to list',await st())
+    await pg.click('[data-act=sback0]');await pg.wait_for_timeout(600);print('back to level',await st())
+    await pg.click('[data-act=lvluni]');await pg.wait_for_timeout(600);print('uni',await st())
+    await pg.click('[data-act=ageback]');await pg.wait_for_timeout(600);print('ageback',await st())
+    print(errs);await b.close()
+asyncio.run(main())

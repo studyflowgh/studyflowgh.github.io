@@ -43,7 +43,8 @@ async function search(q) {
 }
 
 async function main() {
-  if (!KEY && !MOCK) { console.log('YT_SERVER_KEY is not set: nothing to do.'); return; }
+  // A missing key is an error, not a quiet success: the run turns red and GitHub emails the owner.
+  if (!KEY && !MOCK) { console.error('YT_SERVER_KEY is not set. Add it in GitHub: Settings › Secrets and variables › Actions › New repository secret.'); process.exit(1); }
   const { queries, courses } = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/courses.json'), 'utf8'));
   fs.mkdirSync(OUT, { recursive: true });
   const all = courses.flatMap(c => queries.map(q => `${c} ${q}`));
