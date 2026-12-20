@@ -3878,12 +3878,12 @@ label.shh{display:block}
 
 /* Home card corner drawing: the holiday mark, or the everyday atom / sparkles / compass rose (a little larger, slowly
    turning or twinkling). Pop's card is yellow, so the line is dark there. */
-.next .fmark.day{width:128px;height:128px;right:-20px;bottom:-34px;stroke-width:1.25;opacity:.17}
-.next .fmark.atom,.next .fmark.rose{animation:fmspin 120s linear infinite}
-.next .fmark.sparkles{animation:fmtw 4.5s ease-in-out infinite}
+:is(.next,.lx-sl) .fmark.day{width:128px;height:128px;right:-20px;bottom:-34px;stroke-width:1.25;opacity:.17}
+:is(.next,.lx-sl) :is(.fmark.atom,.fmark.rose){animation:fmspin 120s linear infinite}
+:is(.next,.lx-sl) .fmark.sparkles{animation:fmtw 4.5s ease-in-out infinite}
 @keyframes fmspin{to{transform:rotate(360deg)}}
 @keyframes fmtw{0%,100%{opacity:.13;transform:scale(1)}50%{opacity:.21;transform:scale(1.04)}}
-@media (prefers-reduced-motion:reduce){.next .fmark.day{animation:none}}
+@media (prefers-reduced-motion:reduce){:is(.next,.lx-sl) .fmark.day{animation:none}}
 .screen[data-style=pop] .next .fmark{stroke:#111;opacity:.16}
 </style>
 </head>
@@ -3899,6 +3899,6 @@ label.shh{display:block}
   <div class="confetti" id="confetti"></div>
   <div class="splash" id="splash"></div>
 </div>
-<script src="app.js?v=v180"></script>
+<script src="app.js?v=v181"></script>
 </body>
 </html>
