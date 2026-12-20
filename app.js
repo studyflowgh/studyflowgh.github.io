@@ -496,10 +496,10 @@ function home(){if(st.nv)return notesScreen();if(st.sv)return slidesScreen();
   <div class="hact"><button class="hfocus" data-act="quickfocus" aria-label="Start a focus session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.2 1.6M9.5 2.5h5"/></svg>Focus</button><button class="hplus" data-act="quickadd" aria-label="Add something">${ic('plus',20)}</button><button class="avr" data-tab="me" aria-label="You">${avHtml()}</button></div></div>
  ${installBanner()}${notesBanner()}
  <div class="askrow in"><button class="ask glass" data-tab="donxy"><span class="dxa" style="width:38px;height:38px">${DONXY()}</span>Ask Donxy anything…</button>${notesPill()}</div>${dxBanner('home')}
- ${nx?`<div class="next glass in">${festMark()}<div class="mute" style="font-weight:700">Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="mute">${t12(nx.s)} to ${t12(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
+ ${nx?`<div class="next glass in">${festMark()||dayMark('book')}<div class="mute" style="font-weight:700">Up next · Study session</div><div class="big" style="margin:8px 0 4px;word-break:normal;overflow-wrap:normal;hyphens:manual;${nx.sub.length>24?'font-size:26px;line-height:1.1':nx.sub.length>14?'font-size:34px;line-height:1.05':''}">${esc(nx.sub)}</div><div class="mute">${t12(nx.s)} to ${t12(nx.s+nx.m)}</div>${upNextNotes(nx.sub)}
   <div class="cd"><svg viewBox="0 0 78 78"><circle cx="39" cy="39" r="34" stroke="rgba(255,255,255,.25)" stroke-width="6" fill="none"/><circle cx="39" cy="39" r="34" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*.3}"/></svg><b>${nx.m}<small>min</small></b></div>
   <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-focus="${esc(nx.sub)}|${nx.s}|${nx.m}">${ic('play',16)} Start focus</button></div></div>`
- :`<div class="next glass in">${festMark()}<div class="mute" style="font-weight:700">${D.subs.length?'All done for today':'Let\'s get you set up'}</div><div class="big" style="margin:8px 0 4px;font-size:30px">${D.subs.length?'Nice work':'Add subjects'}</div><div class="mute">${D.subs.length?'Fancy a short extra session? Pick any subject.':'Add your subjects in Me to get a study plan.'}</div>
+ :`<div class="next glass in">${festMark()||dayMark(D.subs.length?'trophy':'pencil')}<div class="mute" style="font-weight:700">${D.subs.length?'All done for today':'Let\'s get you set up'}</div><div class="big" style="margin:8px 0 4px;font-size:30px">${D.subs.length?'Nice work':'Add subjects'}</div><div class="mute">${D.subs.length?'Fancy a short extra session? Pick any subject.':'Add your subjects in Me to get a study plan.'}</div>
   <div class="row" style="margin-top:16px;gap:8px"><button class="pill" data-act="${D.subs.length?'quickfocus':'editsubs'}">${ic(D.subs.length?'play':'plus',16)} ${D.subs.length?'Quick focus':'Add subjects'}</button></div></div>`}
  ${D.subs.length?`<button class="qzcard in" data-act="qzpick"><span class="qzcard-ic">${ic('quiz',20)}</span><span class="qzcard-t"><b>Quiz me</b><small>Multiple choice or written · works offline</small></span><span class="qzcard-go">Start</span></button>`:''}
  ${slidesCard()}
@@ -829,7 +829,7 @@ const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
 const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
-const APP_VER='v178';
+const APP_VER='v179';
 /* Anonymous error reports to StudyFlow's server (error type, a short message with quoted text and links removed, app
    version and tab; never what the student wrote), at most 5 a session, so problems are seen without waiting for complaints. */
 const ERR={n:0,seen:new Set()};
@@ -3978,6 +3978,13 @@ function festStrip(){const f=FEST,S=f&&FSTYLE[f.k];if(!S)return '';
         :`<path d="${p}" fill="${r==='main'?c:r==='cap'?cap:r==='core'?'#E8B23A':'#fff'}"${r==='hi'?' opacity=".6"':''}${r==='main'&&CH.some(q=>q[0]==='glow')?` class="fmn" style="animation-delay:-${dl}s"`:''}/>`).join('')+'</g>'}}
   return `<div class="fstrip" aria-hidden="true"><svg viewBox="0 0 ${W} 32" preserveAspectRatio="xMidYMin slice"><defs>${defs}</defs><path d="${d}" fill="none" stroke="${wire}" stroke-width="1.1" stroke-linecap="round"/>${g}</svg></div>`}
 // The line drawing in the corner of the Up next card.
+// Everyday line drawings for the Home card's empty corner (the holiday mark takes their place on festive days):
+// an open book when a session is next, a trophy when the day is done, a pencil while setting up. Same 64 x 64 line style.
+const DMARK={
+  book:'M32 19C25 13 15 11 6 13V49C15 47 25 49 32 55C39 49 49 47 58 49V13C49 11 39 13 32 19ZM32 19V55M12 22C17 21.5 22 22.5 26 25M12 30C17 29.5 22 30.5 26 33M12 38C17 37.5 22 38.5 26 41M38 25C42 22.5 47 21.5 52 22M38 33C42 30.5 47 29.5 52 30M38 41C42 38.5 47 37.5 52 38',
+  trophy:'M20 10H44V26C44 32.6 38.6 38 32 38C25.4 38 20 32.6 20 26ZM20 14H12C12 21.5 15 25.5 20.5 26.5M44 14H52C52 21.5 49 25.5 43.5 26.5M32 38V46M26 54C26 49.5 28.5 46 32 46C35.5 46 38 49.5 38 54M22 54H42M32 17L33.8 21.2L38 21.6L34.8 24.4L35.8 28.6L32 26.4L28.2 28.6L29.2 24.4L26 21.6L30.2 21.2Z',
+  pencil:'M44 8L56 20L22 54L8 56L10 42ZM38 14L50 26M10 42L22 54M12.5 49.5L14.5 51.5'};
+function dayMark(k){return DMARK[k]?`<svg class="fmark day" viewBox="0 0 64 64" aria-hidden="true"><path d="${DMARK[k]}"/></svg>`:''}
 function festMark(soft){const f=FEST,S=f&&FSTYLE[f.k];return S?`<svg class="fmark${soft?' soft':''}" viewBox="0 0 64 64" aria-hidden="true"><path d="${FMARK[S.mark]}"/></svg>`:''}
 
 /* =====================================================================
