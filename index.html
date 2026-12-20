@@ -3754,6 +3754,127 @@ label.shh{display:block}
 /* Donxy: the greeting in plain ink, not a gradient */
 #screen[data-style=pop] .view h1{background:none!important;-webkit-text-fill-color:currentColor!important;color:var(--ink)!important}
 #screen.dk[data-style=pop] .dkbg .drim{stroke:var(--pop-ln)!important}
+
+/* ===== Welcome (first screen after the intro) =====
+   A headline, a study-desk scene with three live StudyFlow cards, and one button on a curved sheet.
+   Everything takes its colours from the chosen style, so it matches all six looks in light and dark. */
+.wl{position:fixed!important;inset:0;z-index:5;display:flex;flex-direction:column;overflow:hidden;color:var(--ink);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--violet) 7%,var(--bg)) 0%,color-mix(in srgb,var(--violet) 14%,var(--bg)) 100%)}
+.wl-head{padding:calc(env(safe-area-inset-top) + 18px) 26px 0;position:relative;z-index:2}
+.wl-logo{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:var(--surf);
+  box-shadow:0 10px 24px -12px rgba(30,30,80,.35),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+.wl-logo .oblogo{width:38px;height:29px}
+.wl h1{font-size:clamp(30px,8.6vw,36px);line-height:1.08;letter-spacing:-.8px;font-weight:800;margin:20px 0 12px}
+.wl h1 em{font-style:normal;color:var(--violet)}
+.wl-head p{margin:0;max-width:34ch;font-size:14.5px;line-height:1.5;color:var(--mute);font-weight:500}
+.wl-art{position:relative;flex:1;min-height:210px;margin-top:6px}
+.wl-svg{position:absolute;inset:0;width:100%;height:100%}
+.wl-sheet{position:relative;z-index:3;margin-top:-34px;padding:30px 24px calc(env(safe-area-inset-bottom) + 22px);text-align:center;background:var(--bg)}
+.wl-sheet::before{content:"";position:absolute;left:-30%;right:-30%;top:-30px;height:70px;border-radius:50% 50% 0 0/100% 100% 0 0;background:var(--bg);z-index:-1}
+.wl-go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:99px;background:var(--ink);color:var(--onink);
+  font:inherit;font-size:16px;font-weight:800;letter-spacing:.1px;box-shadow:0 14px 28px -14px color-mix(in srgb,var(--ink) 70%,transparent);transition:transform .15s}
+.wl-go:active{transform:scale(.97)}
+.wl-sheet p{margin:16px 0 0;font-size:13.5px;color:var(--mute);font-weight:600}
+.wl-link{border:0;background:none;padding:4px 2px;font:inherit;font-weight:800;color:var(--violet)}
+.wl-go:focus-visible,.wl-link:focus-visible{outline:3px solid color-mix(in srgb,var(--violet) 55%,transparent);outline-offset:3px}
+
+/* The scene. Day in light mode, night in dark mode. */
+.wl-frame{fill:#E7D3B4}.wl-sky{fill:url(#wlsky)}.wl-bar{fill:none;stroke:#E7D3B4;stroke-width:5}
+.wl-hill{fill:#CFE4D4}.wl-hill2{fill:#B5D6BF}.wl-night{display:none}.wl-skycut{fill:#2C3A6B}
+.wl-pot{fill:#D98A5F}.wl-leaf path{fill:#4E9F6B}.wl-leaf path.d{fill:#2F7D51}
+.wl-desk{fill:#E2C196}.wl-desk2{fill:#CFA676}
+.wl-lid{fill:#2B3142}.wl-scr{fill:#F5F7FC}.wl-base{fill:#C7CCD8}
+.wl-a{fill:var(--violet)}.wl-b{fill:color-mix(in srgb,var(--violet) 40%,#fff)}.wl-c{fill:#5CC9A0}
+.wl-mug{fill:#3E4C7C}.wl-mugh{fill:none;stroke:#3E4C7C;stroke-width:5}.wl-steam{fill:none;stroke:var(--ink);stroke-opacity:.18;stroke-width:2.2;stroke-linecap:round}
+.wl-top{fill:#26304F}.wl-arm{fill:none;stroke:#26304F;stroke-width:15;stroke-linecap:round}
+.wl-skin{fill:#8A5636}.wl-hair{fill:#1E1714}
+.wl-chair{fill:color-mix(in srgb,var(--violet) 62%,#2A3050)}.wl-chair2{fill:#fff;opacity:.16}
+.screen.dk .wl-sky,.screen[data-style=neon] .wl-sky{fill:url(#wlskyn)}
+.screen.dk .wl-day,.screen[data-style=neon] .wl-day{display:none}.screen.dk .wl-night,.screen[data-style=neon] .wl-night{display:inline}
+.screen.dk .wl-hill,.screen[data-style=neon] .wl-hill{fill:#24315A}.screen.dk .wl-hill2,.screen[data-style=neon] .wl-hill2{fill:#1B2749}
+.screen.dk .wl-frame,.screen[data-style=neon] .wl-frame{fill:#7A6450}.screen.dk .wl-bar,.screen[data-style=neon] .wl-bar{stroke:#7A6450}
+.screen.dk .wl-desk,.screen[data-style=neon] .wl-desk{fill:#8C6A4A}.screen.dk .wl-desk2,.screen[data-style=neon] .wl-desk2{fill:#6E5239}
+.screen.dk .wl-scr,.screen[data-style=neon] .wl-scr{fill:#1C2233}.screen.dk .wl-base,.screen[data-style=neon] .wl-base{fill:#596075}
+.screen.dk .wl-leaf path,.screen[data-style=neon] .wl-leaf path{fill:#3D8558}.screen.dk .wl-leaf path.d,.screen[data-style=neon] .wl-leaf path.d{fill:#276845}
+.screen.dk .wl-top,.screen[data-style=neon] .wl-top{fill:#3A4670}.screen.dk .wl-arm,.screen[data-style=neon] .wl-arm{stroke:#3A4670}
+.screen.dk .wl,.screen[data-style=neon] .wl{background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--violet) 16%,var(--bg)))}
+
+/* Floating StudyFlow cards */
+.wl-card{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:14px;background:var(--surf);color:var(--ink);
+  box-shadow:0 14px 26px -14px rgba(25,25,70,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent);animation:wlfloat 6s ease-in-out infinite}
+.wl-card small{display:block;font-size:10px;font-weight:700;color:var(--mute);line-height:1.2}
+.wl-card b{display:block;font-size:13px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.wl-c1{left:5%;top:4%}
+.wl-c1 svg{width:30px;height:30px;transform:rotate(-90deg)}
+.wl-c1 .t{fill:none;stroke:color-mix(in srgb,var(--violet) 18%,transparent);stroke-width:4.5}
+.wl-c1 .p{fill:none;stroke:var(--violet);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:88;stroke-dashoffset:22}
+.wl-c2{left:36%;top:15%;animation-delay:-2s}
+.wl-c2 i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2FB17E;color:#fff}
+.wl-c3{right:4%;top:22%;flex-direction:column;align-items:flex-start;gap:4px;animation-delay:-4s}
+.wl-bars{display:flex;align-items:flex-end;gap:3px;height:30px}
+.wl-bars i{width:7px;border-radius:3px;background:color-mix(in srgb,var(--violet) 35%,transparent)}
+.wl-bars i:last-child,.wl-bars i:nth-last-child(2){background:var(--violet)}
+.wl-c3 b{color:#2FB17E;font-size:12px}
+@keyframes wlfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.wl-card{animation:none}}
+@media (max-height:700px){.wl h1{font-size:28px;margin-top:14px}.wl-head p{font-size:13.5px}.wl-logo{width:50px;height:50px;border-radius:15px}.wl-c2{top:8%}}
+
+/* Style touches */
+.screen[data-skin=glass] .wl-card,.screen[data-skin=glass] .wl-logo{background:rgba(255,255,255,.62);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4)}
+.screen.dk[data-skin=glass] .wl-card,.screen.dk[data-skin=glass] .wl-logo{background:rgba(30,36,56,.62)}
+.screen[data-style=pop] :is(.wl-card,.wl-logo){border-radius:14px;box-shadow:3px 3px 0 var(--pop-sh,#111);outline:1.5px solid var(--pop-ln,#111);outline-offset:-1.5px}
+.screen[data-style=pop] .wl-go{box-shadow:3px 3px 0 #FF6FB5;outline:1.5px solid var(--pop-ln,#111);outline-offset:-1.5px}
+.screen[data-style=pop] .wl h1 em{color:var(--pop-blue,#3D6DF2)}
+.screen[data-style=neon] .wl-card,.screen[data-style=neon] .wl-logo{background:rgba(18,20,42,.82);box-shadow:0 0 0 1px rgba(34,211,238,.25),0 12px 30px -12px rgba(34,211,238,.35)}
+.screen[data-style=neon] .wl h1 em{color:#22D3EE;text-shadow:0 0 18px rgba(34,211,238,.45)}
+.screen[data-style=neon] .wl-go{background:linear-gradient(90deg,#22D3EE,#A855F7);color:#090B18;box-shadow:0 10px 30px -10px rgba(34,211,238,.6)}
+.wl-sh{fill:none;stroke:#fff;stroke-opacity:.14;stroke-width:3;stroke-linecap:round}
+.screen[data-style=pop]:not(.dk) .wl{background:linear-gradient(180deg,#FFF8E1,#FFF0C4)}
+
+/* ===== Me: profile header =====
+   A deep panel in the style's own colour, the picture, name and level, and three stats on an inset strip. */
+.mehero{--mh:linear-gradient(155deg,#2F5282 0%,#1F3A60 55%,#162B48 100%);--mhs:rgba(22,43,72,.55);
+  position:relative;overflow:hidden;isolation:isolate;margin-top:6px;padding:22px 18px 16px;border-radius:28px;color:#fff;background:var(--mh);
+  box-shadow:0 22px 40px -24px var(--mhs)}
+.mehero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(90% 70% at 100% 0%,rgba(255,255,255,.14),transparent 60%),radial-gradient(70% 60% at 0% 100%,rgba(255,255,255,.06),transparent 70%)}
+.mehero .fmark.soft{position:absolute;right:-22px;top:-22px;width:130px;height:130px;fill:none;stroke:#fff;stroke-width:1.3;opacity:.1;z-index:-1}
+.mehero .avedit{position:relative;display:block;border:0;background:none;padding:0;margin:0 0 12px}
+.mehero .avedit .av{width:76px;height:76px;font-size:30px;margin:0!important;box-shadow:0 0 0 3px rgba(255,255,255,.92),0 10px 24px -8px rgba(0,0,0,.45)!important}
+.mehero .avedit i{position:absolute;left:56px;bottom:-2px;right:auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1F2A44;box-shadow:0 4px 10px -3px rgba(0,0,0,.4)}
+.mehero h1{margin:0;font-size:26px;line-height:1.15;letter-spacing:-.4px;color:#fff;font-weight:800;overflow-wrap:anywhere}
+.mehero p{margin:4px 0 0;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.74)}
+.mh-edit{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;
+  background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .15s}
+.mh-edit:active{transform:scale(.92)}
+.mh-stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;padding:12px 4px;border-radius:18px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.mh-stats div{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.mh-stats div+div{border-left:1px solid rgba(255,255,255,.14)}
+.mh-stats b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+.mh-stats span{font-size:11.5px;font-weight:600;color:rgba(255,255,255,.72)}
+.mehero h1,.mehero p{text-shadow:none!important;-webkit-text-fill-color:currentColor}
+.mehero h1{color:#fff!important}.mehero p{color:rgba(255,255,255,.76)!important}
+.mehero :is(.avedit,.mh-edit):focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* each style's own header colour */
+.screen.dk .mehero{--mh:linear-gradient(155deg,#2B4A74 0%,#1C3253 60%,#14243D 100%);--mhs:rgba(0,0,0,.6);box-shadow:0 22px 40px -24px var(--mhs),inset 0 0 0 1px rgba(255,255,255,.07)}
+.screen[data-skin=glass] .mehero{--mh:linear-gradient(155deg,rgba(17,92,78,.94) 0%,rgba(18,70,92,.94) 100%);--mhs:rgba(14,60,70,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.screen[data-style=vivid] .mehero{--mh:linear-gradient(150deg,#5B3BEA 0%,#7B4DFF 50%,#C04FD8 100%);--mhs:rgba(91,59,234,.55)}
+.screen[data-style=blue] .mehero{--mh:linear-gradient(155deg,#1F47B8 0%,#1E3A8A 55%,#172554 100%);--mhs:rgba(30,58,138,.55)}
+.screen[data-style=pop] .mehero{--mh:#3D6DF2;--mhs:transparent;box-shadow:3px 3px 0 var(--pop-sh,#111);outline:1.5px solid var(--pop-ln,#111);outline-offset:-1.5px;border-radius:22px}
+.screen[data-style=pop] .mehero::after{display:none}
+.screen[data-style=pop] .mh-stats{background:rgba(0,0,0,.14);box-shadow:none;border-radius:14px}
+.screen[data-style=pop] .mehero .avedit .av{box-shadow:0 0 0 3px #fff!important;outline:1.5px solid #111;outline-offset:2px}
+.screen[data-style=neon] .mehero{--mh:linear-gradient(155deg,#1B1748 0%,#101A3A 55%,#0D2232 100%);--mhs:rgba(34,211,238,.35);box-shadow:0 0 0 1px rgba(34,211,238,.28),0 20px 44px -22px rgba(34,211,238,.45)}
+.screen[data-style=neon] .mehero h1{text-shadow:0 0 22px rgba(168,85,247,.5)!important}
+
+/* ===== Me: list rows ===== */
+.meset.me2 button{gap:14px;min-height:56px}
+.meset.me2 .mi{width:24px!important;height:24px!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;opacity:.82}
+.meset.me2 .mi svg{width:21px;height:21px}
+.meset.me2 .ml{font-weight:650;font-size:15px}
+.meset.me2 .vc{background:none!important;padding:0!important;color:var(--mute)!important;font-weight:600;font-size:13.5px}
+.meset.me2 .chev{color:var(--mute);opacity:.7;font-size:20px;line-height:1}
+.screen[data-style=neon] .meset.me2 .mi{color:#7DE6F5!important;opacity:1}
 </style>
 </head>
 <body>
@@ -3768,6 +3889,6 @@ label.shh{display:block}
   <div class="confetti" id="confetti"></div>
   <div class="splash" id="splash"></div>
 </div>
-<script src="app.js?v=v177"></script>
+<script src="app.js?v=v178"></script>
 </body>
 </html>

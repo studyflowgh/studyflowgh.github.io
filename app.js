@@ -1,7 +1,7 @@
 {
 /* Test hooks (getD, render…) are exposed only on a local test server with ?dbg=1, never on the live site. */
 var DBG=location.search.includes('dbg=1')&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-const P={trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.4"/><path d="M12 17.2h.01"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',clip:'<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l8-8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',home:'<path d="M4 10.5L12 4l8 6.5V20H4z"/>',me:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/>',spark:'<path d="M6 6h11a3.5 3.5 0 0 1 3.5 3.5v5A3.5 3.5 0 0 1 17 18h-5l-4.5 3v-3H6a3.5 3.5 0 0 1-3.5-3.5v-5A3.5 3.5 0 0 1 6 6z"/><circle cx="9" cy="11.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="11.5" r="1.2" fill="currentColor"/><path d="M9.5 14.5c1.3 1 2.7 1 4 0"/>',
+const P={arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',shield:'<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',msg:'<path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/>',compass:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>',refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 3.9 2.6c-.8.4-1.2 1-1.2 1.9v.4"/><path d="M12 17.2h.01"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',clip:'<path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l8-8"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',close:'<path d="M6 6l12 12M18 6L6 18"/>',home:'<path d="M4 10.5L12 4l8 6.5V20H4z"/>',me:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6"/>',video:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor"/>',spark:'<path d="M6 6h11a3.5 3.5 0 0 1 3.5 3.5v5A3.5 3.5 0 0 1 17 18h-5l-4.5 3v-3H6a3.5 3.5 0 0 1-3.5-3.5v-5A3.5 3.5 0 0 1 6 6z"/><circle cx="9" cy="11.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="11.5" r="1.2" fill="currentColor"/><path d="M9.5 14.5c1.3 1 2.7 1 4 0"/>',
 plan:'<rect x="4" y="5" width="16" height="15" rx="4"/><path d="M4 10h16M9 3v4M15 3v4"/><circle cx="9" cy="14.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="14.5" r="1.3" fill="currentColor" stroke="none"/>',
 play:'<path d="M8 5.5v13l10.5-6.5z"/>',
 learn:'<path d="M3 6.5C6 5 9 5 12 7c3-2 6-2 9-.5V19c-3-1.5-6-1.5-9 .5-3-2-6-2-9-.5z"/><path d="M12 7v12.5"/>',
@@ -89,7 +89,7 @@ try{navigator.storage?.persist?.()}catch(e){}
 
 /* ---------- screen state (not saved) ---------- */
 if(D.adult===true&&!D.level)D.level='uni';
-const st={stage:D.setupDone?'app':(D.name?'setup':(D.introSeen?'name':'intro')),ob:0,obDir:'fr',dmode:null,chat:[],typing:false,tab:'home',sstep:0,day:dIdx(new Date()),ptab:'time',
+const st={stage:D.setupDone?'app':(D.name?'setup':(D.introSeen?'welcome':'intro')),ob:0,obDir:'fr',dmode:null,chat:[],typing:false,tab:'home',sstep:0,day:dIdx(new Date()),ptab:'time',
   scat:'shs',prog:null,ttDays:[0],focus:null,learnF:'All'};
 // iPhone in Safari, not set up yet: show the 2-minute setup video first (setup should happen in the Home Screen app,
 // because iPhone keeps Safari's data and the Home Screen app's data apart).
@@ -298,14 +298,38 @@ function intro(){const i=st.ob,[t,p,pic]=OB[i],C=2*Math.PI*25,last=i===OB.length
 /* =====================================================================
    WELCOME, NAME, SETUP
    ===================================================================== */
-function welcome(){
- return `<div style="padding-top:10px">${obLogo('welcome')}
- <h1 class="in" style="font-size:34px;line-height:1.1;margin-top:18px">Your study week,<br>planned for you</h1>
- <p class="mute in">StudyFlow builds a study timetable around your lectures, keeps you focused, and helps you grow, one day at a time.</p>
- ${[['plan','Smart study plan','Study sessions fitted into your free time, weaker subjects first.'],['donxy','Donxy, your tutor','Step-by-step answers, notes from your slides and real pictures.'],['play','Focus and alarms','Calm focus sessions, and reminders that ring like an alarm.'],['chart','See your progress','Mastery dots, streaks and levels for every course.'],['book','Quiet time','An optional daily Bible verse at the time you choose.']]
-  .map(([i,h,b],k)=>`<div class="card in row" style="gap:14px;margin-top:10px;padding:14px 16px;animation-delay:${.1+k*.08}s"><span class="tile" style="background:${CLC('#EFEAFF')};color:${CLC('#5B3BDB')}">${ic(i,20)}</span><div><b style="font-size:15px">${h}</b><div class="mute" style="font-size:13px">${b}</div></div></div>`).join('')}
- <p class="mute" style="font-size:12px;text-align:center;margin:18px 0 10px">Free for university and Senior High School students.</p>
- <button class="pill full" data-act="welcome">Get started</button></div>`}
+// Welcome: one headline, a study-desk scene with live StudyFlow cards, and one clear button. Follows the chosen style.
+const WL_ART=`<svg class="wl-svg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+ <linearGradient id="wlsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD9FF"/><stop offset="1" stop-color="#F3F8FF"/></linearGradient>
+ <linearGradient id="wlskyn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121A3A"/><stop offset="1" stop-color="#2C3A6B"/></linearGradient></defs>
+ <rect class="wl-desk" x="-40" y="240" width="440" height="13" rx="3"/><rect class="wl-desk2" x="-40" y="251" width="440" height="60"/>
+ <g transform="translate(21.6 36) scale(.88)"><rect class="wl-frame" x="226" y="16" width="120" height="172" rx="10"/><rect class="wl-sky" x="234" y="24" width="104" height="156" rx="6"/>
+ <g class="wl-day"><circle cx="306" cy="58" r="15" fill="#FFE6A3"/><circle cx="306" cy="58" r="24" fill="#FFE6A3" opacity=".25"/></g>
+ <g class="wl-night" fill="#F5F1DC"><circle cx="306" cy="56" r="10"/><circle cx="312" cy="52" r="9" class="wl-skycut"/><circle cx="252" cy="44" r="1.4"/><circle cx="270" cy="70" r="1.1"/><circle cx="326" cy="92" r="1.3"/><circle cx="246" cy="98" r="1"/></g>
+ <path class="wl-hill" d="M234 152Q258 132 284 146T338 138V180H234Z"/><path class="wl-hill2" d="M234 166Q266 152 300 164T338 160V180H234Z"/>
+ <path class="wl-bar" d="M286 24V180M234 102H338"/><rect class="wl-frame" x="220" y="184" width="132" height="8" rx="3"/>
+ <path class="wl-pot" d="M22 200H66L61 236H27Z"/><g class="wl-leaf"><path d="M44 202C30 182 16 172 8 150C26 156 40 172 44 202Z"/><path d="M44 202C42 176 46 150 58 128C64 152 56 178 44 202Z"/><path d="M44 202C54 184 70 176 86 172C80 190 64 200 44 202Z"/><path class="d" d="M44 202C34 190 30 176 30 160C40 170 44 186 44 202Z"/><path class="d" d="M44 202C52 188 58 174 70 162C68 178 58 194 44 202Z"/></g>
+ <rect class="wl-lid" x="160" y="148" width="106" height="76" rx="7"/><rect class="wl-scr" x="166" y="154" width="94" height="64" rx="3"/>
+ <rect class="wl-a" x="172" y="160" width="26" height="4" rx="2"/><rect class="wl-a" x="172" y="170" width="54" height="9" rx="3"/><rect class="wl-b" x="172" y="183" width="74" height="9" rx="3"/><rect class="wl-c" x="172" y="196" width="40" height="9" rx="3"/><circle class="wl-c" cx="248" cy="162" r="3"/>
+ <path class="wl-base" d="M152 224H274L280 232Q280 235 276 235H150Q146 235 146 232Z"/>
+ <path class="wl-steam" d="M298 196q-4-6 0-12t0-12M308 198q-4-6 0-12t0-12"/><rect class="wl-mug" x="290" y="204" width="26" height="31" rx="6"/><path class="wl-mugh" d="M316 212q10 0 10 8t-10 8"/>
+ <path class="wl-top" d="M84 300C82 236 86 204 104 192Q122 184 140 192C158 204 162 236 162 300Z"/>
+ <path class="wl-arm" d="M150 206Q168 214 186 226"/><circle class="wl-skin" cx="189" cy="228" r="6.5"/>
+ <rect class="wl-skin" x="114" y="170" width="16" height="18" rx="6"/><ellipse class="wl-skin" cx="145" cy="152" rx="5" ry="7"/>
+ <g class="wl-hair"><circle cx="122" cy="148" r="25"/><circle cx="104" cy="134" r="9"/><circle cx="116" cy="124" r="10"/><circle cx="131" cy="125" r="10"/><circle cx="142" cy="135" r="8"/><circle cx="100" cy="149" r="8"/><circle cx="106" cy="162" r="8"/></g>
+ <path class="wl-sh" d="M98 196Q122 188 146 196"/>
+ <rect class="wl-chair" x="70" y="226" width="104" height="90" rx="20"/><rect class="wl-chair2" x="80" y="234" width="84" height="6" rx="3"/></g>
+</svg>`;
+function welcome(){const tk=D.tasks?.find(t=>!t.done)?.title||'Lab report';
+ return `<div class="wl"><div class="wl-head"><span class="wl-logo">${obLogo('welcome')}</span>
+ <h1 class="in">Your study week,<br><em>planned</em> around<br>your classes</h1>
+ <p class="in">Study sessions fitted into your free time, a tutor for every question, and your progress in one place. Free for university and Senior High School students.</p></div>
+ <div class="wl-art" role="img" aria-label="A student studying at a desk, with StudyFlow's focus timer, a finished task and course progress floating beside the laptop">${WL_ART}
+  <div class="wl-card wl-c1" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" class="t"/><circle cx="18" cy="18" r="14" class="p"/></svg><span><small>Focus</small><b>24:59</b></span></div>
+  <div class="wl-card wl-c2" aria-hidden="true"><i>${ic('check',14,3)}</i><span><b>${esc(tk.length>16?tk.slice(0,15)+'…':tk)}</b><small>Done</small></span></div>
+  <div class="wl-card wl-c3" aria-hidden="true"><small>Mastery</small><span class="wl-bars"><i style="height:38%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:68%"></i><i style="height:74%"></i><i style="height:92%"></i></span><b>+12%</b></div></div>
+ <div class="wl-sheet"><button class="wl-go" data-act="welcome">Get started ${ic('arrow',18,2.4)}</button>
+  <p>Already use StudyFlow? <button class="wl-link" data-act="restore">Restore your backup</button></p></div></div>`}
 function ageScreen(){
  if(!D.level)return `<div style="padding-top:8px">${obHead('lvlback','lvl')}<h1 class="in">Where do you study${D.name?', '+esc(D.name):''}?</h1><p class="mute in">StudyFlow sets itself up for your school.</p>
   <button class="card in lvl" data-act="lvluni"><span class="lvi">${ic('grad',20)}</span><span><b>University or college</b><small>Lectures, semesters and Donxy, your AI tutor (18 and over)</small></span></button>
@@ -805,7 +829,7 @@ const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
 const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
-const APP_VER='v177';
+const APP_VER='v178';
 /* Anonymous error reports to StudyFlow's server (error type, a short message with quoted text and links removed, app
    version and tab; never what the student wrote), at most 5 a session, so problems are seen without waiting for complaints. */
 const ERR={n:0,seen:new Set()};
@@ -1426,15 +1450,18 @@ function avPhoto(f){if(!f||!/^image\//.test(f.type)){toast('Please choose a phot
  const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const n=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;
   c.getContext('2d').drawImage(im,(im.width-n)/2,(im.height-n)/2,n,n,0,0,256,256);URL.revokeObjectURL(url);
   D.avatar={k:'p',v:c.toDataURL('image/jpeg',.85)};save();render();toast('Picture updated')};im.onerror=()=>{URL.revokeObjectURL(url);toast("That photo couldn't be opened. Try another.")};im.src=url}
-// Me lists: plain rows (label, value, chevron), no icons.
-function meList(h,rows){return `<h2>${h}</h2><div class="set in meset">${rows.filter(Boolean).map(([a,l,v])=>`<button ${a}><span class="ml">${l}</span><span class="v">${v!==undefined&&v!==''?`<span class="vc">${v}</span>`:''}<span class="chev">›</span></span></button>`).join('')}</div>`}
-function me(){const stk=streak(),mins=Object.keys(D.done).length*D.sessLen;
- return `<div class="card in meprof">${festMark(1)}<button class="avedit" data-mes="av"><span aria-hidden="true">${avHtml()}</span><i aria-hidden="true">✎</i><span class="sr">Change your picture</span></button><h1>${esc(D.name||'You')}</h1><div class="mute" style="font-weight:700;font-size:13px">Level ${level()} · ${D.xp} XP</div><button class="pill soft pfedit" data-mes="av">${ic('pen',15)} Edit profile</button>
-  <div class="mestats">${[['',stk,'day streak'],['',Object.keys(D.done).length,'sessions'],['',D.tasks.filter(t=>t.done).length,'tasks done']].map(([e,v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></div>
+// Me lists: a line icon, the label, a quiet value and a chevron, grouped on one card per section.
+function meList(h,rows){return `<h2>${h}</h2><div class="set in meset me2">${rows.filter(Boolean).map(([a,l,v,i])=>`<button ${a}>${i?`<span class="mi" aria-hidden="true">${ic(i,20,1.9)}</span>`:''}<span class="ml">${l}</span><span class="v">${v!==undefined&&v!==''?`<span class="vc">${v}</span>`:''}<span class="chev" aria-hidden="true">›</span></span></button>`).join('')}</div>`}
+function me(){const stk=streak(),ses=Object.keys(D.done).length,done=D.tasks.filter(t=>t.done).length,nc=D.classes.length;
+ return `<section class="mehero in" aria-label="Your profile">${festMark(1)}
+  <button class="mh-edit" data-mes="look" aria-label="Appearance">${ic('gear',19,1.9)}</button>
+  <button class="avedit pfedit" data-mes="av"><span aria-hidden="true">${avHtml()}</span><i aria-hidden="true">${ic('pen',12,2.6)}</i><span class="sr">Change your picture</span></button>
+  <h1>${esc(D.name||'You')}</h1><p>${isSHS()?'Senior High School':'University'} · Level ${level()} · ${D.xp} XP</p>
+  <div class="mh-stats">${[[stk,'Day streak'],[ses,ses===1?'Session':'Sessions'],[done,'Tasks done']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div></section>
  ${masteryCard()}
- ${meList('Your study',[['data-act="notesopen"','My notes'],aiOK()&&['data-act="slopen2"','My slides &amp; summaries',D.decks.length||''],['data-act="editsubs"',isSHS()?'Subjects':'Courses',D.subs.length],['data-act="addcls2"','School timetable',D.classes.length+' classes'],['data-act="hours"','Study hours',t12(D.hours.wd[0])+'–'+t12(D.hours.wd[1])],(D.classes.length||D.subs.length)&&['data-act="newsem"','Start a new '+termW()]])}
- ${meList('Settings',[['data-mes="rem"','Reminders and alarms'],['data-mes="look"','Appearance',STYLES.find(x=>x[0]===D.mode)?.[1]||''],['data-act="qtopen"','Faith &amp; quiet time',!qtOn()?'None':D.qt.on?(isMus()?'Qur\'an':'Bible')+' · '+t12s(D.qt.time):(isMus()?'Qur\'an':'Bible')],aiOK()&&['data-mes="dxm"','Donxy',dxSty()?dxSty()[2]:''],['data-act="lvlchange"','School level',isSHS()?'Senior High':'University'],['data-mes="data"','Your data and privacy']])}
- ${meList('Help',[(IOS||!navigator.userAgent.includes('Android'))&&['data-act="howto"','Watch the setup video'],['data-act="tour"','Replay the app tour'],['data-mes="dev"','Contact the developer']])}
+ ${meList('Your study',[['data-act="notesopen"','My notes','','doc'],aiOK()&&['data-act="slopen2"','My slides &amp; summaries',D.decks.length||'','layers'],['data-act="editsubs"',isSHS()?'Subjects':'Courses',D.subs.length,'book'],['data-act="addcls2"','School timetable',nc+(nc===1?' class':' classes'),'cal'],['data-act="hours"','Study hours',t12(D.hours.wd[0])+'–'+t12(D.hours.wd[1]),'clock'],(nc||D.subs.length)&&['data-act="newsem"','Start a new '+termW(),'','refresh']])}
+ ${meList('Settings',[['data-mes="rem"','Reminders and alarms','','bell'],['data-mes="look"','Appearance',STYLES.find(x=>x[0]===D.mode)?.[1]||'','palette'],['data-act="qtopen"','Faith &amp; quiet time',!qtOn()?'None':D.qt.on?(isMus()?'Qur\'an':'Bible')+' · '+t12s(D.qt.time):(isMus()?'Qur\'an':'Bible'),'heart'],aiOK()&&['data-mes="dxm"','Donxy',dxSty()?dxSty()[2]:'','spark'],['data-act="lvlchange"','School level',isSHS()?'Senior High':'University','grad'],['data-mes="data"','Your data and privacy','','shield']])}
+ ${meList('Help',[(IOS||!navigator.userAgent.includes('Android'))&&['data-act="howto"','Watch the setup video','','video'],['data-act="tour"','Replay the app tour','','compass'],['data-mes="dev"','Contact the developer','','msg']])}
  <p class="mute" style="text-align:center;font-size:11px;margin-top:18px">StudyFlow web app · free · made by Donxy Tech, Ghana<br><a href="terms.html" target="_blank" rel="noopener" style="color:inherit">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy</a></p>`}
 const MESHEET={rem:()=>`<b class="shtt">Reminders and alarms</b><div class="card in" style="padding:14px 16px"><div class="mute" style="font-size:13px">Your phone's Calendar does the reminding, with sound even when the phone is locked: classes 10 minutes before and again at the start, study sessions 5 minutes before and at the start, and quiet time${D.nudges!==false?', plus a short encouraging message each morning and evening for the next 3 weeks':''}. Add them again if your plan changes.</div>
    <div class="set" style="margin-top:10px"><button data-act="nudgetog"><span class="ml">Encouraging messages</span><span class="v"><span class="vc">${D.nudges!==false?'On':'Off'}</span><span class="chev">›</span></span></button></div>
@@ -1615,7 +1642,7 @@ async function exportIcs(){const n=(D.rems||[]).filter(r=>!r.done&&r.date>=today
 function backup(){const blob=new Blob([JSON.stringify(D)],{type:'application/json'}),f=new File([blob],'StudyFlow-backup-'+todayStr()+'.json',{type:'application/json'});
  if(navigator.canShare?.({files:[f]}))navigator.share({files:[f],title:'StudyFlow backup'}).catch(()=>{});
  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;a.click()}}
-function restore(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!d.v)throw 0;D=Object.assign(FRESH(),d);if(!Array.isArray(D.chats))D.chats=[];CHS.sig=null;mastFix();save();applyLook();render();notify('Backup restored','Welcome back, '+(D.name||'')+'!')}catch(e){notify('That file didn\'t work','Choose a StudyFlow backup file.')}};i.click()}
+function restore(){const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=async()=>{try{const d=JSON.parse(await i.files[0].text());if(!d.v)throw 0;D=Object.assign(FRESH(),d);if(!Array.isArray(D.chats))D.chats=[];CHS.sig=null;mastFix();save();if(st.stage!=='app')st.stage=D.setupDone?'app':(D.name?'setup':'name');applyLook();render();notify('Backup restored','Welcome back, '+(D.name||'')+'!')}catch(e){notify('That file didn\'t work','Choose a StudyFlow backup file.')}};i.click()}
 
 /* =====================================================================
    COURSE SLIDES: students upload lecture slides, Donxy reads them and writes
@@ -4017,7 +4044,7 @@ function render(){try{festRefresh()}catch(e){}try{setTimeout(clockGate,0)}catch(
  if(showCi)$('#dq').placeholder=st.dmode?{explain:'Explain',quiz:'Quiz me',cards:'Flashcards',sum:'Summarise',doc:'Document',img:'Image'}[st.dmode]+(st.dmode==='doc'?': what should I write?':st.dmode==='img'?': what should I draw?':': which topic?'):'Ask Donxy anything…';
  // Setup pages: the intro's floating doodles behind, and each page's parts glide in like the intro.
  if(st.stage==='setup'){const k=st.sstep+'|'+(st.prog||'')+(st.progPick?1:0);h=`<div class="sfx" aria-hidden="true">${OBDOOD.map(([n,x,y,z],i)=>`<svg class="od ${n}" viewBox="0 0 64 64" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;--d:${7+(i*5)%6}s;--dl:${-(i*1.3)%6}s;--r:${i%2?-1:1}">${DOODLE[n]}</svg>`).join('')}</div><div class="sfxc ${setup.k!==k?'go':''}">${h}</div>`;setup.k=k}
- view.innerHTML=(st.stage==='focus'||st.stage==='intro')?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'');
+ view.innerHTML=(st.stage==='focus'||st.stage==='intro'||st.stage==='welcome')?h:`<div class="pg">${h}</div>`+(inApp&&st.play?player():'');
  if(st.meSheet&&MESHEET[st.meSheet]&&$('#sheet').classList.contains('show')){const nm=$('#pfname')?.value;$('#sheetBody').innerHTML=sheetBody(MESHEET[st.meSheet]());if(nm!=null&&$('#pfname'))$('#pfname').value=nm};countUp(view);adSync()}
 function go(t,...r){if(t!=='donxy'&&st.pf)pfSet(null);return go0(t,...r)}
 function go0(tab){st.sv=null;st.nv=null;if(tab!=='donxy'&&DX.speaking!=null&&window.speechSynthesis){speechSynthesis.cancel();DX.speaking=null}if(tab!=='learn'){st.lv=null}st.play=null;st.tab=tab;st.addcls=false;st.stage='app';render();view.scrollTop=0}
@@ -4125,17 +4152,17 @@ document.addEventListener('click',e=>{
   case 'dxattach':$('#dqf').click();break;
   case 'dxsend':{const q=$('#dq');const v=q.value;q.value='';dxSend(v);q.blur();break}
   case 'pfclear':pfSet(null);break;
-  case 'obnext':if(st.ob<OB.length-1){st.ob++;st.obDir='fr';render();autoOb()}else{D.introSeen=true;save();st.stage='name';render();setTimeout(()=>$('#nm')?.focus(),300)}break;
+  case 'obnext':if(st.ob<OB.length-1){st.ob++;st.obDir='fr';render();autoOb()}else{D.introSeen=true;save();st.stage='welcome';render()}break;
  case 'obgoX':break;
   case 'obprev':if(st.ob>0){st.ob--;st.obDir='fl';render();autoOb()}break;
-  case 'skip':D.introSeen=true;save();st.stage='name';render();break;
+  case 'skip':D.introSeen=true;save();st.stage='welcome';render();break;
   case 'welcome':D.introSeen=true;save();st.stage='name';render();setTimeout(()=>$('#nm')?.focus(),300);break;
   case 'name':{const v=cleanName($('#nm').value);if(!v){toast('Type your first name using letters only');$('#nm').focus();return}D.name=v;save();st.stage='setup';st.sstep=0;render();break}
   case 'progother':{const q=($('#progq')?.value||'').trim();if(q.length>=3){progAdd(q);break}st.progOther=true;st.progPick=false;render();break}
   case 'progchange':st.prog=null;st.progOther=false;st.progPick=true;render();break;
   case 'addsub':{const v=$('#subq')?.value||'';addSub(v);render();break}
   case 'obback':if(st.ob>0){st.ob--;st.obDir='fl';render();autoOb()}break;
-  case 'nameback':{const v=cleanName($('#nm')?.value);if(v){D.name=v;save()}st.stage='intro';st.ob=OB.length-1;st.obDir='fl';render();break}
+  case 'nameback':{const v=cleanName($('#nm')?.value);if(v){D.name=v;save()}st.stage='welcome';render();break}
   case 'lvlback':st.stage='name';render();setTimeout(()=>$('#nm')?.focus(),300);break;
   case 'ageback':delete D.level;delete D.adult;save();render();view.scrollTop=0;break;
   case 'sback0':{const list=((!st.prog&&!st.progOther&&!D.subs.length)||st.progPick)&&!st.progBusy;
@@ -4184,7 +4211,7 @@ document.addEventListener('click',e=>{
   case 'mall':{st.mAll=!st.mAll;const y=view.scrollTop;render();view.scrollTop=y;break}
   case 'installhide':D.installHide=true;save();render();break;
   case 'iosgot':D.howtoSeen=true;save();st.iosDone=true;render();break;
-  case 'iossafari':D.howtoSeen=true;save();st.iosDone=false;st.stage=D.name?'setup':(D.introSeen?'name':'intro');render();if(st.stage==='intro')setTimeout(autoOb,1500);break;
+  case 'iossafari':D.howtoSeen=true;save();st.iosDone=false;st.stage=D.name?'setup':(D.introSeen?'welcome':'intro');render();if(st.stage==='intro')setTimeout(autoOb,1500);break;
   case 'closesheet':closeSheet();break;
   case 'ambtog':D.calm=!D.calm;save();applyLook();render();break;
   case 'memtoggle':D.memOn=!D.memOn;save();render();break;
