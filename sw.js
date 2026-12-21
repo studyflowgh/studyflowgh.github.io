@@ -1,5 +1,5 @@
 // StudyFlow offline support: keeps the app working without internet.
-const CACHE = 'studyflow-v191';
+const CACHE = 'studyflow-v192';
 // CORE must all download for the update to install. The rest is saved if it can be and otherwise on first use, so one slow
 // picture on a weak connection can't hold back an update. Versioned files that haven't changed (math.js) are copied over, not downloaded again.
 const CORE = ['index.html', 'app.js?v=' + CACHE.slice(10), 'manifest.webmanifest'];

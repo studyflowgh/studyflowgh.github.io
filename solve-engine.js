@@ -1,4 +1,4 @@
-/* StudyFlow Solve engine v191 (built from web/solve) */
+/* StudyFlow Solve engine v192 (built from web/solve) */
 /* StudyFlow Solve: offline, step-by-step solvers for Senior High School subjects.
    Pure calculation, no network. Uses math.js (vendor/math.js, Apache-2.0) for exact arithmetic, units and algebra.
    The same file runs in the web app and, from the app's own files, in the Android app.
@@ -1414,16 +1414,23 @@ function ask(text, opts) {
   }
   const n = kbAnswer(Q.raw, opts, 2.4); if (n) return n;
   const topics = search(Q.raw, opts, 6);
-  if (topics.length) return { ok: true, kind: 'topics', topics, msg: lastFail ? lastFail.msg : '' };
-  return lastFail || fail("I couldn't solve that offline. Try writing it as a sum or an equation, or pick a tool below.");
+  const mentions = (wordy || !lastFail) ? kbSearch(Q.raw, opts, 4).map(x => ({ s: x.e.s, t: x.e.t })) : [];
+  if (topics.length || mentions.length) return { ok: true, kind: 'topics', topics, related: mentions, msg: lastFail ? lastFail.msg : '' };
+  if (wordy) return { ok: true, kind: 'topics', topics: [], related: [], msg: '' };
+  return lastFail || fail("I couldn't work that out offline. Check how it's written, or open Calculators for a step-by-step tool.");
 }
 
 /* ---------- syllabus search ---------- */
-const STOP = new Set('the a an of and or to in on for with is are was were be by at as from what how why when which who whom that this these those it its into find explain describe state give list write show calculate determine define meaning mean means do does did can could would should will shall about between their there them they you your my me i we our two three one some any all each other than then also not no yes'.split(' '));
+const STOP = new Set('the a an of and or to in on for with is are was were be by at as from what how why when which who whom that this these those it its into find explain describe state give list write show calculate determine define meaning meant means do does did can could would should will shall about between their there them they you your my me i we our two three one some any all each other than then also not no yes'.split(' '));
 // isotope/isotopes, charge/charged, cause/causes all end up the same
 const stem = w => { w = w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(ational|ation|ition)$/, 'ate'); return w.length > 4 ? w.replace(/e$/, '') : w; };
 const WEAK = new Set('cause effect type kind importance important feature role factor use function characteristic advantage disadvantage method process example problem solution way part form structure stage level principle'.split(' ').flatMap(w => [w, w + 's', w + 'es'].map(x => stem(x))));
-const toks = s => String(s).toLowerCase().replace(/iz(e|es|ed|ing|ation|ations)\b/g, 'is$1').replace(/\bcolor/g, 'colour').replace(/(cent|fib|met|lit)er\b/g, '$1re').replace(/\banalyz/g, 'analys').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w)).map(stem);
+const rawt = s => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
+const ASKW = new Set('the a an of is are was what whats does do did by meant meaning define definition explain describe how why tell me about please'.split(' '));
+const toksLoose = s => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !ASKW.has(w)).map(stem);
+// "what does inflation mean", "what is meant by osmosis": the asking words go, so "mean" left on its own is the average
+const unask = s => String(s).toLowerCase().replace(/\bwhat (do|does) (you|we|one|they) mean by\b/g, ' ').replace(/\b(do|does|did) ([a-z' -]+?) mean\b/g, '$2');
+const toks = s => unask(s).replace(/iz(e|es|ed|ing|ation|ations)\b/g, 'is$1').replace(/\bcolor/g, 'colour').replace(/(cent|fib|met|lit)er\b/g, '$1re').replace(/\banalyz/g, 'analys').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w)).map(stem);
 let IDX = null, IDXSRC = null, DF = {};
 function index(syl, notes) {
   if (IDX && IDXSRC === syl) return IDX; IDXSRC = syl; IDX = [];
@@ -1467,7 +1474,8 @@ function kbIndex(kb) {
   (kb || []).forEach(e => {
     const tw = toks(e.t), aw = (e.k || []).map(toks).filter(x => x.length), body = new Set(toks((e.a || '') + ' ' + (e.p || []).join(' ') + ' ' + (e.topic || '')));
     const facts = (e.f || []).map(([fq, fa]) => ({ q: fq, a: fa, w: toks(fq) }));
-    KBX.push({ e, tw, aw, tp: phrase(e.t), ap: (e.k || []).map(phrase), body, facts, all: new Set([...tw, ...aw.flat(), ...body, ...facts.flatMap(f => f.w)]) });
+    const raw = new Set([...rawt(e.t), ...(e.k || []).flatMap(rawt)]);
+    KBX.push({ e, tw, aw, raw, trw: rawt(e.t), arw: (e.k || []).map(rawt).filter(x => x.length), tp: phrase(e.t), ap: (e.k || []).map(phrase), body, facts, all: new Set([...tw, ...aw.flat(), ...body, ...facts.flatMap(f => f.w)]) });
   });
   KBX.forEach(x => x.all.forEach(w => (KDF[w] = (KDF[w] || 0) + 1)));
   VOCAB = Object.keys(KDF);
@@ -1475,28 +1483,46 @@ function kbIndex(kb) {
 }
 function kbSearch(q, opts, k) {
   const ix = kbIndex(opts.kb); if (!ix.length) return [];
-  const qt = toks(q).map(fix); if (!qt.length) return []; const qs = new Set(qt), qp = ' ' + qt.join(' ') + ' ';
-  const idf = w => Math.log(1 + ix.length / (KDF[w] || 0.5)) * (WEAK.has(w) ? 0.3 : 1);
+  // "what is mean?": when only question words are left, keep the word that was asked about
+  let qt = toks(q).map(fix); if (!qt.length) qt = toksLoose(q).map(fix); if (!qt.length) return [];
+  const qs = new Set(qt), qp = ' ' + qt.join(' ') + ' ', qraw = rawt(q);
+  // "what is a solution?" asks about the word itself, so a usually weak word counts in full when it's all there is
+  const allWeak = qt.every(w => WEAK.has(w));
+  const idf = w => Math.log(1 + ix.length / (KDF[w] || 0.5)) * (WEAK.has(w) && !allWeak ? 0.3 : 1);
   const mine = new Set((opts.subs || []).map(s => s.toLowerCase()));
   const out = [];
   for (const x of ix) {
     let s = 0;
     // the title, or one of the ways students ask, said in full
     const cover = (ws) => ws.length && ws.every(w => qs.has(w)) ? ws.reduce((a, w) => a + idf(w), 0) : 0;
-    const tc = cover(x.tw), ac = Math.max(0, ...x.aw.map(cover));
+    // Same stem but a different word ("weather" and "Weathering") counts for less than the word itself; plurals are the same word
+    const soft = w => w.replace(/ies$/, 'y').replace(/s$/, '').replace(/e$/, '');
+    const exact = rw => rw.every(a => qraw.some(b => soft(a) === soft(b))) ? 1 : 0.6;
+    const tc = cover(x.tw) * exact(x.trw), ac = Math.max(0, ...x.aw.map((a, i) => cover(a) * exact(x.arw[i] || [])));
+    // a short question inside a title or a way of asking ("pollution" in "air pollution", "interest" in "simple and compound interest")
+    const inside = (ws) => ws.length && ws.length <= 6 && qs.size <= 3 && qt.every(w => ws.includes(w)) ? qt.reduce((a, w) => a + idf(w), 0) * Math.sqrt(qs.size / ws.length) : 0;
+    const hc = tc || ac ? 0 : Math.max(inside(x.tw), ...x.aw.map(a => inside(a) * 0.85), 0);
     // A fact matches when the question has all its key words ("capital of ashanti" needs capital + ashanti, not "region")
     let fact = null, fs = 0; for (const f of x.facts) { const hit = f.w.filter(w => qs.has(w)); const sc = hit.reduce((a, w) => a + idf(w), 0);
       const key = f.w.filter(w => !FACT_OPTIONAL.has(w)), keyed = key.length > 0 && key.every(w => qs.has(w));
       if (hit.length >= 2 && (keyed || hit.length >= Math.ceil(f.w.length * 0.75)) && sc > fs) { fs = sc; fact = f; } }
     if (fact) s += 2.5 + fs * 0.8;
-    if (tc) s += 2 + tc + (qp.includes(x.tp) ? 1 : 0);
-    if (ac) s += 2 + ac + (x.ap.some(p => qp.includes(p)) ? 1 : 0);
+    // named in the title or a way of asking: counted once (a title repeated as an alias isn't twice the evidence)
+    if (tc || ac) s += 2 + Math.max(tc, ac) + 0.5 * Math.min(tc, ac) + ((tc && qp.includes(x.tp)) || (ac && x.ap.some(p => qp.includes(p))) ? 1 : 0);
+    // several notes list the same way of asking ("genetics"): the one with it in its title is the one about it
+    if (ac && !tc && qt.every(w => x.tw.includes(w))) s += 0.6;
+    if (hc) s += 1.5 + hc * 0.8;
+    // the very word, not only the same stem ("weather" is in "Weather and climate", not "Weathering")
+    if (tc || ac || hc) { const ex = qraw.filter(w => x.raw.has(w)).length; if (qraw.length) s += 0.9 * ex / qraw.length; }
     // words of the question found anywhere in the note (rare words count for more)
     let hit = 0, strong = 0; for (const w of qs) if (x.all.has(w)) { hit += idf(w); if (!WEAK.has(w)) strong++; }
     s += hit * 0.45;
-    if (!tc && !ac && !fact && (strong < Math.min(2, qs.size) || strong / qs.size < 0.6)) continue;
+    if (!tc && !ac && !hc && !fact && (strong < Math.min(2, qs.size) || strong / qs.size < 0.6)) continue;
     if (mine.has(String(x.e.s).toLowerCase())) s += 0.6;
-    out.push({ score: s, e: x.e, named: !!(tc || ac), fact });
+    // A note may answer only if it's about what was asked: named in its title or ways of asking, a matching fact, or most of
+    // a longer question's words in it. A word that is only mentioned somewhere in a note makes it a "mentions" link, not the answer.
+    const about = !!(tc || ac || hc || fact) || (strong >= 2 && strong / qs.size >= 0.67);
+    out.push({ score: s, e: x.e, named: !!(tc || ac), has: !!hc, about, fact });
   }
   out.sort((a, b) => b.score - a.score);
   return out.slice(0, k || 5);
@@ -1525,9 +1551,10 @@ function noteResult(e, related, q) {
   return { ok: true, kind: 'note', subject: e.s, title: e.t, topic: e.topic || '', year: e.y || 0, answer: e.a, points: f.points, focus: f.focus, steps: [], related: related || [], more: [] };
 }
 function kbAnswer(q, opts, min) {
-  const r = kbSearch(q, opts, 6); if (!r.length || r[0].score < min) return null;
+  const r = kbSearch(q, opts, 8).filter(x => x.about); if (!r.length || r[0].score < min) return null;
   const top = r[0];
-  const out = noteResult(top.e, r.slice(1).filter(x => x.e.s === top.e.s && x.score >= Math.max(min, top.score * 0.55)).slice(0, 3).map(x => ({ s: x.e.s, t: x.e.t })), q);
+  const rel = r.slice(1).filter(x => x.score >= Math.max(min, top.score * 0.55) && (x.e.s === top.e.s || ((x.named || x.has) && x.score >= top.score * 0.5)));
+  const out = noteResult(top.e, rel.slice(0, 3).map(x => ({ s: x.e.s, t: x.e.t })), q);
   if (top.fact) out.fact = top.fact.a;
   // Two things asked at once ("difference between diffusion and osmosis", "explain mitosis and meiosis"): answer both
   if (/\b(and|vs\.?|versus|or)\b|differen|compare|distinguish/i.test(q)) {

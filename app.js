@@ -829,7 +829,7 @@ const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
 const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
-const APP_VER='v191';
+const APP_VER='v192';
 /* Anonymous error reports to StudyFlow's server (error type, a short message with quoted text and links removed, app
    version and tab; never what the student wrote), at most 5 a session, so problems are seen without waiting for complaints. */
 const ERR={n:0,seen:new Set()};
@@ -3330,8 +3330,8 @@ const nHoldEnd=e=>{const b=NHOLD.el;if(!b)return;clearTimeout(NHOLD.t);b.classLi
 const SLV={loading:null,kb:null};
 function slvLoad(){if(window.SFSolve&&SLV.kb)return Promise.resolve();if(SLV.loading)return SLV.loading;
   const add=src=>new Promise((ok,no)=>{if(src.startsWith('solve-engine')&&window.SFSolve)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
-  const kb=fetch('solve-notes.json?v=v191').then(r=>r.json()).then(j=>{SLV.kb=j.notes||[]}).catch(()=>{SLV.kb=SLV.kb||[]});
-  SLV.loading=(window.math?Promise.resolve():add('vendor/math.js?v=15.3.0')).then(()=>add('solve-engine.js?v=v191')).then(()=>kb).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
+  const kb=fetch('solve-notes.json?v=v192').then(r=>r.json()).then(j=>{SLV.kb=j.notes||[]}).catch(()=>{SLV.kb=SLV.kb||[]});
+  SLV.loading=(window.math?Promise.resolve():add('vendor/math.js?v=15.3.0')).then(()=>add('solve-engine.js?v=v192')).then(()=>kb).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
 // The GES syllabus name for a student's subject ("Integrated Science" → "General Science")
 function slvSylName(c){const S=SHS_SYL&&SHS_SYL.subjects;if(!S)return c;const k=String(c).toLowerCase();
   for(const [n,v] of Object.entries(S))if(n.toLowerCase()===k||(v.aka||[]).some(a=>a.toLowerCase()===k))return n;return c}
@@ -3361,10 +3361,12 @@ function slvResult(r){if(!r)return '';const you=r.q?`<p class="slv-you">You aske
     return `<article class="slv-res slv-wr card in" role="status">${you}<small class="slv-k">${esc(r.subject)}${r.year?` · SHS ${r.year}`:''}</small><h3>${esc(r.title)}${(r.more||[]).length?` and ${esc(r.more[0].title)}`:''}</h3>
     ${r.fact?`<div class="slv-ans slv-fact"><small>Answer</small><b>${esc(r.fact)}</b></div>`:''}${part(r,1)}${(r.more||[]).map(m=>`<hr class="slv-hr">${part(m,0)}`).join('')}
     ${(r.related||[]).length?`<div class="slv-rel"><small>Related</small>${r.related.map(x=>`<button class="chip" data-act="slvnote" data-s="${esc(x.s)}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')}</div>`:''}</article>`}
-  if(r.kind==='topics'){const subs=[...new Set(r.topics.map(t=>t.subject))];
-    return `<div class="slv-res card in" role="status">${you}<b>No written answer for this yet</b><p class="mute" style="margin:6px 0 8px">It's in ${subs.map(esc).join(' and ')}, under:</p>
-    <ul class="slv-pts">${r.topics.slice(0,3).map(t=>`<li>${esc(t.topic)} <span class="mute">(SHS ${t.year})</span></li>`).join('')}</ul>
-    <p class="mute" style="font-size:13px;margin:8px 0 0">Answers for every subject are being added. Try asking it another way, e.g. "what is …" or "explain …".</p></div>`}
+  if(r.kind==='topics'){const subs=[...new Set(r.topics.map(t=>t.subject))],men=r.related||[];
+    return `<div class="slv-res card in" role="status">${you}<b>No written answer for this yet</b>
+    ${r.topics.length?`<p class="mute" style="margin:6px 0 8px">It's in ${subs.map(esc).join(' and ')}, under:</p>
+    <ul class="slv-pts">${r.topics.slice(0,3).map(t=>`<li>${esc(t.topic)} <span class="mute">(SHS ${t.year})</span></li>`).join('')}</ul>`:''}
+    ${men.length?`<div class="slv-rel"><small>These answers mention it</small>${men.map(x=>`<button class="chip" data-act="slvnote" data-s="${esc(x.s)}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')}</div>`:''}
+    <p class="mute" style="font-size:13px;margin:8px 0 0">${r.topics.length||men.length?'Try asking it another way, or open Topics to browse every answer.':'Try other words, e.g. "what is …" or "explain …", or open Topics to browse every answer.'}</p></div>`}
   const chem=r.subject==='Chemistry';
   return `<div class="slv-res card in" role="status">${you}<small class="slv-k">${esc(r.subject)} · ${esc(r.title)}</small>
     <ol class="slv-steps">${r.steps.map(s=>`<li><p>${slvFmt(s.t,chem)}</p>${s.m!==undefined?`<div class="mth">${slvFmt(s.m,chem)}</div>`:''}</li>`).join('')}</ol>
