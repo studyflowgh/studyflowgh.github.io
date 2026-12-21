@@ -1,4 +1,4 @@
-/* StudyFlow Solve engine v187 (built from web/solve) */
+/* StudyFlow Solve engine v188 (built from web/solve) */
 /* StudyFlow Solve: offline, step-by-step solvers for Senior High School subjects.
    Pure calculation, no network. Uses math.js (vendor/math.js, Apache-2.0) for exact arithmetic, units and algebra.
    The same file runs in the web app and, from the app's own files, in the Android app.
@@ -1421,9 +1421,9 @@ function ask(text, opts) {
 /* ---------- syllabus search ---------- */
 const STOP = new Set('the a an of and or to in on for with is are was were be by at as from what how why when which who whom that this these those it its into find explain describe state give list write show calculate determine define meaning mean means do does did can could would should will shall about between their there them they you your my me i we our two three one some any all each other than then also not no yes'.split(' '));
 // isotope/isotopes, charge/charged, cause/causes all end up the same
-const stem = w => { w = w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(ation|ition)$/, 'ate'); return w.length > 4 ? w.replace(/e$/, '') : w; };
+const stem = w => { w = w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(ational|ation|ition)$/, 'ate'); return w.length > 4 ? w.replace(/e$/, '') : w; };
 const WEAK = new Set('cause effect type kind importance important feature role factor use function characteristic advantage disadvantage method process example problem solution way part form structure stage level principle'.split(' ').flatMap(w => [w, w + 's', w + 'es'].map(x => stem(x))));
-const toks = s => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem);
+const toks = s => String(s).toLowerCase().replace(/iz(e|es|ed|ing|ation|ations)\b/g, 'is$1').replace(/\bcolor/g, 'colour').replace(/(cent|fib|met|lit)er\b/g, '$1re').replace(/\banalyz/g, 'analys').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem);
 let IDX = null, IDXSRC = null, DF = {};
 function index(syl, notes) {
   if (IDX && IDXSRC === syl) return IDX; IDXSRC = syl; IDX = [];
@@ -1456,20 +1456,25 @@ function search(q, opts, k) {
 
 /* ---------- written answers (offline notes) ----------
    opts.kb = [{ s: subject, t: title, topic, y: year, k: [other ways students ask], a: answer, p: [key points] }] */
-let KBX = null, KBSRC = null, KDF = {};
+let KBX = null, KBSRC = null, KDF = {}, VOCAB = [];
+// Small typos ("photosynthsis") are matched to the nearest word the notes use
+function near1(a, b) { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; }
+function fix(w) { if (KDF[w] || w.length < 5) return w; const c = VOCAB.find(v => v[0] === w[0] && v.length >= 4 && near1(w, v)); return c || w; }
 const phrase = s => ' ' + toks(s).join(' ') + ' ';
 function kbIndex(kb) {
   if (KBX && KBSRC === kb) return KBX; KBSRC = kb; KBX = []; KDF = {};
   (kb || []).forEach(e => {
     const tw = toks(e.t), aw = (e.k || []).map(toks).filter(x => x.length), body = new Set(toks((e.a || '') + ' ' + (e.p || []).join(' ') + ' ' + (e.topic || '')));
-    KBX.push({ e, tw, aw, tp: phrase(e.t), ap: (e.k || []).map(phrase), body, all: new Set([...tw, ...aw.flat(), ...body]) });
+    const facts = (e.f || []).map(([fq, fa]) => ({ q: fq, a: fa, w: toks(fq) }));
+    KBX.push({ e, tw, aw, tp: phrase(e.t), ap: (e.k || []).map(phrase), body, facts, all: new Set([...tw, ...aw.flat(), ...body, ...facts.flatMap(f => f.w)]) });
   });
   KBX.forEach(x => x.all.forEach(w => (KDF[w] = (KDF[w] || 0) + 1)));
+  VOCAB = Object.keys(KDF);
   return KBX;
 }
 function kbSearch(q, opts, k) {
   const ix = kbIndex(opts.kb); if (!ix.length) return [];
-  const qt = toks(q); if (!qt.length) return []; const qs = new Set(qt), qp = phrase(q);
+  const qt = toks(q).map(fix); if (!qt.length) return []; const qs = new Set(qt), qp = ' ' + qt.join(' ') + ' ';
   const idf = w => Math.log(1 + ix.length / (KDF[w] || 0.5)) * (WEAK.has(w) ? 0.3 : 1);
   const mine = new Set((opts.subs || []).map(s => s.toLowerCase()));
   const out = [];
@@ -1478,31 +1483,68 @@ function kbSearch(q, opts, k) {
     // the title, or one of the ways students ask, said in full
     const cover = (ws) => ws.length && ws.every(w => qs.has(w)) ? ws.reduce((a, w) => a + idf(w), 0) : 0;
     const tc = cover(x.tw), ac = Math.max(0, ...x.aw.map(cover));
+    let fact = null, fs = 0; for (const f of x.facts) { const hit = f.w.filter(w => qs.has(w)); const sc = hit.reduce((a, w) => a + idf(w), 0); if (hit.length >= Math.max(2, Math.ceil(f.w.length * 0.75)) && sc > fs) { fs = sc; fact = f; } }
+    if (fact) s += 2.5 + fs * 0.8;
     if (tc) s += 2 + tc + (qp.includes(x.tp) ? 1 : 0);
     if (ac) s += 2 + ac + (x.ap.some(p => qp.includes(p)) ? 1 : 0);
     // words of the question found anywhere in the note (rare words count for more)
     let hit = 0, strong = 0; for (const w of qs) if (x.all.has(w)) { hit += idf(w); if (!WEAK.has(w)) strong++; }
     s += hit * 0.45;
-    if (!tc && !ac && (strong < Math.min(2, qs.size) || strong / qs.size < 0.6)) continue;
+    if (!tc && !ac && !fact && (strong < Math.min(2, qs.size) || strong / qs.size < 0.6)) continue;
     if (mine.has(String(x.e.s).toLowerCase())) s += 0.6;
-    out.push({ score: s, e: x.e, named: !!(tc || ac) });
+    out.push({ score: s, e: x.e, named: !!(tc || ac), fact });
   }
   out.sort((a, b) => b.score - a.score);
   return out.slice(0, k || 5);
 }
-function noteResult(e, related) {
-  return { ok: true, kind: 'note', subject: e.s, title: e.t, topic: e.topic || '', year: e.y || 0, answer: e.a, points: e.p || [], steps: [], related: related || [] };
+// What kind of answer the question wants, so the matching key points come first
+const INTENTS = [
+  ['causes', /\b(causes?|why|reasons?|factors?)\b/, /\b(caus|because|due to|reason|factor|demand-pull|cost-push)\w*/],
+  ['effects', /\b(effects?|impacts?|consequences?|results?)\b/, /\b(effect|impact|consequen|result)\w*/],
+  ['prevention', /\b(prevent\w*|control\w*|solutions?|remed\w*|reduce|avoid|protect\w*|stop)\b/, /\b(prevent|control|solution|remed|reduc|avoid|protect)\w*/],
+  ['types', /\b(types?|kinds?|classes|classification)\b/, /\b(type|kind|class)\w*|\b(igneous|sedimentary|metamorphic|direct|indirect|natural|artificial)\b/],
+  ['importance', /\b(importance|important|advantages?|benefits?|uses?|functions?|roles?)\b/, /\b(importan|advantage|benefit|uses?\b|function|role)\w*/],
+  ['problems', /\b(disadvantages?|problems?|challenges?|dangers?|limitations?)\b/, /\b(disadvantage|problem|challenge|danger|limit|risk)\w*/],
+];
+function intentOf(q) { const l = String(q).toLowerCase(); return INTENTS.filter(i => i[1].test(l)); }
+function focusPoints(points, q) {
+  const its = intentOf(q); if (!its.length || !points || points.length < 2) return { points: points || [], focus: 0 };
+  const qw = new Set(toks(q));
+  const score = p => { const l = p.toLowerCase(); let s = 0; its.forEach(i => { if (i[2].test(l)) s += 2; }); toks(p).forEach(w => { if (qw.has(w)) s += 0.5; }); return s; };
+  const ranked = points.map((p, i) => ({ p, i, s: score(p) }));
+  const best = Math.max(...ranked.map(x => x.s)); if (best < 2) return { points, focus: 0 };
+  const top = ranked.filter(x => x.s >= Math.max(2, best - 0.5)), rest = ranked.filter(x => !top.includes(x));
+  return { points: [...top, ...rest].map(x => x.p), focus: top.length };
+}
+function noteResult(e, related, q) {
+  const f = q ? focusPoints(e.p, q) : { points: e.p || [], focus: 0 };
+  return { ok: true, kind: 'note', subject: e.s, title: e.t, topic: e.topic || '', year: e.y || 0, answer: e.a, points: f.points, focus: f.focus, steps: [], related: related || [], more: [] };
 }
 function kbAnswer(q, opts, min) {
   const r = kbSearch(q, opts, 6); if (!r.length || r[0].score < min) return null;
   const top = r[0];
-  return noteResult(top.e, r.slice(1).filter(x => x.e.s === top.e.s && x.score >= Math.max(min, top.score * 0.55)).slice(0, 3).map(x => ({ s: x.e.s, t: x.e.t })));
+  const out = noteResult(top.e, r.slice(1).filter(x => x.e.s === top.e.s && x.score >= Math.max(min, top.score * 0.55)).slice(0, 3).map(x => ({ s: x.e.s, t: x.e.t })), q);
+  if (top.fact) out.fact = top.fact.a;
+  // Two things asked at once ("difference between diffusion and osmosis", "explain mitosis and meiosis"): answer both
+  if (/\b(and|vs\.?|versus|or)\b|differen|compare|distinguish/i.test(q)) {
+    const second = r.slice(1).find(x => x.named && x.e.t !== top.e.t && x.score >= top.score * 0.5 && x.score >= min);
+    if (second && top.named) { out.more = [noteResult(second.e, [], q)]; out.related = out.related.filter(x => x.t !== second.e.t); }
+  }
+  return out;
 }
 /** One note by subject and title (for "read more" links and the Topics list). */
 function openNote(subject, title, opts) {
   const e = ((opts && opts.kb) || []).find(x => x.s === subject && x.t === title); if (!e) return fail('That note is not on this phone yet.');
   const same = opts.kb.filter(x => x !== e && x.s === e.s && x.topic === e.topic).slice(0, 3).map(x => ({ s: x.s, t: x.t }));
-  return noteResult(e, same);
+  return noteResult(e, same, '');
+}
+/** A few word questions students can try, from the notes of these subjects. */
+function noteExamples(subjects, opts, n) {
+  const kb = (opts && opts.kb) || [], want = new Set((subjects || []).map(s => String(s).toLowerCase()));
+  const pool = kb.filter(e => (!want.size || want.has(String(e.s).toLowerCase())) && e.k && /^what is /.test(e.k[0]));
+  const out = [], day = Math.floor(Date.now() / 864e5);
+  for (let i = 0; i < pool.length && out.length < (n || 2); i++) { const e = pool[(day * 7 + i * 13) % pool.length]; const qq = e.k[0].replace(/^what is/, 'What is') + '?'; if (!out.includes(qq)) out.push(qq); }
+  return out;
 }
 /** The notes for each syllabus topic of a subject: { topic: [titles] }. */
 function notesFor(subject, opts) {
@@ -1516,7 +1558,7 @@ function runTool(id, values) {
 const EXAMPLES = ['2x + 5 = 17', 'x^2 - 5x + 6 = 0', '2x + y = 7 and x - y = 2', 'mean of 4, 8, 15, 16, 23', 'convert 45 to base 2', 'molar mass of H2SO4', 'balance Fe + O2 -> Fe2O3',
   'how many moles in 20 g of NaOH', 'a car accelerates from rest to 20 m/s in 5 s. find the acceleration', 'differentiate 3x^2 + 2x - 5', 'area of a circle radius 7', 'Tt x tt cross', 'share 120 in the ratio 2:3', 'simple interest on 500 at 5% for 3 years'];
 
-G.SFSolve = { ask, search, kbSearch, openNote, notesFor, tools: TOOLS, runTool, examples: EXAMPLES, subjects: () => [...new Set(TOOLS.map(t => t.subject))], version: '1.0' };
+G.SFSolve = { ask, search, kbSearch, openNote, notesFor, noteExamples, tools: TOOLS, runTool, examples: EXAMPLES, subjects: () => [...new Set(TOOLS.map(t => t.subject))], version: '1.0' };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Solve: what each SHS subject gets. A student's own subjects (from their programme) map to the calculators and
