@@ -3869,12 +3869,9 @@ label.shh{display:block}
 
 /* ===== Me: list rows ===== */
 .meset.me2 button{gap:14px;min-height:56px}
-.meset.me2 .mi{width:24px!important;height:24px!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;opacity:.82}
-.meset.me2 .mi svg{width:21px;height:21px}
 .meset.me2 .ml{font-weight:650;font-size:15px}
 .meset.me2 .vc{background:none!important;padding:0!important;color:var(--mute)!important;font-weight:600;font-size:13.5px}
 .meset.me2 .chev{color:var(--mute);opacity:.7;font-size:20px;line-height:1}
-.screen[data-style=neon] .meset.me2 .mi{color:#7DE6F5!important;opacity:1}
 
 /* Home card corner drawing: the holiday mark, or the everyday atom / sparkles / compass rose (a little larger, slowly
    turning or twinkling). Pop's card is yellow, so the line is dark there. */
@@ -3885,6 +3882,41 @@ label.shh{display:block}
 @keyframes fmtw{0%,100%{opacity:.13;transform:scale(1)}50%{opacity:.21;transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){:is(.next,.lx-sl) .fmark.day{animation:none}}
 .screen[data-style=pop] .next .fmark{stroke:#111;opacity:.16}
+
+/* ===== Solve (offline step-by-step answers) ===== */
+.slv h1{margin:6px 0 2px}.slv .slv-sub{margin:0 0 14px}
+.slv-ask{padding:14px!important;display:flex;flex-direction:column;gap:10px}
+.slv-ask textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg);resize:vertical;min-height:64px}
+.slv-ask textarea:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px color-mix(in srgb,var(--violet) 20%,transparent)}
+.slv-keys{display:flex;flex-wrap:wrap;gap:6px}
+.slv-keys button{min-width:40px;height:36px;padding:0 10px;border-radius:11px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-size:15px;font-weight:700}
+.slv-keys button:active{transform:scale(.94)}
+.slv-ex{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}.slv-ex::-webkit-scrollbar{display:none}
+.slv-ex .chip{flex:none;white-space:nowrap}
+.slv-res{margin-top:14px;padding:16px!important}
+.slv-k{display:block;font-size:12px;font-weight:800;color:var(--violet);letter-spacing:.1px}
+.slv-steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}
+.slv-steps li{counter-increment:s;position:relative;padding:0 0 12px 34px;margin:0}
+.slv-steps li:before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--violet);background:color-mix(in srgb,var(--violet) 12%,transparent)}
+.slv-steps li:not(:last-child):after{content:"";position:absolute;left:11.5px;top:28px;bottom:4px;width:1.5px;background:var(--line)}
+.slv-steps p{margin:2px 0 0;font-size:14.5px;line-height:1.45;color:var(--ink)}
+.mth{margin-top:6px;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--violet) 6%,var(--bg));font-size:15.5px;line-height:1.55;color:var(--ink);font-variant-numeric:tabular-nums;overflow-x:auto;white-space:nowrap}
+.mth sup,.slv-ans sup,.slv-ex sup{font-size:.7em;line-height:0}.mth sub,.slv-ans sub,.slv-ex sub,.slv-steps sub{font-size:.72em;line-height:0}
+.slv-ans{margin-top:4px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,#2FB17E 12%,var(--surf));border:1.5px solid color-mix(in srgb,#2FB17E 40%,transparent)}
+.slv-ans small{display:block;font-size:11.5px;font-weight:800;color:#1F8A5F;margin-bottom:2px}.slv-ans b{font-size:17px;line-height:1.4;color:var(--ink)}
+.slv-rel{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.slv-rel small{width:100%;font-weight:700;color:var(--mute)}
+.slv-top{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.slv-top b{display:block;font-size:15px}.slv-top small{color:var(--mute);font-size:12.5px}.slv-top p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.slv-top .pill{flex:none;padding:8px 14px;font-size:13px}
+.slv-subs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.slv-subs::-webkit-scrollbar{display:none}.slv-subs .chip{flex:none}
+.slv-subs .chip.on{background:var(--ink);color:var(--onink);border-color:var(--ink)}
+.slv-tool{margin-top:14px;padding:16px!important}
+.slv-fields{display:grid;gap:10px;margin:14px 0}
+.slv-f span{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:5px}.slv-f em{font-style:normal;color:var(--mute);font-weight:600}
+.slv-f input,.slv-f select{width:100%;box-sizing:border-box;height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg)}
+.slv-f input:focus,.slv-f select:focus{outline:none;border-color:var(--violet)}
+.screen[data-style=neon] .slv-k,.screen[data-style=neon] .slv-steps li:before{color:#7DE6F5}
+.screen[data-style=pop] .slv-ask textarea,.screen[data-style=pop] .slv-f input,.screen[data-style=pop] .slv-f select{border-color:var(--pop-ln,#111)}
 </style>
 </head>
 <body>
@@ -3899,6 +3931,6 @@ label.shh{display:block}
   <div class="confetti" id="confetti"></div>
   <div class="splash" id="splash"></div>
 </div>
-<script src="app.js?v=v182"></script>
+<script src="app.js?v=v183"></script>
 </body>
 </html>
