@@ -829,7 +829,7 @@ const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
 const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
-const APP_VER='v188';
+const APP_VER='v189';
 /* Anonymous error reports to StudyFlow's server (error type, a short message with quoted text and links removed, app
    version and tab; never what the student wrote), at most 5 a session, so problems are seen without waiting for complaints. */
 const ERR={n:0,seen:new Set()};
@@ -3330,8 +3330,8 @@ const nHoldEnd=e=>{const b=NHOLD.el;if(!b)return;clearTimeout(NHOLD.t);b.classLi
 const SLV={loading:null,kb:null};
 function slvLoad(){if(window.SFSolve&&SLV.kb)return Promise.resolve();if(SLV.loading)return SLV.loading;
   const add=src=>new Promise((ok,no)=>{if(src.startsWith('solve-engine')&&window.SFSolve)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
-  const kb=fetch('solve-notes.json?v=v188').then(r=>r.json()).then(j=>{SLV.kb=j.notes||[]}).catch(()=>{SLV.kb=SLV.kb||[]});
-  SLV.loading=(window.math?Promise.resolve():add('vendor/math.js?v=15.3.0')).then(()=>add('solve-engine.js?v=v188')).then(()=>kb).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
+  const kb=fetch('solve-notes.json?v=v189').then(r=>r.json()).then(j=>{SLV.kb=j.notes||[]}).catch(()=>{SLV.kb=SLV.kb||[]});
+  SLV.loading=(window.math?Promise.resolve():add('vendor/math.js?v=15.3.0')).then(()=>add('solve-engine.js?v=v189')).then(()=>kb).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
 // The GES syllabus name for a student's subject ("Integrated Science" → "General Science")
 function slvSylName(c){const S=SHS_SYL&&SHS_SYL.subjects;if(!S)return c;const k=String(c).toLowerCase();
   for(const [n,v] of Object.entries(S))if(n.toLowerCase()===k||(v.aka||[]).some(a=>a.toLowerCase()===k))return n;return c}
@@ -3353,20 +3353,20 @@ function slvSubjects(){
 // A key's spoken name keeps its visible text when that has letters (x², sin⁻¹), so voice control can find it.
 const slvSay=(l,say)=>!say||say.toLowerCase()===l.toLowerCase()?l:/[a-z]/i.test(l)?`${l}, ${say}`:say;
 const slvChem=(q,sub)=>/chemistry|integrated science|general science/i.test(sub||'')&&/[A-Z][a-z]?\d|→|->|molar|balance/.test(q);
-function slvResult(r){if(!r)return '';
-  if(!r.ok)return `<div class="slv-res card in" role="status"><b>Not solved</b><p class="mute">${esc(r.msg||'')}</p></div>`;
+function slvResult(r){if(!r)return '';const you=r.q?`<p class="slv-you">You asked: “${esc(r.q)}”</p>`:'';
+  if(!r.ok)return `<div class="slv-res card in" role="status">${you}<b>Not solved</b><p class="mute">${esc(r.msg||'')}</p></div>`;
   if(r.kind==='note'){const part=(x,top)=>`${top?'':`<h3 class="slv-h2">${esc(x.title)}</h3>`}<p class="slv-a">${esc(x.answer)}</p>
       ${x.focus?`<ul class="slv-pts slv-fx">${x.points.slice(0,x.focus).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${x.points.length>x.focus?`<ul class="slv-pts">${x.points.slice(x.focus).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}`
         :(x.points||[]).length?`<ul class="slv-pts">${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}`;
-    return `<article class="slv-res slv-wr card in" role="status"><small class="slv-k">${esc(r.subject)}${r.year?` · SHS ${r.year}`:''}</small><h3>${esc(r.title)}${(r.more||[]).length?` and ${esc(r.more[0].title)}`:''}</h3>
+    return `<article class="slv-res slv-wr card in" role="status">${you}<small class="slv-k">${esc(r.subject)}${r.year?` · SHS ${r.year}`:''}</small><h3>${esc(r.title)}${(r.more||[]).length?` and ${esc(r.more[0].title)}`:''}</h3>
     ${r.fact?`<div class="slv-ans slv-fact"><small>Answer</small><b>${esc(r.fact)}</b></div>`:''}${part(r,1)}${(r.more||[]).map(m=>`<hr class="slv-hr">${part(m,0)}`).join('')}
     ${(r.related||[]).length?`<div class="slv-rel"><small>Related</small>${r.related.map(x=>`<button class="chip" data-act="slvnote" data-s="${esc(x.s)}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')}</div>`:''}</article>`}
   if(r.kind==='topics'){const subs=[...new Set(r.topics.map(t=>t.subject))];
-    return `<div class="slv-res card in" role="status"><b>No written answer for this yet</b><p class="mute" style="margin:6px 0 8px">It's in ${subs.map(esc).join(' and ')}, under:</p>
+    return `<div class="slv-res card in" role="status">${you}<b>No written answer for this yet</b><p class="mute" style="margin:6px 0 8px">It's in ${subs.map(esc).join(' and ')}, under:</p>
     <ul class="slv-pts">${r.topics.slice(0,3).map(t=>`<li>${esc(t.topic)} <span class="mute">(SHS ${t.year})</span></li>`).join('')}</ul>
     <p class="mute" style="font-size:13px;margin:8px 0 0">Answers for every subject are being added. Try asking it another way, e.g. "what is …" or "explain …".</p></div>`}
   const chem=r.subject==='Chemistry';
-  return `<div class="slv-res card in" role="status"><small class="slv-k">${esc(r.subject)} · ${esc(r.title)}</small>
+  return `<div class="slv-res card in" role="status">${you}<small class="slv-k">${esc(r.subject)} · ${esc(r.title)}</small>
     <ol class="slv-steps">${r.steps.map(s=>`<li><p>${slvFmt(s.t,chem)}</p>${s.m!==undefined?`<div class="mth">${slvFmt(s.m,chem)}</div>`:''}</li>`).join('')}</ol>
     <div class="slv-ans"><small>Answer</small><b>${slvFmt(r.answer,chem)}</b></div>
     ${(r.see||[]).length?`<div class="slv-rel"><small>Read about it</small>${r.see.map(x=>`<button class="chip" data-act="slvnote" data-s="${esc(x.s)}" data-t="${esc(x.t)}">${esc(x.t)}</button>`).join('')}</div>`:''}</div>`}
@@ -3419,7 +3419,7 @@ function solveScreen(){
   </div>
   ${st.slvRes?slvResult(st.slvRes):ex.length?`<div class="slv-ex" aria-label="Try an example"><small>Try</small>${ex.map(q=>`<button data-act="slvex" data-q="${esc(q)}"><span>${slvFmt(q,/[A-Z][a-z]?\d|→|->/.test(q))}</span></button>`).join('')}</div>`:''}</div>`}
 function slvAsk(q){q=(q||'').trim();st.slvQ=q;if(!q){toast('Type a question first');return}
-  st.slvRes=SFSolve.ask(q,slvOpts());render();
+  st.slvRes=SFSolve.ask(q,slvOpts());st.slvRes.q=q;render();
   requestAnimationFrame(()=>{const r=$('.slv-res');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})})}
 function slvClick(d){if(st.tab!=='solve'&&d.act!=='slvopen')return false;
   switch(d.act){

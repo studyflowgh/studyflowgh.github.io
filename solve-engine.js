@@ -1,4 +1,4 @@
-/* StudyFlow Solve engine v188 (built from web/solve) */
+/* StudyFlow Solve engine v189 (built from web/solve) */
 /* StudyFlow Solve: offline, step-by-step solvers for Senior High School subjects.
    Pure calculation, no network. Uses math.js (vendor/math.js, Apache-2.0) for exact arithmetic, units and algebra.
    The same file runs in the web app and, from the app's own files, in the Android app.
@@ -1423,7 +1423,7 @@ const STOP = new Set('the a an of and or to in on for with is are was were be by
 // isotope/isotopes, charge/charged, cause/causes all end up the same
 const stem = w => { w = w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(ational|ation|ition)$/, 'ate'); return w.length > 4 ? w.replace(/e$/, '') : w; };
 const WEAK = new Set('cause effect type kind importance important feature role factor use function characteristic advantage disadvantage method process example problem solution way part form structure stage level principle'.split(' ').flatMap(w => [w, w + 's', w + 'es'].map(x => stem(x))));
-const toks = s => String(s).toLowerCase().replace(/iz(e|es|ed|ing|ation|ations)\b/g, 'is$1').replace(/\bcolor/g, 'colour').replace(/(cent|fib|met|lit)er\b/g, '$1re').replace(/\banalyz/g, 'analys').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem);
+const toks = s => String(s).toLowerCase().replace(/iz(e|es|ed|ing|ation|ations)\b/g, 'is$1').replace(/\bcolor/g, 'colour').replace(/(cent|fib|met|lit)er\b/g, '$1re').replace(/\banalyz/g, 'analys').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w)).map(stem);
 let IDX = null, IDXSRC = null, DF = {};
 function index(syl, notes) {
   if (IDX && IDXSRC === syl) return IDX; IDXSRC = syl; IDX = [];
@@ -1457,6 +1457,7 @@ function search(q, opts, k) {
 /* ---------- written answers (offline notes) ----------
    opts.kb = [{ s: subject, t: title, topic, y: year, k: [other ways students ask], a: answer, p: [key points] }] */
 let KBX = null, KBSRC = null, KDF = {}, VOCAB = [];
+const FACT_OPTIONAL = new Set(['region', 'ghana', 'country', 'city', 'world', 'kingdom', 'empire'].map(w => stem(w)));
 // Small typos ("photosynthsis") are matched to the nearest word the notes use
 function near1(a, b) { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } } return d + (a.length - i) + (b.length - j) <= 1; }
 function fix(w) { if (KDF[w] || w.length < 5) return w; const c = VOCAB.find(v => v[0] === w[0] && v.length >= 4 && near1(w, v)); return c || w; }
@@ -1483,7 +1484,10 @@ function kbSearch(q, opts, k) {
     // the title, or one of the ways students ask, said in full
     const cover = (ws) => ws.length && ws.every(w => qs.has(w)) ? ws.reduce((a, w) => a + idf(w), 0) : 0;
     const tc = cover(x.tw), ac = Math.max(0, ...x.aw.map(cover));
-    let fact = null, fs = 0; for (const f of x.facts) { const hit = f.w.filter(w => qs.has(w)); const sc = hit.reduce((a, w) => a + idf(w), 0); if (hit.length >= Math.max(2, Math.ceil(f.w.length * 0.75)) && sc > fs) { fs = sc; fact = f; } }
+    // A fact matches when the question has all its key words ("capital of ashanti" needs capital + ashanti, not "region")
+    let fact = null, fs = 0; for (const f of x.facts) { const hit = f.w.filter(w => qs.has(w)); const sc = hit.reduce((a, w) => a + idf(w), 0);
+      const key = f.w.filter(w => !FACT_OPTIONAL.has(w)), keyed = key.length > 0 && key.every(w => qs.has(w));
+      if (hit.length >= 2 && (keyed || hit.length >= Math.ceil(f.w.length * 0.75)) && sc > fs) { fs = sc; fact = f; } }
     if (fact) s += 2.5 + fs * 0.8;
     if (tc) s += 2 + tc + (qp.includes(x.tp) ? 1 : 0);
     if (ac) s += 2 + ac + (x.ap.some(p => qp.includes(p)) ? 1 : 0);
