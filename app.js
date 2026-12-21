@@ -690,7 +690,7 @@ function learn(){
   const subs=D.subs.slice().sort((a,b)=>mast(a)-mast(b));const w=subs[0];const ext='';
   const TYPES=[['start','Start here','introduction lesson','A quick first look'],['core','Core lesson','full lesson','The full topic, step by step'],['ex','Examples','worked examples','Worked problems'],['past','Past questions','past questions solved','Exam questions, solved']];
   // Playful Pop: flat blocks of colour (blue, coral, green) instead of purple gradients.
-  const GR=D.mode==='pop'?['#3D6DF2','#E2477F','#0E9F6E']:['linear-gradient(140deg,#6A44EE,#9B6BF5 55%,#E58BF0)','linear-gradient(140deg,#7B55F0,#C77BEA 55%,#FFB07A)','linear-gradient(140deg,#5B2EE6,#7B55F0 50%,#4FA3FF)'];
+  const GR=D.mode==='pop'?['#3D6DF2','#E2477F','#0E9F6E']:['linear-gradient(140deg,#6A44EE,#9B6BF5 55%,#E58BF0)','linear-gradient(140deg,#7B55F0,#9B6BF5 55%,#C77BEA)','linear-gradient(140deg,#5B2EE6,#7B55F0 50%,#4FA3FF)'];
   const up=subs.slice(0,3),open=st.lxOpen!=null?st.lxOpen:w;
   const links=[aiOK()&&D.decks.length?`<button data-act="slopen2">My slides</button>`:'',D.savedVids.length?`<button data-act="lvsaved">♥ Saved · ${D.savedVids.length}</button>`:'',w?`<button data-mquiz="${esc(w)}">Quiz me</button>`:''].filter(Boolean);
   return `<div class="lx"><div class="lx-top in"><small>Picked for you</small><h1>Learn</h1></div>
@@ -829,7 +829,7 @@ const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
 const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
-const APP_VER='v181';
+const APP_VER='v182';
 /* Anonymous error reports to StudyFlow's server (error type, a short message with quoted text and links removed, app
    version and tab; never what the student wrote), at most 5 a session, so problems are seen without waiting for complaints. */
 const ERR={n:0,seen:new Set()};
@@ -4003,7 +4003,7 @@ function subjMark(n,d){n=(n||'').toLowerCase();for(const[k,re]of[
  ['globe',/geograph|social|government|politic|international|tourism|environment|civic|development/],
  ['quill',/english|literat|language|french|twi|ewe|\bga\b|history|law|religio|christian|islam|philosoph|communicat|writing|music|\bart|theatre|journalism/]])
  if(re.test(n))return k;return d||'sparkles'}
-function dayMark(k){return DMARK[k]?`<svg class="fmark day ${k}" viewBox="0 0 64 64" aria-hidden="true"><path d="${DMARK[k]}"/></svg>`:''}
+function dayMark(k){return DMARK[k]?`<svg class="fmark day dm-${k}" viewBox="0 0 64 64" aria-hidden="true"><path d="${DMARK[k]}"/></svg>`:''}
 function festMark(soft){const f=FEST,S=f&&FSTYLE[f.k];return S?`<svg class="fmark${soft?' soft':''}" viewBox="0 0 64 64" aria-hidden="true"><path d="${FMARK[S.mark]}"/></svg>`:''}
 
 /* =====================================================================

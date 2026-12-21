@@ -2265,7 +2265,7 @@ h1.hname{font-size:34px;line-height:1.08;letter-spacing:-1px;margin:1px 0 6px;fo
 .lx-car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:16px -20px 0;padding:4px 20px 18px;scrollbar-width:none}.lx-car::-webkit-scrollbar{display:none}
 .lx-sl{position:relative;overflow:hidden;flex:0 0 86%;scroll-snap-align:center;padding:20px;border-radius:28px;color:#fff;box-shadow:0 22px 40px -24px rgba(91,46,230,.85)}:where(.screen:not([data-style])) .lx-sl{position:relative;overflow:hidden;flex:0 0 86%;scroll-snap-align:center;padding:20px;border-radius:28px;color:#fff;box-shadow:0 22px 40px -24px rgba(63,107,163,.85)}:where(.screen[data-skin=glass]:not([data-style])) .lx-sl{position:relative;overflow:hidden;flex:0 0 86%;scroll-snap-align:center;padding:20px;border-radius:28px;color:#fff;box-shadow:0 22px 40px -24px rgba(28,122,93,.85)}:where(.screen[data-style=pop]) .lx-sl{position:relative;overflow:hidden;flex:0 0 86%;scroll-snap-align:center;padding:20px;border-radius:28px;color:#fff;box-shadow:0 22px 40px -24px rgba(70,118,251,.85)}
 .lx-car .lx-sl:only-child{flex-basis:100%}
-.lx-sl:before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 100% 100%,rgba(255,190,130,.35),transparent 70%);pointer-events:none}
+/* (the peach corner glow was removed: the course drawing sits in that corner now) */
 .lx-shine{position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.25),transparent);animation:lxshine 6s 1s ease-in-out infinite;pointer-events:none}
 @keyframes lxshine{0%,70%{left:-60%}100%{left:130%}}
 .lx-k{position:relative;font-size:11.5px;font-weight:800;letter-spacing:.4px;color:rgba(255,255,255,.9)}
@@ -3879,8 +3879,8 @@ label.shh{display:block}
 /* Home card corner drawing: the holiday mark, or the everyday atom / sparkles / compass rose (a little larger, slowly
    turning or twinkling). Pop's card is yellow, so the line is dark there. */
 :is(.next,.lx-sl) .fmark.day{width:128px;height:128px;right:-20px;bottom:-34px;stroke-width:1.25;opacity:.17}
-:is(.next,.lx-sl) :is(.fmark.atom,.fmark.rose){animation:fmspin 120s linear infinite}
-:is(.next,.lx-sl) .fmark.sparkles{animation:fmtw 4.5s ease-in-out infinite}
+:is(.next,.lx-sl) :is(.fmark.dm-atom,.fmark.dm-rose){animation:fmspin 120s linear infinite}
+:is(.next,.lx-sl) .fmark.dm-sparkles{animation:fmtw 4.5s ease-in-out infinite}
 @keyframes fmspin{to{transform:rotate(360deg)}}
 @keyframes fmtw{0%,100%{opacity:.13;transform:scale(1)}50%{opacity:.21;transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){:is(.next,.lx-sl) .fmark.day{animation:none}}
@@ -3899,6 +3899,6 @@ label.shh{display:block}
   <div class="confetti" id="confetti"></div>
   <div class="splash" id="splash"></div>
 </div>
-<script src="app.js?v=v181"></script>
+<script src="app.js?v=v182"></script>
 </body>
 </html>
