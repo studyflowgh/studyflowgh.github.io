@@ -3884,15 +3884,37 @@ label.shh{display:block}
 .screen[data-style=pop] .next .fmark{stroke:#111;opacity:.16}
 
 /* ===== Solve (offline step-by-step answers) ===== */
-.slv h1{margin:6px 0 2px}.slv .slv-sub{margin:0 0 14px}
-.slv-ask{padding:14px!important;display:flex;flex-direction:column;gap:10px}
-.slv-ask textarea{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg);resize:vertical;min-height:64px}
-.slv-ask textarea:focus{outline:none;border-color:var(--violet);box-shadow:0 0 0 3px color-mix(in srgb,var(--violet) 20%,transparent)}
-.slv-keys{display:flex;flex-wrap:wrap;gap:6px}
-.slv-keys button{min-width:40px;height:36px;padding:0 10px;border-radius:11px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:inherit;font-size:15px;font-weight:700}
-.slv-keys button:active{transform:scale(.94)}
-.slv-ex{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 2px;scrollbar-width:none}.slv-ex::-webkit-scrollbar{display:none}
-.slv-ex .chip{flex:none;white-space:nowrap}
+/* Solve: the student's subjects, a question box with a keypad (the one bold element), then calculators or topics. */
+.slv .slv-back{margin:2px 0 6px}
+.slv h1{margin:6px 0 2px}.slv .slv-sub{margin:0 0 14px;font-size:14px}
+.slv-subs{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:2px 20px 12px;scrollbar-width:none}.slv-subs::-webkit-scrollbar{display:none}.slv-subs .chip{flex:none}
+.slv-pad{padding:0!important;overflow:hidden}
+.slv-qw{position:relative}
+.slv-qw textarea{display:block;width:100%;box-sizing:border-box;border:0;background:none;padding:16px 46px 10px 18px;font:inherit;font-size:19px;font-weight:500;line-height:1.38;color:var(--ink);resize:none;min-height:66px;caret-color:var(--violet);font-variant-numeric:tabular-nums}
+.slv-qw textarea:focus{outline:none}.slv-qw textarea::placeholder{color:var(--mute);opacity:.75;font-weight:400;font-size:16px}
+.slv-qw:focus-within{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--violet) 55%,transparent)}
+.slv-clr{position:absolute;top:12px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--mute);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.slv-qw textarea:placeholder-shown+.slv-clr{display:none}
+.slv-kgs{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:8px 8px 2px 10px}
+.slv-kg{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}.slv-kg::-webkit-scrollbar{display:none}
+.slv-kg button{flex:none;padding:7px 11px;border-radius:99px;font-size:13px;font-weight:700;color:var(--mute);background:none;min-height:32px}
+.slv-kg button.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.slv-del{flex:none;width:44px;height:36px;border-radius:11px;font-size:19px;color:var(--ink);background:none;display:grid;place-items:center}
+.slv-del:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.slv-keys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:6px 10px 10px;grid-auto-flow:row dense}
+.slv-key{height:44px;border-radius:12px;border:0;background:color-mix(in srgb,var(--ink) 5.5%,transparent);color:var(--ink);font:inherit;font-size:17px;font-weight:600;padding:0 2px;white-space:nowrap;transition:transform .08s,background .12s;touch-action:manipulation}
+.slv-key.w{font-size:13.5px;font-weight:650}.slv-key.w2{grid-column:span 2}
+.slv-key:active{transform:scale(.93);background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.slv-go{margin:2px 10px 12px;width:calc(100% - 20px)!important}
+.slv-pad>.slv-go:first-of-type{margin-top:10px}
+.slv-ex{display:flex;gap:8px;align-items:center;overflow-x:auto;margin:0 -20px;padding:12px 20px 2px;scrollbar-width:none}.slv-ex::-webkit-scrollbar{display:none}
+.slv-ex small{flex:none;font-size:12px;font-weight:800;color:var(--mute);margin-right:2px}
+.slv-ex button{flex:none;white-space:nowrap;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);font-size:13px;font-weight:600}
+.slv-ex sup{font-size:.7em;line-height:0}.slv-ex sub{font-size:.72em;line-height:0}
+.slv-h{margin:24px 2px 10px}
+.slv-th{display:flex;align-items:center;justify-content:space-between;gap:10px}.slv-th .slv-h{margin-bottom:10px}
+.slv-tl .vc{display:inline-flex;align-items:center;gap:4px;color:var(--violet)!important;font-weight:700}
+.slv-note{text-align:center;font-size:12px;margin:14px 10px 0}
 .slv-res{margin-top:14px;padding:16px!important}
 .slv-k{display:block;font-size:12px;font-weight:800;color:var(--violet);letter-spacing:.1px}
 .slv-steps{margin:10px 0 0;padding:0;list-style:none;counter-reset:s}
@@ -3908,15 +3930,16 @@ label.shh{display:block}
 .slv-top{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
 .slv-top b{display:block;font-size:15px}.slv-top small{color:var(--mute);font-size:12.5px}.slv-top p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--ink)}
 .slv-top .pill{flex:none;padding:8px 14px;font-size:13px}
-.slv-subs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.slv-subs::-webkit-scrollbar{display:none}.slv-subs .chip{flex:none}
-.slv-subs .chip.on{background:var(--ink);color:var(--onink);border-color:var(--ink)}
 .slv-tool{margin-top:14px;padding:16px!important}
 .slv-fields{display:grid;gap:10px;margin:14px 0}
 .slv-f span{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:5px}.slv-f em{font-style:normal;color:var(--mute);font-weight:600}
 .slv-f input,.slv-f select{width:100%;box-sizing:border-box;height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg)}
 .slv-f input:focus,.slv-f select:focus{outline:none;border-color:var(--violet)}
-.screen[data-style=neon] .slv-k,.screen[data-style=neon] .slv-steps li:before{color:#7DE6F5}
-.screen[data-style=pop] .slv-ask textarea,.screen[data-style=pop] .slv-f input,.screen[data-style=pop] .slv-f select{border-color:var(--pop-ln,#111)}
+.screen[data-style=neon] .slv-k,.screen[data-style=neon] .slv-steps li:before,.screen[data-style=neon] .slv-tl .vc{color:#7DE6F5!important}
+.screen[data-style=neon] .slv-key{background:rgba(255,255,255,.07)}.screen[data-style=neon] .slv-qw textarea{caret-color:#7DE6F5}
+.screen[data-style=pop] .slv-key{background:#fff;border:1.5px solid #111;color:#111}.screen[data-style=pop] .slv-key:active{background:#FFE58A}
+.screen[data-style=pop] .slv-kg button.on{background:#111;color:#fff}.screen[data-style=pop] .slv-ex button{border:1.5px solid #111}
+.screen[data-style=pop] .slv-f input,.screen[data-style=pop] .slv-f select{border-color:var(--pop-ln,#111)}
 </style>
 </head>
 <body>
@@ -3931,6 +3954,6 @@ label.shh{display:block}
   <div class="confetti" id="confetti"></div>
   <div class="splash" id="splash"></div>
 </div>
-<script src="app.js?v=v184"></script>
+<script src="app.js?v=v185"></script>
 </body>
 </html>

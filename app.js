@@ -829,7 +829,7 @@ const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
 const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
-const APP_VER='v184';
+const APP_VER='v185';
 /* Anonymous error reports to StudyFlow's server (error type, a short message with quoted text and links removed, app
    version and tab; never what the student wrote), at most 5 a session, so problems are seen without waiting for complaints. */
 const ERR={n:0,seen:new Set()};
@@ -3330,15 +3330,24 @@ const nHoldEnd=e=>{const b=NHOLD.el;if(!b)return;clearTimeout(NHOLD.t);b.classLi
 const SLV={loading:null};
 function slvLoad(){if(window.SFSolve)return Promise.resolve();if(SLV.loading)return SLV.loading;
   const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
-  SLV.loading=add('vendor/math.js?v=15.3.0').then(()=>add('solve-engine.js?v=v184')).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
+  SLV.loading=add('vendor/math.js?v=15.3.0').then(()=>add('solve-engine.js?v=v185')).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
 // Maths and chemistry text: powers as superscripts, √ for sqrt, subscripts for bases and formulas, Ω for ohm.
 function slvFmt(s,chem){s=esc(String(s==null?'':s));
   if(chem)s=s.replace(/(^|[^A-Za-z0-9)])(\d*)((?:[A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*){1,8})(?![a-z])/g,(all,pre,co,f)=>pre+co+(/\d/.test(f)?f.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>'):f));
   return s.replace(/sqrt\(/g,'√(').replace(/\^\(([^()]{1,16})\)/g,'<sup>$1</sup>').replace(/\^(-?[\d.]+|[a-zA-Zθλ]\b|n|∞)/g,'<sup>$1</sup>')
     .replace(/_(\d+)/g,'<sub>$1</sub>').replace(/\bohms?\b/g,'Ω').replace(/ \* /g,' × ').replace(/\n/g,'<br>')}
-function slvSubjects(){const t=window.SFSolve?SFSolve.subjects():[];const mine=new Set();
-  (D.subs||[]).forEach(s=>{const l=s.toLowerCase();t.forEach(x=>{const k=x.toLowerCase();if(l.includes(k)||k.includes(l)||(/science/.test(l)&&/physics|chemistry|biology/.test(k))||(/math/.test(l)&&/math/.test(k))||(/ict|computing|computer/.test(l)&&k==='ict')||(/technical|drawing|electric|woodwork|metal|building|auto/.test(l)&&k==='technical subjects')||(/home|food|clothing|management in living/.test(l)&&k==='home economics')||(/business|costing/.test(l)&&/business|accounting/.test(k)))mine.add(x)})});
-  if(!mine.size)['Mathematics','Physics','Chemistry'].forEach(x=>mine.add(x));return {mine:[...mine],rest:t.filter(x=>!mine.has(x))}}
+// The student's own subjects. Senior High: their programme's subjects, each with its calculators, or its GES syllabus
+// topics when it has none (English, Government, …); subjects with neither are listed as coming later.
+// University: calculators grouped by subject (their courses don't map to SHS subjects), with every key group.
+function slvSubjects(){
+  if(!isSHS())return {list:SFSolve.subjects().map(g=>({name:g,tools:SFSolve.tools.filter(t=>t.subject===g),ex:g==='Mathematics'?SFSolve.examples.slice(0,6):[],keys:null,topics:null})),later:[]};
+  const subs=(D.subs&&D.subs.length?D.subs:SHS_CORE),list=[],later=[];
+  subs.forEach(n=>{const f=SFSolve.forSubject(n),tp=sylTopics(n);if((f&&f.tools.length)||(tp&&tp.length))list.push({name:n,tools:f?f.tools:[],ex:f?f.ex:[],keys:f?f.keys:[],topics:tp&&tp.length?tp:null});else later.push(n)});
+  if(!list.length)list.push({name:'Mathematics',tools:SFSolve.forSubject('Core Mathematics').tools,ex:SFSolve.forSubject('Core Mathematics').ex,keys:SFSolve.forSubject('Core Mathematics').keys,topics:null});
+  return {list,later}}
+// A key's spoken name keeps its visible text when that has letters (x², sin⁻¹), so voice control can find it.
+const slvSay=(l,say)=>!say||say.toLowerCase()===l.toLowerCase()?l:/[a-z]/i.test(l)?`${l}, ${say}`:say;
+const slvChem=(q,sub)=>/chemistry|integrated science|general science/i.test(sub||'')&&/[A-Z][a-z]?\d|→|->|molar|balance/.test(q);
 function slvResult(r){if(!r)return '';
   if(!r.ok)return `<div class="slv-res card in" role="status"><b>Not solved</b><p class="mute">${esc(r.msg||'')}</p></div>`;
   if(r.kind==='topics')return `<div class="slv-res card in" role="status"><small class="slv-k">From your syllabus</small><p class="mute" style="margin:4px 0 10px">This looks like a question to explain rather than calculate. These topics cover it:</p>
@@ -3359,20 +3368,33 @@ function solveScreen(){
     return `<div class="slv"><h1>Solve</h1><p class="mute">${st.slvErr?'Solve needs to download once. Connect to the internet and open it again; after that it works offline.':'Getting the solvers ready…'}</p></div>`}
   if(isSHS()&&!SHS_SYL)shsSyl().then(()=>{if(st.tab==='solve')render()});
   const t=st.slvTool&&SFSolve.tools.find(x=>x.id===st.slvTool);
-  const {mine,rest}=slvSubjects(),sub=st.slvSub||mine[0];
-  const keys=[['x²','^2'],['xⁿ','^'],['√','sqrt('],['π','pi'],['×','*'],['÷','/'],['(','('],[')',')'],['=','='],['≤','<='],['→',' -> ']];
-  const toolList=SFSolve.tools.filter(x=>x.subject===sub);
-  return `<div class="slv">${!aiOK()?'':`<div class="row" style="gap:10px;align-items:center;margin-bottom:4px"><button class="ibtn" data-act="slvdx" aria-label="Back to Donxy">${ic('back',18)}</button></div>`}
-  <h1>Solve</h1><p class="mute slv-sub">Step-by-step answers that work even with your data off.</p>
-  <div class="slv-ask card in"><label class="sr" for="slvq">Your question</label>
-    <textarea id="slvq" rows="2" placeholder="Type a question, e.g. 2x + 5 = 17 or molar mass of H2SO4" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(st.slvQ||'')}</textarea>
-    <div class="slv-keys" role="group" aria-label="Maths symbols">${keys.map(([l,k])=>`<button data-act="slvkey" data-k="${esc(k)}" aria-label="Insert ${esc(l)}">${l}</button>`).join('')}</div>
-    <button class="pill full" data-act="slvgo">${ic('spark',17)} Solve</button></div>
-  ${st.slvRes?slvResult(st.slvRes):`<div class="slv-ex" aria-label="Examples">${SFSolve.examples.slice(0,10).map(q=>`<button class="chip" data-act="slvex" data-q="${esc(q)}"><span>${slvFmt(q,/molar|balance|moles|NaOH|H2SO4/.test(q))}</span></button>`).join('')}</div>`}
-  ${t?slvToolForm(t):`<h2>Calculators</h2>
-    <div class="slv-subs" role="tablist" aria-label="Subject">${mine.concat(rest).map(s=>`<button class="chip ${s===sub?'on':''}" data-act="slvsub" data-s="${esc(s)}" role="tab" aria-selected="${s===sub}">${esc(s)}</button>`).join('')}</div>
-    <div class="set in meset me2">${toolList.map(x=>`<button data-act="slvtool" data-id="${x.id}"><span class="ml">${esc(x.name)}</span><span class="v"><span class="vc">${esc(x.topic||'')}</span><span class="chev" aria-hidden="true">›</span></span></button>`).join('')||'<p class="mute" style="padding:14px">Type the question in the box above.</p>'}</div>`}
-  <p class="mute" style="text-align:center;font-size:11.5px;margin:18px 8px 0">Solve works out answers on your phone, so it never needs data. Check each step against your notes.</p></div>`}
+  const {list,later}=slvSubjects();
+  // Open on the chosen subject, else the first one with calculators
+  const cur=list.find(x=>x.name===st.slvSub)||list.find(x=>x.tools.length)||list[0];
+  const pads=cur.keys===null?SFSolve.keypad():SFSolve.keypad(cur.keys),pad=pads.find(g=>g.id===st.slvKg)||pads[0];
+  const topicOnly=!cur.tools.length;
+  const ex=topicOnly?(cur.topics||[]).slice(0,4):(cur.ex.length?cur.ex:SFSolve.examples).slice(0,6);
+  const chem=/chemistry|science/i.test(cur.name);
+  return `<div class="slv">${!aiOK()?'':`<button class="ibtn slv-back" data-act="slvdx" aria-label="Back to Donxy">${ic('back',18)}</button>`}
+  <h1>Solve</h1><p class="mute slv-sub">Every step, worked out on your phone.</p>
+  <div class="slv-subs" role="tablist" aria-label="Your subjects">${list.map(x=>`<button class="chip ${x===cur?'on':''}" data-act="slvsub" data-s="${esc(x.name)}" role="tab" aria-selected="${x===cur}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="slv-pad card in">
+    <div class="slv-qw"><label class="sr" for="slvq">Your question</label>
+      <textarea id="slvq" rows="2" placeholder="${topicOnly?`Ask about a topic in ${esc(cur.name)}`:'Type your question'}" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(st.slvQ||'')}</textarea>
+      <button class="slv-clr" data-act="slvclr" aria-label="Clear the question">${ic('close',15)}</button></div>
+    ${topicOnly?'':`<div class="slv-kgs"><div class="slv-kg" role="tablist" aria-label="Key groups">${pads.map(g=>`<button class="${g===pad?'on':''}" data-act="slvkg" data-g="${g.id}" role="tab" aria-selected="${g===pad}">${g.name}</button>`).join('')}</div>
+      <button class="slv-del" data-act="slvdel" aria-label="Delete">⌫</button></div>
+    <div class="slv-keys" role="group" aria-label="${pad.name} keys">${pad.keys.map(([l,k,say])=>`<button class="slv-key${l.length>5?' w w2':l.length>3?' w':''}" data-act="slvkey" data-k="${esc(k)}" aria-label="${esc(slvSay(l,say))}">${l}</button>`).join('')}</div>`}
+    <button class="pill full slv-go" data-act="slvgo">Solve</button>
+  </div>
+  ${st.slvRes?slvResult(st.slvRes):`<div class="slv-ex" aria-label="Try an example"><small>Try</small>${ex.map(q=>`<button data-act="slvex" data-q="${esc(q)}"><span>${slvFmt(q,chem&&slvChem(q,cur.name))}</span></button>`).join('')}</div>`}
+  ${t?slvToolForm(t):cur.tools.length?`<h2 class="slv-h">Calculators</h2>
+    <div class="set in meset me2">${cur.tools.map(x=>`<button data-act="slvtool" data-id="${x.id}"><span class="ml">${esc(x.name)}</span><span class="v"><span class="chev" aria-hidden="true">›</span></span></button>`).join('')}</div>`
+    :`<div class="slv-th"><h2 class="slv-h">Topics</h2><span class="lx-yr">${[1,2,3].map(y=>`<button class="${shsYear()===y?'on':''}" data-shsyr="${y}" aria-pressed="${shsYear()===y}">SHS ${y}</button>`).join('')}</span></div>
+    <div class="set in meset me2 slv-tl">${(sylTopics(cur.name)||[]).map(tp=>`<button data-lsub="${esc(cur.name)}" data-lq="${esc(tp)} lesson" data-ll="${esc(tp)}"><span class="ml">${esc(tp)}</span><span class="v"><span class="vc">${ic('play',14)} Lesson</span></span></button>`).join('')}</div>
+    <p class="mute slv-note">Lessons need the internet. Written notes for each topic are on the way.</p>`}
+  ${later.length?`<p class="mute slv-note">Not in Solve yet: ${later.map(esc).join(', ')}.</p>`:''}
+  <p class="mute slv-note">Check each step against your notes.</p></div>`}
 function slvAsk(q){q=(q||'').trim();st.slvQ=q;if(!q){toast('Type a question first');return}
   st.slvRes=SFSolve.ask(q,{syllabus:SHS_SYL,subs:D.subs});st.slvTool=null;render();
   requestAnimationFrame(()=>{const r=$('.slv-res');if(r)r.scrollIntoView({behavior:'smooth',block:'start'})})}
@@ -3381,16 +3403,27 @@ function slvClick(d){if(st.tab!=='solve'&&d.act!=='slvopen')return false;
     case 'slvopen':go('solve');return true;
     case 'slvdx':go('donxy');return true;
     case 'slvgo':slvAsk($('#slvq')?.value);return true;
-    case 'slvex':$('#slvq').value=d.q;slvAsk(d.q);return true;
-    case 'slvkey':{const ta=$('#slvq');if(!ta)return true;const a=ta.selectionStart??ta.value.length,b=ta.selectionEnd??a;ta.value=ta.value.slice(0,a)+d.k+ta.value.slice(b);const p=a+d.k.length;ta.focus();ta.setSelectionRange(p,p);st.slvQ=ta.value;return true}
-    case 'slvsub':st.slvSub=d.s;render();return true;
+    case 'slvex':$('#slvq').value=d.q;st.slvCaret=d.q.length;slvAsk(d.q);return true;
+    case 'slvkey':slvType(d.k);return true;
+    case 'slvdel':slvType(null);return true;
+    case 'slvclr':{const ta=$('#slvq');if(ta){ta.value='';st.slvQ='';st.slvCaret=0}if(st.slvRes){st.slvRes=null;render()}return true}
+    case 'slvkg':st.slvKg=d.g;render();return true;
+    case 'slvsub':st.slvSub=d.s;st.slvKg=null;st.slvTool=null;st.slvRes=null;render();return true;
     case 'slvtool':st.slvTool=d.id;st.slvVals={};st.slvRes=null;render();requestAnimationFrame(()=>$('.slv-tool')?.scrollIntoView({behavior:'smooth',block:'start'}));return true;
     case 'slvback':st.slvTool=null;st.slvRes=null;render();return true;
     case 'slvrun':{const v={};document.querySelectorAll('[data-slvf]').forEach(e=>v[e.dataset.slvf]=e.value.trim());st.slvVals=v;st.slvRes=SFSolve.runTool(st.slvTool,v);
       render();requestAnimationFrame(()=>$('.slv-res')?.scrollIntoView({behavior:'smooth',block:'start'}));return true}
   }return false}
+// Keypad: types at the caret without opening the phone's keyboard (and keeps it open if it already is). null = delete.
+function slvType(k){const ta=$('#slvq');if(!ta)return;const on=document.activeElement===ta;
+  let a=on?ta.selectionStart:(st.slvCaret??ta.value.length),b=on?ta.selectionEnd:a;a=Math.min(a,ta.value.length);b=Math.min(b,ta.value.length);
+  if(k===null){if(a===b){if(!a)return;a=[...ta.value.slice(0,a)].slice(0,-1).join('').length}ta.value=ta.value.slice(0,a)+ta.value.slice(b);k=''}
+  else{if(/^ /.test(k)&&/ $/.test(ta.value.slice(0,a)))k=k.slice(1);ta.value=ta.value.slice(0,a)+k+ta.value.slice(b)}
+  const p=a+k.length;st.slvCaret=p;st.slvQ=ta.value;if(on)ta.setSelectionRange(p,p);ta.scrollTop=ta.scrollHeight}
+document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.slv-keys button,.slv-del'))e.preventDefault()});
+['keyup','click','focusout'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&e.target.id==='slvq')st.slvCaret=e.target.selectionStart}));
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='slvq'){e.preventDefault();slvAsk(e.target.value)}});
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='slvq')st.slvQ=e.target.value});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='slvq'){st.slvQ=e.target.value;st.slvCaret=e.target.selectionStart}});
 // Donxy, offline: calculations get a worked answer straight away instead of waiting for the internet.
 // Written as Donxy's usual text (numbered steps, bold answer) so it shows and saves like any other answer.
 async function slvOffline(text){try{await slvLoad();const r=SFSolve.ask(text,{syllabus:SHS_SYL,subs:D.subs});if(!r.ok||r.kind==='topics')return null;

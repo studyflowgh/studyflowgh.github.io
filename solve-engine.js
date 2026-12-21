@@ -1,4 +1,4 @@
-/* StudyFlow Solve engine v184 (built from web/solve) */
+/* StudyFlow Solve engine v185 (built from web/solve) */
 /* StudyFlow Solve: offline, step-by-step solvers for Senior High School subjects.
    Pure calculation, no network. Uses math.js (vendor/math.js, Apache-2.0) for exact arithmetic, units and algebra.
    The same file runs in the web app and, from the app's own files, in the Android app.
@@ -48,7 +48,7 @@ function norm(s) {
     .replace(/[×✕✖⋅·]/g, '*').replace(/÷/g, '/').replace(/[−–—]/g, '-').replace(/[“”]/g, '"')
     .replace(/²/g, '^2').replace(/³/g, '^3').replace(/⁴/g, '^4').replace(/¹/g, '^1').replace(/⁰/g, '^0')
     .replace(/√\s*\(/g, 'sqrt(').replace(/√\s*([0-9.]+|[a-z])/gi, 'sqrt($1)').replace(/∛\s*\(?([0-9.]+)\)?/g, 'cbrt($1)')
-    .replace(/π/g, 'pi').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≠/g, '!=')
+    .replace(/π/g, 'pi').replace(/GH₵/gi, '').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≠/g, '!=')
     .replace(/(\d)\s+[xX]\s+(?=\d)/g, '$1*')
     .replace(/\bln\s*\(/g, 'log(').replace(/\bln\s+([0-9.]+)/g, 'log($1)')
     .replace(/\blog_?\s*(\d+)\s*\(/g, 'LOGB$1(').replace(/\blog_?(\d+)\s+([0-9.]+)/g, 'LOGB$1($2)')
@@ -163,7 +163,7 @@ function solveLinear(lhs, rhs, v, show) {
 
 function quadSteps(a, b, c, v, steps) {
   a = fr(a); b = fr(b); c = fr(c);
-  steps.push(S(`Compare with ${v}^2 form: a = ${ft(a)}, b = ${ft(b)}, c = ${ft(c)}`));
+  steps.push(S(`Compare with a${v}^2 + b${v} + c = 0: a = ${ft(a)}, b = ${ft(b)}, c = ${ft(c)}`));
   const D = b.mul(b).sub(a.mul(c).mul(4));
   steps.push(S('Discriminant: b^2 - 4ac', `(${ft(b)})^2 - 4(${ft(a)})(${ft(c)}) = ${ft(D)}`));
   const allInt = [a, b, c].every(isInt);
@@ -242,7 +242,7 @@ function cubic(P, v, steps) {
       const a = fr(P[3]), b = fr(P[2]).add(a.mul(r)), c = fr(P[1]).add(b.mul(r));
       steps.push(S('Divide by that factor', `(${v} ${val(r) >= 0 ? '-' : '+'} ${ft(r.abs())})(${polyText([c, b, a], v)}) = 0`));
       const rr = quadSteps(a, b, c, v, steps);
-      return done(CM, 'Cubic equation', steps, `${v} = ${ft(r)}, ` + rr.ans, 'Polynomials and the factor theorem');
+      return done(CM, 'Cubic equation', steps, /^No real roots/.test(rr.ans) ? `${v} = ${ft(r)} (the other two roots are not real: ${rr.ans.replace(/^No real roots \((.*)\)$/, '$1')})` : `${v} = ${ft(r)}, ` + rr.ans, 'Polynomials and the factor theorem');
     }
   }
   const roots = numRoots(P.map(val));
@@ -665,6 +665,12 @@ tool({ id: 'stats', subject: CM, name: 'Mean, median, mode and range', topic: 'S
 
 /* ---------- trigonometry and Pythagoras ---------- */
 route('trigval', Q => {
+  // Inverse ratios (sin⁻¹ on the keypad): the angle, in degrees
+  const inv = Q.n.match(/^a(sin|cos|tan)\s*\(?\s*(-?[\d./]+|sqrt\(\d+\)\/\d+)\s*\)?$/i);
+  if (inv) { const f = inv[1].toLowerCase(), k = M.evaluate(inv[2]);
+    if (f !== 'tan' && Math.abs(k) > 1) return done(CM, 'Inverse trigonometric ratio', [S(`${f} of an angle is always between -1 and 1`)], 'No angle', 'Trigonometry');
+    const deg = (f === 'sin' ? Math.asin(k) : f === 'cos' ? Math.acos(k) : Math.atan(k)) * 180 / Math.PI;
+    return done(CM, 'Inverse trigonometric ratio', [S(`Find the angle whose ${f} is ${nf(k)}`, `${f}^-1(${nf(k)})`), S('Use the inverse key in degrees', `${nf(deg, 2)}°`)], `${nf(deg, 2)}°`, 'Trigonometry'); }
   if (!/\b(sin|cos|tan)\b/.test(Q.low) || Q.n.includes('=')) return null;
   const s = Q.n.replace(/^(?:find|evaluate|what is|calculate)\s+/i, '').replace(/\b(sin|cos|tan)\s*\(?\s*([\d.]+)\s*°?\s*\)?/g, '$1($2 deg)');
   try { const v = M.evaluate(s); if (typeof v !== 'number') return null;
@@ -742,7 +748,8 @@ function mens(shape, what, v) {
   return done(CM, 'Mensuration', steps, `${what[0].toUpperCase() + what.slice(1)} ≈ ${nf(x, 2)}${unitPow ? ' units' + unitPow : ''}`, 'Mensuration');
 }
 route('mens', Q => {
-  const l = Q.low; const shape = Object.keys(SHAPES).sort((a, b) => b.length - a.length).find(k => l.includes(k)); if (!shape) return null;
+  const l = Q.low; if (/\b(density|pressure|mass of|weighs?)\b/.test(l)) return null;   // a physics question about a cube or block
+  const shape = Object.keys(SHAPES).sort((a, b) => b.length - a.length).find(k => l.includes(k)); if (!shape) return null;
   const what = Object.keys(SHAPES[shape]).sort((a, b) => b.length - a.length).find(k => l.includes(k)) || (/total surface/.test(l) && SHAPES[shape]['surface area'] ? 'surface area' : null);
   if (!what) return null;
   const need = SHAPES[shape][what][1]; const v = {};
@@ -916,6 +923,7 @@ function solveFormula(f, want, known, notes) {
     ans = roots[0];
   }
   if (ans === undefined || ans === null || !isFinite(ans)) return fail('Those values do not give an answer for ' + f.q[want][0] + '.');
+  ans = +ans.toPrecision(9);
   steps.push(S('Substitute and calculate', `${want === 'lambda' ? 'λ' : want === 'rho' ? 'ρ' : want === 'theta' ? 'θ' : want} = ${nf(ans)} ${f.q[want][1] || ''}`.trim()));
   const unit = f.q[want][1];
   return done(PH, f.q[want][0][0].toUpperCase() + f.q[want][0].slice(1), steps, `${f.q[want][0]} = ${nf(ans)}${unit ? ' ' + unit.replace('ohm', 'Ω') : ''}`, f.topic);
@@ -933,9 +941,11 @@ const ASK = [['acceleration', /acceleration|deceleration|retardation/], ['final 
   ['wavelength', /wavelength/], ['frequency', /frequency/], ['period', /period/], ['wave speed', /speed of the wave|wave speed/], ['speed', /speed|velocity/], ['heat energy', /heat|quantity of heat/], ['extension', /extension/], ['spring constant', /spring constant|force constant/],
   ['focal length', /focal length/], ['image distance', /image distance|position of the image/], ['magnification', /magnification/], ['mass', /mass/], ['volume', /volume/], ['efficiency', /efficiency/], ['refractive index', /refractive index/], ['specific heat capacity', /specific heat capacity/]];
 route('physicsWords', Q => {
-  const l = Q.low; if (!/(find|calculate|determine|what is|how (far|long|much|fast))/.test(l)) return null;
+  const l = Q.low; const asks = /(find|calculate|determine|what is|how (far|long|much|fast))/.test(l);
+  // no question word: "density of a block of mass 600 g and volume 200 cm3" asks for the quantity it starts with
+  if (!asks && !ASK.some(a => new RegExp('^(?:the\\s+)?(?:' + a[1].source + ')\\s+of\\b').test(l))) return null;
   // the quantity asked for is named after the question words
-  const tail = l.split(/find|calculate|determine|what is|what was|how/).slice(1).join(' ');
+  const tail = asks ? l.split(/find|calculate|determine|what is|what was|how/).slice(1).join(' ') : l.slice(0, 40);
   // the quantity named first after the question word is the one asked for
   let asked = null, at = 1e9; for (const a of ASK) { const i = tail.search(a[1]); if (i >= 0 && i < at) { at = i; asked = a; } } if (!asked) return null;
   const found = []; const re = /(-?\d+(?:\.\d+)?(?:\s*[×x*]\s*10\^?\s*-?\d+)?)\s*(j\/kg\s*k|j\/kg\s*°c|j\/\(kg\s*k\)|j\/kg|m\/s\^?2|m\s*s\^?-2|m\/s²|m\/s|m\s*s\^?-1|km\/h|km\/hr|kmh|kg\/m\^?3|kg\/m³|g\/cm\^?3|g\/cm³|kg|g\b|grams?|n\/m\^?2|n\/m²|n\/m|nm\b|pa|kpa|kn|n\b|newtons?|kj|mj|j\b|joules?|kw|mw|w\b|watts?|kv|mv|v\b|volts?|ma|a\b|amps?|kΩ|ω|ohms?|khz|mhz|hz|cm\^?3|cm³|m\^?3|m³|cm\^?2|cm²|m\^?2|m²|km|cm|mm|m\b|metres?|ms\b|s\b|secs?|seconds?|mins?|minutes?|hours?|hrs?|h\b|°c|k\b|c\b)/gi;
@@ -946,6 +956,8 @@ route('physicsWords', Q => {
     const q = qty(n, u); if (q) found.push({ q, at: m.index, txt: m[0] });
   }
   const pre = (i) => l.slice(Math.max(0, i - 40), i);
+  // the words that belong to a value: from the end of the value before it, up to the value itself
+  const near = x => { let st = 0; found.forEach(y => { const e = y.at + (y.txt || '').length; if (y !== x && y.at < x.at && e > st) st = Math.min(e, x.at); }); return l.slice(st, x.at); };
   if (/from rest|starts? from rest|initially at rest|is dropped|falls freely|released from rest/.test(l)) found.push({ q: M.unit(0, 'm/s'), at: l.search(/rest|dropped|falls|released/), txt: 'from rest', rest: true });
   if (/(?:comes?|brought|brings?) to (?:a )?(?:rest|stop)|stops/.test(l)) found.push({ q: M.unit(0, 'm/s'), at: l.search(/rest|stop/), txt: 'to rest', stop: true });
   const notes = [];
@@ -960,7 +972,9 @@ route('physicsWords', Q => {
         if (!cand.length) { ok = false; break; }
         // two velocities: u is the first or the one marked initial / from rest, v the second or final
         let pick = cand[0];
-        if (k === 'u') pick = cand.find(x => x.rest || /initial|from|starts?/.test(pre(x.at))) || (cand.find(x => x.stop) ? cand.find(x => !x.stop) : cand[0]);
+        const kw = f.q[k][2], fits = kw ? cand.filter(x => kw.test(near(x))) : [];
+        if (fits.length === 1 && (f.id === 'lens' || (k !== 'u' && k !== 'v'))) pick = fits[0];   // SUVAT velocities keep the rest/initial rules below
+        else if (k === 'u') pick = cand.find(x => x.rest || /initial|from|starts?/.test(pre(x.at))) || (cand.find(x => x.stop) ? cand.find(x => !x.stop) : cand[0]);
         if (k === 'v' && f.q.u) pick = cand.find(x => x.stop || /final|to|reaches|attains/.test(pre(x.at))) || cand[cand.length - 1];
         const idx = found.indexOf(pick); if (used.has(idx)) { ok = false; break; } used.add(idx);
         known[k] = pick.q.toNumber(siU);
@@ -1301,7 +1315,11 @@ tool({ id: 'ge_time', subject: GE, name: 'Time from longitude', topic: 'The eart
     return done(GE, 'Longitude and time', [S('The earth turns 1° every 4 minutes', `${num(v.deg)}° × 4 = ${mins} minutes`), S(east ? 'East is ahead: add' : 'West is behind: subtract', `${v.time || '12:00'} ${east ? '+' : '-'} ${mins} min`)], `${hh}:${mm}`, 'The earth and time'); } });
 
 /* ---------- ICT ---------- */
-route('data', Q => { const m = Q.low.match(/([\d.]+)\s*(bits?|bytes?|kb|mb|gb|tb|kilobytes?|megabytes?|gigabytes?|terabytes?)\s*(?:to|in|into)\s*(bits?|bytes?|kb|mb|gb|tb|kilobytes?|megabytes?|gigabytes?|terabytes?)/); if (!m) return null;
+route('data', Q => { const DU = '(bits?|bytes?|kb|mb|gb|tb|kilobytes?|megabytes?|gigabytes?|terabytes?)';
+  let m = Q.low.match(new RegExp('([\\d.]+)\\s*' + DU + '\\s*(?:to|in|into)\\s*' + DU));
+  // "how many KB in 3 MB"
+  const h = !m && Q.low.match(new RegExp('how many\\s*' + DU + '\\s*(?:are\\s*)?(?:in|make)\\s*([\\d.]+)\\s*' + DU)); if (h) m = [h[0], h[2], h[3], h[1]];
+  if (!m) return null;
   const U = s => s.startsWith('bit') ? -1 : s.startsWith('byte') ? 0 : s.startsWith('k') ? 1 : s.startsWith('m') ? 2 : s.startsWith('g') ? 3 : 4;
   const a = U(m[2]), b = U(m[3]); const toBytes = x => (a === -1 ? x / 8 : x * Math.pow(1024, a)); const bytes = toBytes(+m[1]); const out = b === -1 ? bytes * 8 : bytes / Math.pow(1024, b);
   const name = k => ['bits', 'bytes', 'KB', 'MB', 'GB', 'TB'][k + 1];
@@ -1353,8 +1371,19 @@ const ORDER = ['balance', 'molar', 'percentComp', 'empirical', 'moles', 'ph', 'c
   'pythag', 'diff', 'integ', 'matrix', 'factorise', 'expand', 'subject', 'mens', 'physicsWords', 'system', 'inequality', 'equation', 'units', 'arith', 'evaluate'];
 const byName = n => ROUTES.find(r => r.name === n);
 
+// What the keypad and phone keyboards type, made plain: H₂O -> H2O, x³ -> x^3, sin⁻¹ -> asin, state symbols and gas arrows
+// dropped from chemical equations, GH₵ and Ω read as words the solvers know.
+const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-', 'ⁿ': 'n', 'ˣ': 'x' };
+function tidy(t) {
+  return String(t || '')
+    .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, c => String(c.charCodeAt(0) - 0x2080))
+    .replace(/\b(sin|cos|tan)\s*⁻¹/g, 'a$1').replace(/\b(sin|cos|tan)\s*\^\s*\(?-1\)?/g, 'a$1')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻ⁿˣ]+/g, r => { const v = [...r].map(c => SUP[c]).join(''); return '^' + (v.length > 1 ? '(' + v + ')' : v); })
+    .replace(/([A-Za-z0-9\]])\s*\((aq|s|l|g)\)/g, '$1').replace(/[↑↓]/g, '').replace(/[−–—]/g, '-')
+    .replace(/\s*Ω/g, ' ohm').replace(/GH₵\s*|₵\s*/g, 'GH₵').replace(/\|([^|]+)\|/g, 'abs($1)');
+}
 function prep(text) {
-  const raw = String(text || '').trim().replace(/\s+/g, ' ');
+  const raw = tidy(text).trim().replace(/\s+/g, ' ');
   let core = raw.replace(/^(?:please\s+)?(?:can you\s+|could you\s+|help me\s+)?/i, '');
   let want = null; const fw = core.match(/(?:solve\s+for|find(?:\s+the\s+value\s+of)?)\s+([a-z])\b(?:\s*(?:if|when|given|in|from|:))?/i);
   if (fw && !/find\s+(?:a|the)\s/i.test(fw[0].slice(0, 7))) { want = fw[1]; core = core.replace(fw[0], ' '); }
@@ -1424,4 +1453,78 @@ const EXAMPLES = ['2x + 5 = 17', 'x^2 - 5x + 6 = 0', '2x + y = 7 and x - y = 2',
   'how many moles in 20 g of NaOH', 'a car accelerates from rest to 20 m/s in 5 s. find the acceleration', 'differentiate 3x^2 + 2x - 5', 'area of a circle radius 7', 'Tt x tt cross', 'share 120 in the ratio 2:3', 'simple interest on 500 at 5% for 3 years'];
 
 G.SFSolve = { ask, search, tools: TOOLS, runTool, examples: EXAMPLES, subjects: () => [...new Set(TOOLS.map(t => t.subject))], version: '1.0' };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* Solve: what each SHS subject gets. A student's own subjects (from their programme) map to the calculators and
+   example questions that fit them, so a General Arts student sees Economics and Geography tools, not Physics.
+   Subjects with no calculators (English, Government, …) are shown with their GES syllabus topics by the app. */
+(function (G) {
+'use strict';
+const API = G.SFSolve;
+const ELEC = ['ph_ohm', 'ph_pIV', 'ph_pI2R', 'ph_pV2R', 'ph_QIt', 'ph_EPt', 'ph_res', 'ph_cost', 'td_cable'];
+const MECH = ['ph_Fma', 'ph_Wmg', 'ph_mom_', 'ph_work', 'ph_pow', 'ph_powFv', 'ph_eff', 'ph_ma', 'ph_press', 'ph_hooke'];
+const physicsAll = () => API.tools.filter(t => t.subject === 'Physics').map(t => t.id);
+// Order matters: the first rule that matches a subject's name is used.
+const RULES = [
+  { m: /elective math|additional math|further math/i, keys: ['basic', 'algebra', 'calc', 'trig'],  tools: ['trig', 'stats', 'pyth', 'mens'],
+    ex: ['differentiate 3x^2 + 2x - 5', 'integrate 6x^2 from 0 to 2', 'x^3 - 6x^2 + 11x - 6 = 0', '2x^2 + 3x - 2 > 0', 'sum of the first 10 terms of 3, 7, 11', 'inverse of [[2, 1], [5, 3]]'] },
+  { m: /math/i, keys: ['basic', 'algebra', 'trig', 'stats'],  tools: ['interest', 'stats', 'pyth', 'trig', 'mens', 'ict_base'],
+    ex: ['2x + 5 = 17', 'x^2 - 5x + 6 = 0', '2x + y = 7 and x - y = 2', '3/4 + 2/5', 'mean of 4, 8, 15, 16, 23', 'convert 45 to base 2', 'share 120 in the ratio 2:3', 'simple interest on 500 at 5% for 3 years', 'area of a circle radius 7'] },
+  { m: /integrated science|general science|^science$/i, keys: ['basic', 'units', 'chem'], 
+    tools: ['ph_speed', 'ph_dens', 'ph_press', 'ph_work', 'ph_pow', 'ph_ma', 'ph_eff', 'ph_ohm', 'ph_pIV', 'ph_cost', 'ph_heat', 'ch_mm', 'ch_bal', 'ch_el', 'bi_cross', 'bi_mag', 'bi_bmi'],
+    ex: ['a car travels 120 km in 2 hours. find its speed', 'a block has a mass of 600 g and a volume of 200 cm3. find its density', 'balance H2 + O2 -> H2O', 'molar mass of CaCO3', 'Tt x tt cross', 'a 2000 W heater is used for 3 hours. find the energy'] },
+  { m: /physics/i, keys: ['basic', 'units', 'trig'],  tools: null,
+    ex: ['a car accelerates from rest to 20 m/s in 5 s. find the acceleration', 'a force of 20 N acts on a mass of 4 kg. find the acceleration', 'a current of 2 A flows through a 6 ohm resistor. find the voltage', 'find the kinetic energy of a 2 kg mass moving at 3 m/s', 'an object is 30 cm from a lens of focal length 10 cm. find the image distance'] },
+  { m: /chemistry/i, keys: ['chem', 'basic', 'units'],  tools: ['ch_mm', 'ch_bal', 'ch_dil', 'ch_faraday', 'ch_el', 'ph_boyle', 'ph_charles', 'ph_halflife'],
+    ex: ['balance Fe + O2 -> Fe2O3', 'molar mass of H2SO4', 'how many moles in 20 g of NaOH', 'percentage of nitrogen in NH4NO3', 'empirical formula of C 40%, H 6.7%, O 53.3%', 'pH of 0.01 mol/dm3 HCl'] },
+  { m: /biology/i, keys: ['gen', 'basic'],  tools: ['bi_cross', 'bi_mag', 'bi_lincoln', 'bi_bmi'],
+    ex: ['Tt x tt cross', 'TtRr x TtRr cross', 'Bb x Bb cross'] },
+  { m: /animal husbandry/i, keys: ['gen', 'basic'],  tools: ['bi_cross', 'bi_lincoln'], ex: ['Bb x Bb cross', 'TtRr x ttrr cross'] },
+  { m: /agric|crop/i, keys: ['basic', 'gen', 'money'],  tools: ['bi_cross', 'bi_lincoln', 'mens', 'interest'], ex: ['Tt x tt cross', 'area of a rectangle length 40 width 25', 'simple interest on 2000 at 10% for 2 years'] },
+  { m: /cost accounting|costing/i, keys: ['basic', 'money'],  tools: ['ac_mu', 'ec_cost', 'bm_be', 'ac_dep'], ex: ['break-even: fixed costs 6000, price 15, variable cost 9', 'straight line depreciation cost 12000 residual 2000 over 5 years'] },
+  { m: /accounting/i, keys: ['basic', 'money'],  tools: ['ac_dep', 'ac_tr', 'ac_ratio', 'ac_mu'], ex: ['straight line depreciation cost 12000 residual 2000 over 5 years', 'reducing balance depreciation cost 10000 at 20% for 3 years', 'cost price 80, selling price 100. find the profit percent'] },
+  { m: /business/i, keys: ['basic', 'money'],  tools: ['bm_be', 'ec_cost', 'ac_mu'], ex: ['break-even: fixed costs 6000, price 15, variable cost 9', 'cost price 80, selling price 100. find the profit percent', 'increase 250 by 12%'] },
+  { m: /^economics/i, keys: ['basic', 'money'],  tools: ['ec_el', 'ec_cost', 'ec_mult', 'ec_index'], ex: ['price rises from 10 to 12 and quantity falls from 100 to 80. find the elasticity', 'percentage change from 250 to 300', 'increase 500 by 15%'] },
+  { m: /geography/i, keys: ['basic', 'money'],  tools: ['ge_scale', 'ge_grad', 'ge_pop', 'ge_time'], ex: ['map scale 1:50000, 4 cm on the map. find the real distance', 'percentage change from 1200 to 1500'] },
+  { m: /social studies/i, keys: ['basic'],  tools: ['ge_pop'], ex: [] },
+  { m: /^ict$|information and comm|computing|computer/i, keys: ['logic', 'basic'],  tools: ['ict_truth', 'ict_base'], ex: ['convert 45 to base 2', 'convert 1011 base 2 to base 10', 'A AND B truth table', 'how many KB in 3 MB'] },
+  { m: /management in living/i, keys: ['basic', 'money'],  tools: ['he_budget', 'he_recipe'], ex: ['increase 250 by 12%', 'share 600 in the ratio 3:2'] },
+  { m: /food and nutrition|foods? and/i, keys: ['basic', 'money'],  tools: ['he_recipe', 'bi_bmi', 'he_budget'], ex: ['share 600 in the ratio 3:2'] },
+  { m: /applied electricity|electronics/i, keys: ['units', 'basic'],  tools: ELEC, ex: ['a current of 2 A flows through a 6 ohm resistor. find the voltage', 'find the power of a 240 V device that draws 5 A'] },
+  { m: /auto mech/i, keys: ['units', 'basic', 'trig'],  tools: MECH, ex: ['a force of 20 N acts on a mass of 4 kg. find the acceleration', 'a car accelerates from rest to 20 m/s in 5 s. find the acceleration'] },
+  { m: /technical drawing|building|woodwork|metalwork/i, keys: ['basic', 'trig', 'units'],  tools: ['td_scale', 'mens', 'pyth', 'trig'], ex: ['area of a rectangle length 40 width 25', 'volume of a cylinder radius 7 height 10'] },
+];
+// Keypad: groups of keys a subject needs ([label, text it types, what a screen reader says]). The text is what a
+// student would write; tidy() and norm() turn it into what the solvers read.
+const KEYS = {
+  basic: ['Basic', [['+', ' + ', 'plus'], ['−', ' − ', 'minus'], ['×', ' × ', 'times'], ['÷', ' ÷ ', 'divided by'], ['=', ' = ', 'equals'], ['(', '(', 'open bracket'],
+    [')', ')', 'close bracket'], ['x²', '²', 'squared'], ['√', '√(', 'square root'], ['π', 'π', 'pi'], ['%', '%', 'percent'], [':', ':', 'ratio']]],
+  algebra: ['Algebra', [['xⁿ', '^', 'to the power of'], ['x³', '³', 'cubed'], ['∛', '∛(', 'cube root'], ['a/b', '/', 'fraction bar'], ['<', ' < ', 'less than'], ['>', ' > ', 'greater than'],
+    ['≤', ' ≤ ', 'less than or equal to'], ['≥', ' ≥ ', 'greater than or equal to'], ['|x|', '|', 'absolute value bar'], ['log', 'log ', 'log base 10'], ['ln', 'ln ', 'natural log'], ['e', 'e', 'e']]],
+  trig: ['Trig', [['sin', 'sin ', 'sine'], ['cos', 'cos ', 'cosine'], ['tan', 'tan ', 'tangent'], ['sin⁻¹', 'sin⁻¹(', 'inverse sine'], ['cos⁻¹', 'cos⁻¹(', 'inverse cosine'], ['tan⁻¹', 'tan⁻¹(', 'inverse tangent'],
+    ['°', '°', 'degrees'], ['θ', 'θ', 'theta']]],
+  calc: ['Calculus', [['d/dx', 'd/dx ', 'differentiate'], ['∫', '∫ ', 'integrate'], ['dx', ' dx', 'd x'], ['eˣ', 'e^', 'e to the power of'], ['ln', 'ln ', 'natural log'], ['a→b', ' from 0 to 1', 'limits, from 0 to 1']]],
+  stats: ['Stats', [['mean', 'mean of ', 'mean'], ['median', 'median of ', 'median'], ['mode', 'mode of ', 'mode'], ['range', 'range of ', 'range'], ['SD', 'standard deviation of ', 'standard deviation'], [',', ', ', 'comma']]],
+  chem: ['Chemistry', [['→', ' → ', 'gives'], ['⇌', ' ⇌ ', 'reversible arrow'], ['+', ' + ', 'plus'], ['₂', '₂', 'subscript 2'], ['₃', '₃', 'subscript 3'], ['₄', '₄', 'subscript 4'],
+    ['(', '(', 'open bracket'], [')', ')', 'close bracket'], ['(aq)', '(aq)', 'aqueous'], ['(s)', '(s)', 'solid'], ['(l)', '(l)', 'liquid'], ['(g)', '(g)', 'gas']]],
+  units: ['Units', [['m', ' m', 'metres'], ['s', ' s', 'seconds'], ['kg', ' kg', 'kilograms'], ['m/s', ' m/s', 'metres per second'], ['m/s²', ' m/s²', 'metres per second squared'], ['N', ' N', 'newtons'],
+    ['J', ' J', 'joules'], ['W', ' W', 'watts'], ['V', ' V', 'volts'], ['A', ' A', 'amperes'], ['Ω', ' Ω', 'ohms'], ['°C', ' °C', 'degrees Celsius'],
+    ['cm³', ' cm³', 'cubic centimetres'], ['Hz', ' Hz', 'hertz'], ['km/h', ' km/h', 'kilometres per hour'], ['g', ' g', 'grams'], ['cm', ' cm', 'centimetres'], ['h', ' hours', 'hours']]],
+  money: ['Money', [['GH₵', 'GH₵', 'Ghana cedis'], ['%', '%', 'percent'], [':', ':', 'ratio'], [',', ', ', 'comma'], ['per year', ' per year', 'per year'], ['of', ' of ', 'of']]],
+  logic: ['Logic', [['AND', ' AND ', 'and'], ['OR', ' OR ', 'or'], ['NOT', 'NOT ', 'not'], ['NAND', ' NAND ', 'NAND'], ['NOR', ' NOR ', 'NOR'], ['XOR', ' XOR ', 'XOR'],
+    ['A', 'A', 'A'], ['B', 'B', 'B'], ['C', 'C', 'C'], ['table', ' truth table', 'truth table'], ['base 2', ' base 2', 'base 2'], ['base 16', ' base 16', 'base 16']]],
+  gen: ['Genetics', [['T', 'T', 'capital T'], ['t', 't', 'small t'], ['R', 'R', 'capital R'], ['r', 'r', 'small r'], ['×', ' x ', 'crossed with'], ['cross', ' cross', 'cross']]],
+};
+const ALLKEYS = ['basic', 'algebra', 'trig', 'calc', 'stats', 'chem', 'units', 'money', 'logic'];
+/** The calculators and example questions for one of the student's subjects, or null if it has none. */
+function forSubject(name) {
+  const r = RULES.find(x => x.m.test(String(name || '').trim()));
+  if (!r) return null;
+  const ids = r.tools || physicsAll();
+  const tools = ids.map(id => API.tools.find(t => t.id === id)).filter(Boolean).map(t => ({ id: t.id, subject: t.subject, name: t.name, topic: t.topic || '' }));
+  return tools.length || r.ex.length ? { tools, ex: r.ex.slice(), keys: r.keys.slice() } : null;
+}
+/** Keypad groups by id: { id, name, keys: [[label, text, spoken]] }. With no ids, every group (university students). */
+function keypad(ids) { return (ids && ids.length ? ids : ALLKEYS).filter(id => KEYS[id]).map(id => ({ id, name: KEYS[id][0], keys: KEYS[id][1] })); }
+API.forSubject = forSubject; API.keypad = keypad;
 })(typeof window !== 'undefined' ? window : globalThis);
