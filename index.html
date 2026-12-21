@@ -3905,8 +3905,27 @@ label.shh{display:block}
 .slv-key{height:44px;border-radius:12px;border:0;background:color-mix(in srgb,var(--ink) 5.5%,transparent);color:var(--ink);font:inherit;font-size:17px;font-weight:600;padding:0 2px;white-space:nowrap;transition:transform .08s,background .12s;touch-action:manipulation}
 .slv-key.w{font-size:13.5px;font-weight:650}.slv-key.w2{grid-column:span 2}
 .slv-key:active{transform:scale(.93);background:color-mix(in srgb,var(--ink) 13%,transparent)}
-.slv-go{margin:2px 10px 12px;width:calc(100% - 20px)!important}
-.slv-pad>.slv-go:first-of-type{margin-top:10px}
+.slv-kp{border-top:1px solid var(--line)}
+.slv-kp .slv-kgs{border-top:0}
+.slv-bar{border-top:1px solid var(--line);padding:10px 10px 12px}
+.slv-tgs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.slv-tgs::-webkit-scrollbar{display:none}
+.slv-tgs:empty{display:none}
+.slv-tg{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:0 11px;border-radius:99px;font-size:13px;font-weight:700;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.slv-tg svg{flex:none;opacity:.85}
+.slv-tg.on{background:var(--ink);color:var(--bg)}
+.slv-go{width:100%!important;margin:0!important}
+.slv-res,#slvCalcRes{text-align:left}.slv-wr h3{margin:4px 0 8px;font-size:21px;line-height:1.25}
+.slv-wr .slv-a{font-size:16.5px;line-height:1.55;margin:0 0 10px;color:var(--ink)}
+.slv-pts{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.slv-pts li{position:relative;padding-left:18px;font-size:15px;line-height:1.5;color:var(--ink)}
+.slv-pts li:before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--violet)}
+.slv-shs{margin:-2px 0 12px;font-size:13px}
+.slv-sl{margin-bottom:6px}
+.slv-up{display:inline-block;margin:-4px 0 10px;padding:6px 0;font-size:13.5px;font-weight:700;color:var(--violet);background:none}
+.slv-yr{display:flex;margin-bottom:12px}
+.slv-tph{font-size:14px;margin:16px 2px 8px}
+.slv-tpn{font-size:13px;margin:0 2px 4px}
+#slvCalcRes .slv-res{margin-top:14px}
 .slv-ex{display:flex;gap:8px;align-items:center;overflow-x:auto;margin:0 -20px;padding:12px 20px 2px;scrollbar-width:none}.slv-ex::-webkit-scrollbar{display:none}
 .slv-ex small{flex:none;font-size:12px;font-weight:800;color:var(--mute);margin-right:2px}
 .slv-ex button{flex:none;white-space:nowrap;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--ink);font-size:13px;font-weight:600}
@@ -3936,9 +3955,9 @@ label.shh{display:block}
 .slv-f input,.slv-f select{width:100%;box-sizing:border-box;height:46px;border:1.5px solid var(--line);border-radius:14px;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg)}
 .slv-f input:focus,.slv-f select:focus{outline:none;border-color:var(--violet)}
 .screen[data-style=neon] .slv-k,.screen[data-style=neon] .slv-steps li:before,.screen[data-style=neon] .slv-tl .vc{color:#7DE6F5!important}
-.screen[data-style=neon] .slv-key{background:rgba(255,255,255,.07)}.screen[data-style=neon] .slv-qw textarea{caret-color:#7DE6F5}
+.screen[data-style=neon] .slv-key,.screen[data-style=neon] .slv-tg{background:rgba(255,255,255,.07)}.screen[data-style=neon] .slv-tg.on{background:#7DE6F5;color:#081018}.screen[data-style=neon] .slv-pts li:before{background:#7DE6F5}.screen[data-style=neon] .slv-qw textarea{caret-color:#7DE6F5}
 .screen[data-style=pop] .slv-key{background:#fff;border:1.5px solid #111;color:#111}.screen[data-style=pop] .slv-key:active{background:#FFE58A}
-.screen[data-style=pop] .slv-kg button.on{background:#111;color:#fff}.screen[data-style=pop] .slv-ex button{border:1.5px solid #111}
+.screen[data-style=pop] .slv-kg button.on,.screen[data-style=pop] .slv-tg.on{background:#111;color:#fff}.screen[data-style=pop] .slv-tg{border:1.5px solid #111}.screen[data-style=pop] .slv-ex button{border:1.5px solid #111}
 .screen[data-style=pop] .slv-f input,.screen[data-style=pop] .slv-f select{border-color:var(--pop-ln,#111)}
 </style>
 </head>
@@ -3954,6 +3973,6 @@ label.shh{display:block}
   <div class="confetti" id="confetti"></div>
   <div class="splash" id="splash"></div>
 </div>
-<script src="app.js?v=v185"></script>
+<script src="app.js?v=v186"></script>
 </body>
 </html>

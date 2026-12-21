@@ -1,4 +1,4 @@
-/* StudyFlow Solve engine v185 (built from web/solve) */
+/* StudyFlow Solve engine v186 (built from web/solve) */
 /* StudyFlow Solve: offline, step-by-step solvers for Senior High School subjects.
    Pure calculation, no network. Uses math.js (vendor/math.js, Apache-2.0) for exact arithmetic, units and algebra.
    The same file runs in the web app and, from the app's own files, in the Android app.
@@ -1394,6 +1394,10 @@ function prep(text) {
 function ask(text, opts) {
   opts = opts || {};
   const Q = prep(text); if (!Q.raw) return fail('Type a question first.');
+  // A word question ("what is osmosis?", "causes of inflation") gets a written answer first
+  const wordy = !/\d/.test(Q.raw) && !/[=+*^√∫→]|->/.test(Q.raw) &&
+    /^(what|whats|why|how|define|definition|explain|describe|state|list|give|mention|outline|discuss|meaning|differen|distinguish|compare|name|who|when|where|which|identify|importance|advantages?|disadvantages?|causes?|effects?|types?|kinds?|features?|functions?|roles?|uses?|tell me|write)\b/i.test(Q.raw.replace(/^(please|pls|can you|could you)\s+/i, '').replace(/['’]/g, ''));
+  if (wordy) { const n = kbAnswer(Q.raw, opts, 3.2); if (n) return n; }
   let lastFail = null;
   for (const name of ORDER) {
     const r = byName(name); if (!r) continue;
@@ -1402,9 +1406,13 @@ function ask(text, opts) {
     if (out.ok) { out.route = name;
       // topics to revise: same subject family only, and a clear match
       const fam = { Mathematics: /math/i, 'Additional Mathematics': /math/i, Physics: /physics|science/i, Chemistry: /chemistry|science/i, Biology: /biology|science/i, ICT: /ict|comput/i, Economics: /economics/i, Accounting: /account/i, 'Business Management': /business/i, Geography: /geography/i }[out.subject];
-      out.topics = search(out.topic, opts, 6).filter(t => (!fam || fam.test(t.subject)) && t.score >= 2.2).slice(0, 2); return out; }
+      out.topics = search(out.topic, opts, 6).filter(t => (!fam || fam.test(t.subject)) && t.score >= 2.2).slice(0, 2);
+      // written notes on the same topic, to read after the working
+      out.see = kbSearch(out.topic + ' ' + (out.title || ''), opts, 4).filter(x => x.score >= 3 && (!fam || fam.test(x.e.s))).slice(0, 2).map(x => ({ s: x.e.s, t: x.e.t }));
+      return out; }
     lastFail = lastFail || out;
   }
+  const n = kbAnswer(Q.raw, opts, 2.4); if (n) return n;
   const topics = search(Q.raw, opts, 6);
   if (topics.length) return { ok: true, kind: 'topics', topics, msg: lastFail ? lastFail.msg : '' };
   return lastFail || fail("I couldn't solve that offline. Try writing it as a sum or an equation, or pick a tool below.");
@@ -1445,6 +1453,61 @@ function search(q, opts, k) {
   return out;
 }
 
+/* ---------- written answers (offline notes) ----------
+   opts.kb = [{ s: subject, t: title, topic, y: year, k: [other ways students ask], a: answer, p: [key points] }] */
+let KBX = null, KBSRC = null, KDF = {};
+const phrase = s => ' ' + toks(s).join(' ') + ' ';
+function kbIndex(kb) {
+  if (KBX && KBSRC === kb) return KBX; KBSRC = kb; KBX = []; KDF = {};
+  (kb || []).forEach(e => {
+    const tw = toks(e.t), aw = (e.k || []).map(toks).filter(x => x.length), body = new Set(toks((e.a || '') + ' ' + (e.p || []).join(' ') + ' ' + (e.topic || '')));
+    KBX.push({ e, tw, aw, tp: phrase(e.t), ap: (e.k || []).map(phrase), body, all: new Set([...tw, ...aw.flat(), ...body]) });
+  });
+  KBX.forEach(x => x.all.forEach(w => (KDF[w] = (KDF[w] || 0) + 1)));
+  return KBX;
+}
+function kbSearch(q, opts, k) {
+  const ix = kbIndex(opts.kb); if (!ix.length) return [];
+  const qt = toks(q); if (!qt.length) return []; const qs = new Set(qt), qp = phrase(q);
+  const idf = w => Math.log(1 + ix.length / (KDF[w] || 0.5)) * (WEAK.has(w) ? 0.3 : 1);
+  const mine = new Set((opts.subs || []).map(s => s.toLowerCase()));
+  const out = [];
+  for (const x of ix) {
+    let s = 0;
+    // the title, or one of the ways students ask, said in full
+    const cover = (ws) => ws.length && ws.every(w => qs.has(w)) ? ws.reduce((a, w) => a + idf(w), 0) : 0;
+    const tc = cover(x.tw), ac = Math.max(0, ...x.aw.map(cover));
+    if (tc) s += 2 + tc + (qp.includes(x.tp) ? 1 : 0);
+    if (ac) s += 2 + ac + (x.ap.some(p => qp.includes(p)) ? 1 : 0);
+    // words of the question found anywhere in the note (rare words count for more)
+    let hit = 0, strong = 0; for (const w of qs) if (x.all.has(w)) { hit += idf(w); if (!WEAK.has(w)) strong++; }
+    s += hit * 0.45;
+    if (!tc && !ac && (strong < Math.min(2, qs.size) || strong / qs.size < 0.6)) continue;
+    if (mine.has(String(x.e.s).toLowerCase())) s += 0.6;
+    out.push({ score: s, e: x.e });
+  }
+  out.sort((a, b) => b.score - a.score);
+  return out.slice(0, k || 5);
+}
+function noteResult(e, related) {
+  return { ok: true, kind: 'note', subject: e.s, title: e.t, topic: e.topic || '', year: e.y || 0, answer: e.a, points: e.p || [], steps: [], related: related || [] };
+}
+function kbAnswer(q, opts, min) {
+  const r = kbSearch(q, opts, 6); if (!r.length || r[0].score < min) return null;
+  const top = r[0];
+  return noteResult(top.e, r.slice(1).filter(x => x.score >= Math.max(min, top.score * 0.55)).slice(0, 3).map(x => ({ s: x.e.s, t: x.e.t })));
+}
+/** One note by subject and title (for "read more" links and the Topics list). */
+function openNote(subject, title, opts) {
+  const e = ((opts && opts.kb) || []).find(x => x.s === subject && x.t === title); if (!e) return fail('That note is not on this phone yet.');
+  const same = opts.kb.filter(x => x !== e && x.s === e.s && x.topic === e.topic).slice(0, 3).map(x => ({ s: x.s, t: x.t }));
+  return noteResult(e, same);
+}
+/** The notes for each syllabus topic of a subject: { topic: [titles] }. */
+function notesFor(subject, opts) {
+  const m = {}; ((opts && opts.kb) || []).filter(x => x.s === subject).forEach(x => { (m[x.topic] = m[x.topic] || []).push(x.t); }); return m;
+}
+
 function runTool(id, values) {
   const t = TOOLS.find(x => x.id === id); if (!t) return fail('Unknown tool.');
   try { const r = t.run(values || {}); if (r && r.ok) r.tool = id; return r || fail('Fill in the boxes above.'); } catch (e) { return fail('Check the numbers you entered.'); }
@@ -1452,7 +1515,7 @@ function runTool(id, values) {
 const EXAMPLES = ['2x + 5 = 17', 'x^2 - 5x + 6 = 0', '2x + y = 7 and x - y = 2', 'mean of 4, 8, 15, 16, 23', 'convert 45 to base 2', 'molar mass of H2SO4', 'balance Fe + O2 -> Fe2O3',
   'how many moles in 20 g of NaOH', 'a car accelerates from rest to 20 m/s in 5 s. find the acceleration', 'differentiate 3x^2 + 2x - 5', 'area of a circle radius 7', 'Tt x tt cross', 'share 120 in the ratio 2:3', 'simple interest on 500 at 5% for 3 years'];
 
-G.SFSolve = { ask, search, tools: TOOLS, runTool, examples: EXAMPLES, subjects: () => [...new Set(TOOLS.map(t => t.subject))], version: '1.0' };
+G.SFSolve = { ask, search, kbSearch, openNote, notesFor, tools: TOOLS, runTool, examples: EXAMPLES, subjects: () => [...new Set(TOOLS.map(t => t.subject))], version: '1.0' };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /* Solve: what each SHS subject gets. A student's own subjects (from their programme) map to the calculators and
