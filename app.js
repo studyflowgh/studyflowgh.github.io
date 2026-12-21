@@ -829,7 +829,7 @@ const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
 const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
-const APP_VER='v189';
+const APP_VER='v190';
 /* Anonymous error reports to StudyFlow's server (error type, a short message with quoted text and links removed, app
    version and tab; never what the student wrote), at most 5 a session, so problems are seen without waiting for complaints. */
 const ERR={n:0,seen:new Set()};
@@ -3330,8 +3330,8 @@ const nHoldEnd=e=>{const b=NHOLD.el;if(!b)return;clearTimeout(NHOLD.t);b.classLi
 const SLV={loading:null,kb:null};
 function slvLoad(){if(window.SFSolve&&SLV.kb)return Promise.resolve();if(SLV.loading)return SLV.loading;
   const add=src=>new Promise((ok,no)=>{if(src.startsWith('solve-engine')&&window.SFSolve)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
-  const kb=fetch('solve-notes.json?v=v189').then(r=>r.json()).then(j=>{SLV.kb=j.notes||[]}).catch(()=>{SLV.kb=SLV.kb||[]});
-  SLV.loading=(window.math?Promise.resolve():add('vendor/math.js?v=15.3.0')).then(()=>add('solve-engine.js?v=v189')).then(()=>kb).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
+  const kb=fetch('solve-notes.json?v=v190').then(r=>r.json()).then(j=>{SLV.kb=j.notes||[]}).catch(()=>{SLV.kb=SLV.kb||[]});
+  SLV.loading=(window.math?Promise.resolve():add('vendor/math.js?v=15.3.0')).then(()=>add('solve-engine.js?v=v190')).then(()=>kb).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
 // The GES syllabus name for a student's subject ("Integrated Science" → "General Science")
 function slvSylName(c){const S=SHS_SYL&&SHS_SYL.subjects;if(!S)return c;const k=String(c).toLowerCase();
   for(const [n,v] of Object.entries(S))if(n.toLowerCase()===k||(v.aka||[]).some(a=>a.toLowerCase()===k))return n;return c}
@@ -4420,7 +4420,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.focus?
 })();
 
 /* offline support */
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  // Updates arrive without closing the app: each time StudyFlow comes back on screen it checks for a new version (at most once a
+  // minute). When one is installed the app reloads on the same tab, unless the student is typing; then it says an update is ready.
+  let upAt=0,hadCtl=!!navigator.serviceWorker.controller,reloading=false;
+  const upChk=()=>{if(Date.now()-upAt<60e3)return;upAt=Date.now();navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')upChk()});
+  setInterval(()=>{if(document.visibilityState==='visible')upChk()},20*60e3);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl){hadCtl=true;return}if(reloading)return;
+    const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value;
+    if(typing){notify('StudyFlow has updated','Close and reopen the app to see what\'s new.');return}
+    reloading=true;try{sessionStorage.setItem('sf-tab',st.tab)}catch(e){}location.reload()})}
+// After an update reload, come back to the same tab
+try{const t=sessionStorage.getItem('sf-tab');if(t){sessionStorage.removeItem('sf-tab');if(st.stage==='app'&&/^(home|plan|learn|me|solve|donxy)$/.test(t)){st.tab=t;render()}}}catch(e){}
 
 (()=>{const vv=window.visualViewport,sc=$('#screen');if(!vv)return;
   const fit=()=>{const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);sc.style.setProperty('--kb',kb+'px');sc.classList.toggle('typing',kb>80)};
