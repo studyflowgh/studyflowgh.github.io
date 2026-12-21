@@ -829,7 +829,7 @@ const DX_TIMEOUT=30000;
 // Donxy's backup brain: a small server (Cloudflare Worker) that tries four free AI services when Gemini is busy.
 // The AI keys live only on that server. Empty = backups off.
 const BK_URL='https://donxy-backup.arthurfrimpong123.workers.dev/';
-const APP_VER='v183';
+const APP_VER='v184';
 /* Anonymous error reports to StudyFlow's server (error type, a short message with quoted text and links removed, app
    version and tab; never what the student wrote), at most 5 a session, so problems are seen without waiting for complaints. */
 const ERR={n:0,seen:new Set()};
@@ -3330,7 +3330,7 @@ const nHoldEnd=e=>{const b=NHOLD.el;if(!b)return;clearTimeout(NHOLD.t);b.classLi
 const SLV={loading:null};
 function slvLoad(){if(window.SFSolve)return Promise.resolve();if(SLV.loading)return SLV.loading;
   const add=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error(src));document.head.appendChild(s)});
-  SLV.loading=add('vendor/math.js?v=15.3.0').then(()=>add('solve-engine.js?v=v183')).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
+  SLV.loading=add('vendor/math.js?v=15.3.0').then(()=>add('solve-engine.js?v=v184')).catch(e=>{SLV.loading=null;throw e});return SLV.loading}
 // Maths and chemistry text: powers as superscripts, √ for sqrt, subscripts for bases and formulas, Ω for ohm.
 function slvFmt(s,chem){s=esc(String(s==null?'':s));
   if(chem)s=s.replace(/(^|[^A-Za-z0-9)])(\d*)((?:[A-Z][a-z]?\d*|\([A-Za-z0-9]+\)\d*){1,8})(?![a-z])/g,(all,pre,co,f)=>pre+co+(/\d/.test(f)?f.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>'):f));

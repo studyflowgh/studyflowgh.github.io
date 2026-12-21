@@ -1,5 +1,5 @@
 // StudyFlow offline support: keeps the app working without internet.
-const CACHE = 'studyflow-v183';
+const CACHE = 'studyflow-v184';
 const SHELL = ['./', 'index.html', 'app.js?v=' + CACHE.slice(10), 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'shs-quiz.json', 'shs-syllabus.json', 'vendor/math.js?v=15.3.0', 'solve-engine.js?v=' + CACHE.slice(10)];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
@@ -12,7 +12,8 @@ self.addEventListener('fetch', e => {
   // App pages: the network first (so updates arrive), but never wait more than 3.5 s: on a weak connection the saved
   // copy opens at once and the fresh one is saved in the background for next time.
   if (req.mode === 'navigate') {
-    const net = fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('index.html', c)); } return r; });
+    // cache: 'no-cache' asks the site whether the page changed (GitHub keeps pages up to 10 minutes otherwise), so an update shows on the next launch.
+    const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put('index.html', c)); } return r; });
     e.waitUntil(net.catch(() => {}));
     e.respondWith(Promise.race([net, new Promise(ok => setTimeout(ok, 3500))])
       .then(r => r || caches.match('index.html').then(hit => hit || net))

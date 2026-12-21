@@ -1,4 +1,4 @@
-/* StudyFlow Solve engine v183 (built from web/solve) */
+/* StudyFlow Solve engine v184 (built from web/solve) */
 /* StudyFlow Solve: offline, step-by-step solvers for Senior High School subjects.
    Pure calculation, no network. Uses math.js (vendor/math.js, Apache-2.0) for exact arithmetic, units and algebra.
    The same file runs in the web app and, from the app's own files, in the Android app.
