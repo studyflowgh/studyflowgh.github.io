@@ -1,7 +1,14 @@
 // StudyFlow offline support: keeps the app working without internet.
-const CACHE = 'studyflow-v190';
-const SHELL = ['./', 'index.html', 'app.js?v=' + CACHE.slice(10), 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'shs-quiz.json', 'shs-syllabus.json', 'vendor/math.js?v=15.3.0', 'solve-engine.js?v=' + CACHE.slice(10), 'solve-notes.json?v=' + CACHE.slice(10)];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+const CACHE = 'studyflow-v191';
+// CORE must all download for the update to install. The rest is saved if it can be and otherwise on first use, so one slow
+// picture on a weak connection can't hold back an update. Versioned files that haven't changed (math.js) are copied over, not downloaded again.
+const CORE = ['index.html', 'app.js?v=' + CACHE.slice(10), 'manifest.webmanifest'];
+const EXTRA = ['solve-engine.js?v=' + CACHE.slice(10), 'solve-notes.json?v=' + CACHE.slice(10), 'vendor/math.js?v=15.3.0', 'shs-syllabus.json', 'shs-quiz.json', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).then(() => Promise.all(EXTRA.map(u =>
+    (u.includes('?v=') ? caches.match(u) : Promise.resolve()).then(hit => hit ? c.put(u, hit) : c.add(u)).catch(() => {})
+  )))).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== 'studyflow-bible').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
