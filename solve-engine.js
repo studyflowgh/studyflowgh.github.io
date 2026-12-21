@@ -1,4 +1,4 @@
-/* StudyFlow Solve engine v186 (built from web/solve) */
+/* StudyFlow Solve engine v187 (built from web/solve) */
 /* StudyFlow Solve: offline, step-by-step solvers for Senior High School subjects.
    Pure calculation, no network. Uses math.js (vendor/math.js, Apache-2.0) for exact arithmetic, units and algebra.
    The same file runs in the web app and, from the app's own files, in the Android app.
@@ -1408,7 +1408,7 @@ function ask(text, opts) {
       const fam = { Mathematics: /math/i, 'Additional Mathematics': /math/i, Physics: /physics|science/i, Chemistry: /chemistry|science/i, Biology: /biology|science/i, ICT: /ict|comput/i, Economics: /economics/i, Accounting: /account/i, 'Business Management': /business/i, Geography: /geography/i }[out.subject];
       out.topics = search(out.topic, opts, 6).filter(t => (!fam || fam.test(t.subject)) && t.score >= 2.2).slice(0, 2);
       // written notes on the same topic, to read after the working
-      out.see = kbSearch(out.topic + ' ' + (out.title || ''), opts, 4).filter(x => x.score >= 3 && (!fam || fam.test(x.e.s))).slice(0, 2).map(x => ({ s: x.e.s, t: x.e.t }));
+      out.see = kbSearch(out.topic + ' ' + (out.title || ''), opts, 4).filter(x => x.named && x.score >= 3 && (!fam || fam.test(x.e.s))).filter((x, i, a) => i === 0 || x.score >= a[0].score * 0.8).slice(0, 2).map(x => ({ s: x.e.s, t: x.e.t }));
       return out; }
     lastFail = lastFail || out;
   }
@@ -1420,7 +1420,8 @@ function ask(text, opts) {
 
 /* ---------- syllabus search ---------- */
 const STOP = new Set('the a an of and or to in on for with is are was were be by at as from what how why when which who whom that this these those it its into find explain describe state give list write show calculate determine define meaning mean means do does did can could would should will shall about between their there them they you your my me i we our two three one some any all each other than then also not no yes'.split(' '));
-const stem = w => w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(ation|ition)$/, 'ate');
+// isotope/isotopes, charge/charged, cause/causes all end up the same
+const stem = w => { w = w.replace(/(ies)$/, 'y').replace(/(ing|ed|es|s)$/, '').replace(/(ation|ition)$/, 'ate'); return w.length > 4 ? w.replace(/e$/, '') : w; };
 const WEAK = new Set('cause effect type kind importance important feature role factor use function characteristic advantage disadvantage method process example problem solution way part form structure stage level principle'.split(' ').flatMap(w => [w, w + 's', w + 'es'].map(x => stem(x))));
 const toks = s => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(stem);
 let IDX = null, IDXSRC = null, DF = {};
@@ -1484,7 +1485,7 @@ function kbSearch(q, opts, k) {
     s += hit * 0.45;
     if (!tc && !ac && (strong < Math.min(2, qs.size) || strong / qs.size < 0.6)) continue;
     if (mine.has(String(x.e.s).toLowerCase())) s += 0.6;
-    out.push({ score: s, e: x.e });
+    out.push({ score: s, e: x.e, named: !!(tc || ac) });
   }
   out.sort((a, b) => b.score - a.score);
   return out.slice(0, k || 5);
@@ -1495,7 +1496,7 @@ function noteResult(e, related) {
 function kbAnswer(q, opts, min) {
   const r = kbSearch(q, opts, 6); if (!r.length || r[0].score < min) return null;
   const top = r[0];
-  return noteResult(top.e, r.slice(1).filter(x => x.score >= Math.max(min, top.score * 0.55)).slice(0, 3).map(x => ({ s: x.e.s, t: x.e.t })));
+  return noteResult(top.e, r.slice(1).filter(x => x.e.s === top.e.s && x.score >= Math.max(min, top.score * 0.55)).slice(0, 3).map(x => ({ s: x.e.s, t: x.e.t })));
 }
 /** One note by subject and title (for "read more" links and the Topics list). */
 function openNote(subject, title, opts) {
